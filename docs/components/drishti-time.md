@@ -21,11 +21,25 @@ Date, date-range, time and date-time pickers with holiday calendars
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,387 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example time-cutoff
+<drishti-time label="Order cut-off"></drishti-time>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-time');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '16:00', step: 30, min: '09:00', max: '18:00' },
+    onChange: function (detail) { console.log(detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#time-cutoff)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a time of day. It reads `14:05`, `1405`, `2pm` and similar, and offers times every `step` minutes. The value is 24-hour `HH:MM`.
 
 ## API
 
@@ -99,6 +113,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+Arrows move through the offered times, Enter picks and Escape closes. A time it cannot read raises `invalid` with the reason. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

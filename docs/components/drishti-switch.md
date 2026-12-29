@@ -21,11 +21,45 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example switch-live
+<drishti-switch label="Live prices" help="Update the table as quotes arrive"></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    onChange: function (detail) { console.log('live', detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#switch-live)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a setting that takes effect at once: show live prices, include matured trades. If the change waits for a Save button, use a check box in a form.
+
+## Examples
+
+### Disabled
+
+A disabled switch keeps its value and cannot be turned.
+
+```example switch-off
+<drishti-switch></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Include intraday positions', disabled: true }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#switch-off)
 
 ## API
 
@@ -116,6 +150,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It is a button with `role="switch"` and `aria-checked`; Space and Enter turn it. `help` adds a `?` whose words are also the control's description.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

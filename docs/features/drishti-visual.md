@@ -21,9 +21,212 @@ Small drawings and the canvas theme: tone and ramp colours, blend and fade, the 
 
 library [`drishti-visual`](../api/drishti-visual.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 20,590 bytes
 
+```example limit-bars-desks
+<div id="example" style="height: 360px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskLimits: today's 99% VaR against its limit for eight desks (synthetic)
+Drishti.elements.load('drishti-visual').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const table = document.createElement('table');
+    const format = Drishti.elements.values.formatNamed;
+    data.deskLimits.forEach(function (row) {
+      const tr = table.insertRow();
+      tr.insertCell().textContent = row.desk;
+      tr.insertCell().appendChild(Drishti.elements.visual.bullet(document, {
+        value: row.var99, limit: row.limit, label: row.desk + ' VaR', width: 220,
+        bands: [{ to: row.limit * 0.7, tone: 'ok' }, { to: row.limit * 0.95, tone: 'warn' }, { to: row.limit * 1.6, tone: 'bad' }] }));
+      tr.insertCell().textContent = format('amount0', row.var99);
+    });
+    host.appendChild(table);
+    return { destroy: function () { table.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=limit-bars&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=limit-bars&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#limit-bars-desks)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.
+
+## Examples
+
+### Within the limit
+
+The limit is 100.
+
+```example bullet-within
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-visual').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    value: 82,
+    limit: 100,
+    label: 'VaR 99% 1-day',
+    orientation: 'horizontal',
+    bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
+  };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
+    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
+    box.appendChild(Drishti.elements.visual.bullet(document, options));
+    host.appendChild(box);
+    return { destroy: function () { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-within)
+
+### Over the limit
+
+The limit is 100.
+
+```example bullet-over
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-visual').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    value: 118,
+    limit: 100,
+    label: 'VaR 99% 1-day',
+    orientation: 'horizontal',
+    bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
+  };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
+    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
+    box.appendChild(Drishti.elements.visual.bullet(document, options));
+    host.appendChild(box);
+    return { destroy: function () { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-over)
+
+### Vertical
+
+The limit is 100.
+
+```example bullet-vertical
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-visual').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    value: 82,
+    limit: 100,
+    label: 'VaR 99% 1-day',
+    orientation: 'vertical',
+    bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
+  };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
+    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
+    box.appendChild(Drishti.elements.visual.bullet(document, options));
+    host.appendChild(box);
+    return { destroy: function () { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-vertical)
+
+### A risk figure that fell
+
+goodWhen: 'down' shows a fall as good.
+
+```example figure-var
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-visual').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    label: 'VaR 99% 1d',
+    value: '82.4',
+    unit: 'USD m',
+    delta: { value: -2.1, text: '-2.1', label: 'prior day', goodWhen: 'down' },
+    spark: [90, 88, 91, 87, 84, 82],
+    meter: { value: 82, limit: 100 }
+  };
+  const create = function (host, data, options) {
+    const tile = Drishti.elements.visual.figure(document, options);
+    host.appendChild(tile);
+    return { destroy: function () { tile.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#figure-var)
+
+### How a VaR was made
+
+mode: card, drawer or split.
+
+```example explain-var
+<div id="example" style="height: 620px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-visual').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    mode: 'card',
+    result: {
+      title: 'VaR 99% 1d',
+      value: '9.42m',
+      scope: 'Rates · as of 2026-11-06 · 54 trades',
+      partsTitle: 'Stand-alone by book',
+      parts: [
+        { label: 'Govt Bonds', value: 5100000, text: '5.10m' },
+        { label: 'Swaps', value: 3900000, text: '3.90m' },
+        { label: 'Inflation', value: 1800000, text: '1.80m' }
+      ],
+      steps: [
+        { label: 'Scenario P&L vectors added scenario by scenario', value: '' },
+        { label: 'VaR of the summed vector', value: '9.42m' },
+        { label: 'Sum of the parts (not used)', value: '10.80m' },
+        { label: 'Diversification', value: '−1.38m' }
+      ],
+      scenarios: [{ label: '2024-03-03', value: '−15.1m' }, { label: '2024-06-05', value: '−14.4m' }],
+      trend: [8.1, 8.4, 8.9, 9.6, 9.1, 9.42],
+      limit: 12
+    }
+  };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    host.appendChild(box);
+    Drishti.elements.visual.renderExplain(box, { result: options.result }, options.mode, { prefix: 'dg', onClose: function () { console.log('close'); } });
+    return { destroy: function () { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#explain-var)
 
 ## API
 

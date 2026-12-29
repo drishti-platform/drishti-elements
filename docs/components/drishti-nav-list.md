@@ -40,7 +40,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a searchable side list of places or items, optionally nested: a catalogue of blocks, a list of reports.
 
 ## Examples
 
@@ -156,6 +156,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+The list has the tree roles. Arrows move the active row, Right and Left open and close a branch, Enter picks, Home and End jump,
+and typing on the list goes to the search field. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

@@ -47,7 +47,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to switch between a few views of the same subject. A panel given as a function is built the first time it opens. For a long list of places use a navigator list.
 
 ## Examples
 
@@ -167,6 +167,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It is a tablist: arrows move between tabs (Up and Down when vertical), Home and End jump, a disabled tab is skipped, and a tab opens on focus.
+With `manual: true` Enter or Space opens it. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

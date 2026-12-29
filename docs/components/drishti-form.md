@@ -57,7 +57,8 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to collect or change a record described by a schema, with validation in words, fields that depend on others, steps and an optional second
+person who approves (four eyes). For one or two controls, use the inputs directly.
 
 ## Examples
 
@@ -198,6 +199,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+Every field has a real label, a problem is tied to its field with `aria-describedby` and `aria-invalid`, and on submit the first problem takes
+focus below a summary at the top.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

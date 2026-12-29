@@ -40,7 +40,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it when the choices are too many to send to the page: a counterparty or instrument search. `source` is a list or a function that asks your
+server; requests are debounced and old ones are cancelled. With `allowFree` the reader may keep text that matches nothing.
 
 ## API
 
@@ -139,6 +140,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It follows the ARIA combobox pattern: arrows move through the results, Enter picks, Escape closes and, pressed again, clears, Tab keeps the pick.
+Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

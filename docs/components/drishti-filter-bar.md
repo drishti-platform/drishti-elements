@@ -25,7 +25,8 @@ No example shows this element yet: the [gallery](../../gallery/drishti_gallery.h
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for the filters of a whole screen: chips for the set filters, a menu to add one, and a quick search. It sends the grid's own filter model
+on a bus, so grids and charts follow it without extra code.
 
 ## API
 
@@ -107,6 +108,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+Each chip is a button that opens its editor, and its remove button has its own name. Changes to the filter are announced.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

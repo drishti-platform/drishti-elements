@@ -41,7 +41,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to choose parts of a hierarchy, such as desks, books and traders. Checking a node stands for everything under it, so the value stays short.
+Children can be fetched from your server the first time a node opens. For a flat list use a multi-select.
 
 ## API
 
@@ -138,6 +139,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+The tree has the tree view keys: Up and Down move, Right opens or goes in, Left closes or goes up, Space checks, Home and End jump,
+and a letter finds the next node that starts with it. A failed load shows a row with Retry.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

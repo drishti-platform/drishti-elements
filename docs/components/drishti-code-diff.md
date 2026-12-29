@@ -43,7 +43,7 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to show what changed between two texts, side by side or in one column. It is read-only and needs no editor library.
 
 ## API
 
@@ -100,6 +100,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The change marks are not colour alone: added and removed lines carry signs as well. The content is plain text a screen reader can read.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

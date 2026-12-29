@@ -38,7 +38,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for sending a data file. It checks the name ending against `accept`, shows progress and lets the reader cancel. It streams, so large files are fine.
 
 ## API
 
@@ -133,6 +133,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+The zone takes focus and Enter opens the file chooser, so dragging is never required. A refused file is said in words.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

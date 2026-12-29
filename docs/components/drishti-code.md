@@ -48,7 +48,7 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to edit a formula, YAML, JSON, Python or JavaScript in the page, with completion and lint marks you supply. `singleLine` makes a formula bar.
 
 ## Examples
 
@@ -205,6 +205,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+Completion opens as you type or with Ctrl+Space; arrows choose, Enter or Tab inserts and Escape closes. Set `tabLeaves: true` in a form so Tab moves
+to the next field instead of indenting. Problems are also listed in words under the editor, each a link to its line.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

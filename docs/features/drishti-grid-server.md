@@ -21,37 +21,39 @@ The server-side row model, second form: blocks held as frame slices, full and pa
 
 library [`drishti-grid-server`](../api/drishti-grid-server.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.8.0 · bundle 16,851 bytes
 
-```example server-blocks-0
-import { memoryDatasource } from '/elements/drishti-grid-model/src/drishti_index.js';
-import { BlockServerRowModel } from '/elements/drishti-grid-server/src/drishti_index.js';
-
-const model = new BlockServerRowModel({ datasource: serverSideSource('/api/v1/pivot/blocks', { source: 'trade' }), blockSize: 100, fullBelow: 2000 });
-model.selectAll();
-model.setSelected('T-1003', false);
-model.selectionState().label;   // 'all except 1'
+```example server-blocks-select
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.serverRows: 240 invented trades standing for what your server holds
+Drishti.elements.load('drishti-grid-server').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const G = Drishti.elements.grid_model;
+    const model = new Drishti.elements.grid_server.BlockServerRowModel({ datasource: G.memoryDatasource(data.serverRows), blockSize: 50, fullBelow: 100 });
+    const out = document.createElement('p');
+    out.textContent = 'Loading...';
+    host.appendChild(out);
+    model.ensureRange(0, 59).then(function () {
+      model.selectAll();
+      model.setSelected('T-1003', false);
+      model.setSelected('T-1200', false);
+      const state = model.selectionState();
+      out.textContent = 'Selection: ' + state.label + ' (' + state.count + ' of ' + model.rowCount() + ' rows)';
+    });
+    return { destroy: function () { out.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#server-blocks-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#server-blocks-select)
 
 ## When to use
 
 See the [family guide](../guides/grid.md) for what the family is for.
-
-## Examples
-
-### Every level partial
-
-```example server-blocks-1
-import { memoryDatasource } from '/elements/drishti-grid-model/src/drishti_index.js';
-import { BlockServerRowModel } from '/elements/drishti-grid-server/src/drishti_index.js';
-
-const model = new BlockServerRowModel({ datasource: serverSideSource('/api/v1/pivot/blocks', { source: 'trade' }), blockSize: 100, fullBelow: 2000 });
-model.selectAll();
-model.setSelected('T-1003', false);
-model.selectionState().label;   // 'all except 1'
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#server-blocks-1)
 
 ## API
 

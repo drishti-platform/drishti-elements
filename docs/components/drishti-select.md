@@ -40,7 +40,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to pick one value from a list of more than a few: a currency, a horizon, a desk. It shows a search box when the list is long (`search: 'auto'`).
+For several values use a multi-select; for a list that lives on a server use a combobox.
 
 ## Examples
 
@@ -194,6 +195,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It follows the select-only combobox pattern: Down, Up, Enter or Space open it, a printable key jumps to the first option that starts with it,
+Enter picks and Escape closes. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

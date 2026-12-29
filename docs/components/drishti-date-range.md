@@ -38,7 +38,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a period: month to date, last quarter, or two dates. A preset is kept as its name, so it moves with the business date.
 
 ## API
 
@@ -119,6 +119,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The button reads the chosen range in words. The panel's calendar uses the date picker's keys, both ends can be typed, and Escape or Cancel leaves the range as it was.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

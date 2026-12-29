@@ -21,6 +21,39 @@ The key registry, the key maps and the grid's keys
 
 library [`drishti-keys`](../api/drishti-keys.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 12,078 bytes
 
+```example keys-shortcuts
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-keys').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const keys = Drishti.elements.keys.createKeys();
+    const box = document.createElement('input');
+    box.setAttribute('aria-label', 'Type a shortcut here');
+    const log = document.createElement('p');
+    log.setAttribute('role', 'status');
+    keys.register({ id: 'go.risk', keys: ['G R'], group: 'Go', description: 'Go to the risk page', typing: true, run: function () { log.textContent = 'Risk page'; } });
+    keys.register({ id: 'go.search', keys: ['/'], group: 'Go', description: 'Focus the search box', typing: true, run: function (e) { e.preventDefault(); box.value = ''; log.textContent = 'Search'; } });
+    const sheet = document.createElement('ul');
+    keys.list().forEach(function (b) {
+      const li = document.createElement('li');
+      li.textContent = b.keys.join(', ') + ': ' + b.description;
+      sheet.appendChild(li);
+    });
+    host.appendChild(box);
+    host.appendChild(log);
+    host.appendChild(sheet);
+    keys.install(box);
+    return { destroy: function () { keys.dispose(); box.remove(); log.remove(); sheet.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=key-registry&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=key-registry&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#keys-shortcuts)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.

@@ -22,23 +22,20 @@ The decomposition tree: one measure split level by level by the dimension the re
 library [`drishti-tree-decomposition`](../api/drishti-tree-decomposition.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 11,684 bytes
 
 ```example decomposition-var
-<div id="example" style="height: 380px"></div>
+<div id="example" style="height: 400px"></div>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
-//   data.load: a stand-in for your server's figure of a slice: ({split, path}) => Promise
-//   data.splits: the dimensions a reader may split by
+//   data.decompositionLoad: a stand-in for your server: it answers each split with its figures (your server's call)
 Drishti.elements.load('drishti-tree-decomposition').then(() => {
   const host = document.getElementById('example');
   const create = function (host, data) {
-    const box = host.appendChild(document.createElement('div'));
+    const box = document.createElement('div');
     box.style.height = '360px';
-    let made = null;
-    let gone = false;
-    const ready = Drishti.elements.load('drishti-tree-decomposition').then(() => {
-      if (!gone) { made = new Drishti.elements.tree_decomposition.Decomposition(box, { title: '99% VaR', splits: data.splits, load: data.load }); }
-    });
-    return { ready, destroy: () => { gone = true; if (made) { made.dispose(); } box.remove(); } };
+    host.appendChild(box);
+    const tree = new Drishti.elements.tree_decomposition.Decomposition(box, { title: '99% VaR',
+      splits: [{ field: 'desk', label: 'Desk' }, { field: 'region', label: 'Region' }, { field: 'risk', label: 'Risk class' }], load: data.decompositionLoad });
+    return { destroy: function () { tree.dispose(); box.remove(); } };
   };
   const made = create(host, data);
 });

@@ -21,29 +21,29 @@ The chart's core: one engine-neutral spec over the vendored ECharts (the spec an
 
 library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 144,609 bytes
 
-```example bullet-within
-<div id="example" style="height: 60px"></div>
+```example colour-diverging
+<div id="example" style="height: 200px"></div>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load('drishti-chart-core').then(() => {
   const host = document.getElementById('example');
-  const options = { value: 82, limit: 100, orientation: 'horizontal' };
+  const options = { type: 'diverging', domain: [-40, 100], midpoint: 0 };
   const create = function (host, data, options) {
-    const box = host.appendChild(document.createElement('div'));
-    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
-    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
-    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
-      box.appendChild(Drishti.elements.chart_core.bullet(document, { value: options.value, limit: options.limit, orientation: options.orientation, label: 'VaR 99% 1d',
-        bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
-    });
-    return { ready, destroy: () => { box.remove(); } };
+    const charts = Drishti.elements.chart_core;
+    const theme = charts.chartTheme({ element: host });
+    const scale = charts.colourScale(Object.assign({ ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: function (v) { return String(Math.round(v)); } }, options));
+    const note = document.createElement('p');
+    note.textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    const legend = scale.legend(document);
+    host.appendChild(legend); host.appendChild(note);
+    return { destroy: function () { legend.remove(); note.remove(); } };
   };
   const made = create(host, data, options);
 });
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-within)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#colour-diverging)
 
 ## When to use
 
@@ -51,150 +51,56 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ## Examples
 
-### Over the limit
-
-value, limit and bands.
-
-```example bullet-over
-<div id="example" style="height: 60px"></div>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-Drishti.elements.load('drishti-chart-core').then(() => {
-  const host = document.getElementById('example');
-  const options = { value: 118, limit: 100, orientation: 'horizontal' };
-  const create = function (host, data, options) {
-    const box = host.appendChild(document.createElement('div'));
-    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
-    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
-    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
-      box.appendChild(Drishti.elements.chart_core.bullet(document, { value: options.value, limit: options.limit, orientation: options.orientation, label: 'VaR 99% 1d',
-        bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
-    });
-    return { ready, destroy: () => { box.remove(); } };
-  };
-  const made = create(host, data, options);
-});
-</script>
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-over)
-
-### Vertical
-
-value, limit and bands.
-
-```example bullet-vertical
-<div id="example" style="height: 180px"></div>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-Drishti.elements.load('drishti-chart-core').then(() => {
-  const host = document.getElementById('example');
-  const options = { value: 82, limit: 100, orientation: 'vertical' };
-  const create = function (host, data, options) {
-    const box = host.appendChild(document.createElement('div'));
-    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
-    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
-    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
-      box.appendChild(Drishti.elements.chart_core.bullet(document, { value: options.value, limit: options.limit, orientation: options.orientation, label: 'VaR 99% 1d',
-        bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
-    });
-    return { ready, destroy: () => { box.remove(); } };
-  };
-  const made = create(host, data, options);
-});
-</script>
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-vertical)
-
-### Diverging about 0
-
-type, domain, midpoint and ramp.
-
-```example scale-diverging
-<div id="example" style="height: 120px"></div>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-Drishti.elements.load('drishti-chart-core').then(() => {
-  const host = document.getElementById('example');
-  const options = { type: 'diverging', midpoint: 0 };
-  const create = function (host, data, options) {
-    const box = host.appendChild(document.createElement('div'));
-    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
-      const theme = Drishti.elements.chart_core.chartTheme({ element: host });
-      const scale = Drishti.elements.chart_core.colourScale({ type: options.type, domain: [-40, 100], midpoint: options.midpoint,
-        ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: (v) => String(Math.round(v)) });
-      box.appendChild(scale.legend(document));
-      box.appendChild(document.createElement('p')).textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
-    });
-    return { ready, destroy: () => { box.remove(); } };
-  };
-  const made = create(host, data, options);
-});
-</script>
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#scale-diverging)
-
 ### Sequential
 
-type, domain, midpoint and ramp.
+Use colourScale for the cell and legend for the key.
 
-```example scale-sequential
-<div id="example" style="height: 120px"></div>
+```example colour-sequential
+<div id="example" style="height: 200px"></div>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load('drishti-chart-core').then(() => {
   const host = document.getElementById('example');
-  const options = { type: 'sequential', midpoint: 0 };
+  const options = { type: 'sequential', domain: [-40, 100], midpoint: 0 };
   const create = function (host, data, options) {
-    const box = host.appendChild(document.createElement('div'));
-    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
-      const theme = Drishti.elements.chart_core.chartTheme({ element: host });
-      const scale = Drishti.elements.chart_core.colourScale({ type: options.type, domain: [-40, 100], midpoint: options.midpoint,
-        ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: (v) => String(Math.round(v)) });
-      box.appendChild(scale.legend(document));
-      box.appendChild(document.createElement('p')).textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
-    });
-    return { ready, destroy: () => { box.remove(); } };
+    const charts = Drishti.elements.chart_core;
+    const theme = charts.chartTheme({ element: host });
+    const scale = charts.colourScale(Object.assign({ ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: function (v) { return String(Math.round(v)); } }, options));
+    const note = document.createElement('p');
+    note.textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    const legend = scale.legend(document);
+    host.appendChild(legend); host.appendChild(note);
+    return { destroy: function () { legend.remove(); note.remove(); } };
   };
   const made = create(host, data, options);
 });
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#scale-sequential)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#colour-sequential)
 
 ### VaR by desk
 
-facets(host, spec, field) draws one panel per value.
+facets splits the rows by a field.
 
-```example facets-var-by-desk
+```example multiples-desks
 <div id="example" style="height: 520px"></div>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
-//   data.deskRows: 30 days of VaR for four desks, synthetic (your rows)
+//   data.deskDays: 30 days of a figure for four desks (your rows: desk, day, var)
 Drishti.elements.load('drishti-chart-core').then(() => {
   const host = document.getElementById('example');
-  const options = { columns: 2 };
-  const create = function (host, data, options) {
-    const box = host.appendChild(document.createElement('div'));
-    let made = null;
-    let gone = false;
-    const ready = Drishti.elements.kernel.load(['drishti-chart-core', 'drishti-chart-kinds']).then(() => {
-      if (gone) { return null; }
-      made = Drishti.elements.chart_core.facets(box, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.deskRows } }, 'desk', { columns: options.columns, chart: { echarts: window.echarts } });
-      return made.ready;
-    });
-    return { ready, destroy: () => { gone = true; if (made) { made.destroy(); } box.remove(); } };
+  const create = function (host, data) {
+    const made = Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.deskDays } }, 'desk', { columns: 2 });
+    return { destroy: function () { made.destroy(); } };
   };
-  const made = create(host, data, options);
+  const made = create(host, data);
 });
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#facets-var-by-desk)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#multiples-desks)
 
 ## Its elements
 

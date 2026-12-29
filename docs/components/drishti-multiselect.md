@@ -40,7 +40,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to pick several values from one list: currencies, books, statuses. Picks show as chips, with "+N" after `maxChips`. `max` sets a limit.
 
 ## Examples
 
@@ -157,6 +157,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+The field opens with Down; arrows move, Enter picks or unpicks and leaves the list open, Escape closes, Backspace removes the last chip
+and Ctrl+A picks everything while the list is open. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

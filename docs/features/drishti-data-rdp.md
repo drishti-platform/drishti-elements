@@ -28,7 +28,7 @@ library [`drishti-data-rdp`](../api/drishti-data-rdp.md) · stability [preview](
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
-//   data.standInFetch: a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)
+//   data.tableHost: a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)
 Drishti.elements.load('drishti-data-rdp').then(() => {
   const host = document.getElementById('example');
   const options = {};
@@ -41,7 +41,7 @@ Drishti.elements.load('drishti-data-rdp').then(() => {
       if (gone) { return null; }
       const slot = Drishti.elements.values.noticeSlot(document, []);
       notices.appendChild(slot.el);
-      const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.standInFetch, asOf: options.asOf, onNotices: (list) => slot.set(list) });
+      const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.tableHost, asOf: options.asOf, onNotices: (list) => slot.set(list) });
       grid.options = { datasource: source, getRowId: (r) => r.id, title: 'Positions (Data Protocol)', blockSize: 100, checkboxes: false,
         columns: [{ field: 'id', header: 'Trade', flex: 1 }, { field: 'desk', header: 'Desk', width: 110 }, { field: 'pnl', header: 'P&L', type: 'number', width: 110 }, { field: 'limit', header: 'Limit', type: 'number', width: 110, restricted: 'role' }] };
       return source.schema().then(() => source.getRows({ startRow: 0, endRow: 1 }));
@@ -70,7 +70,7 @@ asOf makes a historical reading: no live changes, no writes.
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
-//   data.standInFetch: a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)
+//   data.tableHost: a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)
 Drishti.elements.load('drishti-data-rdp').then(() => {
   const host = document.getElementById('example');
   const options = { asOf: '2026-11-01' };
@@ -83,7 +83,7 @@ Drishti.elements.load('drishti-data-rdp').then(() => {
       if (gone) { return null; }
       const slot = Drishti.elements.values.noticeSlot(document, []);
       notices.appendChild(slot.el);
-      const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.standInFetch, asOf: options.asOf, onNotices: (list) => slot.set(list) });
+      const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.tableHost, asOf: options.asOf, onNotices: (list) => slot.set(list) });
       grid.options = { datasource: source, getRowId: (r) => r.id, title: 'Positions (Data Protocol)', blockSize: 100, checkboxes: false,
         columns: [{ field: 'id', header: 'Trade', flex: 1 }, { field: 'desk', header: 'Desk', width: 110 }, { field: 'pnl', header: 'P&L', type: 'number', width: 110 }, { field: 'limit', header: 'Limit', type: 'number', width: 110, restricted: 'role' }] };
       return source.schema().then(() => source.getRows({ startRow: 0, endRow: 1 }));

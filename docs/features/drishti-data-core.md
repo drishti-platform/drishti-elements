@@ -21,37 +21,31 @@ Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, 
 
 library [`drishti-data-core`](../api/drishti-data-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 60,296 bytes
 
-```example columnar-filter-sort
-<div id="example" style="height: 320px"></div>
+```example columnar-kernels
+<div id="example" style="height: 240px"></div>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
-//   data.tradeRows: 100,000 synthetic trades as objects (your rows)
+//   data.columnarTrades: 100,000 invented trades held by column (your own ColumnTable or an Arrow frame)
 Drishti.elements.load('drishti-data-core').then(() => {
   const host = document.getElementById('example');
   const create = function (host, data) {
-    const box = host.appendChild(document.createElement('div'));
-    const ready = Drishti.elements.kernel.load('drishti-data-core').then(() => {
-      const D = Drishti.elements.data_core;
-      const table = D.ColumnTable.fromRows(data.tradeRows);
-      const bits = D.columnBits(table.vector('desk'), (v) => v === 'Rates');
-      const kept = bits.toIndex();
-      const keys = D.sortKeyOf(table.vector('mtm'), (a, b) => a - b);
-      const order = D.sortIndex(kept.slice(), [keys], [-1]);
-      const say = (text) => { box.appendChild(document.createElement('p')).textContent = text; };
-      say(table.length.toLocaleString('en') + ' rows held by column, ' + Math.round(table.bytes() / 1024) + ' KB.');
-      table.names.forEach((name) => { const v = table.vector(name); say(name + ': ' + v.kind + ', ' + Math.round(v.bytes() / 1024) + ' KB'); });
-      say('desk = Rates keeps ' + kept.length.toLocaleString('en') + ' rows.');
-      say('Largest MTM first: ' + table.value('id', order[0]) + ' (' + table.value('mtm', order[0]) + ').');
-    });
-    return { ready, destroy: () => { box.remove(); } };
+    const D = Drishti.elements.data_core;
+    const table = data.columnarTrades;
+    const kept = D.columnBits(table.vector('desk'), function (v) { return v === 'Rates'; }).toIndex();
+    const keys = D.sortKeyOf(table.vector('mtm'), function (a, b) { return a - b; });
+    const order = D.sortIndex(kept.slice(), [keys], [-1]);
+    const out = document.createElement('p');
+    out.textContent = kept.length.toLocaleString('en') + ' Rates trades; the largest MTM is ' + table.value('mtm', order[0]) + ' on ' + table.value('id', order[0]);
+    host.appendChild(out);
+    return { destroy: function () { out.remove(); } };
   };
   const made = create(host, data);
 });
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-filter-sort)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-kernels)
 
 ## When to use
 
@@ -59,69 +53,56 @@ See the [family guide](../guides/data.md) for what the family is for.
 
 ## Examples
 
-### 20,000 rows from a memory source
+### 20,000 rows paged from a source
 
-The grid asks for blocks of 100; delay stands for the server.
+memorySource stands in for restSource(url), serverSideSource(url) or arrowSource(url).
 
-```example memory-source
-<div id="example" style="height: 420px"></div>
+```example source-memory
+<div id="example" style="height: 440px"></div>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
-//   data.sourceRows: 20,000 synthetic positions (your rows)
-Drishti.elements.load('drishti-data-core').then(() => {
-  const host = document.getElementById('example');
-  const options = { delay: 30 };
-  const create = function (host, data, options) {
-    const grid = host.appendChild(document.createElement('drishti-grid'));
-    grid.style.height = '400px';
-    let gone = false;
-    const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
-      if (gone) { return; }
-      grid.options = { columns: [{ field: 'id', header: 'Trade', width: 120 }, { field: 'desk', header: 'Desk', width: 120 }, { field: 'mtm', header: 'MTM', type: 'number', width: 120 }],
-        datasource: Drishti.elements.data_core.memorySource(data.sourceRows, { delay: options.delay }), getRowId: (r) => r.id, title: 'Trades', blockSize: 100 };
-    });
-    return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); } };
-  };
-  const made = create(host, data, options);
-});
-</script>
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#memory-source)
-
-### A JSON answer as a frame and a grid
-
-fromJson(answer).toGrid({ id }) feeds the grid.
-
-```example json-frame
-<div id="example" style="height: 420px"></div>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-// data: your own values; this example uses the gallery's synthetic samples:
-//   data.answer: a JSON answer of columns and rows, synthetic (your server's answer)
+//   data.trades20000: 20,000 synthetic trades with the same fields (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
 Drishti.elements.load('drishti-data-core').then(() => {
   const host = document.getElementById('example');
   const create = function (host, data) {
-    const note = host.appendChild(document.createElement('p'));
-    const grid = host.appendChild(document.createElement('drishti-grid'));
-    grid.style.height = '360px';
-    let gone = false;
-    const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
-      if (gone) { return; }
-      const frame = Drishti.elements.data_core.fromJson(data.answer);
-      const parts = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
-      note.textContent = frame.length + ' rows: ' + frame.fields().map((f) => f.name + ' ' + f.type).join(', ');
-      grid.options = { columns: parts.columns, rows: parts.rows, getRowId: parts.getRowId, title: 'From a frame', checkboxes: false };
-    });
-    return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); note.remove(); } };
+    const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
+    const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
+    return { destroy: function () { grid.destroy(); } };
   };
   const made = create(host, data);
 });
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#json-frame)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#source-memory)
+
+### A JSON answer as a frame and a grid
+
+fromJson takes your server's columns and rows; ArrowClient reads Arrow the same way.
+
+```example frame-to-grid
+<div id="example" style="height: 440px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-data-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const rows = [];
+    for (let i = 0; i < 40; i++) { rows.push(['T' + (i + 1), ['Rates', 'Credit', 'FX'][i % 3], (i - 18) * 125000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]); }
+    const frame = Drishti.elements.data_core.fromJson({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: rows });
+    const table = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
+    const grid = new Drishti.elements.grid_view.Grid(host, { columns: table.columns, rows: table.rows, getRowId: table.getRowId, title: 'From a frame' });
+    return { destroy: function () { grid.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#frame-to-grid)
 
 ## API
 

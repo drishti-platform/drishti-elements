@@ -103,40 +103,32 @@ Drishti.elements.load('drishti-maps').then(() => {
 
 ### Exposure by continent
 
-placeData answers each level with rows of code and figure.
+placeData asks your server for the rows of each level.
 
-```example map-regions-drill
+```example map-regions
 <div id="example" style="height: 480px"></div>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.regionExposure: a stand-in for your server: exposure by continent, sub-region or country for a drill level
 Drishti.elements.load('drishti-maps').then(() => {
   const host = document.getElementById('example');
-  const create = function (host) {
-    const el = host.appendChild(document.createElement('drishti-chart'));
-    let gone = false;
-    const ready = Drishti.elements.kernel.load(['drishti-chart-core', 'drishti-maps']).then(() => {
-      if (gone) { return; }
-      const regions = Drishti.elements.maps.WORLD_REGIONS;
-      const value = (code) => { let h = 7; for (let i = 0; i < code.length; i += 1) { h = (h * 31 + code.charCodeAt(i)) % 997; } return 100 + h; };
-      const rowsFor = (level) => {
-        const subs = Object.keys(regions.subregions);
-        if (level === 'continents') { return Object.keys(regions.continents).map((code) => ({ code, ead: subs.filter((s) => regions.subregions[s].continent === code).reduce((n, s) => n + regions.subregions[s].countries.length * value(s), 0) })); }
-        if (/^CT-/.test(level)) { return subs.filter((s) => regions.subregions[s].continent === level).map((code) => ({ code, ead: regions.subregions[code].countries.length * value(code) })); }
-        if (/^SR-/.test(level)) { return regions.subregions[level].countries.map((code) => ({ code, ead: value(code) * 3 })); }
-        return [];
-      };
-      el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rowsFor('continents') }, place: 'code', id: 'code',
+  const create = function (host, data) {
+    const el = document.createElement('drishti-chart');
+    host.appendChild(el);
+    data.regionExposure('continents').then(function (rows) {
+      el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rows }, place: 'code', id: 'code',
         metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
-      el.options = { mapsBase: '/vendor/echarts/maps/', placeData: (level) => Promise.resolve(rowsFor(level)), height: 440 };
+      el.options = { mapsBase: Drishti.elements.kernel.url('vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
     });
-    return { ready, destroy: () => { gone = true; if (el.chart) { el.chart.destroy(); } el.remove(); } };
+    return { destroy: function () { if (el.chart) { el.chart.destroy(); } el.remove(); } };
   };
   const made = create(host, data);
 });
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map-regions-drill)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map-regions)
 
 ## API
 

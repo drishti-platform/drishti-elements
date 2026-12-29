@@ -46,7 +46,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to let the reader size two or more panes: editor beside preview, list above detail. `persistKey` remembers the sizes in the browser.
 
 ## Examples
 
@@ -163,6 +163,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+Each separator takes focus: arrows move it by `step` pixels, Home and End take it to the smallest and largest size, and Enter or a double-click puts it back.
+Give each separator a `label` through the pane after it.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

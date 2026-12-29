@@ -34,327 +34,894 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 
 ## Step 1: Columnar row model
 
-The grid over rows held by column (rowModel: 'columnar' with a table): sorting, filtering and groups give the answers of the client model on the same rows, and the grid draws a small view of each row in sight, never a million objects.
+The grid over rows held by column (rowModel 'columnar'): sorting, filtering and groups give the same answers as for plain objects, and only the rows in sight are ever made.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples).
 
-### 100,000 rows
+### A grid over 100,000 rows
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=0).
 
-```js
-import { ColumnTable } from '/elements/drishti-data-core/src/drishti_index.js';
-import '/elements/drishti-grid-columnar/src/drishti_index.js';   // registers the row model "columnar"
-
-const table = ColumnTable.fromRows(rows);   // or ColumnTable.fromFrame(frame) for an Arrow frame
-grid.options = { columns, rowModel: 'columnar', table, idField: 'id' };
-```
-
-### A million rows
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=1). It differs from the first by `rows` = `"1000000"`.
+Give rowModel 'columnar' a table and the field that names a row.
 
 ```js
-import { ColumnTable } from '/elements/drishti-data-core/src/drishti_index.js';
-import '/elements/drishti-grid-columnar/src/drishti_index.js';   // registers the row model "columnar"
-
-const table = ColumnTable.fromRows(rows);   // or ColumnTable.fromFrame(frame) for an Arrow frame
-grid.options = { columns, rowModel: 'columnar', table, idField: 'id' };
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columnarTrades: 100,000 invented trades held by column (your own ColumnTable or an Arrow frame)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rowModel: 'columnar',
+      table: data.columnarTrades,
+      idField: 'id',
+      title: 'Trades (held by column)',
+      layout: 'terminal',
+      density: 'compact',
+      columns: [
+        { field: 'id', header: 'Trade', width: 120 },
+        { field: 'desk', header: 'Desk' },
+        { field: 'ccy', header: 'Ccy' },
+        { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }
+      ]
+    }
+  });
+});
+</script>
 ```
 
-## Step 2: Sticky group rows and a pinned total
+## Step 2: Document table
 
-Scroll into a book: its desk and book rows stay under the headings, and a click on one goes to its group. The pinned bottom row is the stand-in server's total (the grid never sums it).
+A table of figures a server has already worked out, as a semantic &lt;table&gt;: tree rows, totals and tones. No sorting of its own, every figure as given.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=doc-table&tab=examples).
+
+### Desk limits, two levels
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=doc-table&tab=examples&ex=0).
+
+The rows and tones are the server's; a child row opens with its parent's button.
+
+```js
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.limitTable: the document table a server sends: columns, numeric flags, rows with cells and a total (synthetic)
+Drishti.elements.load('drishti-tables').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const table = Drishti.elements.tables.docTable(document, data.limitTable);
+    host.appendChild(table);
+    Drishti.elements.tables.enhanceDocTables(host);
+    return { destroy: function () { table.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 3: The grid engine without a page
+
+Sorting, filtering, grouping, totals and export with no table on screen: the same engine the grid draws.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-model&tab=examples).
+
+### MTM by desk, computed with no grid drawn
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-model&tab=examples&ex=0).
+
+createGridModel holds the rows; the text below is its own CSV export of the grouped view.
+
+```js
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load('drishti-grid-model').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const model = Drishti.elements.grid_model.createGridModel({ rows: data.swapTrades, getRowId: data.tradeId,
+      columns: [{ field: 'desk', header: 'Desk' }, { field: 'notional', header: 'Notional', type: 'number', agg: 'sum' }, { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }] });
+    model.setRowGroups(['desk']);
+    model.setFilterModel({ notional: { type: 'number', op: 'gte', value: 20000000 } });
+    const pre = document.createElement('pre');
+    pre.textContent = model.exportCsv({ formatted: true });
+    host.appendChild(pre);
+    return { destroy: function () { pre.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 4: Master-detail rows
+
+A row opens to show its own rows: here a swap's two legs in a nested grid. Alt+Down opens it, Alt+Up closes it.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-detail&tab=examples).
+
+### A swap and its legs
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-detail&tab=examples&ex=0).
+
+The detail option takes a nested grid, a render function or a load promise.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: [
+        { field: 'id', header: 'Trade', width: 130, pinned: 'left' },
+        { field: 'desk', header: 'Desk', width: 90 },
+        { field: 'counterparty', header: 'Counterparty', width: 160 },
+        { field: 'currency', header: 'Ccy', width: 70 },
+        { field: 'notional', header: 'Notional', type: 'number', format: 'amount0', width: 140 },
+        { field: 'rate', header: 'Rate %', type: 'number', format: { decimals: 3 }, width: 90 },
+        { field: 'mtm', header: 'MTM', type: 'number', format: 'amount0', width: 120 }
+      ],
+      rows: data.swapTrades,
+      getRowId: data.tradeId,
+      detail: {
+        grid: {
+          columns: [
+            { field: 'leg', header: 'Leg' },
+            { field: 'frequency', header: 'Pays' },
+            { field: 'dayCount', header: 'Day count' },
+            { field: 'accrued', header: 'Accrued', type: 'number', format: 'amount0' }
+          ],
+          rows: function (row) { return row.legs; }
+        },
+        height: 'auto'
+      }
+    }
+  });
+});
+</script>
+```
+
+## Step 5: Calculated columns
+
+A column written as a formula of the row's other columns, with its result shown and exported like any figure.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-formula&tab=examples).
+
+### Yearly coupon from notional and rate
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-formula&tab=examples&ex=0).
+
+Calculated in the browser and never editable. A risk figure your server owns belongs in the data, not in a formula.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.swapTrades,
+      getRowId: data.tradeId,
+      columns: [
+        { field: 'id', header: 'Trade' },
+        { field: 'notional', header: 'Notional', type: 'number', format: 'amount0', width: 140 },
+        { field: 'rate', header: 'Rate %', type: 'number', format: { decimals: 3 } },
+        {
+          field: 'coupon',
+          header: 'Yearly coupon',
+          type: 'number',
+          format: 'amount0',
+          formula: 'notional * rate / 100',
+          width: 150
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+## Step 6: Charts of the grid's own rows
+
+A chart docked beside the grid that follows the pivot or the selected range, and can filter the grid back.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-charts&tab=examples).
+
+### MTM by desk and currency
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-charts&tab=examples&ex=0).
+
+F7 also opens the chart from the keyboard.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: [
+        { field: 'id', header: 'Trade', width: 130, pinned: 'left' },
+        { field: 'desk', header: 'Desk', width: 90 },
+        { field: 'counterparty', header: 'Counterparty', width: 160 },
+        { field: 'currency', header: 'Ccy', width: 70 },
+        { field: 'notional', header: 'Notional', type: 'number', format: 'amount0', width: 140 },
+        { field: 'rate', header: 'Rate %', type: 'number', format: { decimals: 3 }, width: 90 },
+        { field: 'mtm', header: 'MTM', type: 'number', format: 'amount0', width: 120 }
+      ],
+      rows: data.swapTrades,
+      getRowId: data.tradeId,
+      pivot: { rows: ['desk'], columns: ['currency'], values: [{ colId: 'mtm', agg: 'sum' }] },
+      charts: { open: 'pivot', dock: 'right' }
+    }
+  });
+});
+</script>
+```
+
+## Step 7: Find in the grid and unsaved changes
+
+Ctrl+F finds text among the rows shown; batch editing keeps edits marked until the reader saves or discards them.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-tools&tab=examples).
+
+### Edit, review, then save
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-tools&tab=examples&ex=0).
+
+Edit a rate: the cell is marked and a bar offers Save changes and Discard. writeBack receives the edits when the reader saves.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.swapTrades,
+      getRowId: data.tradeId,
+      findInGrid: true,
+      columns: [
+        { field: 'id', header: 'Trade' },
+        { field: 'counterparty', header: 'Counterparty', width: 160 },
+        { field: 'notional', header: 'Notional', type: 'number', format: 'amount0', width: 140 },
+        { field: 'rate', header: 'Rate %', type: 'number', format: { decimals: 3 }, editable: true }
+      ],
+      editing: {
+        batch: true,
+        writeBack: function (tx) { console.log('save', tx); return Promise.resolve({ ok: true }); }
+      }
+    }
+  });
+});
+</script>
+```
+
+## Step 8: Paging
+
+Any row model shown a page at a time, with first, previous, next and last on the status bar and a choice of page size.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-window&tab=examples).
+
+### 400 trades, 50 to a page
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-window&tab=examples&ex=0).
+
+PageDown on the last row of a page opens the next one.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: [
+        { field: 'id', header: 'Trade', width: 130, pinned: 'left' },
+        { field: 'desk', header: 'Desk', width: 90 },
+        { field: 'counterparty', header: 'Counterparty', width: 160 },
+        { field: 'currency', header: 'Ccy', width: 70 },
+        { field: 'notional', header: 'Notional', type: 'number', format: 'amount0', width: 140 },
+        { field: 'rate', header: 'Rate %', type: 'number', format: { decimals: 3 }, width: 90 },
+        { field: 'mtm', header: 'MTM', type: 'number', format: 'amount0', width: 120 }
+      ],
+      rows: data.swapTrades,
+      getRowId: data.tradeId,
+      pagination: { pageSize: 50, sizes: [25, 50, 100] }
+    }
+  });
+});
+</script>
+```
+
+## Step 9: Another language, right to left
+
+Every label of the grid goes through the word table: sample French and Arabic tables to start from, and a pseudo language that shows which words a table still lacks.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-words&tab=examples).
+
+### The grid with the sample French table
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-words&tab=examples&ex=0).
+
+use() sets the language of the whole page; set it back with use('en').
+
+```js
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    let grid = null, gone = false;
+    Drishti.elements.load('drishti-grid-words').then(function () {
+      if (gone) { return; }
+      Drishti.elements.grid_words.use('fr');
+      grid = new Drishti.elements.grid_view.Grid(host, { rows: data.swapTrades, getRowId: data.tradeId, sidePanel: true,
+        columns: [{ field: 'id', header: 'Opération', width: 130 }, { field: 'desk', header: 'Bureau' }, { field: 'notional', header: 'Nominal', type: 'number', format: 'amount0' }] });
+    });
+    return { destroy: function () { gone = true; if (grid) { grid.destroy(); } Drishti.elements.grid_words.use('en'); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 10: The workbook writer
+
+A real .xlsx file written in the page with no dependency: number formats and column names as you give them.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-xlsx&tab=examples).
+
+### Download a workbook of 400 trades
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-xlsx&tab=examples&ex=0).
+
+The grid's Export menu uses this writer; call toXlsx yourself when there is no grid.
+
+```js
+<div id="example" style="height: 240px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+Drishti.elements.load('drishti-grid-xlsx').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const button = document.createElement('drishti-button');
+    button.setAttribute('label', 'Download trades.xlsx');
+    button.setAttribute('variant', 'primary');
+    button.addEventListener('drishti:click', function () {
+      const columns = [{ header: 'Trade', type: 'text' }, { header: 'Desk', type: 'text' }, { header: 'Notional', type: 'number', format: 'amount0' }];
+      const rows = data.swapTrades.map(function (t) { return [t.id, t.desk, t.notional]; });
+      const bytes = Drishti.elements.grid_xlsx.toXlsx({ columns: columns, rows: rows }, { sheetName: 'Trades' });
+      Drishti.elements.values.download(document, 'trades.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    });
+    host.appendChild(button);
+    return { destroy: function () { button.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 11: Live result set
+
+A blotter fed by your server: a snapshot, then changes merged by key and version, with a pause button, a record panel and subtotals.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-live&tab=examples).
+
+### The same screen over a fixed set of rows
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-live&tab=examples&ex=0).
+
+With rows and no api the component shows the set without a feed: useful while the server side is being built.
+
+```js
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+Drishti.elements.load('drishti-grid-live').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const live = new Drishti.elements.grid_live.LiveSetGrid(host, { rows: data.swapTrades.slice(0, 120), keyField: 'id',
+      spec: { title: 'Swaps', columns: [{ field: 'id', label: 'Trade' }, { field: 'desk', label: 'Desk' }, { field: 'counterparty', label: 'Counterparty' },
+        { field: 'notional', label: 'Notional', type: 'number' }, { field: 'mtm', label: 'MTM', type: 'number' }] } });
+    live.start();
+    return { destroy: function () { live.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 12: Sticky group rows and a pinned total
+
+Scroll into a book: its desk and book rows stay under the headings, and a click on one goes to its group. The pinned bottom row is your server's total (the grid never sums it).
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples).
 
-### Sticky group rows
+### Sticky group rows and a server total
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=0).
 
-```js
-await Drishti.elements.load('drishti-grid-view');   // the grid element (the sticky rows load their part when the option is set)
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  stickyGroups: true,                              // loads drishti-grid-groups on first use
-  pinnedBottomRows: [{ desk: 'All desks', mtm: serverTotal }],   // the server's figure
-};
-grid.grid.model.setRowGroups(['desk', 'book']);
-grid.grid.model.rowModel.expandToLevel(2);
-```
-
-### Without them
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=1). It differs from the first by `stickyGroups` = `"off"`.
+stickyGroups keeps the open groups in view; the bottom row is a figure you supply.
 
 ```js
-await Drishti.elements.load('drishti-grid-view');   // the grid element (the sticky rows load their part when the option is set)
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  stickyGroups: true,                              // loads drishti-grid-groups on first use
-  pinnedBottomRows: [{ desk: 'All desks', mtm: serverTotal }],   // the server's figure
-};
-grid.grid.model.setRowGroups(['desk', 'book']);
-grid.grid.model.rowModel.expandToLevel(2);
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bookTrades: 240 invented trades in three desks of four books
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.bookTrades,
+      getRowId: function (row) { return row.id; },
+      title: 'Trades by desk and book',
+      stickyGroups: true,
+      pinnedBottomRows: [{ desk: 'All desks', mtm: 98765 }],
+      columns: [
+        { field: 'desk', header: 'Desk', canGroup: true },
+        { field: 'book', header: 'Book', canGroup: true },
+        { field: 'id', header: 'Trade' },
+        { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }
+      ]
+    }
+  });
+  el.grid.model.setRowGroups(['desk', 'book']);
+  el.grid.model.rowModel.expandToLevel(2);
+});
+</script>
 ```
 
-## Step 3: The fill handle
+## Step 13: The fill handle
 
-Select cells of the Qty or Day column and drag the handle at the corner of the range: the cells continue as a series (10, 20 gives 30, 40; a date steps by its difference). Ctrl+D and Ctrl+R copy the first row or column through the range. One undo step.
+Select cells and drag the handle at the corner of the range: the cells continue as a series (10, 20 gives 30, 40; a date steps by its difference). Ctrl+D and Ctrl+R copy the first row or column through the range, as one undo step.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples).
 
-### With the handle
+### Drag to continue a series
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples&ex=0).
 
-```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  fillHandle: true,                                // loads drishti-grid-fill on first use
-};
-```
-
-### Without it
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples&ex=1). It differs from the first by `fillHandle` = `"off"`.
+Select two Qty or Day cells, then drag the corner handle down.
 
 ```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  fillHandle: true,                                // loads drishti-grid-fill on first use
-};
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyColumns: editable desk, quantity, day and note columns beside the trade id
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.lazyColumns,
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      layout: 'terminal',
+      density: 'compact',
+      checkboxes: false,
+      fillHandle: true
+    }
+  });
+});
+</script>
 ```
 
-## Step 4: Clipboard: cut, repeat-paste, spreadsheet tables
+### Without the handle
 
-Select cells and press Ctrl+X to cut (the editable cells empty as one undo step), Ctrl+C and Ctrl+V to copy. A block pasted into a larger range repeats over it; a table copied from a spreadsheet keeps its types.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples&ex=1).
+
+fillHandle is off by default.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyColumns: editable desk, quantity, day and note columns beside the trade id
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.lazyColumns,
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      layout: 'terminal',
+      density: 'compact',
+      checkboxes: false,
+      fillHandle: false
+    }
+  });
+});
+</script>
+```
+
+## Step 14: Clipboard: cut, repeat-paste, spreadsheet tables
+
+Ctrl+X cuts (the editable cells empty as one undo step), Ctrl+C and Ctrl+V copy. A block pasted into a larger range repeats over it; a table copied from a spreadsheet keeps its types.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples).
 
-### Plain
+### Copy, cut and paste
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples&ex=0).
 
-```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  clipboard: { processCellForClipboard: (p) => p.text },   // each text on its way out; processCellFromClipboard on its way in
-};
-```
-
-### A masked column
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples&ex=1). It differs from the first by `masked` = `"on"`.
+Select cells, copy them, select a larger range and paste.
 
 ```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  clipboard: { processCellForClipboard: (p) => p.text },   // each text on its way out; processCellFromClipboard on its way in
-};
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyColumns: editable desk, quantity, day and note columns beside the trade id
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.lazyColumns,
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      layout: 'terminal',
+      density: 'compact',
+      checkboxes: false,
+      clipboard: {}
+    }
+  });
+});
+</script>
 ```
 
-## Step 5: Workbook and CSV export
+### A column that never leaves the page
 
-The grid's Export menu (the column menu button, or the context menu) writes the grid as a styled workbook, with a title row, group headings, a totals row of formulas and a list validation, or as CSV with the quoting, line ending and decimal mark you choose.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples&ex=1).
+
+processCellForClipboard decides what each cell gives away; here the Note column gives only the word "(masked)".
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyColumns: editable desk, quantity, day and note columns beside the trade id
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.lazyColumns,
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      layout: 'terminal',
+      density: 'compact',
+      checkboxes: false,
+      clipboard: { processCellForClipboard: function (p) { return p.columnId === 'note' ? '(masked)' : p.text; } }
+    }
+  });
+});
+</script>
+```
+
+## Step 15: Workbook and CSV export
+
+The Export menu writes the grid as a styled workbook (title row, group headings, a totals row of formulas, list validation) or as CSV with the quoting, line ending and decimal mark you choose.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-export&tab=examples).
 
-### The Export menu
+### Export what you see
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-export&tab=examples&ex=0).
 
-```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
+Press Export, or call grid.grid.model.exportWorkbook() in code; the export part loads at that moment.
 
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  title: 'Trades',
-};
-const bytes = await grid.grid.model.exportWorkbook({ header: true, totals: true });   // the part loads here
-};
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyColumns: editable desk, quantity, day and note columns beside the trade id
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.lazyColumns,
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      layout: 'terminal',
+      density: 'compact',
+      checkboxes: false,
+      title: 'Trades'
+    }
+  });
+});
+</script>
 ```
 
-## Step 6: Headings: drag, pin zones, group well, locks
+## Step 16: Headings: drag, pin zones, group well, locks
 
-Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (fixedPlace), Desk keeps its pin (fixedPin). Alt+Shift+Left or Right moves the focused cell's column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.
+Drag a heading to move it, to an edge to pin it, or onto the bar above the grid to group by it. Alt+Shift+Left or Right moves the focused column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples).
 
-### With the group well
+### Group by dragging a heading
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=0).
 
-```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  headingDrag: true,                               // loads drishti-grid-headings on first use
-  groupWell: true,                                 // the bar above the grid
-  // a column: { field: 'id', fixedPlace: true }, { field: 'desk', fixedPin: true }, { field: 'note', movable: false }
-};
-```
-
-### Without it
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=1). It differs from the first by `groupWell` = `"off"`.
+Drop the Desk heading on the bar above the grid.
 
 ```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  headingDrag: true,                               // loads drishti-grid-headings on first use
-  groupWell: true,                                 // the bar above the grid
-  // a column: { field: 'id', fixedPlace: true }, { field: 'desk', fixedPin: true }, { field: 'note', movable: false }
-};
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyColumns: editable desk, quantity, day and note columns beside the trade id
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.lazyColumns,
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      layout: 'terminal',
+      density: 'compact',
+      checkboxes: false,
+      headingDrag: true,
+      groupWell: true
+    }
+  });
+});
+</script>
 ```
 
-## Step 7: Side panel, status items, menus, overlays, tooltips and notes
+### Columns that stay put
 
-The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status items. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host's item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host's own items.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=1).
+
+fixedPlace keeps a column where it is, fixedPin keeps its pin, movable: false stops dragging.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      headingDrag: true,
+      layout: 'terminal',
+      columns: [
+        { field: 'id', header: 'Trade', pinned: 'left', fixedPin: true, fixedPlace: true },
+        { field: 'desk', header: 'Desk' },
+        { field: 'qty', header: 'Qty', type: 'number' },
+        { field: 'note', header: 'Note', movable: false }
+      ]
+    }
+  });
+});
+</script>
+```
+
+## Step 17: Side panel, status items, menus, tooltips and notes
+
+Tabs at the right edge open Columns, Filters and a pane of your own; under the grid are status items; rows drag by a grip; cells carry tooltips and notes; the menus take your items.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples).
 
-### With the side panel
+### Side panel, status bar and notes
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=0).
 
-```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  sidePanel: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
-  statusItems: ['rows', 'selected', 'filtered'],
-  cellNotes: true,
-  rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
-  menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },
-  overlay: 'loading',                               // or grid.setOverlay('error', { text })
-};
-```
-
-### Without it
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=1). It differs from the first by `sidePanel` = `"off"`.
+Open the tabs on the right; hover a Qty above 100; right-click a cell to add a note.
 
 ```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
-const grid = document.createElement('drishti-grid');
-document.body.appendChild(grid);
-grid.options = {
-  columns, rows,
-  sidePanel: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
-  statusItems: ['rows', 'selected', 'filtered'],
-  cellNotes: true,
-  rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
-  menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },
-  overlay: 'loading',                               // or grid.setOverlay('error', { text })
-};
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lazyTrades: 24 invented trades (id, desk, qty, day, note) to select, drag and paste
+//   data.lazyRowId: a stable row id (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.lazyTrades,
+      getRowId: data.lazyRowId,
+      layout: 'terminal',
+      rowDrag: true,
+      columns: [
+        { field: 'id', header: 'Trade' },
+        { field: 'desk', header: 'Desk' },
+        {
+          field: 'qty',
+          header: 'Qty',
+          type: 'number',
+          tooltip: function (value) { return value > 100 ? 'Large' : null; }
+        },
+        { field: 'note', header: 'Note' }
+      ],
+      sidePanel: {
+        panes: [
+          'columns',
+          'filters',
+          {
+            id: 'help',
+            label: 'Help',
+            icon: '?',
+            render: function (el) { el.textContent = 'Your own words go here.'; }
+          }
+        ]
+      },
+      statusItems: ['rows', 'selected', 'filtered'],
+      cellNotes: { T1: { qty: 'Check the size' } },
+      menuItems: { cell: [{ label: 'Open the trade', run: function () { console.log('open'); } }] }
+    }
+  });
+});
+</script>
 ```
 
-## Step 8: Server-side rows as frame slices
+## Step 18: Server-side rows as blocks
 
-Blocks held as frames, a small level read whole and sorted here, select-all carried as "all except": deselect two rows and the state says "all except 2" while most rows are not loaded.
+Rows arrive in blocks; a small level is read whole and sorted here; select-all is carried as "all except": deselect two rows and the state says so while most rows are not loaded.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples).
 
-### Small levels read whole
+### Select all but two, without loading all
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=0).
 
-```js
-import { memoryDatasource } from '/elements/drishti-grid-model/src/drishti_index.js';
-import { BlockServerRowModel } from '/elements/drishti-grid-server/src/drishti_index.js';
-
-const model = new BlockServerRowModel({ datasource: serverSideSource('/api/v1/pivot/blocks', { source: 'trade' }), blockSize: 100, fullBelow: 2000 });
-model.selectAll();
-model.setSelected('T-1003', false);
-model.selectionState().label;   // 'all except 1'
-```
-
-### Every level partial
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=1). It differs from the first by `fullBelow` = `"0"`.
+memoryDatasource stands in for your server; replace it with a datasource that asks your API.
 
 ```js
-import { memoryDatasource } from '/elements/drishti-grid-model/src/drishti_index.js';
-import { BlockServerRowModel } from '/elements/drishti-grid-server/src/drishti_index.js';
-
-const model = new BlockServerRowModel({ datasource: serverSideSource('/api/v1/pivot/blocks', { source: 'trade' }), blockSize: 100, fullBelow: 2000 });
-model.selectAll();
-model.setSelected('T-1003', false);
-model.selectionState().label;   // 'all except 1'
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.serverRows: 240 invented trades standing for what your server holds
+Drishti.elements.load('drishti-grid-server').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const G = Drishti.elements.grid_model;
+    const model = new Drishti.elements.grid_server.BlockServerRowModel({ datasource: G.memoryDatasource(data.serverRows), blockSize: 50, fullBelow: 100 });
+    const out = document.createElement('p');
+    out.textContent = 'Loading...';
+    host.appendChild(out);
+    model.ensureRange(0, 59).then(function () {
+      model.selectAll();
+      model.setSelected('T-1003', false);
+      model.setSelected('T-1200', false);
+      const state = model.selectionState();
+      out.textContent = 'Selection: ' + state.label + ' (' + state.count + ' of ' + model.rowCount() + ' rows)';
+    });
+    return { destroy: function () { out.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-## Step 9: Grid cells: sparkline, bar, bullet
+## Step 19: Grid cells: sparkline, bar, bullet
 
-A column's cellRenderer drawing a row's series as a sparkline (a line, an area, columns or win/loss squares, with markers and the figures as tooltips), a figure as a bar, a figure against its limit as a bullet. The cell's text stays the figure: copy, export and sort use it.
+A column's cellRenderer draws a row's series as a sparkline, a figure as a bar or a figure against its limit as a bullet. The cell's text stays the figure: copy, export and sort use it.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples).
 
-### VaR by desk
+### Desks with their last 30 days
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples&ex=0).
 
+The renderers come from the grid library.
+
 ```js
-const G = Drishti.elements.grid_view;
-grid.options = { rows, columns: [
-  { field: 'var99', cellRenderer: G.bulletCell({ limit: 'limit', bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 160, tone: 'bad' }] }) },
-  { field: 'notional', cellRenderer: G.barCell({ max: 1000 }) },
-  { field: 'last', cellRenderer: G.sparklineCell({ values: 'trend' }) }
-] };
+<div id="example" style="height: 380px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskSeries: six desks with a VaR limit, 30 days of figures and a notional (invented, seeded)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const G = Drishti.elements.grid_view;
+    return new G.Grid(host, { rows: data.deskSeries, getRowId: function (r) { return r.id; }, columns: [{ field: 'desk', header: 'Desk', width: 130 },
+      { field: 'var99', header: 'VaR 99% 1d', type: 'number', width: 100 },
+      { field: 'var99', id: 'bullet', header: 'Against the limit', width: 180, cellRenderer: G.bulletCell({ limit: 'limit', showValue: false, bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 160, tone: 'bad' }] }) },
+      { field: 'notional', header: 'Notional', type: 'number', width: 160, cellRenderer: G.barCell({ max: 1000 }) },
+      { field: 'last', header: '30 days', type: 'number', width: 150, cellRenderer: G.sparklineCell({ values: 'trend' }) },
+      { field: 'last', id: 'winloss', header: 'Up or down', type: 'number', width: 150, cellRenderer: G.sparklineCell({ values: 'moves', kind: 'winloss' }) }] });
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-## Step 10: Grid: rule builder, share link, heat pivot
+## Step 20: Grid: rule builder, share link, heat pivot
 
-The conditional-format rule builder (a form from a schema: compare with a figure, top share, scale, bars), a link that carries a saved view in its fragment, and the heat-cell pivot preset with its marginal totals.
+The conditional-format rule builder, a link that carries a saved view in its fragment, and the heat-cell pivot preset with its marginal totals.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples).
 
-### Heat pivot of VaR
+### A heat pivot of VaR
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples&ex=0).
 
+Add a rule, or copy a link to the view you set up.
+
 ```js
-const G = Drishti.elements.grid_view;
-grid.options = Object.assign({ rows, columns }, G.heatPivotPreset(['var99', 'mtm']));
-G.openRuleBuilder(grid.grid);
-const link = G.shareLink(location.href, grid.grid.getState());
-const view = G.readSharedView(location.href);
+<div id="example" style="height: 440px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskRegions: VaR and MTM of four desks in three regions (invented)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const G = Drishti.elements.grid_view;
+    const bar = document.createElement('div');
+    const box = document.createElement('div');
+    box.style.height = '340px';
+    host.appendChild(bar); host.appendChild(box);
+    const grid = new G.Grid(box, Object.assign({ rows: data.deskRegions, getRowId: function (r) { return r.desk + r.region; },
+      columns: [{ field: 'desk', header: 'Desk' }, { field: 'region', header: 'Region' }, { field: 'var99', header: 'VaR 99% 1d', type: 'number' }, { field: 'mtm', header: 'MTM', type: 'number' }] }, G.heatPivotPreset(['var99', 'mtm'])));
+    bar.appendChild(Drishti.elements.inputs_core.button(document, { label: 'Add a rule…', onClick: function () { G.openRuleBuilder(grid); } }));
+    bar.appendChild(Drishti.elements.inputs_core.button(document, { label: 'Copy a link to this view', onClick: function () { console.log(G.shareLink(location.href, grid.getState())); } }));
+    return { destroy: function () { grid.destroy(); bar.remove(); box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-## Step 11: Grid
+## Step 21: Grid
 
 Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export and the full keyboard; three layouts and three densities of one component.
 
@@ -455,7 +1022,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 12: Row models
+## Step 22: Row models
 
 The rows of one grid held by a row model picked by name (the option rowModel; the registered models are listed by rowModelNames()): "client" keeps them in the page, "server" asks a datasource a block at a time. The grid draws the same either way.
 
@@ -525,7 +1092,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 13: Pivot
+## Step 23: Pivot
 
 The grid as a pivot: wells, member and value filters, top N, collapsible column groups, pinned totals; VaR and ES totals asked of the server (◆), never summed.
 
@@ -650,21 +1217,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 14: Layouts × densities
-
-The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples).
-
-### Nine pivots
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=0).
-
-### Nine flat grids
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=1). It differs from the first by `mode` = `"flat"`.
-
-## Step 15: Server-side rows
+## Step 24: Server-side rows
 
 Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.
 
@@ -734,7 +1287,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 16: Server-side tree data
+## Step 25: Server-side tree data
 
 A tree the server answers a level at a time: a node's children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.
 
@@ -814,17 +1367,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 17: Live updates
-
-Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds take the same messages), batched, with the up and down flash.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples).
-
-### A manual feed
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0).
-
-## Step 18: Editing
+## Step 26: Editing
 
 Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.
 
@@ -862,15 +1405,125 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 19: Export (CSV, Excel)
+## Step 27: Layouts × densities
 
-CSV and a real .xlsx (values, outline levels, number formats) written in the browser by drishti-grid's own writer: no dependency.
+The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples).
+
+### Nine grids of one pivot
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=0).
+
+layout and density are options (and attributes of the element).
+
+```js
+<div id="example" style="height: 1200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const made = [];
+    ['wells', 'panel', 'terminal'].forEach(function (layout) {
+      ['comfortable', 'compact', 'terminal'].forEach(function (density) {
+        const title = document.createElement('h3');
+        title.textContent = layout + ' · ' + density;
+        const box = document.createElement('div');
+        box.style.height = '300px';
+        host.appendChild(title);
+        host.appendChild(box);
+        made.push(new Drishti.elements.grid_view.Grid(box, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, layout: layout, density: density,
+          pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] } }));
+      });
+    });
+    return { destroy: function () { made.forEach(function (g) { g.destroy(); }); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 28: Live updates
+
+Changes by row id from a feed (a manual feed here: server-sent events and WebSocket feeds take the same messages), batched, with the up and down flash.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples).
+
+### A feed that ticks the MTM
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0).
+
+connectLive takes any feed; push a transaction and the changed cells flash.
+
+```js
+<div id="example" style="height: 440px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const rows = data.trades.map(function (r) { return Object.assign({}, r); });
+    const grid = new Drishti.elements.grid_view.Grid(host, { rows: rows, columns: data.columns, getRowId: data.getRowId, layout: 'wells', density: 'compact', title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } });
+    const feed = Drishti.elements.grid_live.manualFeed();
+    grid.connectLive(feed);
+    let turn = 0;
+    const timer = setInterval(function () {
+      const row = rows[(turn++ * 7) % 40];
+      row.MTM = Math.round(row.MTM + (turn % 2 ? 250000 : -180000));
+      feed.push({ type: 'transaction', update: [Object.assign({}, row)] });
+    }, 500);
+    return { destroy: function () { clearInterval(timer); grid.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 29: Export (CSV, Excel)
+
+CSV and a real .xlsx (values, outline levels, number formats) written in the browser by the grid's own writer: no dependency.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=examples).
 
 ### Export a pivot
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=examples&ex=0).
+
+runAction does what the Export menu does; the download option says where a file goes.
+
+```js
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.trades,
+      columns: data.columns,
+      getRowId: data.getRowId,
+      title: 'Export',
+      pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] }
+    }
+  });
+  const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', onClick: function () { el.grid.runAction('export-xlsx'); } });
+  el.parentNode.insertBefore(button, el);
+});
+</script>
+```
 
 ## More steps, written by hand
 
