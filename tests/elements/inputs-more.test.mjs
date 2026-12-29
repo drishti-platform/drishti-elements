@@ -341,4 +341,14 @@ test('a button\'s attrs and data and a form field\'s hook pass the kernel\'s att
   assert.equal(f.getAttribute('style'), null);
   assert.equal(f.getAttribute('data-field'), 'limit');
   assert.equal(f.getAttribute('aria-label'), 'Limit');
+  // what the console writes stays: {'aria-label': name} (drishti_forms.js), data-* names with hyphens (admin_forms collab_toggle), class
+  const g = page().doc.createElement('input');
+  applyHook(g, { 'aria-label': 'Desk', 'aria-describedby': 'h1', 'data-acol-hidden-only': '', class: 'acol-check wide' });
+  assert.equal(g.getAttribute('aria-label'), 'Desk');
+  assert.equal(g.getAttribute('aria-describedby'), 'h1');
+  assert.equal(g.getAttribute('data-acol-hidden-only'), '');
+  assert.ok(g.classList.contains('acol-check') && g.classList.contains('wide'));
+  const s = page().doc.createElement('input');
+  applyHook(s, 'acol-active-holds');
+  assert.equal(s.getAttribute('data-acol-active-holds'), '');
 });
