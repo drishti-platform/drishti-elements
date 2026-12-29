@@ -62,7 +62,7 @@ Drishti.elements.load('drishti-grid-view').then(({ Grid }) => {
 - **As a web component**: `<drishti-grid>` takes the same object as its `options` property and sends `drishti:ready` with the grid
   ([WEB_COMPONENTS.md](WEB_COMPONENTS.md)).
 - **In a bundler project**: `npm install ./drishti-elements-<version>.tgz` from the release zip, then `import { Grid } from '@drishti/elements/grid-view'`.
-  Framework wrappers are described in the framework kits guide (`elements/drishti-kits/`, `docs/api/drishti-kits.md`).
+  Framework wrappers are described in the framework kits guide, [KITS.md](KITS.md).
 - **Look and layout**: `layout` (`wells`, `panel`, `terminal`), `density` (`comfortable`, `compact`, `terminal`), `title`, and
   `chrome: false` for the grid alone with no toolbar.
 
@@ -241,7 +241,7 @@ The grid is a single tab stop with the ARIA grid role; the keys are the same in 
 - Every label the grid shows goes through the words hook, so a page can give it another language; `dir: 'rtl'` lays it out right to left.
 - `findInGrid: true` adds Ctrl+F to find text among the rows shown.
 - What has been tested, and how, is stated in [POLICY.md](POLICY.md#browsers); the accessibility statement of the components is in
-  `docs/ACCESSIBILITY.md`, and the further inputs in `docs/api/drishti-inputs-more.md`.
+  [ACCESSIBILITY.md](ACCESSIBILITY.md), and the further inputs in [api/drishti-inputs-more.md](api/drishti-inputs-more.md).
 
 ## 11. Save and restore what the reader set up
 

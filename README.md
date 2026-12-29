@@ -189,6 +189,7 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [docs/USING.md](docs/USING.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, renaming the libraries of an existing page, theming, connecting to a server, integrity and CSP |
 | [docs/TASKS.md](docs/TASKS.md) | building a data screen task by task: show rows, sort, group and total, pin and size columns, edit, filter, export, live updates, themes, keyboard and accessibility, saving a view |
 | [docs/POLICY.md](docs/POLICY.md), [SECURITY.md](SECURITY.md) | versions, stability tiers, the upgrade promise and support; how to report a security problem |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | the accessibility conformance report: what is tested (keyboard, screen-reader semantics, right to left, more contrast, axe) and what is not |
 | [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
 | [docs/WEB_COMPONENTS.md](docs/WEB_COMPONENTS.md) | the custom elements: watched and read attributes, properties, events, shadow root, slots, `::part`, form association (generated from the code; `custom-elements.json` in the release tree) |

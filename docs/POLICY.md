@@ -110,8 +110,3 @@ state or view written with an earlier spelling reads the same and is written bac
 | `columnVisible` | `columnVisibilityChanged` (DOM `drishti:column-visibility-changed`) | grid event | 6.0.0 |
 | `aggFunc` | `agg` | key of the datasource request (both are sent until the removal) | 6.0.0 |
 <!-- /earlier-spellings -->
-
-## How the documents are written
-
-Elements documents and option descriptions are written from the code and the gallery; no other product's documentation is open while
-writing them.

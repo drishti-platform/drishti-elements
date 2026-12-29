@@ -17,7 +17,8 @@
 
 ## Reporting a problem
 
-Report a suspected vulnerability privately to **[SECURITY CONTACT]**. Please do not open a public issue for it. Include the version of Drishti
+Report a suspected vulnerability privately through GitHub's private vulnerability reporting: on the repository's **Security** tab, choose
+**Report a vulnerability**. Please do not open a public issue for it. Include the version of Drishti
 Elements, the library, the browser, what an attacker can do and the smallest page or input that shows it.
 
 ## What happens next
