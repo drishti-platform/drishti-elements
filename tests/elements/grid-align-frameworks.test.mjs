@@ -82,7 +82,7 @@ test('reactGrid, vueGrid and angularGrid drive the same binding', () => {
     createElement: (tag, p) => ({ tag: tag, p: p }) };
   const C = T.reactGrid(React), e = el(), seen = [];
   const node = C({ options: { r: 1 }, layout: 'panel', onCellClicked: (d) => seen.push(d.k), className: 'g' }, null);
-  assert.equal(node.tag, ['drishti', 'grid'].join('-')); assert.equal(node.p.class, 'g');
+  assert.equal(node.tag, ['drishti', 'grid'].join('-')); assert.equal(node.p.class, undefined, 'className is added by the binding, not by the markup');
   refs[0].current = e; refs[1] = refs[1];
   effects.forEach((f) => f());
   assert.deepEqual(e.options, { r: 1 }); assert.equal(e.a.layout, 'panel');

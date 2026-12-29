@@ -20,8 +20,8 @@ the tag, the attributes the element watches (a change draws again), the attribut
 public methods, the DOM events it sends, whether it draws into a shadow root, its slots and ``::part`` names, and whether it is
 form-associated. An input element's events are its component's (``emit('change')`` reaches the page as ``drishti:change``).
 
-    python3 tools/elements/custom_elements.py --write    # rewrite docs/WEB_COMPONENTS.md
-    python3 tools/elements/custom_elements.py --check    # fail when the page is not what the code says
+    python3 tools/elements/custom_elements.py --write    # rewrite docs/WEB_COMPONENTS.md and the framework kits' generated files (kits.py)
+    python3 tools/elements/custom_elements.py --check    # fail when the page or a kit file is not what the code says
     python3 tools/elements/custom_elements.py --json     # print the manifest"""
 from __future__ import annotations
 
@@ -31,6 +31,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import kits
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs" / "WEB_COMPONENTS.md"
@@ -201,7 +203,8 @@ def page(els: list[dict]) -> str:
     lines = [HEADER, "# The web components", "",
              f"Elements defines **{len(els)} custom elements** in {len(libs)} libraries. Each library's `install` defines its own when the library "
              "loads in a page; `define({ tag })` (or the library's own define function) registers one under another name. The release tree carries "
-             f"the same list as a Custom Elements Manifest, `{MANIFEST_NAME}` (schema 2.1.0), for editors and documentation tools.", "",
+             f"the same list as a Custom Elements Manifest, `{MANIFEST_NAME}` (schema 2.1.0), for editors and documentation tools. The framework kits "
+             "(drishti-kits: React, Vue 3, Svelte, Angular) are generated from the same reading of the code ([KITS.md](KITS.md)).", "",
              "## The contract", "",
              "- **Attributes and properties.** Attributes carry the simple values (text, a mode, a density). A *watched* attribute draws the element "
              "again when it changes; a *read* attribute is read when the element joins the page. Objects (options, a model, data) are properties "
@@ -253,10 +256,15 @@ def main(argv: list[str] | None = None) -> int:
     text = page(els)
     if a.write:
         PAGE.write_text(text, encoding="utf-8")
-        print(f"{PAGE.relative_to(ROOT)}: {len(els)} elements")
+        kit_files = kits.write(els)
+        print(f"{PAGE.relative_to(ROOT)}: {len(els)} elements; {len(kit_files)} kit files")
         return 0
     if not PAGE.is_file() or PAGE.read_text(encoding="utf-8") != text:
         print(f"{PAGE.relative_to(ROOT)} is not what the code says: run python3 tools/elements/custom_elements.py --write")
+        return 1
+    old = kits.stale(els)
+    if old:
+        print(", ".join(str(p.relative_to(ROOT)) for p in old) + " not what the code says: run python3 tools/elements/custom_elements.py --write")
         return 1
     print(f"{PAGE.relative_to(ROOT)} is current ({len(els)} elements)")
     return 0

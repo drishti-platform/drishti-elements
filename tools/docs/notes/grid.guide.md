@@ -111,11 +111,13 @@ Grids that show the same columns (a list over its totals row, a grid over its pi
 
 ### React, Vue and Angular
 
-`<drishti-grid>` is the element all three bind to; `drishti-grid-tools` gives thin bindings that import no framework (the application passes its own, so Drishti takes no dependency):
+`<drishti-grid>` is a custom element like every other, so the framework kits of `drishti-kits` bind it ([KITS.md](../KITS.md)): `reactKit(React).DrishtiGrid`, the Vue kit's `DrishtiGrid` and, in Angular, the kit's directive over `bindElement`. No framework is imported or shipped: the application passes its own.
 
-- React: `const DrishtiGrid = reactGrid(React);` then `<DrishtiGrid options={opts} layout="terminal" onCellClicked={(d) => ...} />`; the ref is the element and `ref.current.grid` the Grid once `drishti:ready` fired.
-- Vue 3: `const DrishtiGrid = vueGrid(Vue, GRID_EVENTS.concat(VIEW_EVENTS));` then `<DrishtiGrid :options="opts" @cell-clicked="..." />`.
-- Angular: add `CUSTOM_ELEMENTS_SCHEMA`, put `<drishti-grid #g></drishti-grid>` in the template and call `angularGrid(g.nativeElement, (f) => zone.run(f)).set({ options, on: { cellClicked: ... } })` in `ngAfterViewInit` and `ngOnChanges`.
+- React: `const { DrishtiGrid } = reactKit(React);` then `<DrishtiGrid options={opts} layout="terminal" onCellClicked={(d) => ...} />`; the ref is the element and `ref.current.grid` the Grid once `onReady` fired.
+- Vue 3: `const { DrishtiGrid } = vueKit(Vue);` then `<DrishtiGrid :options="opts" @ready="..." @cell-clicked="..." />`.
+- Angular: add `CUSTOM_ELEMENTS_SCHEMA` and write `<drishti-grid [drishtiBind]="{ options, onCellClicked: picked }"></drishti-grid>` with the kit's directive.
+
+`reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` of `drishti-grid-tools` are earlier spellings of the kits: they work and warn once each until the next major release.
 
 Every event is the DOM event `drishti:<kebab-name>` (`cellClicked` is `drishti:cell-clicked`) with the event's data in `detail`; `eventName(name)` gives it. A node test audits that every event the grid emits is in `GRID_EVENTS` or `VIEW_EVENTS`.
 

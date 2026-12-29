@@ -17,6 +17,18 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 5.2.0 (unreleased)
+
+- **Framework kits for every custom element (drishti-kits, preview).** React and Vue 3 get a typed component per element (`reactKit(React)`,
+  `vueKit(Vue)`: `DrishtiGrid`, `DrishtiSelect`, `ElementsView` ...), Svelte an action (`use:elementAction`), and Angular and plain pages the one
+  binding the kits share (`bindElement`, with a directive to copy in `docs/kits/angular`). Attributes are in the markup (server rendering keeps them),
+  properties are set only when they change and only after the element is defined, `on<Name>` handlers listen to `drishti:<name>`, and a
+  `className` never wipes the classes an element gives itself. The list of elements is generated from the code with `docs/WEB_COMPONENTS.md`.
+  No framework is imported or shipped: React and Vue are optional peers of the package, which has typed entries `@drishti/elements/kits/react`
+  and `/kits/vue`. Guide: `docs/KITS.md`; starters for React, Vue, Angular, Svelte and a plain page in `docs/kits/`.
+- **The grid's first framework bindings are earlier spellings of the kits.** `reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` work through
+  the kits, warn once each and are removed in 6.0.0.
+
 ## 5.0.0 (unreleased)
 
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).

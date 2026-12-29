@@ -122,7 +122,8 @@ What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
-Tested on Chromium (current Chrome and Edge); Firefox and Safari are tested from 5.1. No build step and no framework are needed. What may change
+Tested on Chromium (current Chrome and Edge); Firefox and Safari are tested from 5.1. No build step and no framework are needed; React, Vue 3,
+Svelte and Angular applications bind the elements through the framework kits ([docs/KITS.md](docs/KITS.md)), with their own copy of the framework. What may change
 in which release, deprecation and support are in [docs/POLICY.md](docs/POLICY.md); security reports go as [SECURITY.md](SECURITY.md) says.
 
 ## Where it fits the Drishti platform
@@ -188,6 +189,7 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
 | [docs/WEB_COMPONENTS.md](docs/WEB_COMPONENTS.md) | the custom elements: watched and read attributes, properties, events, shadow root, slots, `::part`, form association (generated from the code; `custom-elements.json` in the release tree) |
+| [docs/KITS.md](docs/KITS.md) | the framework kits: a typed component for every custom element in React and Vue 3, a Svelte action, Angular's directive over the one binding, and starter applications (no framework imported or shipped) |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | the shapes a host's server answers in: errors, live sets, data capabilities, Explain, pivots, the ViewModel and its live stream, the events protocol |
 | [docs/TUTORIALS.md](docs/TUTORIALS.md) | four hands-on tutorials with commands: the gallery, a grid and a whole screen, events, a two-file pack |
 | [docs/DESIGN.md](docs/DESIGN.md) | the libraries, their layers and the rules every library keeps; how the events library keeps its promises; how the painter is built |

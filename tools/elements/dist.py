@@ -439,7 +439,9 @@ PACKAGE_LEFT_OUT = ("gallery/", "brand/", "tools/", "config/")          # for pe
 
 def package_json(train: Train) -> bytes:
     """The ``package.json`` of the npm-shaped tarball: an ``exports`` entry per library (its ES modules with their declarations, ``/bundle`` the
-    readable classic script, ``/min`` the minified one) and the folders of the tree by their own names. ``private``: it is never published."""
+    readable classic script, ``/min`` the minified one), a library's typed ``subpaths`` (``/kits/react``), and the folders of the tree by their own
+    names. A library's ``peers`` (the frameworks a kit binds) are optional peer dependencies: never installed with the package, never bundled.
+    ``private``: it is never published."""
     exports: dict = {}
     for n, spec in sorted(train.libs.items()):
         types = f"./elements/{n}/drishti-{short(n)}.d.ts"
@@ -447,11 +449,19 @@ def package_json(train: Train) -> bytes:
         exports[f"./{short(n)}"] = {"types": types, "default": f"./elements/{n}/{spec['entry']}"}
         exports[f"./{short(n)}/bundle"] = {"types": types, "default": f"./elements/{n}/{bundle}"}
         exports[f"./{short(n)}/min"] = {"types": types, "default": f"./elements/{n}/{builder.min_name(bundle)}"}
+    peers: dict = {}
+    for n, written in sorted(train.written.items()):          # a library's typed entries beside its main one (drishti-kits: /kits/react, /kits/vue)
+        for sub, module in sorted((written.get("subpaths") or {}).items()):
+            exports[f"./{short(n)}/{sub}"] = {"types": f"./elements/{n}/{module}.d.ts", "default": f"./elements/{n}/{module}.js"}
+        peers.update(written.get("peers") or {})              # a framework a kit binds: the application's own copy, never installed with the package
     for folder in ("elements", "css", "themes", "vendor", "data"):
         exports[f"./{folder}/*"] = f"./{folder}/*"
     exports["./package.json"] = "./package.json"
     body = {"name": PACKAGE_NAME, "version": train.version, "description": "Drishti Elements: reusable JavaScript libraries", "private": True,
             "license": "SEE LICENSE IN LICENSE", "exports": exports}
+    if peers:
+        body["peerDependencies"] = dict(sorted(peers.items()))
+        body["peerDependenciesMeta"] = {k: {"optional": True} for k in sorted(peers)}
     return (json.dumps(body, indent=2) + "\n").encode("utf-8")
 
 

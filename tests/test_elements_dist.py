@@ -374,7 +374,7 @@ def test_the_index_carries_each_librarys_hashes_layer_and_registry(built):
         own = {p: b for p, b in files.items() if p.startswith(f"elements/{lib}/")}
         assert e["files"] == len(own) and e["bytes"] == sum(map(len, own.values())) and e["digest"] == dist.library_digest(files, lib)["digest"], lib
         assert e["layer"] == layers[lib] and all(layers[r] < e["layer"] for r in e["requires"]), lib
-        assert e["stability"] == dist.manifest_reader.raw_libraries(dist.ELEMENTS)[lib]["stability"] in dist.manifest_reader.STABILITY and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-chart-map": "4.0.2", "drishti-chart-map-zoom": "4.0.2", "drishti-grid-xlsx": "4.0.2", "drishti-linked": "4.0.0", "drishti-linked-brush": "4.0.0", "drishti-designer-graph": "4.0.0", "drishti-designer-rules": "4.0.0", "drishti-grid-fill": "4.0.0", "drishti-grid-formula": "4.0.0", "drishti-grid-words": "4.0.0", "drishti-tree-compare": "4.0.0", "drishti-events-agui": "4.0.0", "drishti-grid-clipboard": "4.0.0", "drishti-grid-export": "4.0.0", "drishti-linked-chips": "4.0.0", "drishti-linked-live": "4.0.0", "drishti-grid-groups": "4.0.0", "drishti-grid-headings": "4.0.0", "drishti-grid-chrome": "4.0.0", "drishti-grid-tools": "4.0.0", "drishti-grid-charts": "4.0.0", "drishti-grid-detail": "4.0.0"}.get(lib, "3.7.0")), lib
+        assert e["stability"] == dist.manifest_reader.raw_libraries(dist.ELEMENTS)[lib]["stability"] in dist.manifest_reader.STABILITY and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-chart-map": "4.0.2", "drishti-chart-map-zoom": "4.0.2", "drishti-grid-xlsx": "4.0.2", "drishti-linked": "4.0.0", "drishti-linked-brush": "4.0.0", "drishti-designer-graph": "4.0.0", "drishti-designer-rules": "4.0.0", "drishti-grid-fill": "4.0.0", "drishti-grid-formula": "4.0.0", "drishti-grid-words": "4.0.0", "drishti-tree-compare": "4.0.0", "drishti-events-agui": "4.0.0", "drishti-grid-clipboard": "4.0.0", "drishti-grid-export": "4.0.0", "drishti-linked-chips": "4.0.0", "drishti-linked-live": "4.0.0", "drishti-grid-groups": "4.0.0", "drishti-grid-headings": "4.0.0", "drishti-grid-chrome": "4.0.0", "drishti-grid-tools": "4.0.0", "drishti-grid-charts": "4.0.0", "drishti-grid-detail": "4.0.0", "drishti-kits": "5.2.0"}.get(lib, "3.7.0")), lib
         for key in ("uses", "needs", "provides"):
             assert e[key] == (TRAIN.libs[lib].get(key) or ({} if key == "provides" else [])), (lib, key)
     assert man["libraries"]["drishti-tree-grid"]["provides"] == {"tree.layout": ["grid"]}
@@ -514,6 +514,23 @@ def test_the_package_exports_every_library_and_every_target_exists(installed):
     for lib in ALL:
         for key in (f"./{dist.short(lib)}", f"./{dist.short(lib)}/bundle", f"./{dist.short(lib)}/min"):
             assert (home / exports[key]["default"]).is_file() and (home / exports[key]["types"]).is_file(), key
+
+
+def test_the_kits_have_typed_entries_and_their_frameworks_are_optional_peers_never_installed(installed):
+    home = installed / "node_modules" / "@drishti" / "elements"
+    pkg = json.loads((home / "package.json").read_text(encoding="utf-8"))
+    for sub in ("react", "vue"):
+        entry = pkg["exports"][f"./kits/{sub}"]
+        assert (home / entry["default"]).is_file() and (home / entry["types"]).is_file(), sub
+    assert pkg["peerDependencies"] == {"react": ">=18", "vue": ">=3.3"}
+    assert pkg["peerDependenciesMeta"] == {"react": {"optional": True}, "vue": {"optional": True}}
+    assert not (installed / "node_modules" / "react").exists() and not (installed / "node_modules" / "vue").exists()
+    (installed / "kits.mjs").write_text("import { reactKit } from '@drishti/elements/kits/react';\n"
+                                        "import { vueKit } from '@drishti/elements/kits/vue';\n"
+                                        "import { bindElement, KIT_ELEMENTS } from '@drishti/elements/kits';\n"
+                                        "console.log(typeof reactKit, typeof vueKit, typeof bindElement, KIT_ELEMENTS.length > 30);\n", encoding="utf-8")
+    r = subprocess.run(["node", "kits.mjs"], cwd=installed, capture_output=True, text=True)
+    assert r.returncode == 0 and r.stdout.split() == ["function", "function", "function", "true"], r.stderr[-2000:]
 
 
 def test_the_installed_package_imports_the_grid(installed):

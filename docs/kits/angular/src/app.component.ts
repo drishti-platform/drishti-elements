@@ -1,0 +1,54 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* The Angular starter's page: a desk picker and a grid of trades, each an Elements tag bound by the directive. */
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DrishtiBindDirective } from './drishti-bind.directive';
+
+interface Trade { desk: string; book: string; pnl: number }
+
+const TRADES: Trade[] = [
+  { desk: 'Rates', book: 'Swaps', pnl: 1250000 },
+  { desk: 'Rates', book: 'Bonds', pnl: -310000 },
+  { desk: 'Credit', book: 'Indices', pnl: 420000 },
+];
+
+@Component({
+  selector: 'app-desk',
+  standalone: true,
+  imports: [DrishtiBindDirective],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <drishti-select label="Desk" [drishtiBind]="{ options: deskChoices, value: desk, onChange: pickDesk }"></drishti-select>
+    <drishti-grid layout="panel" density="compact" style="display: block; height: 320px"
+                  [drishtiBind]="{ options: options, onCellClicked: pickCell }"></drishti-grid>
+    <p aria-live="polite">{{ picked ? 'Picked ' + picked : 'Pick a cell' }}</p>`,
+})
+export class AppComponent {
+  desk = 'Rates';
+  picked = '';
+  readonly deskChoices = { options: ['Rates', 'Credit'] };
+  options = this.optionsFor(this.desk);
+
+  readonly pickDesk = (d: { value: string }): void => { this.desk = d.value; this.options = this.optionsFor(d.value); };
+  readonly pickCell = (d: { columnId: string }): void => { this.picked = d.columnId; };
+
+  private optionsFor(desk: string): object {
+    return {
+      columns: [{ field: 'desk', header: 'Desk' }, { field: 'book', header: 'Book' }, { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' }],
+      rows: TRADES.filter((t) => t.desk === desk),
+    };
+  }
+}

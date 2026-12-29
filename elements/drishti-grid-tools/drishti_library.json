@@ -4,7 +4,8 @@
   "summary": "Find, batch bar, set filter and advanced filter of a grid (a lazy part)",
   "requires": [
     "drishti-kernel",
-    "drishti-grid-model"
+    "drishti-grid-model",
+    "drishti-kits"
   ],
   "css": [
     "elements/drishti-grid-tools/drishti_grid-tools.css"

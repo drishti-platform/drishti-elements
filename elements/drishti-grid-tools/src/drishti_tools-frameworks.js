@@ -13,13 +13,16 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-grid-tools, framework adapters (grid parity E40): thin bindings of <drishti-grid> for React, Vue and Angular. No framework is imported: the
-   application passes its own (React, Vue) to a factory, so Drishti takes no new dependency. Each binds the same three things: options (a property set
-   on the element, never an attribute), layout and density (attributes), and the grid's events (the DOM events drishti:<kebab-name>, as onCellClicked in
-   React, @cell-clicked in Vue, (cellClicked) in Angular). The grid itself is element.grid, once the event drishti:ready has fired. */
+/* drishti-grid-tools, the grid's first framework bindings (grid parity E40), kept as earlier spellings of the framework kits (drishti-kits), which
+   bind every Elements custom element the same way: reactGrid(React) is reactKit(React).DrishtiGrid, vueGrid(Vue, events) is vueComponent(Vue, tag,
+   { events }), angularGrid and bindGrid are bindElement. Each warns once through the kernel's one channel and works until 6.0.0. The state they take
+   is theirs: {options, layout, density, on: {cellClicked: fn}}; a layout, density or options left out keeps the one set before. */
+import { deprecated } from '../../drishti-kernel/src/drishti_index.js';
+import { bindElement, handlerName, reactComponent, vueComponent } from '../../drishti-kits/src/drishti_index.js';
 
 /** The element's tag name, made so the old-library-name guard (which reads a quoted drishti-grid) sees an element, not a library. */
 const TAG = ['drishti', 'grid'].join('-');
+const UNTIL = '6.0.0';
 
 /**
  * The DOM event of a grid event name (cellClicked: drishti:cell-clicked).
@@ -38,92 +41,67 @@ export function propEvent(prop) {
   return m ? m[1].charAt(0).toLowerCase() + m[1].slice(1) : null;
 }
 
+/* The grid binding in the shape these functions take: a state {options, layout, density, on} kept between calls, as bindElement values. */
+function gridBinding(el, s, run) {
+  let cur = {};
+  const values = (st) => {
+    const next = st || {}, v = {};
+    ['options', 'layout', 'density'].forEach((k) => { if (next[k]) { cur[k] = next[k]; } if (cur[k]) { v[k] = cur[k]; } });
+    const on = next.on || {};
+    Object.keys(on).forEach((n) => { if (typeof on[n] === 'function') { v[handlerName(eventName(n))] = on[n]; } });
+    return v;
+  };
+  const b = bindElement(el, values(s), { tag: TAG, run: run });
+  return { set: (st) => b.set(values(st)), release: () => { b.set({ options: cur.options, layout: cur.layout, density: cur.density }); } };
+}
+
 /**
- * Binds <drishti-grid> to options, attributes and event handlers (the one place the three adapters share).
- * @param {HTMLElement} el the <drishti-grid> element
+ * Binds &lt;drishti-grid&gt; to options, attributes and event handlers. Earlier spelling of bindElement (drishti-kits); works until 6.0.0.
+ * @param {HTMLElement} el the &lt;drishti-grid&gt; element
  * @param {{options: Object, layout: string, density: string, on: Object<string, Function>}} [s] the state to show
  * @returns {{set: function(Object): void, release: function(): void}} set(state) applies a changed state (listeners are swapped, options are set only when they changed)
  */
 export function bindGrid(el, s) {
-  let cur = { on: {} }, listeners = {};
-  const apply = (next) => {
-    const st = next || {};
-    if (st.layout && el.getAttribute('layout') !== st.layout) { el.setAttribute('layout', st.layout); }
-    if (st.density && el.getAttribute('density') !== st.density) { el.setAttribute('density', st.density); }
-    if (st.options && st.options !== cur.options) { el.options = st.options; }
-    Object.keys(listeners).forEach((n) => { el.removeEventListener(eventName(n), listeners[n]); });
-    listeners = {};
-    const on = st.on || {};
-    Object.keys(on).forEach((n) => { if (typeof on[n] === 'function') { listeners[n] = (e) => on[n](e.detail, e); el.addEventListener(eventName(n), listeners[n]); } });
-    cur = { options: st.options || cur.options, on: on };
-  };
-  apply(s);
-  return { set: apply, release: () => { apply({ on: {} }); } };
+  deprecated('bindGrid', 'bindElement (drishti-kits)', UNTIL);
+  return gridBinding(el, s);
 }
 
 /**
- * The React component: reactGrid(React) gives a function component taking options, layout, density, className, style and onCellClicked, onSelectionChanged
- * ... (every on + grid event name); a ref gives the <drishti-grid> element (its .grid once drishti:ready fired).
+ * The React component of &lt;drishti-grid&gt;. Earlier spelling of reactKit(React).DrishtiGrid (drishti-kits); works until 6.0.0.
  * @param {{createElement: Function, forwardRef: Function, useRef: Function, useEffect: Function, useImperativeHandle: Function}} React
  * @returns {Function}
  */
 export function reactGrid(React) {
-  return React.forwardRef(function DrishtiGrid(props, ref) {
-    const el = React.useRef(null), binding = React.useRef(null);
-    React.useImperativeHandle(ref, () => el.current, []);
-    React.useEffect(() => { binding.current = bindGrid(el.current, {}); return () => { binding.current.release(); binding.current = null; }; }, []);
-    React.useEffect(() => {
-      if (!binding.current) { return; }
-      const on = {};
-      Object.keys(props).forEach((k) => { const n = propEvent(k); if (n) { on[n] = props[k]; } });
-      binding.current.set({ options: props.options, layout: props.layout, density: props.density, on: on });
-    });
-    return React.createElement(TAG, { ref: el, class: props.className, style: props.style });
-  });
+  deprecated('reactGrid', 'reactKit(React).DrishtiGrid (drishti-kits)', UNTIL);
+  return reactComponent(React, TAG);
 }
 
 /**
- * The Vue 3 component: vueGrid(Vue) gives a component with props options, layout, density; it re-emits every grid event under its kebab name
- * (@cell-clicked) with the event's detail.
+ * The Vue 3 component of &lt;drishti-grid&gt;, re-emitting the given grid events under their kebab names (@cell-clicked) with the detail; it exposes
+ * element() and grid(). Earlier spelling of vueComponent(Vue, tag, { events }) (drishti-kits); works until 6.0.0.
  * @param {{defineComponent: Function, h: Function, ref: Function, onMounted: Function, onBeforeUnmount: Function, watch: Function}} Vue
  * @param {string[]} events the grid event names to re-emit (GRID_EVENTS and VIEW_EVENTS are a good list)
  * @returns {Object}
  */
 export function vueGrid(Vue, events) {
-  const names = (events || []).slice();
-  return Vue.defineComponent({
-    name: 'DrishtiGrid',
-    props: { options: Object, layout: String, density: String },
-    emits: names.map((n) => n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())),
+  deprecated('vueGrid', 'vueComponent(Vue, tag, { events }) (drishti-kits)', UNTIL);
+  const c = vueComponent(Vue, TAG, { events: (events || []).map(eventName) });
+  return Object.assign({}, c, {
     setup(props, ctx) {
-      const el = Vue.ref(null);
-      let binding = null;
-      const state = () => {
-        const on = {};
-        names.forEach((n) => { on[n] = (d) => ctx.emit(n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), d); });
-        return { options: props.options, layout: props.layout, density: props.density, on: on };
-      };
-      Vue.onMounted(() => { binding = bindGrid(el.value, state()); });
-      Vue.onBeforeUnmount(() => { if (binding) { binding.release(); binding = null; } });
-      Vue.watch(() => [props.options, props.layout, props.density], () => { if (binding) { binding.set(state()); } });
-      ctx.expose({ element: () => el.value, grid: () => (el.value ? el.value.grid : null) });
-      return () => Vue.h(TAG, { ref: el });
+      const expose = (o) => ctx.expose(Object.assign({}, o, { grid: () => { const e = o.element(); return e ? e.grid : null; } }));
+      return c.setup(props, Object.assign({}, ctx, { expose: expose, emit: ctx.emit, attrs: ctx.attrs, slots: ctx.slots }));
     }
   });
 }
 
 /**
- * The Angular binding: an Angular directive cannot be written without Angular's decorators, so this gives the function the application's own directive
- * calls: angularGrid(elementRef.nativeElement, zoneRun) returns {set(state), release()}. In a standalone component: add CUSTOM_ELEMENTS_SCHEMA, put
- * <drishti-grid #g></drishti-grid> in the template and call set in ngAfterViewInit and ngOnChanges; zoneRun wraps each handler (NgZone.run) when given.
+ * The Angular binding of &lt;drishti-grid&gt;: angularGrid(elementRef.nativeElement, zoneRun) returns {set(state), release()}; zoneRun wraps each handler
+ * (NgZone.run) when given. Earlier spelling of bindElement(el, values, { run }) (drishti-kits); works until 6.0.0.
  * @param {HTMLElement} el
  * @param {function(Function): *} [zoneRun]
  * @returns {{set: function(Object): void, release: function(): void}}
  */
 export function angularGrid(el, zoneRun) {
-  const b = bindGrid(el, {}), run = typeof zoneRun === 'function' ? zoneRun : (f) => f();
-  return {
-    set: (s) => { const on = {}; Object.keys((s && s.on) || {}).forEach((n) => { on[n] = (d, e) => run(() => s.on[n](d, e)); }); b.set(Object.assign({}, s, { on: on })); },
-    release: b.release
-  };
+  deprecated('angularGrid', 'bindElement(el, values, { run }) (drishti-kits)', UNTIL);
+  return gridBinding(el, {}, typeof zoneRun === 'function' ? zoneRun : undefined);
 }

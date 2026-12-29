@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Desk, with no framework</title>
+  <!-- python3 tools/elements/cli.py pack --libs grid-view,inputs-core,kits --out docs/kits/plain/drishti  (from the root of the release tree) -->
+  <link rel="stylesheet" href="drishti/drishti-elements.css">
+  <script src="drishti/drishti-elements.js"></script>
+</head>
+<body>
+  <main class="desk">
+    <drishti-select id="desk" label="Desk"></drishti-select>
+    <drishti-grid id="trades" layout="panel" density="compact" style="display: block; height: 320px"></drishti-grid>
+    <p id="picked" aria-live="polite">Pick a cell</p>
+  </main>
+  <script>
+    'use strict';
+    var kits = Drishti.elements.kits;
+    var trades = [
+      { desk: 'Rates', book: 'Swaps', pnl: 1250000 },
+      { desk: 'Rates', book: 'Bonds', pnl: -310000 },
+      { desk: 'Credit', book: 'Indices', pnl: 420000 }
+    ];
+    var columns = [{ field: 'desk', header: 'Desk' }, { field: 'book', header: 'Book' }, { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' }];
+    var picked = document.getElementById('picked');
+    var grid = kits.bindElement(document.getElementById('trades'), {});
+    function show(desk) {
+      grid.set({ options: { columns: columns, rows: trades.filter(function (t) { return t.desk === desk; }) },
+                 onCellClicked: function (d) { picked.textContent = 'Picked ' + d.columnId; } });
+    }
+    kits.bindElement(document.getElementById('desk'), { options: { options: ['Rates', 'Credit'] }, value: 'Rates', onChange: function (d) { show(d.value); } });
+    show('Rates');
+  </script>
+</body>
+</html>
