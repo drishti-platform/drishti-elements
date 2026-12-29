@@ -1,0 +1,32 @@
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+-->
+
+Show how things connect: nodes, the edges between them, and the measures on them.
+
+## When to use
+
+- Use it for lineage, dependencies, ownership and flows, where the question is what reaches what.
+- For a strict hierarchy (one parent each), use `drishti-tree`: it reads faster.
+- For very large networks, filter or group first (`groupBy`); a graph of tens of thousands of nodes is not readable.
+
+## Accessibility
+
+- The canvas takes focus. Arrow keys move to the neighbour in that direction, Enter selects (Shift+Enter adds), E explains, X expands, C collapses, P pins, Delete hides, + and - zoom, 0 fits and Escape clears. Each move is announced.
+- Turn on the tables (`tables`, on by default): the same nodes and edges as text.
+
+## Events from inside the graph
+
+The element sends `drishti:<event>` for what happens in it, among them `node-clicked`, `node-double-clicked`, `selection-changed`, `focus-changed`, `path-found`, `path-cleared`, `layout-changed`, `expanded`, `group-changed`, `filter-changed`, `exported` and `error`.
