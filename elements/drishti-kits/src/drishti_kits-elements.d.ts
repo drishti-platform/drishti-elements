@@ -26,6 +26,7 @@ import type { ButtonGroupOptions, ButtonOptions, ComboboxOptions, FileDropOption
 import type { DatePickerOptions, DateRangeOptions, DateTimePickerOptions, TimePickerOptions } from '@drishti/elements/inputs-dates';
 import type { FilterBarOptions } from '@drishti/elements/inputs-filters';
 import type { ColumnMapOptions, FormOptions } from '@drishti/elements/inputs-forms';
+import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOptions, TagsInputOptions, WizardOptions } from '@drishti/elements/inputs-more';
 import type { CompareOptions } from '@drishti/elements/tree-compare';
 import type { OutlineOptions, TreeOptions } from '@drishti/elements/tree-core';
 import type { SequenceOptions } from '@drishti/elements/tree-sequence';
@@ -37,6 +38,13 @@ import type { ThreadsOptions } from '@drishti/elements/views-threads';
 
 /** A kit handler: called with the event's detail and the event. */
 export type KitHandler = { bivarianceHack(detail: unknown, event: CustomEvent<unknown>): void }['bivarianceHack'];
+
+/** <drishti-accordion> of drishti-inputs-more. */
+export interface DrishtiAccordionElement extends HTMLElement {
+  disabled: boolean;
+  options: AccordionOptions;
+  value: AccordionOptions['value'];
+}
 
 /** <drishti-board> of drishti-views-board. */
 export interface DrishtiBoardElement extends HTMLElement {
@@ -169,6 +177,13 @@ export interface DrishtiLayoutCanvasElement extends HTMLElement {
   options: LayoutCanvasOptions;
 }
 
+/** <drishti-masked> of drishti-inputs-more. */
+export interface DrishtiMaskedElement extends HTMLElement {
+  disabled: boolean;
+  options: MaskedInputOptions;
+  value: MaskedInputOptions['value'];
+}
+
 /** <drishti-multiselect> of drishti-inputs-core. */
 export interface DrishtiMultiselectElement extends HTMLElement {
   disabled: boolean;
@@ -181,6 +196,13 @@ export interface DrishtiNavListElement extends HTMLElement {
   disabled: boolean;
   options: NavListOptions;
   value: NavListOptions['value'];
+}
+
+/** <drishti-number> of drishti-inputs-more. */
+export interface DrishtiNumberElement extends HTMLElement {
+  disabled: boolean;
+  options: NumberInputOptions;
+  value: NumberInputOptions['value'];
 }
 
 /** <drishti-outline> of drishti-designer. */
@@ -206,6 +228,13 @@ export interface DrishtiSequenceElement extends HTMLElement {
   options: SequenceOptions;
   participants: SequenceOptions['participants'];
   mount(...args: unknown[]): unknown;
+}
+
+/** <drishti-slider> of drishti-inputs-more. */
+export interface DrishtiSliderElement extends HTMLElement {
+  disabled: boolean;
+  options: SliderOptions;
+  value: SliderOptions['value'];
 }
 
 /** <drishti-spans> of drishti-tree-spans. */
@@ -246,6 +275,13 @@ export interface DrishtiTabsElement extends HTMLElement {
   value: TabsOptions['value'];
 }
 
+/** <drishti-tags> of drishti-inputs-more. */
+export interface DrishtiTagsElement extends HTMLElement {
+  disabled: boolean;
+  options: TagsInputOptions;
+  value: TagsInputOptions['value'];
+}
+
 /** <drishti-threads> of drishti-views-threads. */
 export interface DrishtiThreadsElement extends HTMLElement {
   messages: ThreadsOptions['messages'];
@@ -281,6 +317,13 @@ export interface DrishtiTurnElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** <drishti-wizard> of drishti-inputs-more. */
+export interface DrishtiWizardElement extends HTMLElement {
+  disabled: boolean;
+  options: WizardOptions;
+  value: WizardOptions['value'];
+}
+
 /** <drishti-yaml-pane> of drishti-designer. */
 export interface DrishtiYamlPaneElement extends HTMLElement {
   options: YamlPaneOptions;
@@ -305,6 +348,7 @@ export interface ElementsViewElement extends HTMLElement {
 
 declare global {
   interface HTMLElementTagNameMap {
+    'drishti-accordion': DrishtiAccordionElement;   // the custom element <drishti-accordion>
     'drishti-board': DrishtiBoardElement;   // the custom element <drishti-board>
     'drishti-button': DrishtiButtonElement;   // the custom element <drishti-button>
     'drishti-button-group': DrishtiButtonGroupElement;   // the custom element <drishti-button-group>
@@ -325,22 +369,27 @@ declare global {
     'drishti-inert': DrishtiInertElement;   // the custom element <drishti-inert>
     'drishti-inspector': DrishtiInspectorElement;   // the custom element <drishti-inspector>
     'drishti-layout-canvas': DrishtiLayoutCanvasElement;   // the custom element <drishti-layout-canvas>
+    'drishti-masked': DrishtiMaskedElement;   // the custom element <drishti-masked>
     'drishti-multiselect': DrishtiMultiselectElement;   // the custom element <drishti-multiselect>
     'drishti-nav-list': DrishtiNavListElement;   // the custom element <drishti-nav-list>
+    'drishti-number': DrishtiNumberElement;   // the custom element <drishti-number>
     'drishti-outline': DrishtiOutlineElement;   // the custom element <drishti-outline>
     'drishti-palette': DrishtiPaletteElement;   // the custom element <drishti-palette>
     'drishti-select': DrishtiSelectElement;   // the custom element <drishti-select>
     'drishti-sequence': DrishtiSequenceElement;   // the custom element <drishti-sequence>
+    'drishti-slider': DrishtiSliderElement;   // the custom element <drishti-slider>
     'drishti-spans': DrishtiSpansElement;   // the custom element <drishti-spans>
     'drishti-spans-compare': DrishtiSpansCompareElement;   // the custom element <drishti-spans-compare>
     'drishti-split': DrishtiSplitElement;   // the custom element <drishti-split>
     'drishti-switch': DrishtiSwitchElement;   // the custom element <drishti-switch>
     'drishti-tabs': DrishtiTabsElement;   // the custom element <drishti-tabs>
+    'drishti-tags': DrishtiTagsElement;   // the custom element <drishti-tags>
     'drishti-threads': DrishtiThreadsElement;   // the custom element <drishti-threads>
     'drishti-time': DrishtiTimeElement;   // the custom element <drishti-time>
     'drishti-tree': DrishtiTreeElement;   // the custom element <drishti-tree>
     'drishti-tree-picker': DrishtiTreePickerElement;   // the custom element <drishti-tree-picker>
     'drishti-turn': DrishtiTurnElement;   // the custom element <drishti-turn>
+    'drishti-wizard': DrishtiWizardElement;   // the custom element <drishti-wizard>
     'drishti-yaml-pane': DrishtiYamlPaneElement;   // the custom element <drishti-yaml-pane>
     'elements-shell': ElementsShellElement;   // the custom element <elements-shell>
     'elements-view': ElementsViewElement;   // the custom element <elements-view>

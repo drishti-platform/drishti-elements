@@ -388,8 +388,9 @@ export class Grid extends GridBase {
   }
 
   /**
-   * Says something at the grid's foot (a live region).
-   * @param {string} text
+   * Says something at the grid's foot (a live region), in the page's language.
+   * @param {string} text the sentence, an entry of the grid's word table; with vars its places are written as {name}
+   * @param {Object<string, *>=} vars the values for the places of text
    * @returns {void}
    */
   say(text, vars) { this.notes.say(vars ? tg(text, vars) : tr(text)); }          // a sentence built from values: one entry with places (vars)

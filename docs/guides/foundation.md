@@ -27,6 +27,7 @@ Every page uses it: the kernel loads first and then each library a page asks for
 | [`drishti-app`](../api/drishti-app.md) | The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour |
 | [`drishti-kernel`](../api/drishti-kernel.md) | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library |
 | [`drishti-keys`](../api/drishti-keys.md) | The key registry and key maps (Drishti.GridKeys) |
+| [`drishti-kits`](../api/drishti-kits.md) | Typed React, Vue, Angular and Svelte kits for every custom element (one binding) |
 | [`drishti-modules`](../api/drishti-modules.md) | Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state |
 | [`drishti-resize`](../api/drishti-resize.md) | Resize handles for panels and tables |
 | [`drishti-values`](../api/drishti-values.md) | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value |

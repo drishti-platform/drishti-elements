@@ -2553,16 +2553,16 @@
       }
       stepHierarchy(well, id, dir) {
         const hh = this.hierarchies.find((x) => x.id === id);
-        if (!hh) { return { ok: false, why: tg('there is no hierarchy ') + id }; }
+        if (!hh) { return { ok: false, why: tg('there is no hierarchy {name}', { name: id }) }; }
         const l = this.state[well], at = hh.levels.map((x) => l.indexOf(x.id));
         const deepest = at.reduce((m, p, k) => (p >= 0 ? k : m), -1);
         if (dir < 0) {
-          if (deepest < 0) { return { ok: false, why: hh.title + ' is not in ' + well }; }
-          if (at.filter((p) => p >= 0).length === 1) { return { ok: false, why: hh.title + ' is at its top level: remove it with ×' }; }
+          if (deepest < 0) { return { ok: false, why: tg('{name} is not in {well}', { name: hh.title, well }) }; }
+          if (at.filter((p) => p >= 0).length === 1) { return { ok: false, why: tg('{name} is at its top level: remove it with ×', { name: hh.title }) }; }
           l.splice(at[deepest], 1);
         } else {
           const next = deepest + 1;
-          if (next >= hh.levels.length) { return { ok: false, why: hh.title + ' has no level below ' + hh.levels[deepest].label }; }
+          if (next >= hh.levels.length) { return { ok: false, why: tg('{name} has no level below {level}', { name: hh.title, level: hh.levels[deepest].label }) }; }
           const nid = hh.levels[next].id;
           this.state.rows = this.state.rows.filter((x) => x !== nid);
           this.state.columns = this.state.columns.filter((x) => x !== nid);
@@ -2613,15 +2613,15 @@
       }
       canDrop(colId, well) {
         const c = this.columns.get(colId);
-        if (!c) { return { ok: false, why: tg('there is no field ') + colId }; }
-        if (WELLS.indexOf(well) < 0) { return { ok: false, why: tg('there is no well ') + well }; }
+        if (!c) { return { ok: false, why: tg('there is no field {name}', { name: colId }) }; }
+        if (WELLS.indexOf(well) < 0) { return { ok: false, why: tg('there is no well {name}', { name: well }) }; }
         if (c.restricted) { return { ok: false, why: restrictedWords(c, well === 'values' ? 'value' : well === 'filters' ? 'filter' : 'pivot') }; }
-        if (well === 'rows' && !c.canGroup) { return { ok: false, why: c.header + ' cannot group rows (a figure goes in Values)' }; }
-        if (well === 'columns' && !c.canPivot) { return { ok: false, why: c.header + ' cannot make columns (a figure goes in Values)' }; }
-        if (well === 'values' && !c.canAggregate && c.type !== 'number' && !c.canGroup) { return { ok: false, why: c.header + ' is not a figure' }; }
-        if (well === 'values' && !c.measure && Array.isArray(c.funcs) && !c.funcs.length) { return { ok: false, why: c.header + ' has no function here: the source\'s values are its own measures' }; }
+        if (well === 'rows' && !c.canGroup) { return { ok: false, why: tg('{name} cannot group rows (a figure goes in Values)', { name: c.header }) }; }
+        if (well === 'columns' && !c.canPivot) { return { ok: false, why: tg('{name} cannot make columns (a figure goes in Values)', { name: c.header }) }; }
+        if (well === 'values' && !c.canAggregate && c.type !== 'number' && !c.canGroup) { return { ok: false, why: tg('{name} is not a figure', { name: c.header }) }; }
+        if (well === 'values' && !c.measure && Array.isArray(c.funcs) && !c.funcs.length) { return { ok: false, why: tg('{name} has no function here: the source\'s values are its own measures', { name: c.header }) }; }
         if ((well === 'rows' && this.has('columns', colId)) || (well === 'columns' && this.has('rows', colId))) {
-          return { ok: true, why: c.header + ' moves from ' + (well === 'rows' ? 'Columns' : 'Rows') };
+          return { ok: true, why: tg(well === 'rows' ? '{name} moves from Columns' : '{name} moves from Rows', { name: c.header }) };
         }
         return { ok: true, why: null };
       }
@@ -2664,7 +2664,7 @@
         const v = this.state.values[index];
         if (!v) { throw new Error('no value ' + index); }
         const c = this.columns.get(v.colId);
-        if (c && (c.additive === false && c.measure || c.perCell)) { return { ok: false, why: c.header + ' is computed per cell by the server from the cell\'s own members, never a ' + func + ' made of other figures' }; }
+        if (c && (c.additive === false && c.measure || c.perCell)) { return { ok: false, why: tg('{name} is computed per cell by the server from the cell\'s own members, never a {func} made of other figures', { name: c.header, func }) }; }
         const fs = this.funcsFor(v.colId), f = fs.find((x) => x.name === func);
         if (!f && !this.funcs().some((x) => x.name === func)) { throw new Error('no aggregation ' + func + ' (' + fs.map((x) => x.name).join(', ') + ')'); }
         if (f && f.disabled) { return { ok: false, why: f.why }; }

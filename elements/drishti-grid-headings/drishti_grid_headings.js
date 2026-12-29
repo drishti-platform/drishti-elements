@@ -89,8 +89,15 @@
   })();
   /* ---- src/drishti_headings-ui.js ---- */
   __m["src/drishti_headings-ui.js"] = (function () {
-    var __i = __lib("drishti-kernel"), buttonEl = __i.buttonEl, tg = __i.tg;
+    var __i = __lib("drishti-kernel"), buttonEl = __i.buttonEl, tg = __i.tg, words = __i.words;
     var __i = __m["src/drishti_plan.js"], planMove = __i.planMove, applyPlan = __i.applyPlan, stepTarget = __i.stepTarget, canPick = __i.canPick;
+    function qualityDots(view, quality) {
+      const q = quality || {}, cols = Array.isArray(q.columns) ? q.columns : [], said = q.columnWords && typeof q.columnWords === 'object' ? q.columnWords : {}, notes = {};
+      cols.forEach((c) => { notes[c] = typeof said[c] === 'string' && said[c] ? said[c] : words('grid.quality.column', 'Checks failed on this column'); });
+      view.headNotes = notes;
+      view.refresh();
+      return notes;
+    }
     function layer(el, st) { Object.keys(st).forEach((k) => { el.style.setProperty(k, st[k]); }); }
     function groupsOf(m) {
       const rm = m.rowModel;
@@ -98,11 +105,11 @@
     }
     function canGroup(m, id) {
       const c = m.columns.get(id);
-      if (!c) { return { ok: false, why: tg('no column ') + id }; }
+      if (!c) { return { ok: false, why: tg('no column {name}', { name: id }) }; }
       if (m.pivotMode) { return { ok: false, why: tg('A pivot groups by its Rows well') }; }
-      if (c.restricted) { return { ok: false, why: tg('Cannot group by ') + (c.header || c.id) + ': it is restricted for you' }; }
+      if (c.restricted) { return { ok: false, why: tg('Cannot group by {name}: it is restricted for you', { name: c.header || c.id }) }; }
       if (!c.canGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
-      if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: tg('Rows are already grouped by ') + (c.header || c.id) }; }
+      if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: tg('Rows are already grouped by {name}', { name: c.header || c.id }) }; }
       return { ok: true, why: null };
     }
     function groupWell(view) {
@@ -120,8 +127,8 @@
           chip.className = 'drishti-chip dg-gw-chip';
           chip.setAttribute('data-col', id);
           const t = doc.createElement('span'); t.textContent = (i ? '› ' : '') + (c ? c.header : id);
-          const b = buttonEl(doc, { cls: 'dg-gw-x', text: '×', attrs: { type: 'button', 'aria-label': tg('Stop grouping by ') + (c ? c.header : id) },
-            on: { click: () => { m.setRowGroups(list.filter((x) => x !== id)); view.say('Rows no longer grouped by ' + (c ? c.header : id)); } } });
+          const b = buttonEl(doc, { cls: 'dg-gw-x', text: '×', attrs: { type: 'button', 'aria-label': tg('Stop grouping by {name}', { name: c ? c.header : id }) },
+            on: { click: () => { m.setRowGroups(list.filter((x) => x !== id)); view.say('Rows no longer grouped by {name}', { name: c ? c.header : id }); } } });
           chip.append(t, b);
           el.appendChild(chip);
         });
@@ -130,7 +137,7 @@
         const ok = canGroup(m, id);
         if (!ok.ok) { view.say(ok.why); return false; }
         m.setRowGroups(groupsOf(m).concat(id));
-        view.say('Rows grouped by ' + m.columns.get(id).header);
+        view.say('Rows grouped by {name}', { name: m.columns.get(id).header });
         return true;
       };
       draw();
@@ -138,7 +145,7 @@
     }
     function attach(view) {
       const m = view.model, doc = view.doc, win = doc.defaultView, head = view.body.head, sc = view.body.scroller;
-      const say = (w) => view.say(w);
+      const say = (w, vars) => view.say(w, vars);
       let drag = null, well = null, zones = null, mark = null;
       const run = (id, target, zone, verb) => {
         const plan = planMove(m.columns.all(), id, target, zone);
@@ -148,7 +155,7 @@
         applyPlan(m.columns, id, plan);
         if (fid) { const i = m.shownColumns().findIndex((c) => c.id === fid); if (i >= 0) { m.navigator.setFocus(f.row, i); view.afterFocus(false); } }      // the focus stays on its column wherever it went
         const c = m.columns.get(id);
-        say(verb || ('Moved ' + c.header + (plan.pin ? ' (pinned ' + plan.pin + ')' : '')));
+        if (verb) { say(verb); } else { say(plan.pin === 'left' ? 'Moved {name} (pinned left)' : plan.pin === 'right' ? 'Moved {name} (pinned right)' : 'Moved {name}', { name: c.header }); }
         return true;
       };
       const ensureLayers = () => {
@@ -226,7 +233,7 @@
       });
       const step = (id, dir) => {
         const t = stepTarget(m.columns.visible(), id, dir);
-        if (!t) { say(m.columns.get(id).header + ' is at the ' + (dir < 0 ? 'start' : 'end') + ' of its side'); return false; }
+        if (!t) { say(dir < 0 ? '{name} is at the start of its side' : '{name} is at the end of its side', { name: m.columns.get(id).header }); return false; }
         return run(id, t, undefined);
       };
       const pin = (id, side) => run(id, null, side, side ? 'Pinned ' + m.columns.get(id).header + ' ' + side : 'Unpinned ' + m.columns.get(id).header);
@@ -250,15 +257,15 @@
       }
       return { get well() { return well; }, move: step, pin: pin };
     }
-    return { groupsOf, canGroup, attach };
+    return { qualityDots, groupsOf, canGroup, attach };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
     var __i = __m["src/drishti_plan.js"], planMove = __i.planMove, applyPlan = __i.applyPlan, stepTarget = __i.stepTarget, canPick = __i.canPick, sortRank = __i.sortRank;
-    var __i = __m["src/drishti_headings-ui.js"], attach = __i.attach, canGroup = __i.canGroup, groupsOf = __i.groupsOf;
-    provide('grid.headings', 'headings', Object.freeze({ planMove: planMove, applyPlan: applyPlan, stepTarget: stepTarget, canPick: canPick, sortRank: sortRank, attach: attach, canGroup: canGroup, groupsOf: groupsOf }));
-    return { "planMove": __m["src/drishti_plan.js"].planMove, "applyPlan": __m["src/drishti_plan.js"].applyPlan, "stepTarget": __m["src/drishti_plan.js"].stepTarget, "canPick": __m["src/drishti_plan.js"].canPick, "sortRank": __m["src/drishti_plan.js"].sortRank, "attach": __m["src/drishti_headings-ui.js"].attach, "canGroup": __m["src/drishti_headings-ui.js"].canGroup, "groupsOf": __m["src/drishti_headings-ui.js"].groupsOf };
+    var __i = __m["src/drishti_headings-ui.js"], attach = __i.attach, canGroup = __i.canGroup, groupsOf = __i.groupsOf, qualityDots = __i.qualityDots;
+    provide('grid.headings', 'headings', Object.freeze({ planMove: planMove, applyPlan: applyPlan, stepTarget: stepTarget, canPick: canPick, sortRank: sortRank, attach: attach, canGroup: canGroup, groupsOf: groupsOf, qualityDots: qualityDots }));
+    return { "planMove": __m["src/drishti_plan.js"].planMove, "applyPlan": __m["src/drishti_plan.js"].applyPlan, "stepTarget": __m["src/drishti_plan.js"].stepTarget, "canPick": __m["src/drishti_plan.js"].canPick, "sortRank": __m["src/drishti_plan.js"].sortRank, "attach": __m["src/drishti_headings-ui.js"].attach, "canGroup": __m["src/drishti_headings-ui.js"].canGroup, "groupsOf": __m["src/drishti_headings-ui.js"].groupsOf, "qualityDots": __m["src/drishti_headings-ui.js"].qualityDots };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-headings", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

@@ -291,7 +291,7 @@
         this.body = h(d, 'div', { cls: 'dg-live-tabbody', attrs: { role: 'tabpanel' } });
         this.host.append(
           h(d, 'header', { cls: 'dg-live-phead' }, [
-            h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: tg('Row ') + this.id, cls: 'dg-live-pkey' })]
+            h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: tg('Row {name}', { name: this.id }), cls: 'dg-live-pkey' })]
               : [h(d, 'span', { text: this.id, cls: 'dg-live-pkey' }), ' ', h(d, 'span', { text: 'v' + this.row[ROW_VERSION], cls: 'dg-live-pver', data: { version: this.row[ROW_VERSION] } })]),
             h(d, 'button', { cls: 'dg-live-close', text: '×', attrs: { type: 'button', 'aria-label': tg('Close the panel') }, on: { click: () => this.o.onClose() } })]),
           this.links(), tabs, this.banner, this.body);
@@ -318,7 +318,7 @@
         this.status = h(d, 'p', { cls: 'dg-live-status', attrs: { role: 'status', 'aria-live': 'polite' } });
         this.body.append(host, this.status, h(d, 'p', { cls: 'dg-live-note', text: this.approvalNote() }));
         const s = editSchema(spec, this.opened);
-        this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: tg('Edit ') + this.id,
+        this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: tg('Edit {name}', { name: this.id }),
           onSubmit: (values) => this.submit(values) });
       }
       cell(d, v) {
@@ -341,7 +341,7 @@
         if (reason) { body.reason = reason; }
         return this.api.edit(body).then((res) => {
           const ch = (res.changes || [])[0] || {};
-          this.say('Submitted: ' + stateWords(ch.state, ch.needed), 'ok');
+          this.say(tg('Submitted: {state}', { state: stateWords(ch.state, ch.needed) }), 'ok');
           this.o.onSaved(res);
           return res;
         }, (e) => {
@@ -357,7 +357,7 @@
         this.api.history(this.spec.kind, this.id).then((r) => {
           list.textContent = '';
           const rows = r.changes || [];
-          if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('No change made here yet. The record is at version ') + this.row[ROW_VERSION] + '.' })); return; }
+          if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('No change made here yet. The record is at version {n}.', { n: this.row[ROW_VERSION] }) })); return; }
           rows.forEach((c) => list.append(h(d, 'p', { cls: 'dg-live-hrow', data: { state: c.state } }, [
             h(d, 'b', { text: String(c.at || '').replace('T', ' ').slice(0, 19) }), ' ', String(c.by || ''), ' · ', itemsText(c),
             c.reason ? h(d, 'span', { cls: 'dg-live-reason', text: ' · “' + c.reason + '”' }) : null,
@@ -383,7 +383,7 @@
           this.rawVersion = r.version;
           this.rawTree.textContent = '';
           this.rawTree.append(this.node(this.doc, r.doc, '', 0));
-          this.rawMeta.textContent = tg('version ') + r.version + ' · seq ' + r.seq + ' · ' + Object.keys(r.doc || {}).length + ' fields';
+          this.rawMeta.textContent = tg('version {version} · seq {seq} · {n} fields', { version: r.version, seq: r.seq, n: Object.keys(r.doc || {}).length });
           this.rawMeta.setAttribute('data-raw-version', r.version);
           this.noteChange();
         }, (e) => { this.rawTree.textContent = ''; this.rawTree.append(h(this.doc, 'p', { cls: 'dg-live-note', text: e.message })); });
@@ -718,7 +718,7 @@
       }
       drawTray() {
         const d = this.doc;
-        this.trayBtn.textContent = tg('My changes (') + this.pending.length + ')';
+        this.trayBtn.textContent = tg('My changes ({n})', { n: this.pending.length });
         this.trayHost.textContent = '';
         if (!this.pending.length) { this.trayHost.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Nothing of yours is waiting.') })); return; }
         this.pending.forEach((c) => this.trayHost.append(h(d, 'p', { cls: 'dg-live-hrow', data: { change: c.id, state: c.state } }, [
@@ -972,7 +972,7 @@
         if (out.kind === 'queued' || out.kind === 'held' || out.kind === 'applied') {
           this.pending.mark(rowId, { id: change.id, state: out.kind, message: out.message, columns: field });
           this.mark(rowId, cols, out.kind, out.message || out.kind);
-          this.say(this.describe(row, j.set) + ': ' + (out.kind === 'held' ? 'held' + (out.message ? ', ' + out.message : '') : out.kind === 'queued' ? 'queued' + (out.message ? ', ' + out.message : '') : 'applied, waiting for the table'));
+          { const what = this.describe(row, j.set), why = out.message; this.say(out.kind === 'held' ? tg(why ? '{what}: held, {why}' : '{what}: held', { what, why }) : out.kind === 'queued' ? tg(why ? '{what}: queued, {why}' : '{what}: queued', { what, why }) : tg('{what}: applied, waiting for the table', { what })); }
           return;
         }
         clear();
@@ -990,7 +990,7 @@
           this.afterChange();
           return;
         }
-        if (out.kind === 'gone') { this.say(this.describe(row, j.set) + ': the row is gone'); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
+        if (out.kind === 'gone') { this.say(tg('{what}: the row is gone', { what: this.describe(row, j.set) })); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
         this.failed.push({ j: j, reason: reason });                                  // the network: the same change id goes again
         this.fail(out.message + ' ', rowId, true);
       }
@@ -1023,8 +1023,8 @@
         this.alert.setAttribute('data-kind', retry ? 'failed' : 'refused');
         this.alert.append(message);
         if (retry) { this.alert.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Try again'), attrs: { type: 'button' }, data: { act: 'retry' }, on: { click: () => this.retry() } })); }
-        this.say('Not saved: ' + message);
-        announce(tg('Not saved: ') + message);
+        this.say(tg('Not saved: {why}', { why: message }));
+        announce(tg('Not saved: {why}', { why: message }));
       }
       retry() {
         const jobs = this.failed;
@@ -1101,7 +1101,7 @@
         const fh = h(d, 'div', { cls: 'dg-le-form' });
         this.host.append(fh, this.note);
         this.form = new Form(fh, { schema: { type: 'object', properties: props, required: required, order: Object.keys(props) }, value: value, submitLabel: 'Save', doneText: '', resetButton: false,
-          cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: tg('Edit ') + this.rowId, onSubmit: (v) => this.save(v) });
+          cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: tg('Edit {name}', { name: this.rowId }), onSubmit: (v) => this.save(v) });
       }
       save(values) {
         const c = this.ctl, set = {};
@@ -1117,10 +1117,10 @@
         Object.keys(set).forEach((k) => { cols[k] = c.colId(k); });
         this.say('Sending…');
         return c.send({ rowId: this.rowId, set: set, cols: cols }, reason).then((out) => {
-          if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(changedWords(out.current) + ': edit again on the new version'); }
+          if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(tg('{what}: edit again on the new version', { what: changedWords(out.current) })); }
           if (out.kind === 'invalid') { this.invalid(out); throw new Error(out.message); }
           if (['forbidden', 'unsupported', 'refused', 'failed'].indexOf(out.kind) >= 0) { throw new Error(out.message); }
-          this.say(out.kind === 'held' ? 'Held' + (out.message ? ': ' + out.message : '') : out.kind === 'queued' ? 'Queued' + (out.message ? ': ' + out.message : '') : 'Applied, waiting for the table');
+          this.say(out.kind === 'held' ? (out.message ? tg('Held: {why}', { why: out.message }) : tg('Held')) : out.kind === 'queued' ? (out.message ? tg('Queued: {why}', { why: out.message }) : tg('Queued')) : tg('Applied, waiting for the table'));
           return out;
         });
       }
@@ -1138,7 +1138,7 @@
         if (v === this.version) { return; }
         const d = this.doc;
         this.banner.hidden = false;
-        this.banner.textContent = tg('Changed since you opened it: now version ') + v + '. ';
+        this.banner.textContent = tg('Changed since you opened it: now version {n}. ', { n: v });
         this.banner.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Reload'), attrs: { type: 'button' }, data: { act: 'reload' }, on: { click: () => { this.opened = Object.assign({}, row); this.version = v; this.draw(); } } }));
       }
       destroy() { if (this.form) { this.form.destroy(); this.form = null; } this.host.textContent = ''; this.host.removeAttribute('data-record'); }

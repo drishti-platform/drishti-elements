@@ -18,7 +18,7 @@
 
 The code editor over the vendored CodeMirror (modes, completion, lint, diff) and a page's code areas made editors
 
-Bundle `elements/drishti-inputs-code/drishti_inputs_code.js`, global `Drishti.elements.inputs_code`, declarations `elements/drishti-inputs-code/drishti-inputs-code.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 52,072 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-code/drishti_inputs_code.js`, global `Drishti.elements.inputs_code`, declarations `elements/drishti-inputs-code/drishti-inputs-code.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 52,615 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

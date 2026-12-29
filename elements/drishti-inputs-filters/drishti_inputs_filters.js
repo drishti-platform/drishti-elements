@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-more": "../drishti-inputs-more/drishti_inputs_more.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -215,49 +215,47 @@
     var tx = __lib("drishti-kernel").tx;
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var showState = __lib("drishti-values").showState;
+    var __i = __lib("drishti-inputs-more"), Slider = __i.Slider, NumberInput = __i.NumberInput, fitNumber = __i.fitNumber;
     class WhatIf extends InputBase {
       constructor(host, options) {
         super(host, Object.assign({ mode: 'slider', min: 0, max: 100, step: 1, debounce: 300, format: String }, options), 'di-whatif');
         const o = this.o, two = o.mode === 'range';
         const start = o.value === undefined ? (two ? [o.min, o.max] : o.min) : o.value;
-        this.value = two ? (Array.isArray(start) ? start.slice(0, 2) : [o.min, start]) : (Array.isArray(start) ? start[0] : start);
+        this.value = this.fitted(two ? (Array.isArray(start) ? start.slice(0, 2) : [o.min, start]) : (Array.isArray(start) ? start[0] : start));
         this.seq = 0;
         this.timer = 0;
-        this.id = 'wi' + Math.random().toString(36).slice(2, 8);
-        this.name = this.el('label', { cls: 'di-whatif-label', text: o.label || '', attrs: { id: this.id + '-l' } });
-        this.shown = this.el('output', { cls: 'di-whatif-value', attrs: { for: this.id, 'aria-live': 'off' } });
-        this.row = this.el('div', { cls: 'di-whatif-row' });
+        const box = this.el('div', { cls: 'di-whatif-control' });
         this.out = this.el('div', { cls: 'di-whatif-answer', attrs: { role: 'status', 'aria-live': 'polite' } });
-        host.append(this.el('div', { cls: 'di-whatif-head' }, [this.name, this.shown]), this.row, this.out);
-        if (o.mode === 'stepper') { this.stepper(); } else { this.sliders(two); }
+        const moved = (d) => { if (String(d.value) !== String(this.value)) { this.set(d.value, true); } };
+        if (o.mode === 'stepper') {
+          this.shown = this.el('output', { cls: 'di-whatif-value', attrs: { 'aria-live': 'off' } });
+          host.append(this.el('div', { cls: 'di-whatif-head' }, [this.el('span', { cls: 'di-whatif-label', text: o.label || '' }), this.shown]), box, this.out);
+          this.control = new NumberInput(box, { label: o.label || tx('Value'), min: o.min, max: o.max, step: o.step, value: this.value });
+          this.control.on('change', (d) => { if (d.value === null) { this.control.setValue(this.value); } else { moved(d); } });
+        } else {
+          host.append(box, this.out);
+          this.control = new Slider(box, { label: o.label, min: o.min, max: o.max, step: o.step, range: two, value: this.value, format: o.format });
+          this.control.on('input', moved);
+          this.control.on('change', moved);
+        }
         this.paint();
       }
-      sliders(two) {
-        const o = this.o;
-        const make = (i) => this.el('input', { cls: 'di-whatif-range', attrs: { type: 'range', min: String(o.min), max: String(o.max), step: String(o.step), 'aria-label': (o.label || tx('Value')) + (two ? (i === 0 ? tx(', low') : tx(', high')) : ''),
-          id: i === 0 ? this.id : this.id + '-hi' } });
-        this.inputs = [make(0)].concat(two ? [make(1)] : []);
-        this.inputs.forEach((el, i) => {
-          el.value = String(two ? this.value[i] : this.value);
-          el.addEventListener('input', () => this.set(two ? (i === 0 ? [Math.min(Number(el.value), this.value[1]), this.value[1]] : [this.value[0], Math.max(Number(el.value), this.value[0])]) : Number(el.value), true));
-          this.row.appendChild(el);
-        });
-      }
-      stepper() {
-        const o = this.o, btn = (text, label, d) => this.el('button', { cls: 'di-whatif-step', text: text, attrs: { type: 'button', 'aria-label': label + ' ' + (o.label || '') }, on: { click: () => this.set(this.value + d * o.step, true) } });
-        this.row.append(btn('−', 'Decrease', -1), btn('+', 'Increase', 1));
+      fitted(v) {
+        const o = this.o, fit = (x) => fitNumber(x, { min: o.min, max: o.max, step: o.step });
+        if (!Array.isArray(v)) { return fit(v); }
+        const lo = fit(v[0]), hi = fit(v[1]);
+        return [Math.min(lo, hi), Math.max(lo, hi)];
       }
       paint() {
-        const f = this.o.format, v = this.value;
-        this.shown.textContent = Array.isArray(v) ? f(v[0]) + ' to ' + f(v[1]) : f(v);
-        (this.inputs || []).forEach((el, i) => { const x = String(Array.isArray(v) ? v[i] : v); if (el.value !== x) { el.value = x; } });
+        if (this.shown) { this.shown.textContent = this.o.format(this.value); }
+        if (this.control && String(this.control.getValue()) !== String(this.value)) { this.control.setValue(this.value); }
       }
       set(v, ask) {
-        const o = this.o, fit = (x) => Math.max(o.min, Math.min(o.max, Math.round((Number(x) - o.min) / o.step) * o.step + o.min));
-        this.value = Array.isArray(v) ? [fit(v[0]), fit(v[1])] : fit(v);
+        const o = this.o;
+        this.value = this.fitted(v);
         this.paint();
         if (!ask) { return; }
-        this.emit('input', { value: this.value });
+        this.emit('input', { value: this.getValue() });
         this.win.clearTimeout(this.timer);
         this.timer = this.win.setTimeout(() => this.ask(), o.debounce);
       }
@@ -281,7 +279,8 @@
       }
       getValue() { return Array.isArray(this.value) ? this.value.slice() : this.value; }
       setValue(v) { this.set(v, false); }
-      destroy() { this.win.clearTimeout(this.timer); this.seq++; super.destroy(); }
+      focus() { this.control.focus(); }
+      destroy() { this.win.clearTimeout(this.timer); this.seq++; this.control.destroy(); super.destroy(); }
     }
     return { WhatIf };
   })();

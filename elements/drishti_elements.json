@@ -39,6 +39,23 @@
       "css": [],
       "entry": "src/drishti_index.js"
     },
+    "drishti-kits": {
+      "title": "The framework kits: a typed component for every custom element in React and Vue 3 (each a part, loaded only when used), a typed standalone directive in Angular and a typed component in Svelte 5 (each a typed entry the application's build compiles), grid cells and editors from a React or Vue component, a Svelte action, and the one binding plain pages use (no framework shipped)",
+      "summary": "Typed React, Vue, Angular and Svelte kits for every custom element (one binding)",
+      "requires": [],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "parts": {
+        "react": {
+          "file": "drishti_kits-react.js",
+          "entry": "src/drishti_kits-react.js"
+        },
+        "vue": {
+          "file": "drishti_kits-vue.js",
+          "entry": "src/drishti_kits-vue.js"
+        }
+      }
+    },
     "drishti-modules": {
       "title": "The module model's parts: the module switcher, My modules cards, the Admin tabs, drawer and node strip, the first-run setup and checklist, and the honest 'not available yet' state",
       "summary": "Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state",
@@ -1008,7 +1025,8 @@
       "summary": "Find, batch bar, set filter and advanced filter of a grid (a lazy part)",
       "requires": [
         "drishti-kernel",
-        "drishti-grid-model"
+        "drishti-grid-model",
+        "drishti-kits"
       ],
       "css": [
         "elements/drishti-grid-tools/drishti_grid-tools.css"

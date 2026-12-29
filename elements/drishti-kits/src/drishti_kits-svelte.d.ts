@@ -17,7 +17,7 @@
 /* The Svelte kit's types: each component's props (the element's attributes and properties, with its library's own types) and its handlers.
    Svelte is the application's own (a peer): these types read its types. */
 import type { Component, Snippet } from 'svelte';
-import type { KitHandler, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
+import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
 
 export type { KitHandler } from './drishti_kits-elements.js';
 
@@ -40,6 +40,32 @@ export interface KitSvelteProps {
   [handler: `on${Capitalize<string>}`]: KitHandler | undefined;
 }
 
+/** The props of <drishti-accordion> (drishti-inputs-more); bind:element gives the element. */
+export interface DrishtiAccordionSvelteProps extends KitSvelteProps {
+  element?: DrishtiAccordionElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiAccordionElement['disabled'];
+  options?: DrishtiAccordionElement['options'];
+  value?: DrishtiAccordionElement['value'];
+  onChange?: KitHandler;
+}
+export declare const DrishtiAccordion: Component<DrishtiAccordionSvelteProps, {}, 'element'>;
+
 /** The props of <drishti-board> (drishti-views-board); bind:element gives the element. */
 export interface DrishtiBoardSvelteProps extends KitSvelteProps {
   element?: DrishtiBoardElement | null;
@@ -58,11 +84,16 @@ export interface DrishtiButtonSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiButtonElement['disabled'];
   options?: DrishtiButtonElement['options'];
@@ -80,11 +111,16 @@ export interface DrishtiButtonGroupSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiButtonGroupElement['disabled'];
   options?: DrishtiButtonGroupElement['options'];
@@ -113,11 +149,16 @@ export interface DrishtiCodeSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiCodeElement['disabled'];
   options?: DrishtiCodeElement['options'];
@@ -138,11 +179,16 @@ export interface DrishtiCodeDiffSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiCodeDiffElement['disabled'];
   options?: DrishtiCodeDiffElement['options'];
@@ -158,11 +204,16 @@ export interface DrishtiColumnMapSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiColumnMapElement['disabled'];
   options?: DrishtiColumnMapElement['options'];
@@ -179,11 +230,16 @@ export interface DrishtiComboboxSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiComboboxElement['disabled'];
   options?: DrishtiComboboxElement['options'];
@@ -202,11 +258,16 @@ export interface DrishtiDateSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiDateElement['disabled'];
   options?: DrishtiDateElement['options'];
@@ -226,11 +287,16 @@ export interface DrishtiDateRangeSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiDateRangeElement['disabled'];
   options?: DrishtiDateRangeElement['options'];
@@ -250,11 +316,16 @@ export interface DrishtiDatetimeSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiDatetimeElement['disabled'];
   options?: DrishtiDatetimeElement['options'];
@@ -279,11 +350,16 @@ export interface DrishtiFileDropSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiFileDropElement['disabled'];
   options?: DrishtiFileDropElement['options'];
@@ -305,11 +381,16 @@ export interface DrishtiFilterBarSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiFilterBarElement['disabled'];
   options?: DrishtiFilterBarElement['options'];
@@ -326,11 +407,16 @@ export interface DrishtiFormSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiFormElement['disabled'];
   options?: DrishtiFormElement['options'];
@@ -392,6 +478,34 @@ export interface DrishtiLayoutCanvasSvelteProps extends KitSvelteProps {
 }
 export declare const DrishtiLayoutCanvas: Component<DrishtiLayoutCanvasSvelteProps, {}, 'element'>;
 
+/** The props of <drishti-masked> (drishti-inputs-more); bind:element gives the element. */
+export interface DrishtiMaskedSvelteProps extends KitSvelteProps {
+  element?: DrishtiMaskedElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiMaskedElement['disabled'];
+  options?: DrishtiMaskedElement['options'];
+  value?: DrishtiMaskedElement['value'];
+  onChange?: KitHandler;
+  onInput?: KitHandler;
+  onInvalid?: KitHandler;
+}
+export declare const DrishtiMasked: Component<DrishtiMaskedSvelteProps, {}, 'element'>;
+
 /** The props of <drishti-multiselect> (drishti-inputs-core); bind:element gives the element. */
 export interface DrishtiMultiselectSvelteProps extends KitSvelteProps {
   element?: DrishtiMultiselectElement | null;
@@ -400,11 +514,16 @@ export interface DrishtiMultiselectSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiMultiselectElement['disabled'];
   options?: DrishtiMultiselectElement['options'];
@@ -424,11 +543,16 @@ export interface DrishtiNavListSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiNavListElement['disabled'];
   options?: DrishtiNavListElement['options'];
@@ -438,6 +562,33 @@ export interface DrishtiNavListSvelteProps extends KitSvelteProps {
   onSearch?: KitHandler;
 }
 export declare const DrishtiNavList: Component<DrishtiNavListSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-number> (drishti-inputs-more); bind:element gives the element. */
+export interface DrishtiNumberSvelteProps extends KitSvelteProps {
+  element?: DrishtiNumberElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiNumberElement['disabled'];
+  options?: DrishtiNumberElement['options'];
+  value?: DrishtiNumberElement['value'];
+  onChange?: KitHandler;
+  onInvalid?: KitHandler;
+}
+export declare const DrishtiNumber: Component<DrishtiNumberSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-outline> (drishti-designer); bind:element gives the element. */
 export interface DrishtiOutlineSvelteProps extends KitSvelteProps {
@@ -461,12 +612,17 @@ export interface DrishtiSelectSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   native?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiSelectElement['disabled'];
   options?: DrishtiSelectElement['options'];
@@ -489,6 +645,33 @@ export interface DrishtiSequenceSvelteProps extends KitSvelteProps {
   onReady?: KitHandler;
 }
 export declare const DrishtiSequence: Component<DrishtiSequenceSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-slider> (drishti-inputs-more); bind:element gives the element. */
+export interface DrishtiSliderSvelteProps extends KitSvelteProps {
+  element?: DrishtiSliderElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiSliderElement['disabled'];
+  options?: DrishtiSliderElement['options'];
+  value?: DrishtiSliderElement['value'];
+  onChange?: KitHandler;
+  onInput?: KitHandler;
+}
+export declare const DrishtiSlider: Component<DrishtiSliderSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-spans> (drishti-tree-spans); bind:element gives the element. */
 export interface DrishtiSpansSvelteProps extends KitSvelteProps {
@@ -522,11 +705,16 @@ export interface DrishtiSplitSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiSplitElement['disabled'];
   options?: DrishtiSplitElement['options'];
@@ -544,11 +732,16 @@ export interface DrishtiSwitchSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiSwitchElement['disabled'];
   options?: DrishtiSwitchElement['options'];
@@ -565,11 +758,16 @@ export interface DrishtiTabsSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiTabsElement['disabled'];
   options?: DrishtiTabsElement['options'];
@@ -578,6 +776,33 @@ export interface DrishtiTabsSvelteProps extends KitSvelteProps {
   onClose?: KitHandler;
 }
 export declare const DrishtiTabs: Component<DrishtiTabsSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-tags> (drishti-inputs-more); bind:element gives the element. */
+export interface DrishtiTagsSvelteProps extends KitSvelteProps {
+  element?: DrishtiTagsElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiTagsElement['disabled'];
+  options?: DrishtiTagsElement['options'];
+  value?: DrishtiTagsElement['value'];
+  onChange?: KitHandler;
+  onInvalid?: KitHandler;
+}
+export declare const DrishtiTags: Component<DrishtiTagsSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-threads> (drishti-views-threads); bind:element gives the element. */
 export interface DrishtiThreadsSvelteProps extends KitSvelteProps {
@@ -597,11 +822,16 @@ export interface DrishtiTimeSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiTimeElement['disabled'];
   options?: DrishtiTimeElement['options'];
@@ -630,11 +860,16 @@ export interface DrishtiTreePickerSvelteProps extends KitSvelteProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiTreePickerElement['disabled'];
   options?: DrishtiTreePickerElement['options'];
@@ -655,6 +890,35 @@ export interface DrishtiTurnSvelteProps extends KitSvelteProps {
   onReady?: KitHandler;
 }
 export declare const DrishtiTurn: Component<DrishtiTurnSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-wizard> (drishti-inputs-more); bind:element gives the element. */
+export interface DrishtiWizardSvelteProps extends KitSvelteProps {
+  element?: DrishtiWizardElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiWizardElement['disabled'];
+  options?: DrishtiWizardElement['options'];
+  value?: DrishtiWizardElement['value'];
+  onCancel?: KitHandler;
+  onFinish?: KitHandler;
+  onRefused?: KitHandler;
+  onStep?: KitHandler;
+}
+export declare const DrishtiWizard: Component<DrishtiWizardSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-yaml-pane> (drishti-designer); bind:element gives the element. */
 export interface DrishtiYamlPaneSvelteProps extends KitSvelteProps {

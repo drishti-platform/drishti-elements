@@ -186,7 +186,7 @@ One release carries the legal and contract work, the proof, the kits, the compon
   (or `ssh-keygen -Y verify`) checks a download with no network. The publisher signs at publish with `cli.py sign`, with a key kept outside the
   repository ([docs/USING.md](docs/USING.md#a-signed-release-zip)).
 
-## 4.2.1 (unreleased)
+## 4.2.1 (2026-12-29)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the
   running code: `drishti-chart-report` is back under its size budget with every chart and the thin-bar click it had.

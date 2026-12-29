@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 256,674 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 258,938 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -932,13 +932,14 @@ The wells being edited: the live ones, or the draft while updates are deferred (
 
 Returns `WellsModel`.
 
-#### `GridBase.wellsChanged(what)`
+#### `GridBase.wellsChanged(what, vars)`
 
 The wells changed: the pivot is on when there is a value; the chrome is drawn again; the change is said.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `what` | `?string` | the change in words |
+| `what` | `?string` | the change in words, an entry of the grid's word table; with vars its places are written as {name} |
+| `vars` | `Object&lt;string, *&gt;=` | the values for the places of what |
 
 Returns `void`.
 
@@ -1166,13 +1167,14 @@ Closes Explain.
 
 Returns `void`.
 
-#### `Grid.say(text)`
+#### `Grid.say(text, vars)`
 
-Says something at the grid's foot (a live region).
+Says something at the grid's foot (a live region), in the page's language.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `text` | `string` |  |
+| `text` | `string` | the sentence, an entry of the grid's word table; with vars its places are written as {name} |
+| `vars` | `Object&lt;string, *&gt;=` | the values for the places of text |
 
 Returns `void`.
 

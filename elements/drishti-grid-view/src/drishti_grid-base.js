@@ -174,7 +174,8 @@ export class GridBase {
 
   /**
    * The wells changed: the pivot is on when there is a value; the chrome is drawn again; the change is said.
-   * @param {?string} what the change in words
+   * @param {?string} what the change in words, an entry of the grid's word table; with vars its places are written as {name}
+   * @param {Object<string, *>=} vars the values for the places of what
    * @returns {void}
    */
   wellsChanged(what, vars) {

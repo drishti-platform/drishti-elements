@@ -18,11 +18,11 @@
 
 The filter bar, the query builder and the what-if controls
 
-Bundle `elements/drishti-inputs-filters/drishti_inputs_filters.js`, global `Drishti.elements.inputs_filters`, declarations `elements/drishti-inputs-filters/drishti-inputs-filters.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 28,459 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-filters/drishti_inputs_filters.js`, global `Drishti.elements.inputs_filters`, declarations `elements/drishti-inputs-filters/drishti-inputs-filters.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 28,141 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
-| Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-dates`](drishti-inputs-dates.md) |
+| Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-more`](drishti-inputs-more.md) |
 | Custom elements | `<drishti-filter-bar>` |
 
 ## drishti_what-if.js
@@ -40,7 +40,7 @@ A slider, stepper or range whose value is asked of the server once it rests. Eve
 
 #### `WhatIf.set(v, ask)`
 
-Sets the value (kept within min and max, to a step); with ask, the server is asked once it rests.
+Sets the value (kept within min and max, on the step; a range's ends put in order); with ask, the server is asked once it rests.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -68,6 +68,12 @@ Sets the value without asking the server or an event.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `v` | `(number\|number[])` |  |
+
+Returns `void`.
+
+#### `WhatIf.focus()`
+
+Moves the focus to the control (the first thumb of the slider, or the stepper's field).
 
 Returns `void`.
 

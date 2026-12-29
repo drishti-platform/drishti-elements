@@ -18,7 +18,7 @@
 
 Linked and live: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date), the partial, thinned and stale marks, and the marks drawn as pills with popovers (the linked painter a view takes)
 
-Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 4.0.0, bundle 67,118 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 4.0.0, bundle 70,519 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -218,7 +218,17 @@ The marks of an answer, normalised and frozen.
 |---|---|---|
 | `a` | `?Object` | an answer: the server's marks in `a.marks` (or the same names flat on `a`), and {version, historical, stale, liveOnly, asOfNotices?} on `a` |
 
-Returns `Readonly&lt;{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, asOf: ?string, staleSince: ?number, count: ?number, highlighted: string[], historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}&gt;`.
+Returns `Readonly&lt;{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, asOf: ?string, staleSince: ?number, count: ?number, highlighted: string[], historical: boolean, stale: boolean, liveOnly: boolean, notices: string[], quality: ?Object}&gt;`: quality: qualityOf(marks.quality).
+
+### `qualityOf(q)`
+
+The data-quality summary of an answer, normalised and frozen, or null when the answer carries none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `q` | `?Object` | the server's `marks.quality` |
+
+Returns `?Readonly&lt;{state: ?string, warn: number, fail: number, notRun: number, held: boolean, runAt: ?string, holds: {id: ?string, reason: ?string, placedBy: ?string, placedAt: ?string, rule: ?string}[], issues: number, links: {issues: ?string, page: ?string}, columns: string[], columnWords: Object&lt;string, string&gt;}&gt;`.
 
 ### `withMarks(marks, change)`
 
@@ -916,6 +926,16 @@ The pills of a panel's marks, in the fixed order. Each is {key, word, number, te
 | `[o]` | `{now: ?number}` |  |
 
 Returns `Object[]`.
+
+### `qualityWords(q)`
+
+The words of a data-quality summary (the popover of the held and quality pills): each hold, the counts, the links.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `q` | `Object` | qualityOf(...) |
+
+Returns `{holds: string[][], counts: string, links: {href: string, text: string}[]}`: holds: [reason, "Placed by ..., ..."] per hold.
 
 ### `partialNote(m)`
 

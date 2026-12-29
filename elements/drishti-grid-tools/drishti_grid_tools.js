@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-kits": "../drishti-kits/drishti_kits.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -116,11 +116,11 @@
         save() {
           const ps = ed.batchProblems();
           showProblems(ps);
-          if (ps.length) { v.say(ps.length + (ps.length === 1 ? ' change is' : ' changes are') + ' not valid: nothing was saved'); return Promise.resolve(null); }
-          return ed.commitBatch().then((tx) => { v.say('Saved ' + tx.edits.length + (tx.edits.length === 1 ? ' change' : ' changes')); refresh(); return tx; },
+          if (ps.length) { v.say(ps.length === 1 ? '{n} change is not valid: nothing was saved' : '{n} changes are not valid: nothing was saved', { n: ps.length }); return Promise.resolve(null); }
+          return ed.commitBatch().then((tx) => { v.say(tx.edits.length === 1 ? 'Saved {n} change' : 'Saved {n} changes', { n: tx.edits.length }); refresh(); return tx; },
             (e) => { v.say(e.message); refresh(); return null; });
         },
-        discard() { const n = ed.discardBatch(); showProblems([]); v.say('Discarded ' + n + (n === 1 ? ' change' : ' changes')); refresh(); return n; }
+        discard() { const n = ed.discardBatch(); showProblems([]); v.say(n === 1 ? 'Discarded {n} change' : 'Discarded {n} changes', { n }); refresh(); return n; }
       };
       save.addEventListener('click', () => { api.save(); });
       drop.addEventListener('click', () => { api.discard(); });
@@ -153,14 +153,14 @@
       let members = [], shown = [], kept = new Set(), top = 0, active = 0, built = null;
       const q = { text: '' };
       const make = () => {
-        const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: tg('Search…'), 'aria-label': tg('Search ') + col.header, autocomplete: 'off' } });
+        const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: tg('Search…'), 'aria-label': tg('Search {name}', { name: col.header }), autocomplete: 'off' } });
         const all = h(doc, 'input', { cls: 'dg-sf-all', attrs: { type: 'checkbox', id: 'dg-sf-all-' + col.id } });
         const allLabel = h(doc, 'label', { cls: 'dg-sf-allrow', attrs: { for: 'dg-sf-all-' + col.id } }, [all, h(doc, 'span', { cls: 'dg-sf-alltext', text: tg('(Select all)') })]);
         const spacer = h(doc, 'div', { cls: 'dg-sf-spacer' });
         const rows = h(doc, 'div', { cls: 'dg-sf-rows' });
-        const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': col.header + ' members', tabindex: '0' } }, [spacer, rows]);
+        const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': tg('{name} members', { name: col.header }), tabindex: '0' } }, [spacer, rows]);
         const note = h(doc, 'div', { cls: 'dg-sf-note', attrs: { role: 'status' } });
-        const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': tg('Filter ') + col.header } }, [search, allLabel, list, note]);
+        const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': tg('Filter {name}', { name: col.header }) } }, [search, allLabel, list, note]);
         const apply = () => {
           const fm = Object.assign({}, m.filterModel), f = setFilterOf(kept, members);
           if (f) { fm[col.id] = f; } else { delete fm[col.id]; }
@@ -223,7 +223,7 @@
         if (now !== members && (now.length !== members.length || !members.length)) { built.set(now); }
         return built.root;
       };
-      const menu = v.menu.open([{ heading: tg('Show ') + col.header }, { panel: panel }], { anchor: anchor, label: tg('Filter ') + col.header, theme: v.host, run: () => {} });
+      const menu = v.menu.open([{ heading: tg('Show {name}', { name: col.header }) }, { panel: panel }], { anchor: anchor, label: tg('Filter {name}', { name: col.header }), theme: v.host, run: () => {} });
       if (built) { built.search.focus(); }
       return menu;
     }
@@ -315,33 +315,37 @@
   })();
   /* ---- src/drishti_tools-frameworks.js ---- */
   __m["src/drishti_tools-frameworks.js"] = (function () {
+    var deprecated = __lib("drishti-kernel").deprecated;
+    var __i = __lib("drishti-kits"), bindElement = __i.bindElement, handlerName = __i.handlerName;
     const TAG = ['drishti', 'grid'].join('-');
+    const UNTIL = '6.0.0';
     function eventName(name) { return 'drishti:' + String(name).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()); }
     function propEvent(prop) {
       const m = /^on([A-Z]\w*)$/.exec(prop);
       return m ? m[1].charAt(0).toLowerCase() + m[1].slice(1) : null;
     }
-    function bindGrid(el, s) {
-      let cur = { on: {} }, listeners = {};
-      const apply = (next) => {
-        const st = next || {};
-        if (st.layout && el.getAttribute('layout') !== st.layout) { el.setAttribute('layout', st.layout); }
-        if (st.density && el.getAttribute('density') !== st.density) { el.setAttribute('density', st.density); }
-        if (st.options && st.options !== cur.options) { el.options = st.options; }
-        Object.keys(listeners).forEach((n) => { el.removeEventListener(eventName(n), listeners[n]); });
-        listeners = {};
-        const on = st.on || {};
-        Object.keys(on).forEach((n) => { if (typeof on[n] === 'function') { listeners[n] = (e) => on[n](e.detail, e); el.addEventListener(eventName(n), listeners[n]); } });
-        cur = { options: st.options || cur.options, on: on };
+    function gridBinding(el, s, run) {
+      let cur = {};
+      const values = (st) => {
+        const next = st || {}, v = {};
+        ['options', 'layout', 'density'].forEach((k) => { if (next[k]) { cur[k] = next[k]; } if (cur[k]) { v[k] = cur[k]; } });
+        const on = next.on || {};
+        Object.keys(on).forEach((n) => { if (typeof on[n] === 'function') { v[handlerName(eventName(n))] = on[n]; } });
+        return v;
       };
-      apply(s);
-      return { set: apply, release: () => { apply({ on: {} }); } };
+      const b = bindElement(el, values(s), { tag: TAG, run: run });
+      return { set: (st) => b.set(values(st)), release: () => { b.set({ options: cur.options, layout: cur.layout, density: cur.density }); } };
+    }
+    function bindGrid(el, s) {
+      deprecated('bindGrid', 'bindElement (drishti-kits)', UNTIL);
+      return gridBinding(el, s);
     }
     function reactGrid(React) {
+      deprecated('reactGrid', 'reactKit(React).DrishtiGrid (drishti-kits)', UNTIL);
       return React.forwardRef(function DrishtiGrid(props, ref) {
         const el = React.useRef(null), binding = React.useRef(null);
         React.useImperativeHandle(ref, () => el.current, []);
-        React.useEffect(() => { binding.current = bindGrid(el.current, {}); return () => { binding.current.release(); binding.current = null; }; }, []);
+        React.useEffect(() => { binding.current = gridBinding(el.current, {}); return () => { binding.current.release(); binding.current = null; }; }, []);
         React.useEffect(() => {
           if (!binding.current) { return; }
           const on = {};
@@ -352,20 +356,21 @@
       });
     }
     function vueGrid(Vue, events) {
-      const names = (events || []).slice();
+      deprecated('vueGrid', 'vueComponent(Vue, tag, { events }) (drishti-kits)', UNTIL);
+      const names = (events || []).slice(), kebab = (n) => n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
       return Vue.defineComponent({
         name: 'DrishtiGrid',
         props: { options: Object, layout: String, density: String },
-        emits: names.map((n) => n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())),
+        emits: names.map(kebab),
         setup(props, ctx) {
           const el = Vue.ref(null);
           let binding = null;
           const state = () => {
             const on = {};
-            names.forEach((n) => { on[n] = (d) => ctx.emit(n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), d); });
+            names.forEach((n) => { on[n] = (d) => ctx.emit(kebab(n), d); });
             return { options: props.options, layout: props.layout, density: props.density, on: on };
           };
-          Vue.onMounted(() => { binding = bindGrid(el.value, state()); });
+          Vue.onMounted(() => { binding = gridBinding(el.value, state()); });
           Vue.onBeforeUnmount(() => { if (binding) { binding.release(); binding = null; } });
           Vue.watch(() => [props.options, props.layout, props.density], () => { if (binding) { binding.set(state()); } });
           ctx.expose({ element: () => el.value, grid: () => (el.value ? el.value.grid : null) });
@@ -374,11 +379,8 @@
       });
     }
     function angularGrid(el, zoneRun) {
-      const b = bindGrid(el, {}), run = typeof zoneRun === 'function' ? zoneRun : (f) => f();
-      return {
-        set: (s) => { const on = {}; Object.keys((s && s.on) || {}).forEach((n) => { on[n] = (d, e) => run(() => s.on[n](d, e)); }); b.set(Object.assign({}, s, { on: on })); },
-        release: b.release
-      };
+      deprecated('angularGrid', 'bindElement(el, values, { run }) (drishti-kits)', UNTIL);
+      return gridBinding(el, {}, typeof zoneRun === 'function' ? zoneRun : undefined);
     }
     return { eventName, propEvent, bindGrid, reactGrid, vueGrid, angularGrid };
   })();
@@ -467,7 +469,7 @@
       const apply = () => {
         const tree = treeNow(), r = m.setAdvancedFilter(tree);
         if (!r.ok) { err.textContent = r.error; return; }
-        v.say(tree ? 'Advanced filter: ' + m.rowCount() + ' rows' : 'Advanced filter cleared');
+        v.say(tree ? 'Advanced filter: {n} rows' : 'Advanced filter cleared', tree ? { n: m.rowCount() } : undefined);
         dlg.close();
       };
       dlg.append(h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: tg('Advanced filter') }),

@@ -18,7 +18,7 @@
 
 The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox
 
-Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 114,098 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 117,662 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1300,7 +1300,7 @@ Adds a library's elements to INPUT_ELEMENTS (it does not define them on a page).
 | Parameter | Type | Meaning |
 |---|---|---|
 | `table` | `Object&lt;string, Function&gt;` | element name -&gt; the class it draws |
-| `[flags]` | `{always?: string[], native?: string[]}` | the names that draw on connect with no attributes, and the one that takes `native` |
+| `[flags]` | `{always?: string[], native?: string[], form?: string[]}` | the names that draw on connect with no attributes, the one that takes `native`, and the form-associated ones (their component has getValue, setValue and may have formValue and validity) |
 
 Returns `string[]`: the names it added.
 
@@ -1325,6 +1325,18 @@ Defines the elements (once each) on a registry.
 | `win` | `Window` |  |
 
 Returns `void`.
+
+### `formEntry(v, name, FormDataCls)`
+
+A component's value as a surrounding form submits it, the one rule for every form-associated input that has no formValue of its own: nothing (null, empty text, an empty list, false) is not submitted; true is "on" (as a checkbox); a list is one entry per item under the name; a picked option ({value, label}) is its value; a range ({from, to}) is "from/to" (an ISO 8601 interval); anything else is its text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the component's getValue() |
+| `name` | `string` | the element's name (the entries of a list go under it) |
+| `FormDataCls` | `?Function` | the page's FormData (a list needs it; none: the items joined by commas) |
+
+Returns `(?string\|FormData)`.
 
 ## drishti_index.js
 

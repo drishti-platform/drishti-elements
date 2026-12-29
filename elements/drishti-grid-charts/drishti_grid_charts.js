@@ -112,7 +112,7 @@
     }
     function rangeChartSpec(model, range, choice) {
       const table = rangeTable(model, range);
-      table.title = tg('Range ') + table.columns[0] + (table.columns.length > 1 ? ' to ' + table.columns[table.columns.length - 1] : '');
+      table.title = table.columns.length > 1 ? tg('Range {first} to {last}', { first: table.columns[0], last: table.columns[table.columns.length - 1] }) : tg('Range {first}', { first: table.columns[0] });
       return Object.assign(tableChartSpec(table, choice), { table: table });
     }
     return { RANGE_CHART_ROWS, lastRange, rangeTable, rangeChartSpec };
