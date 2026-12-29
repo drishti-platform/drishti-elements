@@ -3,6 +3,9 @@
 """The Data Protocol client's Arrow pages read in a browser: rdpSource({form: 'arrow'}) asks for the Arrow media type, loads the vendored
 Arrow JS (from the page's own origin, never another host), and reads an IPC stream into the same rows, masked cells and total a JSON page
 gives; a table without arrow in its can is read as JSON."""
+import pathlib
+import re
+
 import pytest
 
 from test_elements_grid_browser import ORIGIN, opened, route
@@ -15,7 +18,9 @@ GO = """async () => {
   const fields = [new A.Field('id', new A.Utf8(), true, new Map()), new A.Field('secret', new A.Utf8(), true, new Map()),
     new A.Field('secret$masked', new A.Bool(), true, new Map([['rachana.masked', 'secret']]))];
   const schema = new A.Schema(fields, new Map([['rachana.table', 'sales'], ['rachana.total', '2']]));
-  const data = [A.vectorFromArray(['T0', 'T1'], new A.Utf8()).data[0], A.vectorFromArray(['a', ''], new A.Utf8()).data[0], A.vectorFromArray([false, true], new A.Bool()).data[0]];
+  // no null sentinels (nullValues: []), so the builder compiles no code: the page's policy has no 'unsafe-eval'
+  const column = (type, values) => { const b = A.makeBuilder({ type: type, nullValues: [] }); values.forEach((v) => b.append(v)); return b.finish().flush(); };
+  const data = [column(new A.Utf8(), ['T0', 'T1']), column(new A.Utf8(), ['a', '']), column(new A.Bool(), [false, true])];
   const bytes = A.tableToIPC(new A.Table(schema, new A.RecordBatch(schema, A.makeData({ type: new A.Struct(fields), length: 2, children: data }))), 'stream');
   const accepts = [];
   const doc = (can) => ({ name: 'sales', key: ['id'], can: can, columns: [{ name: 'id', type: 'string' }] });
@@ -44,3 +49,14 @@ def test_arrow_page_read_in_a_browser(browsers):
             assert r["accepts"] == ["application/vnd.apache.arrow.stream", "application/json"], r
             assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=120)
+
+
+def test_the_libraries_only_read_arrow_they_never_build_it():
+    """The one place the vendored Arrow JS compiles code (`new Function`) is a column builder with null sentinels; reading never does. So
+    no library may build Arrow data: a strict page (no 'unsafe-eval') would refuse it."""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    lib = (root / "vendor/apache-arrow/21.2.0/Arrow.es2015.min.js").read_text(encoding="utf-8")
+    assert lib.count("new Function") == 1                      # a second use after an update is looked at before it ships
+    builds = re.compile(r"\b(vectorFromArray|tableFromArrays|tableFromJSON|makeBuilder|builderThroughIterable)\b")
+    found = [str(f.relative_to(root)) for f in sorted(root.glob("elements/*/src/*.js")) if builds.search(f.read_text(encoding="utf-8"))]
+    assert found == [], found

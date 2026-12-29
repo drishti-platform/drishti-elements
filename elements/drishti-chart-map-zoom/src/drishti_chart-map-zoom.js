@@ -15,7 +15,7 @@
  */
 /* drishti-chart-map-zoom: what a map does when it drills or picks (a lazy part of drishti-chart-map, loaded by the first map that says drill or interact.by): the crumb back
    to the world, the shading of a zoomed country's regions from the ISO 3166-2 items of its shade (the painter adds nothing up), and the report of a clicked place. */
-import { h, buttonEl, provide } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, provide, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * The crumb of a map that drills (Rachana 1.8, SPEC 2.16.2): "World > Australia" with the world a button, only while the map is zoomed to a country.
@@ -28,8 +28,8 @@ export function mapCrumb(el, zoom) {
   if (old && old.parentNode) { old.parentNode.removeChild(old); }
   el.__crumb = null;
   if (!zoom || !zoom.back || !el.parentNode) { return; }
-  const up = buttonEl(doc, { cls: 'dv-map-up', text: 'World', attrs: { 'aria-label': 'Back to the world' }, on: { click: zoom.back } });
-  const nav = h(doc, 'nav', { cls: 'dv-map-crumb', attrs: { 'aria-label': 'Map level' } }, [up, h(doc, 'span', { cls: 'dv-map-here', text: ' › ' + zoom.name, attrs: { 'aria-current': 'page' } })]);
+  const up = buttonEl(doc, { cls: 'dv-map-up', text: tx('World'), attrs: { 'aria-label': tx('Back to the world') }, on: { click: zoom.back } });
+  const nav = h(doc, 'nav', { cls: 'dv-map-crumb', attrs: { 'aria-label': tx('Map level') } }, [up, h(doc, 'span', { cls: 'dv-map-here', text: ' › ' + zoom.name, attrs: { 'aria-current': 'page' } })]);
   el.parentNode.insertBefore(nav, el);
   el.__crumb = nav;
 }

@@ -20,7 +20,7 @@
    With allowFree, typed text that is not an option is a value of its own. With an `input` of the page's own, the combobox draws its list
    under that field (wrapped in place, its listeners and value kept); `suggest` makes it a type-ahead only: the field's text stays the
    page's (never put back or cleared), a pick is a change with its option, and Enter or Escape with the list closed reach the page. */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
 /**
@@ -116,7 +116,7 @@ export class Combobox extends InputBase {
     super(host, options, 'di-combobox');
     const o = this.o;
     this.value = o.value ? { value: o.value.value, label: String(o.value.label !== undefined ? o.value.label : o.value.value) } : null;
-    this.list = new Listbox(this.doc, { label: o.label || 'Suggestions', render: o.renderOption, onPick: (it) => this.pick(it) });
+    this.list = new Listbox(this.doc, { label: o.label || tx('Suggestions'), render: o.renderOption, onPick: (it) => this.pick(it) });
     this.pop = new Popover(this.doc, { cls: 'di-combo-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); this.input.removeAttribute('aria-controls'); } });
     this.status = this.el('div', { cls: 'di-combo-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     this.panel = this.el('div', { cls: 'di-combo-panel' }, [this.list.el, this.status]);
@@ -125,13 +125,13 @@ export class Combobox extends InputBase {
       const a = { role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false' };
       Object.keys(a).forEach((k) => this.input.setAttribute(k, a[k]));
       if (!this.input.id) { this.input.id = uid('combo'); }
-      if (!this.input.getAttribute('aria-label') && !(this.input.labels && this.input.labels.length)) { this.input.setAttribute('aria-label', o.label || 'Search'); }
+      if (!this.input.getAttribute('aria-label') && !(this.input.labels && this.input.labels.length)) { this.input.setAttribute('aria-label', o.label || tx('Search')); }
       this.input.removeAttribute('aria-controls');
       this.control = this.input;
       if (!host.contains(this.input)) { this.input.insertAdjacentElement('beforebegin', host); host.appendChild(this.input); }
     } else {
       this.input = this.el('input', { cls: 'di-field', attrs: { type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list',
-        'aria-label': o.label || 'Search', placeholder: o.placeholder || 'Type to search', autocomplete: 'off', spellcheck: 'false', id: uid('combo') } });
+        'aria-label': o.label || tx('Search'), placeholder: o.placeholder || tx('Type to search'), autocomplete: 'off', spellcheck: 'false', id: uid('combo') } });
       this.control = this.el('div', { cls: 'di-control' }, [this.input]);
       host.appendChild(this.control);
     }
@@ -161,9 +161,9 @@ export class Combobox extends InputBase {
   /** @private an answer of the type-ahead */
   result(r) {
     if (this.doc.activeElement !== this.input) { return; }
-    if (r.loading) { this.status.textContent = 'Searching…'; this.host.classList.add('di-busy'); this.openPanel(); return; }
+    if (r.loading) { this.status.textContent = tx('Searching…'); this.host.classList.add('di-busy'); this.openPanel(); return; }
     this.host.classList.remove('di-busy');
-    if (r.error) { this.status.textContent = 'The search failed: ' + r.error.message; this.list.render([], () => false, { empty: ' ' }); this.emit('error', { error: r.error }); this.openPanel(); return; }
+    if (r.error) { this.status.textContent = tx('The search failed: {error}', { error: r.error.message }); this.list.render([], () => false, { empty: ' ' }); this.emit('error', { error: r.error }); this.openPanel(); return; }
     if (r.short) { this.pop.close(); this.status.textContent = ''; return; }
     this.list.render(r.options, (it) => !!this.value && it.value === this.value.value, { empty: r.query ? 'Nothing matches "' + r.query + '"' : 'Nothing to pick' });
     this.list.setActive(r.options.length ? 0 : -1, this.input);

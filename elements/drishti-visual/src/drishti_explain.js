@@ -17,7 +17,7 @@
    for a figure: a grid's cell, a chart's mark, a map's place. One column (a drawer, a card, a side sheet) or the terminal's three panes
    (the explanation, the worst scenarios, the trend). The figures are the hook's (the server's Explain inside Drishti); nothing is
    computed here. Each component styles it under its class prefix (dg-ex-*, dc-ex-*). */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { SVG_NS as SVG } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
@@ -59,7 +59,7 @@ export function sparkline(doc, values, limit, prefix) {
   svg.setAttribute('viewBox', '0 0 ' + w + ' ' + ht);
   svg.setAttribute('class', P + '-spark');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'trend of ' + values.length + ' points, last ' + (values.length ? values[values.length - 1] : ''));
+  svg.setAttribute('aria-label', tx('trend of {n} points, last {x}', { n: values.length, x: (values.length ? values[values.length - 1] : '') }));
   const all = values.concat(typeof limit === 'number' ? [limit] : []);
   const lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), span = hi - lo || 1;
   const y = (v) => (ht - 8 - (ht - 16) * (v - lo) / span).toFixed(1);
@@ -80,7 +80,7 @@ export function sparkline(doc, values, limit, prefix) {
 /** @private the main explanation: title, figure, scope, steps, parts, links */
 function main(doc, r, P) {
   const out = h(doc, 'div', { cls: P + '-ex-main' });
-  out.appendChild(h(doc, 'h3', { cls: P + '-ex-title', text: 'Explain' + (r.title ? ' · ' + r.title : '') }));
+  out.appendChild(h(doc, 'h3', { cls: P + '-ex-title', text: tx('Explain{x}', { x: (r.title ? ' · ' + r.title : '') }) }));
   if (r.value) { out.appendChild(h(doc, 'div', { cls: P + '-ex-value', text: r.value })); }
   if (r.scope) { out.appendChild(h(doc, 'div', { cls: P + '-ex-scope', text: r.scope })); }
   if (r.steps && r.steps.length) {
@@ -88,7 +88,7 @@ function main(doc, r, P) {
   }
   if (r.parts && r.parts.length) {
     const mx = Math.max.apply(null, r.parts.map((p) => Math.abs(p.value || 0)).concat([1e-9]));
-    out.appendChild(h(doc, 'div', { cls: P + '-ex-sub', text: r.partsTitle || 'Made of' }));
+    out.appendChild(h(doc, 'div', { cls: P + '-ex-sub', text: r.partsTitle || tx('Made of') }));
     out.appendChild(h(doc, 'div', { cls: P + '-ex-bars' }, r.parts.slice(0, 8).map((p) => h(doc, 'div', { cls: P + '-ex-bar' }, [
       h(doc, 'span', { text: p.label }),
       h(doc, 'span', { cls: P + '-ex-track' }, [h(doc, 'span', { cls: P + '-ex-fill' + ((p.value || 0) < 0 ? ' ' + P + '-neg' : ''), style: { width: Math.round(100 * Math.abs(p.value || 0) / mx) + '%' } })]),
@@ -114,22 +114,22 @@ export function renderExplain(el, st, mode, o) {
   o = o || {};
   const P = o.prefix || 'dx';
   el.textContent = '';
-  if (o.onClose && st) { el.appendChild(h(doc, 'button', { cls: P + '-ex-close', text: '×', attrs: { type: 'button', 'aria-label': 'Close Explain' }, on: { click: o.onClose } })); }
+  if (o.onClose && st) { el.appendChild(h(doc, 'button', { cls: P + '-ex-close', text: '×', attrs: { type: 'button', 'aria-label': tx('Close Explain') }, on: { click: o.onClose } })); }
   if (!st) {
-    el.appendChild(h(doc, 'div', { cls: P + '-ex-main' }, [h(doc, 'h3', { cls: P + '-ex-title', text: 'Explain' }),
-      h(doc, 'p', { cls: P + '-ex-hint', text: o.hint || (o.explainable === false ? 'There is no Explain hook here.' : 'Select a figure and press ' + (mode === 'split' ? 'F2' : 'E') + ': how it was made, its scope and what drives it.') })]));
+    el.appendChild(h(doc, 'div', { cls: P + '-ex-main' }, [h(doc, 'h3', { cls: P + '-ex-title', text: tx('Explain') }),
+      h(doc, 'p', { cls: P + '-ex-hint', text: o.hint || (o.explainable === false ? tx('There is no Explain hook here.') : tx('Select a figure and press ') + (mode === 'split' ? 'F2' : 'E') + tx(': how it was made, its scope and what drives it.')) })]));
     return;
   }
-  if (st.loading) { el.appendChild(h(doc, 'div', { cls: P + '-ex-main ' + P + '-ex-loading', attrs: { 'aria-busy': 'true' } }, [h(doc, 'h3', { cls: P + '-ex-title', text: 'Explain' }), h(doc, 'p', { text: 'Asking how this figure was made…' })])); return; }
-  if (st.error) { el.appendChild(h(doc, 'div', { cls: P + '-ex-main' }, [h(doc, 'h3', { cls: P + '-ex-title', text: 'Explain' }), h(doc, 'p', { cls: P + '-ex-error', text: String(st.error.message || st.error) })])); return; }
+  if (st.loading) { el.appendChild(h(doc, 'div', { cls: P + '-ex-main ' + P + '-ex-loading', attrs: { 'aria-busy': 'true' } }, [h(doc, 'h3', { cls: P + '-ex-title', text: tx('Explain') }), h(doc, 'p', { text: tx('Asking how this figure was made…') })])); return; }
+  if (st.error) { el.appendChild(h(doc, 'div', { cls: P + '-ex-main' }, [h(doc, 'h3', { cls: P + '-ex-title', text: tx('Explain') }), h(doc, 'p', { cls: P + '-ex-error', text: String(st.error.message || st.error) })])); return; }
   const r = st.result;
   if (r && typeof r === 'object' && typeof r.nodeType === 'number') { el.appendChild(r); return; }
   const res = typeof r === 'string' ? { note: r } : (r || {});
   if (mode !== 'split') { el.appendChild(main(doc, res, P)); return; }
-  const worst = h(doc, 'div', { cls: P + '-ex-pane' }, [h(doc, 'h3', { cls: P + '-ex-title', text: 'Worst scenarios' })]);
+  const worst = h(doc, 'div', { cls: P + '-ex-pane' }, [h(doc, 'h3', { cls: P + '-ex-title', text: tx('Worst scenarios') })]);
   (res.scenarios || []).slice(0, 10).forEach((s, i) => worst.appendChild(h(doc, 'div', { cls: P + '-ex-row' }, [h(doc, 'i', { text: String(i + 1) }), h(doc, 'span', { text: s.label }), h(doc, 'span', { cls: P + '-ex-fig ' + P + '-neg', text: s.value })])));
-  if (!(res.scenarios || []).length) { worst.appendChild(h(doc, 'p', { cls: P + '-ex-hint', text: 'No scenarios for this figure.' })); }
-  const trend = h(doc, 'div', { cls: P + '-ex-pane' }, [h(doc, 'h3', { cls: P + '-ex-title', text: 'Trend' })]);
-  if (res.trend && res.trend.length) { trend.appendChild(sparkline(doc, res.trend, res.limit, P)); } else { trend.appendChild(h(doc, 'p', { cls: P + '-ex-hint', text: 'No history for this figure.' })); }
+  if (!(res.scenarios || []).length) { worst.appendChild(h(doc, 'p', { cls: P + '-ex-hint', text: tx('No scenarios for this figure.') })); }
+  const trend = h(doc, 'div', { cls: P + '-ex-pane' }, [h(doc, 'h3', { cls: P + '-ex-title', text: tx('Trend') })]);
+  if (res.trend && res.trend.length) { trend.appendChild(sparkline(doc, res.trend, res.limit, P)); } else { trend.appendChild(h(doc, 'p', { cls: P + '-ex-hint', text: tx('No history for this figure.') })); }
   el.append(h(doc, 'div', { cls: P + '-ex-pane' }, [main(doc, res, P)]), worst, trend);
 }

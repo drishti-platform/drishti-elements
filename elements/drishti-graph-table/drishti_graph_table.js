@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_graph-tables.js ---- */
   __m["src/drishti_graph-tables.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var __i = __lib("drishti-grid-view"), Grid = __i.Grid, VIEW_EVENTS = __i.VIEW_EVENTS;
     var GRID_EVENTS = __lib("drishti-grid-model").GRID_EVENTS;
     var __i = __lib("drishti-graph-core"), nodeColumns = __i.nodeColumns, adjacencyRows = __i.adjacencyRows;
@@ -80,13 +80,13 @@
           on: { click: () => { this.tab = id; this.makeTabs(); this.refresh(true); } } }));
         parts.push(h(doc, 'span', { cls: 'dn-sp' }));
         if (this.mode === 'table') {
-          const q = h(doc, 'input', { cls: 'dn-input', attrs: { type: 'search', placeholder: 'Filter rows', 'aria-label': 'Filter rows', 'data-ctl': 'rows', value: this.q }, on: { input: (e) => { this.q = e.target.value; this.grid.model.setQuickFilter(this.q); } } });
+          const q = h(doc, 'input', { cls: 'dn-input', attrs: { type: 'search', placeholder: tx('Filter rows'), 'aria-label': tx('Filter rows'), 'data-ctl': 'rows', value: this.q }, on: { input: (e) => { this.q = e.target.value; this.grid.model.setQuickFilter(this.q); } } });
           const only = h(doc, 'input', { attrs: { type: 'checkbox', 'data-ctl': 'selOnly' }, on: { change: (e) => { this.selOnly = e.target.checked; this.refresh(true); } } });
           only.checked = this.selOnly;
           parts.push(q, h(doc, 'label', { cls: 'dn-lbl' }, [only, ' selected only']),
-            h(doc, 'button', { cls: 'dn-btn', text: 'Select these on the graph', attrs: { type: 'button', 'data-act': 'selrows' }, on: { click: () => this.selectShown() } }));
+            h(doc, 'button', { cls: 'dn-btn', text: tx('Select these on the graph'), attrs: { type: 'button', 'data-act': 'selrows' }, on: { click: () => this.selectShown() } }));
         } else {
-          parts.push(h(doc, 'span', { cls: 'dn-lbl', text: 'linked: a row click flies to the node' }));
+          parts.push(h(doc, 'span', { cls: 'dn-lbl', text: tx('linked: a row click flies to the node') }));
         }
         this.P.tabs.replaceChildren(...parts);
       }
@@ -118,7 +118,7 @@
         this.grid.setRows(rows);
         this.syncSelection();
         this.P.tableHost.setAttribute('data-tab', this.tab);
-        this.P.tableHost.setAttribute('aria-label', this.tab === 'selection' ? 'The selected nodes' : this.tab === 'changes' ? 'The changes' : 'The ' + this.tab);
+        this.P.tableHost.setAttribute('aria-label', this.tab === 'selection' ? tx('The selected nodes') : this.tab === 'changes' ? tx('The changes') : tx('The ') + this.tab);
         if (this.adj && !this.P.adj.hidden) { this.refreshAdjacency(); }
       }
       syncSelection() {
@@ -130,7 +130,7 @@
         this.P.adj.hidden = !on;
         if (!on) { return; }
         if (!this.adj) {
-          this.P.adj.replaceChildren(h(this.doc, 'h3', { cls: 'dn-sec', text: 'Adjacency: each node, what it points to and what points to it' }), this.adjHost = h(this.doc, 'div', { cls: 'dn-adj-grid' }));
+          this.P.adj.replaceChildren(h(this.doc, 'h3', { cls: 'dn-sec', text: tx('Adjacency: each node, what it points to and what points to it') }), this.adjHost = h(this.doc, 'div', { cls: 'dn-adj-grid' }));
           this.adj = new Grid(this.adjHost, { columns: ADJ_COLUMNS, rows: [], getRowId: (r) => r.id, density: this.G.state().density, chrome: false, rowSelection: 'single', clientAggregation: false });
           this.adj.model.setEventTarget(null);
         }

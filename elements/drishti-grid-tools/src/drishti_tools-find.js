@@ -15,7 +15,7 @@
  */
 /* Find in the grid (grid parity E25, option findInGrid): Ctrl+F in the grid opens a small bar (a search box, previous and next, "3 of 12") over the
    rows shown; the cells found are marked, the current one is the focus and is scrolled into view; Enter and Shift+Enter walk them, Escape closes. */
-import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, tg } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * Puts the find bar on a grid.
@@ -24,12 +24,12 @@ import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
  */
 export function attachFind(v) {
   const doc = v.doc, m = v.model, sc = v.body.scroller;
-  const input = h(doc, 'input', { cls: 'dg-find-in', attrs: { type: 'search', 'aria-label': 'Find in the grid', placeholder: 'Find', autocomplete: 'off' } });
+  const input = h(doc, 'input', { cls: 'dg-find-in', attrs: { type: 'search', 'aria-label': tg('Find in the grid'), placeholder: tg('Find'), autocomplete: 'off' } });
   const count = h(doc, 'span', { cls: 'dg-find-count', attrs: { role: 'status' } });
-  const prev = buttonEl(doc, { cls: 'dg-btn', text: '↑', attrs: { type: 'button', 'aria-label': 'Previous match' } });
-  const next = buttonEl(doc, { cls: 'dg-btn', text: '↓', attrs: { type: 'button', 'aria-label': 'Next match' } });
-  const shut = buttonEl(doc, { cls: 'dg-btn', text: '×', attrs: { type: 'button', 'aria-label': 'Close find' } });
-  const bar = h(doc, 'div', { cls: 'dg-find', attrs: { role: 'search', 'aria-label': 'Find in the grid' } }, [input, prev, next, count, shut]);
+  const prev = buttonEl(doc, { cls: 'dg-btn', text: '↑', attrs: { type: 'button', 'aria-label': tg('Previous match') } });
+  const next = buttonEl(doc, { cls: 'dg-btn', text: '↓', attrs: { type: 'button', 'aria-label': tg('Next match') } });
+  const shut = buttonEl(doc, { cls: 'dg-btn', text: '×', attrs: { type: 'button', 'aria-label': tg('Close find') } });
+  const bar = h(doc, 'div', { cls: 'dg-find', attrs: { role: 'search', 'aria-label': tg('Find in the grid') } }, [input, prev, next, count, shut]);
   bar.hidden = true;
   v.host.appendChild(bar);
   let found = [], at = -1;

@@ -17,6 +17,7 @@
    filter <type>…, export png. A command is read here into an action on the Graph (its public methods) and lines of answer; completion
    (Tab) offers the command words, then node ids, attributes, measures, layouts or types by what the command takes; the function keys map
    to commands. No page: the Graph is any object with the methods used, so the commands are tested under Node with a stand-in. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The commands, in the order help lists them. */
 export const COMMANDS = Object.freeze(['help', 'find', 'select', 'expand', 'collapse', 'path', 'layout', 'group', 'size', 'colour', 'filter', 'pin', 'unpin',
@@ -73,54 +74,54 @@ export async function runCommand(G, line) {
     switch (c) {
       case '': break;
       case 'help': case '?': HELP.forEach(([a, b]) => say(a.padEnd(30) + b)); break;
-      case 'find': { const n = nodeOf(G, w.slice(1).join(' ')); if (!n) { say('nothing matches ' + w.slice(1).join(' '), 'error'); break; } G.select([n.id]); G.centerOn(n.id); say(n.label + ' · ' + (n.type || '') + ' · ' + n.id, 'ok', n.id); break; }
+      case 'find': { const n = nodeOf(G, w.slice(1).join(' ')); if (!n) { say(tx('nothing matches {x}', { x: w.slice(1).join(' ') }), 'error'); break; } G.select([n.id]); G.centerOn(n.id); say(n.label + ' · ' + (n.type || '') + ' · ' + n.id, 'ok', n.id); break; }
       case 'select': { const ns = w.slice(1).map((x) => nodeOf(G, x)).filter(Boolean); G.select(ns.map((n) => n.id)); say(ns.length + ' selected', 'ok'); ns.forEach((n) => say('  ' + n.label, '', n.id)); break; }
-      case 'expand': case 'collapse': { const n = target(G, w[1]); if (!n) { say(c + ' <id> (or select a node first)', 'error'); break; } const r = await G[c](n.id); say(c === 'expand' ? n.label + ': ' + ((r && r.added) || 0) + ' nodes shown' : n.label + ': what is below is hidden', 'ok', n.id); break; }
+      case 'expand': case 'collapse': { const n = target(G, w[1]); if (!n) { say(c + tx(' <id> (or select a node first)'), 'error'); break; } const r = await G[c](n.id); say(c === 'expand' ? n.label + ': ' + ((r && r.added) || 0) + ' nodes shown' : n.label + tx(': what is below is hidden'), 'ok', n.id); break; }
       case 'path': {
         const a = nodeOf(G, w[1]), b = nodeOf(G, w[2]);
-        if (!a || !b) { say('path <a> <b>: ' + (!a ? 'no node ' + (w[1] || '') : 'no node ' + (w[2] || '')), 'error'); break; }
+        if (!a || !b) { say(tx('path <a> <b>: {x}', { x: (!a ? 'no node ' + (w[1] || '') : 'no node ' + (w[2] || '')) }), 'error'); break; }
         const p = G.findPath(a.id, b.id);
-        if (!p) { say('no path from ' + a.label + ' to ' + b.label, 'error'); break; }
-        say('path: ' + (p.nodes.length - 1) + ' hops', 'ok');
+        if (!p) { say(tx('no path from {label} to {label2}', { label: a.label, label2: b.label }), 'error'); break; }
+        say(tx('path: {x} hops', { x: (p.nodes.length - 1) }), 'ok');
         p.nodes.forEach((id, i) => say((i ? '  → ' : '    ') + G.model.node(id).label, '', id));
         break;
       }
-      case 'layout': { const l = w[1] || G.layouts[(G.layouts.indexOf(G.state().layout) + 1) % G.layouts.length]; if (!G.layouts.includes(l)) { say('layout ' + G.layouts.join('|'), 'error'); break; } await G.setLayout(l); say('layout ' + l, 'ok'); break; }
+      case 'layout': { const l = w[1] || G.layouts[(G.layouts.indexOf(G.state().layout) + 1) % G.layouts.length]; if (!G.layouts.includes(l)) { say(tx('layout {x}', { x: G.layouts.join('|') }), 'error'); break; } await G.setLayout(l); say(tx('layout {x}', { x: l }), 'ok'); break; }
       case 'group': {
         const choices = ['none'].concat(f.attributes);
         const at = w[1] === 'by' ? w[2] : w[1] || choices[(choices.indexOf(G.state().groupBy || 'none') + 1) % choices.length];
-        if (!choices.includes(at)) { say('group by ' + choices.join('|'), 'error'); break; }
-        G.setGroupBy(at === 'none' ? null : at); say(at === 'none' ? 'ungrouped' : 'grouped by ' + at + ': ' + G.groupCount() + ' groups', 'ok'); break;
+        if (!choices.includes(at)) { say(tx('group by {x}', { x: choices.join('|') }), 'error'); break; }
+        G.setGroupBy(at === 'none' ? null : at); say(at === 'none' ? 'ungrouped' : tx('grouped by ') + at + ': ' + G.groupCount() + tx(' groups'), 'ok'); break;
       }
-      case 'size': { const m = w[1]; if (m !== 'none' && !f.measures.includes(m)) { say('size ' + ['none'].concat(f.measures).join('|'), 'error'); break; } G.setSizeBy(m === 'none' ? null : m); say(m === 'none' ? 'one size' : 'size by ' + m, 'ok'); break; }
-      case 'colour': case 'color': { const m = w[1]; if (!f.attributes.concat(f.measures).includes(m)) { say('colour ' + f.attributes.concat(f.measures).join('|'), 'error'); break; } G.setColourBy(m); say('colour by ' + m, 'ok'); break; }
+      case 'size': { const m = w[1]; if (m !== 'none' && !f.measures.includes(m)) { say(tx('size {x}', { x: ['none'].concat(f.measures).join('|') }), 'error'); break; } G.setSizeBy(m === 'none' ? null : m); say(m === 'none' ? 'one size' : 'size by ' + m, 'ok'); break; }
+      case 'colour': case 'color': { const m = w[1]; if (!f.attributes.concat(f.measures).includes(m)) { say(tx('colour {x}', { x: f.attributes.concat(f.measures).join('|') }), 'error'); break; } G.setColourBy(m); say(tx('colour by {x}', { x: m }), 'ok'); break; }
       case 'filter': {
         const all = G.model.types().map((t) => t.type);
-        if (!w[1] || w[1] === 'all') { G.setTypes(all); say('every type drawn', 'ok'); break; }
+        if (!w[1] || w[1] === 'all') { G.setTypes(all); say(tx('every type drawn'), 'ok'); break; }
         const bad = w.slice(1).filter((t) => !all.includes(t));
-        if (bad.length) { say('no type ' + bad.join(', ') + ' (' + all.join(', ') + ')', 'error'); break; }
-        G.setTypes(w.slice(1)); say('drawn: ' + w.slice(1).join(', '), 'ok'); break;
+        if (bad.length) { say(tx('no type {x} ({x2})', { x: bad.join(', '), x2: all.join(', ') }), 'error'); break; }
+        G.setTypes(w.slice(1)); say(tx('drawn: {x}', { x: w.slice(1).join(', ') }), 'ok'); break;
       }
       case 'pin': case 'unpin': {
         const ids = w[1] === 'all' ? G.model.nodeList().filter((n) => n.pinned).map((n) => n.id) : w[1] ? [nodeOf(G, w[1])].filter(Boolean).map((n) => n.id) : G.selection();
-        if (!ids.length) { say(c + ' <id> (or select nodes first)', 'error'); break; }
+        if (!ids.length) { say(c + tx(' <id> (or select nodes first)'), 'error'); break; }
         G[c](ids); say(ids.length + (c === 'pin' ? ' pinned' : ' unpinned'), 'ok'); break;
       }
-      case 'hide': { const n = target(G, w[1]); if (!n) { say('hide <id>', 'error'); break; } G.hide([n.id]); say(n.label + ' hidden', 'ok'); break; }
+      case 'hide': { const n = target(G, w[1]); if (!n) { say(tx('hide <id>'), 'error'); break; } G.hide([n.id]); say(n.label + ' hidden', 'ok'); break; }
       case 'top': {
         const k = Math.max(1, parseInt(w[1], 10) || 10), m = w[2] || G.state().sizeBy || f.measures[0];
-        if (!m) { say('the nodes carry no measure', 'error'); break; }
+        if (!m) { say(tx('the nodes carry no measure'), 'error'); break; }
         const rows = G.visibleNodes().filter((n) => typeof n[m] === 'number').sort((a, b) => b[m] - a[m]).slice(0, k);
-        say('top ' + rows.length + ' by ' + m, 'ok');
+        say(tx('top {n} by {x}', { n: rows.length, x: m }), 'ok');
         rows.forEach((n, i) => say(String(i + 1).padStart(3) + '  ' + n.label.padEnd(28).slice(0, 28) + '  ' + G.formatMeasure(m, n[m]), '', n.id));
         G.select(rows.map((n) => n.id));
         break;
       }
-      case 'explain': { const n = target(G, w[1]); if (!n) { say('explain <id> (or select a node first)', 'error'); break; } const r = await G.explain(n.id); say(r && r.title ? r.title + (r.value ? ': ' + r.value : '') : 'explained: ' + n.label, 'ok', n.id); ((r && r.steps) || []).forEach((s) => say('  ' + s.label + (s.value ? '  ' + s.value : ''))); break; }
-      case 'export': { const k = w[1] || 'png'; if (!['png', 'svg', 'csv', 'json'].includes(k)) { say('export png|svg|csv|json', 'error'); break; } G.export(k); say('exported ' + k, 'ok'); break; }
+      case 'explain': { const n = target(G, w[1]); if (!n) { say(tx('explain <id> (or select a node first)'), 'error'); break; } const r = await G.explain(n.id); say(r && r.title ? r.title + (r.value ? ': ' + r.value : '') : 'explained: ' + n.label, 'ok', n.id); ((r && r.steps) || []).forEach((s) => say('  ' + s.label + (s.value ? '  ' + s.value : ''))); break; }
+      case 'export': { const k = w[1] || 'png'; if (!['png', 'svg', 'csv', 'json'].includes(k)) { say(tx('export png|svg|csv|json'), 'error'); break; } G.export(k); say(tx('exported {x}', { x: k }), 'ok'); break; }
       case 'fit': G.fit(); say('fitted', 'ok'); break;
       case 'clear': G.clearPath(); G.clearSelection(); say('cleared', 'dim'); break;
-      default: say('unknown command: ' + c + ' (help)', 'error');
+      default: say(tx('unknown command: {x} (help)', { x: c }), 'error');
     }
   } catch (e) { say(String((e && e.message) || e), 'error'); }
   return out;

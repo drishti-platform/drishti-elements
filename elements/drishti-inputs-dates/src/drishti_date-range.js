@@ -19,7 +19,7 @@
    click picks the start, a second the end (in either order), the days between shaded as the pointer or the keys move. Apply keeps the
    range, Escape or Cancel leaves it as it was. A preset stays a preset: kept as its id, it moves with the business date. */
 import { formatDate, formatDateRange, isoDate } from '../../drishti-values/src/drishti_index.js';
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { calendar, DATE_PRESETS, resolvePreset, parseDateInput } from './drishti_calendar.js';
 import { CalendarView } from './drishti_date-picker.js';
 import { InputBase, Popover } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -61,8 +61,8 @@ export class DateRangePicker extends InputBase {
     this.cal = calendar(o.calendar);
     this.asOf = o.asOf || this.cal.onOrBefore(isoDate(new Date()));
     this.value = { from: null, to: null, preset: null };
-    this.pop = new Popover(this.doc, { cls: 'di-range-pop', label: o.label || 'Choose a date range', theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
-    this.button = this.el('button', { cls: 'di-field di-range-btn', attrs: { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': (o.label || 'Date range') } },
+    this.pop = new Popover(this.doc, { cls: 'di-range-pop', label: o.label || tx('Choose a date range'), theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
+    this.button = this.el('button', { cls: 'di-field di-range-btn', attrs: { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': (o.label || tx('Date range')) } },
       [this.el('span', { cls: 'di-range-text' }), this.el('span', { cls: 'di-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
     host.appendChild(this.button);
     this.button.addEventListener('click', () => (this.pop.isOpen() ? this.pop.close(true) : this.open()));
@@ -136,7 +136,7 @@ export class DateRangePicker extends InputBase {
   open() {
     const draft = this.draft = Object.assign({}, this.value, { hover: null });
     const box = this.el('div', { cls: 'di-range-box' });
-    const side = this.el('div', { cls: 'di-presets', attrs: { role: 'listbox', 'aria-label': 'Presets' } });
+    const side = this.el('div', { cls: 'di-presets', attrs: { role: 'listbox', 'aria-label': tx('Presets') } });
     this.presets().forEach((p) => {
       const r = this.presetRange(p.id);
       side.appendChild(this.el('button', { cls: 'di-preset' + (draft.preset === p.id ? ' on' : ''), attrs: { type: 'button', role: 'option', 'aria-selected': String(draft.preset === p.id),
@@ -158,9 +158,9 @@ export class DateRangePicker extends InputBase {
       } });
     this.msg = this.el('div', { cls: 'di-msg', attrs: { 'aria-live': 'polite' } });
     const foot = this.el('div', { cls: 'di-range-foot' }, [this.msg, this.el('span', { cls: 'di-sp' }),
-      this.el('button', { cls: 'di-btn', text: 'Clear', attrs: { type: 'button' }, data: { act: 'clear' }, on: { click: () => { Object.assign(draft, { from: null, to: null, preset: null }); this.redraw(); } } }),
-      this.el('button', { cls: 'di-btn', text: 'Cancel', attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => this.pop.close(true) } }),
-      this.el('button', { cls: 'di-btn di-primary', text: 'Apply', attrs: { type: 'button' }, data: { act: 'apply' }, on: { click: () => this.apply() } })]);
+      this.el('button', { cls: 'di-btn', text: tx('Clear'), attrs: { type: 'button' }, data: { act: 'clear' }, on: { click: () => { Object.assign(draft, { from: null, to: null, preset: null }); this.redraw(); } } }),
+      this.el('button', { cls: 'di-btn', text: tx('Cancel'), attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => this.pop.close(true) } }),
+      this.el('button', { cls: 'di-btn di-primary', text: tx('Apply'), attrs: { type: 'button' }, data: { act: 'apply' }, on: { click: () => this.apply() } })]);
     main.append(this.el('div', { cls: 'di-range-ends' }, [this.fromIn.wrap, this.el('span', { text: '→', attrs: { 'aria-hidden': 'true' } }), this.toIn.wrap]), this.view.el, foot);
     if (this.presets().length) { box.appendChild(side); }
     box.appendChild(main);
@@ -177,7 +177,7 @@ export class DateRangePicker extends InputBase {
       const t = input.value.trim();
       if (!t) { this.draft[which] = null; this.draft.preset = null; this.redraw(); return; }
       const d = parseDateInput(t, { asOf: this.asOf, calendar: this.cal });
-      if (!d) { input.setAttribute('aria-invalid', 'true'); this.say('Not a date: write 2026-11-06, 6 Nov 2026, T-5 or ME'); return; }
+      if (!d) { input.setAttribute('aria-invalid', 'true'); this.say(tx('Not a date: write 2026-11-06, 6 Nov 2026, T-5 or ME')); return; }
       input.removeAttribute('aria-invalid');
       this.draft[which] = d;
       this.draft.preset = null;
@@ -196,7 +196,7 @@ export class DateRangePicker extends InputBase {
     if (this.fromIn) { this.fromIn.input.value = d.from ? formatDate(d.from, 'd MMM yyyy') : ''; this.toIn.input.value = d.to ? formatDate(d.to, 'd MMM yyyy') : ''; }
     Array.prototype.forEach.call(this.pop.el ? this.pop.el.querySelectorAll('.di-preset') : [], (b) => { const on = b.dataset.preset === d.preset; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     if (this.view) { if (d.from && !keepFocus) { this.view.focus = d.from; } this.view.render(); if (keepFocus) { this.view.focusDay(); } }
-    this.say(d.from && !d.to ? 'Now pick the end' : d.from && d.to ? formatDateRange(d.from, d.to) + ' · ' + (this.cal.businessDaysBetween(d.from, d.to) + (this.cal.isBusinessDay(d.from) ? 1 : 0)) + ' business days' : '');
+    this.say(d.from && !d.to ? tx('Now pick the end') : d.from && d.to ? formatDateRange(d.from, d.to) + ' · ' + (this.cal.businessDaysBetween(d.from, d.to) + (this.cal.isBusinessDay(d.from) ? 1 : 0)) + ' business days' : '');
   }
 
   /** @private */
@@ -243,7 +243,7 @@ export class DateRangePicker extends InputBase {
     const changed = next.from !== this.value.from || next.to !== this.value.to || next.preset !== this.value.preset;
     this.value = next;
     this.show();
-    if (changed && emit) { this.emit('change', this.getValue()); announce('Date range ' + this.text()); }
+    if (changed && emit) { this.emit('change', this.getValue()); announce(tx('Date range {x}', { x: this.text() })); }
   }
 
   /**

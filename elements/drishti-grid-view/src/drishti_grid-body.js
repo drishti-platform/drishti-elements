@@ -19,7 +19,7 @@
    (total, ◆ non-additive total, pending server figure, loading block), the range, the focus, conditional formats and the flash of a
    live change. Pointer work: click and Shift+click, drag a range, the context menu, header sort, the column menu, a group's toggle,
    resize and autosize by the handle, the row checkboxes. */
-import { h, need, provided } from '../../drishti-kernel/src/drishti_index.js';
+import { h, need, provided, announce, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock, showState, chipList, isListValue, isMasked, maskChip } from '../../drishti-values/src/drishti_index.js';
 import { GridPointer } from './drishti_grid-pointer.js';
 import { floatingRow } from './drishti_grid-floating.js';
@@ -61,7 +61,7 @@ export class GridBody extends GridPointer {
     this.head = h(doc, 'div', { cls: 'dg-head', attrs: { role: 'rowgroup' } });
     this.area = h(doc, 'div', { cls: 'dg-area', attrs: { role: 'presentation' } });
     this.rows = h(doc, 'div', { cls: 'dg-rows', attrs: { role: 'rowgroup' } });
-    this.empty = stateBlock(doc, 'empty', { overlay: true });
+    this.empty = stateBlock(doc, 'empty', { overlay: true, role: 'presentation' });          // inside the grid: no live role of its own
     this.empty.hidden = true;
     this.area.appendChild(this.rows);
     this.sticky = h(doc, 'div', { cls: 'dg-sticky', attrs: { 'aria-hidden': 'true' } });      // the group rows above the first row in view (stickyGroups), drawn over the body
@@ -411,7 +411,7 @@ export class GridBody extends GridPointer {
     if (fid && this.view.cellEl(focus.row, focus.col)) { s.setAttribute('aria-activedescendant', fid); } else { s.removeAttribute('aria-activedescendant'); }
     const why = v.emptyText();
     this.empty.hidden = !why;
-    if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
+    if (why) { if (this.empty.textContent !== why) { announce(why); } showState(this.empty, 'empty', { text: why, overlay: true, role: 'presentation' }); }
     if (v.editor) { v.editor.place(); }
     (v.paintHooks || []).forEach((f) => f());                      // a part's marks on the cells drawn (cell notes)
   }
@@ -514,19 +514,19 @@ export class GridBody extends GridPointer {
         if (sort) { cell.setAttribute('aria-sort', sort === 'asc' ? 'ascending' : 'descending'); }
         if (col.rowHeader || (!m.pivotMode && s.start === (all.find((q) => !q.col.rowNumber) || all[0]).i)) { this.allCheck(cell); }
         cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
-        if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
+        if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: tg('Not additive: every total is the server\'s own figure for its group'), 'aria-label': tg('not additive') } })); }
         const note = this.view.headNotes && this.view.headNotes[col.id];       // a data-quality dot (drishti-grid-headings qualityDots): its words are its name
         if (note) { cell.appendChild(h(doc, 'span', { cls: 'dg-hnote', text: '●', attrs: { title: note, 'aria-label': note } })); }
         if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
         const rank = !m.pivotMode && m.sortModel.length > 1 ? m.sortModel.findIndex((x) => x.colId === col.id) + 1 : 0;      // E18: a sort of several columns numbers them
-        if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: 'Sort order ' + rank } })); }
-        cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Column menu: ' + s.label }, data: { c: String(s.start) } }));
-        const rz = h(doc, 'div', { cls: 'dg-resize', attrs: { role: 'presentation', title: 'Drag to resize; double-click to fit' }, data: { c: String(s.start) } });
+        if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: tg('Sort order ') + rank } })); }
+        cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Column menu: ') + s.label }, data: { c: String(s.start) } }));
+        const rz = h(doc, 'div', { cls: 'dg-resize', attrs: { role: 'presentation', title: tg('Drag to resize; double-click to fit') }, data: { c: String(s.start) } });
         rz.addEventListener('pointerdown', (e) => this.resizeStart(e, d));
         cell.appendChild(rz);
       } else {
         if (s.group) {
-          cell.appendChild(h(doc, 'button', { cls: 'dg-ctoggle', text: s.group.open ? '▾' : '▸', attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(s.group.open), 'aria-label': (s.group.open ? 'Collapse ' : 'Expand ') + s.label }, data: { level: String(lv), key: s.key } }));
+          cell.appendChild(h(doc, 'button', { cls: 'dg-ctoggle', text: s.group.open ? '▾' : '▸', attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(s.group.open), 'aria-label': (s.group.open ? tg('Collapse ') : tg('Expand ')) + s.label }, data: { level: String(lv), key: s.key } }));
         }
         cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
       }
@@ -541,7 +541,7 @@ export class GridBody extends GridPointer {
     if (!this.view.checkboxes()) { return; }
     const m = this.model;
     const n = m.selection.selectedIds().length;
-    const box = h(this.doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': 'Select all rows' }, data: { all: '1', r: '-1' } });
+    const box = h(this.doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': tg('Select all rows') }, data: { all: '1', r: '-1' } });
     let all = m.rowModel.filteredCount ? m.rowModel.filteredCount() : m.rowCount();
     if (m.pivotMode) { all = 0; for (let i = 0; i < m.rowCount(); i++) { if (m.idAt(i) !== null) { all++; } } }
     box.checked = n > 0 && n >= all;
@@ -770,7 +770,7 @@ export class GridBody extends GridPointer {
       const depth = x.depth || 0;
       if (depth) { cell.style.paddingLeft = (8 + depth * 16) + 'px'; }
       if (this.view.checkboxes() && (m.idAt(r) !== null)) {
-        const box = h(doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': 'Select row' }, data: { r: String(r) } });
+        const box = h(doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': tg('Select row') }, data: { r: String(r) } });
         box.checked = !!k.selected;
         cell.appendChild(box);
       }
@@ -778,7 +778,7 @@ export class GridBody extends GridPointer {
       if (dt && x.row && (x.kind === 'leaf' || x.tree) && !(dt.isMaster && !dt.isMaster(x.row))) {
         const open = this.openDetails.has(r);
         cell.appendChild(h(doc, 'button', { cls: 'dg-dt', text: open ? '▾' : '▸', data: { r: String(r) },
-          attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(open), 'aria-label': (open ? 'Close' : 'Open') + ' the details of this row' },
+          attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(open), 'aria-label': (open ? tg('Close') : tg('Open')) + ' the details of this row' },
           on: { click: (ev) => { ev.stopPropagation(); this.setDetail(r); } } }));
       }
       if (k.expandable) { cell.appendChild(h(doc, 'span', { cls: 'dg-tw', text: k.expanded ? '−' : '+', attrs: { 'aria-hidden': 'true' }, data: { r: String(r) } })); }
@@ -802,7 +802,7 @@ export class GridBody extends GridPointer {
     } else { cell.appendChild(h(doc, 'span', { cls: 'dg-text', text: text })); }
     if (blank) {
       const dim = x.entry.path && x.entry.path.length ? x.entry.path[x.entry.path.length - 1][0] : 'this level';
-      cell.appendChild(h(doc, 'span', { cls: 'dg-blank-q', text: '?', attrs: { role: 'note', title: '(Blank): the rows with no ' + dim + ' value are kept here, so every total above stays complete' } }));
+      cell.appendChild(h(doc, 'span', { cls: 'dg-blank-q', text: '?', attrs: { role: 'note', title: tg('(Blank): the rows with no ') + dim + ' value are kept here, so every total above stays complete' } }));
     }
     if (deco && deco.after !== undefined && deco.after !== null && deco.after !== '') {
       cell.appendChild(typeof deco.after === 'object' && deco.after.nodeType ? deco.after : h(doc, 'span', { cls: 'dg-after', text: String(deco.after) }));

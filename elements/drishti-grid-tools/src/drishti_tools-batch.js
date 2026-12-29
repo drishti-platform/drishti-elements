@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
 /* Batch editing (grid parity E27, option editing.batch): edits are kept as unsaved changes (the cell shows its new value and a dirty mark) until Save sends
    them as one transaction; Discard puts the old values back. The bar says how many changes there are, and what the columns' rules refuse. */
-import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, tg } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * The words of a batch's state.
@@ -35,10 +35,10 @@ export function batchWords(cells, rows) {
 export function attachBatch(v) {
   const doc = v.doc, m = v.model, ed = m.editing;
   const words = h(doc, 'span', { cls: 'dg-batch-words', attrs: { role: 'status' } });
-  const save = buttonEl(doc, { cls: 'dg-btn dg-batch-save', text: 'Save changes', attrs: { type: 'button' } });
-  const drop = buttonEl(doc, { cls: 'dg-btn dg-batch-discard', text: 'Discard', attrs: { type: 'button' } });
-  const list = h(doc, 'ul', { cls: 'dg-batch-problems', attrs: { 'aria-label': 'What stops the save' } });
-  const bar = h(doc, 'div', { cls: 'dg-batch', attrs: { role: 'region', 'aria-label': 'Unsaved changes' } }, [h(doc, 'div', { cls: 'dg-batch-row' }, [words, save, drop]), list]);
+  const save = buttonEl(doc, { cls: 'dg-btn dg-batch-save', text: tg('Save changes'), attrs: { type: 'button' } });
+  const drop = buttonEl(doc, { cls: 'dg-btn dg-batch-discard', text: tg('Discard'), attrs: { type: 'button' } });
+  const list = h(doc, 'ul', { cls: 'dg-batch-problems', attrs: { 'aria-label': tg('What stops the save') } });
+  const bar = h(doc, 'div', { cls: 'dg-batch', attrs: { role: 'region', 'aria-label': tg('Unsaved changes') } }, [h(doc, 'div', { cls: 'dg-batch-row' }, [words, save, drop]), list]);
   bar.hidden = true;
   v.host.appendChild(bar);
   const label = (p) => (p.field || p.colId) + ' of ' + p.rowId + ': ' + p.message;

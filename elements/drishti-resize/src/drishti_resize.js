@@ -51,7 +51,7 @@
  *   reset(key)                         forget a remembered width set (all modes) and re-apply defaults
  *   phone()                            true when resizing is off (below 640 px)
  */
-import { clamp } from '../../drishti-kernel/src/drishti_index.js';
+import { clamp, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 let live = null;
 
@@ -109,7 +109,7 @@ export function installResize(window) {
     el.setAttribute('aria-orientation', y ? 'horizontal' : 'vertical');
     if (!el.hasAttribute('tabindex') && el.tagName !== 'BUTTON') { el.tabIndex = 0; }
     if (o.label && !el.hasAttribute('aria-label')) { el.setAttribute('aria-label', o.label); }
-    if (!el.title) { el.title = 'Drag to resize, or use the arrow keys; double-click or Home resets'; }
+    if (!el.title) { el.title = tx('Drag to resize, or use the arrow keys; double-click or Home resets'); }
     aria(el, o);
     el.addEventListener('pointerdown', function (e) {
       var h = el.__rz;
@@ -185,7 +185,7 @@ export function installResize(window) {
     function set(w) { w = Math.round(clamp(w, min, maxNow())); apply(w); store(key, hd, w); }
     hd.__rzApply = function () { apply(phone() ? null : load(key, hd)); };
     handle(hd, {
-      axis: 'x', label: 'Resize this panel',
+      axis: 'x', label: tx('Resize this panel'),
       start: function () { return width(); },
       move: function (w0, dx) { apply(w0 + (left ? -dx : dx)); },
       end: function () { set(width()); },
@@ -292,7 +292,7 @@ export function installResize(window) {
       c.appendChild(hd);
       var name = (c.textContent || '').trim() || ('column ' + (i + 1));
       handle(hd, {
-        axis: 'x', label: 'Resize the ' + name + ' column',
+        axis: 'x', label: tx('Resize the {name} column', { name }),
         start: function () { return widths(); },
         move: function (ws0, dx) { apply(resized(ws0, i, dx)); },
         end: function () { keep(widths()); },

@@ -16,7 +16,7 @@
 /* The visual layer's small DOM parts: the menu every menu of the grid is (role menu, the arrows, Enter, Escape, a click outside; check
    items, headings, separators, an item with a field), the hover note and the short message at the grid's foot. The element maker and
    the placement are drishti-core's (h, placeAt), the one home of both. */
-import { h, placeAt } from '../../drishti-kernel/src/drishti_index.js';
+import { h, placeAt, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { trItem } from './drishti_grid-words.js';
 
 let menuSeq = 0;
@@ -102,7 +102,7 @@ export class Menu {
           });
         }
         el.appendChild(h(doc, 'div', { cls: 'dg-menu-form', data: { action: it.id } }, [h(doc, 'span', { text: it.label }), field,
-          h(doc, 'button', { cls: 'dg-btn', text: 'Apply', attrs: { type: 'button', 'data-apply': it.id }, on: { click: go } })]));
+          h(doc, 'button', { cls: 'dg-btn', text: tg('Apply'), attrs: { type: 'button', 'data-apply': it.id }, on: { click: go } })]));
         return;
       }
       const check = it.checked !== undefined;

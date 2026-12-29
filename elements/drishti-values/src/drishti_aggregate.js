@@ -18,6 +18,7 @@
    sum and a count; the extreme; the set of values), so a total is the merge of its members' states. A measure the browser does not
    compute (VaR, ES, a ratio, a custom function) or a column marked non-additive is never added up here: it is asked of the server, for
    every cell and every total (see isServerMeasure). */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * @typedef {Object} AggFunc
@@ -34,7 +35,7 @@ function num(v) { return typeof v === 'number' ? (isFinite(v) ? v : null) : v ==
 
 /** Kahan-compensated sums, as the server's sum. */
 const sum = {
-  name: 'sum', label: 'Sum', numeric: true,
+  name: 'sum', label: tx('Sum'), numeric: true,
   init: () => ({ s: 0, c: 0, n: 0 }),
   add: (st, v) => { const x = num(v); if (x === null) { return st; } const y = x - st.c, t = st.s + y; st.c = (t - st.s) - y; st.s = t; st.n++; return st; },
   merge: (a, b) => { const y = b.s - a.c - b.c, t = a.s + y; return { s: t, c: (t - a.s) - y, n: a.n + b.n }; },
@@ -44,17 +45,17 @@ const sum = {
 /** The functions by name. */
 export const AGG_FUNCS = Object.freeze({
   sum: sum,
-  count: { name: 'count', label: 'Count', numeric: false, init: () => 0, add: (st, v) => (v === undefined || v === null || v === '' ? st : st + 1), merge: (a, b) => a + b, result: (st) => st },
-  min: { name: 'min', label: 'Min', numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x < st ? x : st; },
+  count: { name: 'count', get label() { return tx('Count'); }, numeric: false, init: () => 0, add: (st, v) => (v === undefined || v === null || v === '' ? st : st + 1), merge: (a, b) => a + b, result: (st) => st },
+  min: { name: 'min', get label() { return tx('Min'); }, numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x < st ? x : st; },
     merge: (a, b) => (a === null ? b : b === null ? a : Math.min(a, b)), result: (st) => st },
-  max: { name: 'max', label: 'Max', numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x > st ? x : st; },
+  max: { name: 'max', get label() { return tx('Max'); }, numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x > st ? x : st; },
     merge: (a, b) => (a === null ? b : b === null ? a : Math.max(a, b)), result: (st) => st },
-  avg: { name: 'avg', label: 'Average', numeric: true, init: () => sum.init(), add: sum.add, merge: sum.merge, result: (st) => (st.n ? st.s / st.n : null) },
-  first: { name: 'first', label: 'First', numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { if (!st.has) { st.has = true; st.v = v; } return st; },
+  avg: { name: 'avg', get label() { return tx('Average'); }, numeric: true, init: () => sum.init(), add: sum.add, merge: sum.merge, result: (st) => (st.n ? st.s / st.n : null) },
+  first: { name: 'first', get label() { return tx('First'); }, numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { if (!st.has) { st.has = true; st.v = v; } return st; },
     merge: (a, b) => (a.has ? a : b), result: (st) => st.v },
-  last: { name: 'last', label: 'Last', numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { st.has = true; st.v = v; return st; },
+  last: { name: 'last', get label() { return tx('Last'); }, numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { st.has = true; st.v = v; return st; },
     merge: (a, b) => (b.has ? b : a), result: (st) => st.v },
-  count_distinct: { name: 'count_distinct', label: 'Distinct count', numeric: false, init: () => new Set(),
+  count_distinct: { name: 'count_distinct', get label() { return tx('Distinct count'); }, numeric: false, init: () => new Set(),
     add: (st, v) => { if (v !== null && v !== undefined && v !== '') { st.add(typeof v === 'number' ? v : String(v)); } return st; },
     merge: (a, b) => { const s = new Set(a); b.forEach((x) => s.add(x)); return s; }, result: (st) => st.size }
 });
@@ -74,7 +75,7 @@ function quantileFunc(name) {
   if (!m || +m[1] > 100) { return null; }
   if (!QUANTILES.has(name)) {
     const q = +m[1] / 100;
-    QUANTILES.set(name, { name: name, label: name === 'median' ? 'Median' : 'Percentile ' + m[1], numeric: true, members: true, init: () => [],
+    QUANTILES.set(name, { name: name, label: name === 'median' ? tx('Median') : tx('Percentile ') + m[1], numeric: true, members: true, init: () => [],
       add: (st, v) => { const x = num(v); if (x !== null) { st.push(x); } return st; }, merge: (a, b) => a.concat(b), result: (st) => quantile(st, q) });
   }
   return QUANTILES.get(name);
@@ -82,7 +83,7 @@ function quantileFunc(name) {
 
 /** The average of values weighted by another column's (a column's aggWeight): it is given [value, weight] pairs; a measure text has no weight, so it is the server's. */
 const WAVG = {
-  name: 'wavg', label: 'Weighted average', numeric: true, members: true, weighted: true,
+  name: 'wavg', get label() { return tx('Weighted average'); }, numeric: true, members: true, weighted: true,
   init: () => ({ sw: 0, swx: 0, n: 0 }),
   add: (st, p) => { const x = num(p && p[0]), w = num(p && p[1]); if (x === null || w === null) { return st; } st.sw += w; st.swx += w * x; st.n++; return st; },
   merge: (a, b) => ({ sw: a.sw + b.sw, swx: a.swx + b.swx, n: a.n + b.n }),

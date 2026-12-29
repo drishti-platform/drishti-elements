@@ -329,7 +329,7 @@ def test_the_new_field_types_draw_labelled_controls_and_the_secret_is_never_pref
         await frame(pg)
         got = await ev(pg, """(() => { const f = R.querySelector('[data-form]'), lab = (t) => [...f.querySelectorAll('label, .di-label')].find((l) => l.textContent.replace(' *', '') === t),
           pw = f.querySelector('input[type=password]'), checks = [...f.querySelectorAll('.di-checks input')], radios = [...f.querySelectorAll('.di-radios input')], file = f.querySelector('input[type=file]');
-          return { hiddenControl: f.querySelector('[data-path=user]'), hiddenLabel: !!lab('User'), pw: [pw.value, pw.autocomplete, pw.maxLength, lab('New password').getAttribute('for') === pw.id, pw.getAttribute('aria-required')],
+          return { hiddenControl: f.querySelector('[data-path=user]'), hiddenLabel: !!lab('User'), pw: [pw.value, pw.getAttribute('autocomplete'), pw.maxLength, lab('New password').getAttribute('for') === pw.id, pw.getAttribute('aria-required')],
             checks: checks.map((c) => [c.value, c.checked]), group: f.querySelector('.di-checks').getAttribute('role'), groupLabelled: !!R.getElementById(f.querySelector('.di-checks').getAttribute('aria-labelledby')),
             radios: radios.map((r) => [r.value, r.checked]), radiogroup: f.querySelector('.di-radios').getAttribute('role'), file: [file.accept, file.getAttribute('aria-describedby') !== null, lab('Picture') !== undefined],
             code: R.querySelector('.CodeMirror').CodeMirror.getOption('mode'), codeLabel: !!f.querySelector('[data-path=query] .di-label') }; })()""")

@@ -41,7 +41,7 @@
 .ds-nm { display: flex; align-items: center; gap: 4px; }
 .ds-tog { width: 14px; flex: 0 0 14px; color: var(--d-muted); cursor: pointer; text-align: center; }
 .ds-lab { overflow: hidden; text-overflow: ellipsis; }
-.ds-kind { color: var(--d-faint); font-size: 0.9em; margin-inline-start: 4px; }
+.ds-kind { color: var(--d-muted); font-size: 0.9em; margin-inline-start: 4px; }
 .ds-fig { text-align: end; font-variant-numeric: tabular-nums; }
 .ds-tick { stroke: var(--d-border); stroke-width: 1; }
 .ds-sel { fill: var(--d-accent-tint); }

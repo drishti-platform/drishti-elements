@@ -291,7 +291,7 @@
   })();
   /* ---- src/drishti_chart-parts.js ---- */
   __m["src/drishti_chart-parts.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var __i = __m["src/drishti_chart-theme.js"], formatterFor = __i.formatterFor, alpha = __i.alpha, textStyle = __i.textStyle;
     function valueText(p, fmt) {
       const v = p.value, t = p.seriesType;
@@ -328,13 +328,13 @@
       ]);
     }
     function legendElement(doc, entries, o) {
-      return h(doc, 'div', { cls: 'dc-legend', attrs: { role: o.toggles ? 'group' : 'list', 'aria-label': 'Legend' } }, entries.map((e) => {
+      return h(doc, 'div', { cls: 'dc-legend', attrs: { role: o.toggles ? 'group' : 'list', 'aria-label': tx('Legend') } }, entries.map((e) => {
         const sw = h(doc, 'i', { cls: 'dc-sw dc-sw-' + (e.style || 'box') });
         sw.style.setProperty(e.style === 'dash' ? 'border-color' : 'background', e.colour);
         if (e.style === 'line') { sw.style.setProperty('background', e.colour); }
         if (!o.toggles) { return h(doc, 'span', { cls: 'dc-lg', attrs: { role: 'listitem' } }, [sw, e.name]); }
         const off = o.hidden.has(e.name);
-        return h(doc, 'button', { cls: 'dc-lg' + (off ? ' dc-off' : ''), attrs: { type: 'button', 'aria-pressed': off ? 'false' : 'true', 'data-name': e.name, title: (off ? 'Show ' : 'Hide ') + e.name },
+        return h(doc, 'button', { cls: 'dc-lg' + (off ? ' dc-off' : ''), attrs: { type: 'button', 'aria-pressed': off ? 'false' : 'true', 'data-name': e.name, title: (off ? tx('Show ') : tx('Hide ')) + e.name },
           on: { click: () => o.onToggle(e.name) } }, [sw, e.name]);
       }));
     }
@@ -459,7 +459,7 @@
   })();
   /* ---- src/drishti_chart-frames.js ---- */
   __m["src/drishti_chart-frames.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var num = __m["src/drishti_chart-data.js"].num;
     function frameValues(rows, frames) {
       if (!frames || !frames.field) { return []; }
@@ -483,11 +483,11 @@
         this.values = [];
         this.index = 0;
         this.timer = 0;
-        this.playBtn = h(doc, 'button', { cls: 'dc-tool dc-play', text: '▶ Play', attrs: { type: 'button', 'data-tool': 'play', 'aria-pressed': 'false' }, on: { click: () => (this.timer ? this.stop() : this.play()) } });
-        this.slider = h(doc, 'input', { cls: 'dc-frame-slider', attrs: { type: 'range', min: '0', max: '0', step: '1', value: '0', 'aria-label': 'Frame' },
+        this.playBtn = h(doc, 'button', { cls: 'dc-tool dc-play', text: tx('▶ Play'), attrs: { type: 'button', 'data-tool': 'play', 'aria-pressed': 'false' }, on: { click: () => (this.timer ? this.stop() : this.play()) } });
+        this.slider = h(doc, 'input', { cls: 'dc-frame-slider', attrs: { type: 'range', min: '0', max: '0', step: '1', value: '0', 'aria-label': tx('Frame') },
           on: { input: (e) => { this.stop(); this.go(Number(e.currentTarget.value)); } } });
         this.labelEl = h(doc, 'span', { cls: 'dc-frame-label', attrs: { 'aria-live': 'polite' } });
-        this.el = h(doc, 'div', { cls: 'dc-frames', attrs: { hidden: true, role: 'group', 'aria-label': 'Frames' } }, [this.playBtn, this.slider, this.labelEl]);
+        this.el = h(doc, 'div', { cls: 'dc-frames', attrs: { hidden: true, role: 'group', 'aria-label': tx('Frames') } }, [this.playBtn, this.slider, this.labelEl]);
       }
       set(frames, values) {
         const was = this.values[this.index];
@@ -500,9 +500,9 @@
         this.index = Math.max(0, i);
         const still = reducedMotion(this.win);
         this.playBtn.hidden = frames.play === false;
-        this.playBtn.textContent = '▶ ' + (frames.playText || 'Play');
+        this.playBtn.textContent = '▶ ' + (frames.playText || tx('Play'));
         this.playBtn.disabled = still;
-        this.playBtn.title = still ? 'Play is off: this system asks for reduced motion (the slider steps the frames)' : 'Play the frames in order';
+        this.playBtn.title = still ? tx('Play is off: this system asks for reduced motion (the slider steps the frames)') : tx('Play the frames in order');
         this.slider.max = String(values.length - 1);
         this.show();
         return this.index;
@@ -511,7 +511,7 @@
         const v = this.values[this.index], words = (this.frames.label ? this.frames.label + ' ' : '') + (v === undefined ? '' : String(v));
         this.slider.value = String(this.index);
         this.slider.setAttribute('aria-valuetext', words);
-        this.labelEl.textContent = words + ' (' + (this.index + 1) + ' of ' + this.values.length + ')';
+        this.labelEl.textContent = words + ' (' + (this.index + 1) + tx(' of ') + this.values.length + ')';
       }
       go(i) {
         this.index = Math.max(0, Math.min(this.values.length - 1, i));
@@ -521,7 +521,7 @@
       play() {
         if (!this.values.length || reducedMotion(this.win) || this.timer) { return false; }
         if (this.index >= this.values.length - 1) { this.go(0); }
-        this.playBtn.textContent = '❚❚ Pause';
+        this.playBtn.textContent = tx('❚❚ Pause');
         this.playBtn.setAttribute('aria-pressed', 'true');
         this.timer = this.win.setInterval(() => {
           if (this.index >= this.values.length - 1) { this.stop(); return; }
@@ -531,7 +531,7 @@
       }
       stop() {
         if (this.timer) { this.win.clearInterval(this.timer); this.timer = 0; }
-        this.playBtn.textContent = '▶ ' + ((this.frames && this.frames.playText) || 'Play');
+        this.playBtn.textContent = '▶ ' + ((this.frames && this.frames.playText) || tx('Play'));
         this.playBtn.setAttribute('aria-pressed', 'false');
       }
     }
@@ -539,7 +539,7 @@
   })();
   /* ---- src/drishti_chart-studio.js ---- */
   __m["src/drishti_chart-studio.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var __i = __m["src/drishti_chart-spec.js"], kindList = __i.kindList, kindOf = __i.kindOf, specText = __i.specText;
     var dataTable = __m["src/drishti_chart-parts.js"].dataTable;
     var __i = __lib("drishti-inputs-core"), selectElement = __i.selectElement, button = __i.button;
@@ -558,16 +558,16 @@
       constructor(chart) {
         this.c = chart;
         const doc = chart.doc;
-        this.rail = h(doc, 'nav', { cls: 'dc-rail', attrs: { 'aria-label': 'Chart kinds' } });
+        this.rail = h(doc, 'nav', { cls: 'dc-rail', attrs: { 'aria-label': tx('Chart kinds') } });
         this.under = h(doc, 'div', { cls: 'dc-studio-table' });
         this.mid = h(doc, 'div', { cls: 'dc-mid' }, [chart.card, this.under]);
-        this.pre = h(doc, 'pre', { cls: 'dc-spec', attrs: { tabindex: '0', 'aria-label': 'The spec' } });
+        this.pre = h(doc, 'pre', { cls: 'dc-spec', attrs: { tabindex: '0', 'aria-label': tx('The spec') } });
         this.opts = h(doc, 'div', { cls: 'dc-opts' });
         this.tab = 'spec';
         const tabBtn = (id, text) => button(doc, { label: text, variant: 'bare', cls: 'dc-tab', role: 'tab', data: { tab: id }, selected: this.tab === id, onClick: () => this.showTab(id) });
         this.tabs = h(doc, 'div', { cls: 'dc-tabs', attrs: { role: 'tablist' } }, [tabBtn('spec', 'Spec'), tabBtn('options', 'Options')]);
-        this.copy = button(doc, { label: 'Copy the spec', variant: 'bare', cls: 'dc-btn', data: { act: 'copy-spec' }, onClick: () => this.c.export('spec') });
-        this.note = h(doc, 'p', { cls: 'dc-note', text: 'The spec names no drawing engine: a page, a Sutra panel, a BI visual and a generator write the same one. Options change the chart and the spec together.' });
+        this.copy = button(doc, { label: tx('Copy the spec'), variant: 'bare', cls: 'dc-btn', data: { act: 'copy-spec' }, onClick: () => this.c.export('spec') });
+        this.note = h(doc, 'p', { cls: 'dc-note', text: tx('The spec names no drawing engine: a page, a Sutra panel, a BI visual and a generator write the same one. Options change the chart and the spec together.') });
         this.right = h(doc, 'div', { cls: 'dc-specpane' }, [this.tabs, this.opts, this.pre, h(doc, 'div', { cls: 'dc-spec-foot' }, [this.copy]), this.note]);
         this.root = h(doc, 'div', { cls: 'dc-studio' }, [this.rail, this.mid, this.right]);
         chart.el.appendChild(this.root);
@@ -626,6 +626,7 @@
   })();
   /* ---- src/drishti_chart-tracks.js ---- */
   __m["src/drishti_chart-tracks.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __m["src/drishti_chart-data.js"], fieldOf = __i.fieldOf, num = __i.num, members = __i.members;
     var __i = __m["src/drishti_chart-theme.js"], toneColour = __i.toneColour, rampColour = __i.rampColour, axisOf = __i.axisOf, textStyle = __i.textStyle;
     function trackValues(t, rows, keyField, keys) {
@@ -787,6 +788,7 @@
   })();
   /* ---- src/drishti_chart-kinds.js ---- */
   __m["src/drishti_chart-kinds.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var registerKind = __m["src/drishti_chart-spec.js"].registerKind;
     var __i = __m["src/drishti_chart-data.js"], fieldOf = __i.fieldOf, num = __i.num, members = __i.members, bin = __i.bin, boxStats = __i.boxStats, compileCondition = __i.compileCondition;
     var __i = __m["src/drishti_chart-theme.js"], toneColour = __i.toneColour, axisOf = __i.axisOf, textStyle = __i.textStyle, alpha = __i.alpha, formatterFor = __i.formatterFor;
@@ -1164,7 +1166,7 @@
       registerKind('bubble', { build: buildScatter, label: 'bubble', cartesian: true });
       registerKind('histogram', { build: buildHistogram, label: 'histogram', cartesian: true });
       registerKind('waterfall', { build: buildWaterfall, label: 'waterfall', cartesian: true });
-      registerKind('boxplot', { build: buildBoxplot, label: 'box plot', cartesian: true });
+      registerKind('boxplot', { build: buildBoxplot, label: tx('box plot'), cartesian: true });
       registerKind('heatmap', { build: buildHeatmap, label: 'heatmap', cartesian: false });
       registerKind('candlestick', { build: buildCandlestick, label: 'candlestick', cartesian: true });
     }
@@ -1172,7 +1174,7 @@
   })();
   /* ---- src/drishti_chart-io.js ---- */
   __m["src/drishti_chart-io.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, copyText = __i.copyText;
+    var __i = __lib("drishti-kernel"), h = __i.h, copyText = __i.copyText, tx = __i.tx;
     var __i = __lib("drishti-values"), toCsv = __i.toCsv, download = __i.download;
     var specText = __m["src/drishti_chart-spec.js"].specText;
     var rowId = __m["src/drishti_chart-kinds.js"].rowId;
@@ -1183,7 +1185,7 @@
         const words = { png: 'PNG image (2x)', svg: 'SVG drawing', csv: 'CSV of the data', spec: 'Copy the spec' };
         const close = () => { if (this.menu) { this.menu.remove(); this.menu = null; this.doc.removeEventListener('keydown', onKey, true); } };
         const onKey = (e) => { if (e.key === 'Escape') { close(); btn.focus(); } };
-        this.menu = h(this.doc, 'div', { cls: 'dc-menu', attrs: { role: 'menu', 'aria-label': 'Export' } }, this.spec.export.map((x) => h(this.doc, 'button', { cls: 'dc-menu-item', text: words[x],
+        this.menu = h(this.doc, 'div', { cls: 'dc-menu', attrs: { role: 'menu', 'aria-label': tx('Export') } }, this.spec.export.map((x) => h(this.doc, 'button', { cls: 'dc-menu-item', text: words[x],
           attrs: { type: 'button', role: 'menuitem', 'data-export': x }, on: { click: () => { close(); this.export(x); } } })));
         this.card.appendChild(this.menu);
         this.doc.addEventListener('keydown', onKey, true);
@@ -1243,7 +1245,7 @@
   })();
   /* ---- src/drishti_chart-view.js ---- */
   __m["src/drishti_chart-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, EventBus = __i.EventBus, sharedBus = __i.bus, announce = __i.announce, selectionTopic = __i.selectionTopic, drishtiUrl = __i.url, fetcher = __i.fetcher;
+    var __i = __lib("drishti-kernel"), h = __i.h, EventBus = __i.EventBus, sharedBus = __i.bus, announce = __i.announce, selectionTopic = __i.selectionTopic, drishtiUrl = __i.url, fetcher = __i.fetcher, tx = __i.tx;
     var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, showState = __i.showState, noticeSlot = __i.noticeSlot;
     var renderExplain = __lib("drishti-visual").renderExplain;
     var __i = __m["src/drishti_chart-spec.js"], normalizeSpec = __i.normalizeSpec, kindOf = __i.kindOf;
@@ -1304,7 +1306,7 @@
         this.tableBtn = tool('table', '▦', 'Data table');
         this.tableBtn.setAttribute('aria-pressed', 'false');
         this.head = h(doc, 'div', { cls: 'dc-head' }, [this.titleEl, this.kindEl, this.badgeEl, this.headExtra, h(doc, 'span', { cls: 'dc-sp' }),
-          h(doc, 'span', { cls: 'dc-tools', attrs: { role: 'toolbar', 'aria-label': 'Chart tools' } }, [this.zoomReset, this.tableBtn, tool('export', '⤓', 'Export'), tool('explain', '?', 'Explain'), tool('full', '⛶', 'Full screen')])]);
+          h(doc, 'span', { cls: 'dc-tools', attrs: { role: 'toolbar', 'aria-label': tx('Chart tools') } }, [this.zoomReset, this.tableBtn, tool('export', '⤓', 'Export'), tool('explain', '?', 'Explain'), tool('full', '⛶', 'Full screen')])]);
         this.subEl = h(doc, 'div', { cls: 'dc-sub' });
         this.canvas = h(doc, 'div', { cls: 'dc-canvas', attrs: { role: 'img', tabindex: '0' }, on: { keydown: (e) => this.key(e) } });
         this.tableEl = h(doc, 'div', { cls: 'dc-table', attrs: { hidden: true } });
@@ -1315,7 +1317,7 @@
         this.main = h(doc, 'div', { cls: 'dc-main' }, [this.body, this.side]);
         this.legendHost = h(doc, 'div', { cls: 'dc-legend-host' });
         this.status = h(doc, 'div', { cls: 'dc-status' });
-        this.sheet = h(doc, 'aside', { cls: 'dc-explain', attrs: { hidden: true, 'aria-label': 'Explain' } });
+        this.sheet = h(doc, 'aside', { cls: 'dc-explain', attrs: { hidden: true, 'aria-label': tx('Explain') } });
         if (this.frameBar) { this.frameBar.stop(); }
         this.frameBar = new FrameBar(doc, (i, o) => this.onFrame(i, o));
         this.frameKey = null;
@@ -1424,13 +1426,13 @@
         if (this.tableOpen) { this.tableEl.textContent = ''; this.tableEl.appendChild(dataTable(this.doc, built.table, built.summary || '')); }
         const src = (s.data && s.data.source) || (s.from === 'vega-lite' ? 'Vega-Lite, translated' : 'inline rows');
         this.status.textContent = '';
-        [h(this.doc, 'b', { text: src }), this.o.asOf || s.asOf ? h(this.doc, 'span', { text: 'as of ' + (this.o.asOf || s.asOf) }) : null, h(this.doc, 'span', { cls: 'dc-rows', text: this.rows.length + ' rows' }),
-          h(this.doc, 'span', { cls: 'dc-ms', text: ms + ' ms' }), h(this.doc, 'span', { cls: 'dc-hint', text: s.onClick === 'none' ? '' : 'click a mark to explain it' })].forEach((x) => { if (x) { this.status.appendChild(x); } });
+        [h(this.doc, 'b', { text: src }), this.o.asOf || s.asOf ? h(this.doc, 'span', { text: tx('as of {asOf}', { asOf: (this.o.asOf || s.asOf) }) }) : null, h(this.doc, 'span', { cls: 'dc-rows', text: this.rows.length + ' rows' }),
+          h(this.doc, 'span', { cls: 'dc-ms', text: ms + tx(' ms') }), h(this.doc, 'span', { cls: 'dc-hint', text: s.onClick === 'none' ? '' : tx('click a mark to explain it') })].forEach((x) => { if (x) { this.status.appendChild(x); } });
         if (this.studio) { this.studio.update(built); }
       }
       fail(e) {
         this.loadingEl.hidden = false;
-        showState(this.loadingEl, 'error', { text: 'This chart could not be drawn: ' + (e && e.message ? e.message : e), overlay: true });
+        showState(this.loadingEl, 'error', { text: tx('This chart could not be drawn: {x}', { x: (e && e.message ? e.message : e) }), overlay: true });
         this.emit('error', { error: e });
       }
       emit(name, detail) {
@@ -1641,6 +1643,7 @@
   })();
   /* ---- src/drishti_chart-multiples.js ---- */
   __m["src/drishti_chart-multiples.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var Chart = __m["src/drishti_chart-view.js"].Chart;
     var __i = __m["src/drishti_chart-data.js"], members = __i.members, num = __i.num, rowsOf = __i.rowsOf, fieldOf = __i.fieldOf;
     let groups = 0;
@@ -1659,7 +1662,7 @@
       const grid = doc.createElement('div');
       grid.className = 'dc-facets';
       grid.setAttribute('role', 'group');
-      grid.setAttribute('aria-label', (spec.title ? spec.title + ': ' : '') + 'one chart per ' + by + ', ' + mem.length + ' in all');
+      grid.setAttribute('aria-label', (spec.title ? spec.title + ': ' : '') + tx('one chart per ') + by + ', ' + mem.length + tx(' in all'));
       grid.style.setProperty('--dc-facet-cols', String(cols));
       host.appendChild(grid);
       const charts = mem.map((m) => {
@@ -1679,7 +1682,7 @@
   /* ---- src/drishti_chart-scale.js ---- */
   __m["src/drishti_chart-scale.js"] = (function () {
     var rampColour = __lib("drishti-visual").rampColour;
-    var SVG = __lib("drishti-kernel").SVG_NS;
+    var __i = __lib("drishti-kernel"), SVG = __i.SVG_NS, tx = __i.tx;
     function colourScale(o) {
       if (!o || !Array.isArray(o.domain) || !Array.isArray(o.ramp) || o.ramp.length < 2) { throw new Error('colourScale: give a domain [lo, hi] and a ramp of colours'); }
       const div = o.type === 'diverging', mid = div ? (typeof o.midpoint === 'number' ? o.midpoint : 0) : null, f = o.format || String;
@@ -1691,7 +1694,7 @@
         svg.setAttribute('viewBox', '0 0 100 14');
         svg.setAttribute('class', 'dc-scale');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', (div ? 'Diverging' : 'Sequential') + ' scale from ' + f(lo) + (div ? ', middle ' + f(mid) : '') + ' to ' + f(hi));
+        svg.setAttribute('aria-label', (div ? tx('Diverging') : tx('Sequential')) + tx(' scale from ') + f(lo) + (div ? tx(', middle ') + f(mid) : '') + tx(' to ') + f(hi));
         const defs = doc.createElementNS(SVG, 'defs'), g = doc.createElementNS(SVG, 'linearGradient');
         g.setAttribute('id', id);
         o.ramp.forEach((c, i) => { const s = doc.createElementNS(SVG, 'stop'); s.setAttribute('offset', String(100 * i / (o.ramp.length - 1)) + '%'); s.setAttribute('stop-color', c); g.appendChild(s); });
@@ -1715,7 +1718,7 @@
   })();
   /* ---- src/drishti_chart-table.js ---- */
   __m["src/drishti_chart-table.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, openDialog = __i.openDialog, closeDialog = __i.closeDialog;
+    var __i = __lib("drishti-kernel"), h = __i.h, openDialog = __i.openDialog, closeDialog = __i.closeDialog, tx = __i.tx;
     var textSortKey = __lib("drishti-values").textSortKey;
     var __i = __lib("drishti-inputs-core"), selectElement = __i.selectElement, button = __i.button;
     var Chart = __m["src/drishti_chart-view.js"].Chart;
@@ -1796,11 +1799,11 @@
         const doc = this.doc = (root.ownerDocument || root);
         this.id = 'dc-tc-' + (++seq);
         const title = text(table && table.title);
-        this.settings = h(doc, 'div', { cls: 'dc-tc-set', attrs: { role: 'group', 'aria-label': 'Chart settings' } });
+        this.settings = h(doc, 'div', { cls: 'dc-tc-set', attrs: { role: 'group', 'aria-label': tx('Chart settings') } });
         this.host = h(doc, 'div', { cls: 'dc-tc-chart' });
-        this.close = button(doc, { label: 'Close', variant: 'bare', cls: 'dc-tc-close', data: { act: 'close' }, onClick: () => this.shut() });
+        this.close = button(doc, { label: tx('Close'), variant: 'bare', cls: 'dc-tc-close', data: { act: 'close' }, onClick: () => this.shut() });
         this.dialog = h(doc, 'dialog', { cls: 'dc-tc', attrs: { 'aria-labelledby': this.id + '-t' } }, [
-          h(doc, 'div', { cls: 'dc-tc-head' }, [h(doc, 'h2', { cls: 'dc-tc-title', text: 'Chart' + (title ? ' · ' + title : ''), attrs: { id: this.id + '-t' } }), this.close]),
+          h(doc, 'div', { cls: 'dc-tc-head' }, [h(doc, 'h2', { cls: 'dc-tc-title', text: tx('Chart{x}', { x: (title ? ' · ' + title : '') }), attrs: { id: this.id + '-t' } }), this.close]),
           this.settings, this.host]);
         this.dialog.addEventListener('close', () => this.gone());
         this.built = tableChartSpec(table, this.o.choice);
@@ -1828,7 +1831,7 @@
         s.appendChild(select('kind', 'Type', TABLE_CHART_KINDS.slice(), c.kind));
         s.appendChild(select('x', c.kind === 'pie' ? 'Slices' : 'Across', fields.map((f) => f.name), c.x));
         const numbers = fields.filter((f) => f.type === 'number' && f.name !== c.x);
-        const box = h(doc, 'fieldset', { cls: 'dc-tc-series' }, [h(doc, 'legend', { text: numbers.length ? 'Series' : 'No number column to chart' })]);
+        const box = h(doc, 'fieldset', { cls: 'dc-tc-series' }, [h(doc, 'legend', { text: numbers.length ? tx('Series') : tx('No number column to chart') })]);
         numbers.forEach((f) => {
           const on = c.series.indexOf(f.name) >= 0;
           const input = h(doc, 'input', { attrs: { type: 'checkbox', 'data-tc-series': f.name }, on: { change: () => {

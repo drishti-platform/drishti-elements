@@ -18,7 +18,7 @@
    person who asks for reduced motion gets the slider and no Play. The rows are the server's; a frame only chooses which are drawn.
 
      frames: { field: 'ROUND', play: true, interval: 900, mode: 'only' | 'upto', at: 1, label: 'Round' } */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { num } from './drishti_chart-data.js';
 
 /**
@@ -85,11 +85,11 @@ export class FrameBar {
     this.values = [];
     this.index = 0;
     this.timer = 0;
-    this.playBtn = h(doc, 'button', { cls: 'dc-tool dc-play', text: '▶ Play', attrs: { type: 'button', 'data-tool': 'play', 'aria-pressed': 'false' }, on: { click: () => (this.timer ? this.stop() : this.play()) } });
-    this.slider = h(doc, 'input', { cls: 'dc-frame-slider', attrs: { type: 'range', min: '0', max: '0', step: '1', value: '0', 'aria-label': 'Frame' },
+    this.playBtn = h(doc, 'button', { cls: 'dc-tool dc-play', text: tx('▶ Play'), attrs: { type: 'button', 'data-tool': 'play', 'aria-pressed': 'false' }, on: { click: () => (this.timer ? this.stop() : this.play()) } });
+    this.slider = h(doc, 'input', { cls: 'dc-frame-slider', attrs: { type: 'range', min: '0', max: '0', step: '1', value: '0', 'aria-label': tx('Frame') },
       on: { input: (e) => { this.stop(); this.go(Number(e.currentTarget.value)); } } });
     this.labelEl = h(doc, 'span', { cls: 'dc-frame-label', attrs: { 'aria-live': 'polite' } });
-    this.el = h(doc, 'div', { cls: 'dc-frames', attrs: { hidden: true, role: 'group', 'aria-label': 'Frames' } }, [this.playBtn, this.slider, this.labelEl]);
+    this.el = h(doc, 'div', { cls: 'dc-frames', attrs: { hidden: true, role: 'group', 'aria-label': tx('Frames') } }, [this.playBtn, this.slider, this.labelEl]);
   }
 
   /**
@@ -109,9 +109,9 @@ export class FrameBar {
     this.index = Math.max(0, i);
     const still = reducedMotion(this.win);
     this.playBtn.hidden = frames.play === false;
-    this.playBtn.textContent = '▶ ' + (frames.playText || 'Play');
+    this.playBtn.textContent = '▶ ' + (frames.playText || tx('Play'));
     this.playBtn.disabled = still;
-    this.playBtn.title = still ? 'Play is off: this system asks for reduced motion (the slider steps the frames)' : 'Play the frames in order';
+    this.playBtn.title = still ? tx('Play is off: this system asks for reduced motion (the slider steps the frames)') : tx('Play the frames in order');
     this.slider.max = String(values.length - 1);
     this.show();
     return this.index;
@@ -122,7 +122,7 @@ export class FrameBar {
     const v = this.values[this.index], words = (this.frames.label ? this.frames.label + ' ' : '') + (v === undefined ? '' : String(v));
     this.slider.value = String(this.index);
     this.slider.setAttribute('aria-valuetext', words);
-    this.labelEl.textContent = words + ' (' + (this.index + 1) + ' of ' + this.values.length + ')';
+    this.labelEl.textContent = words + ' (' + (this.index + 1) + tx(' of ') + this.values.length + ')';
   }
 
   /**
@@ -143,7 +143,7 @@ export class FrameBar {
   play() {
     if (!this.values.length || reducedMotion(this.win) || this.timer) { return false; }
     if (this.index >= this.values.length - 1) { this.go(0); }
-    this.playBtn.textContent = '❚❚ Pause';
+    this.playBtn.textContent = tx('❚❚ Pause');
     this.playBtn.setAttribute('aria-pressed', 'true');
     this.timer = this.win.setInterval(() => {
       if (this.index >= this.values.length - 1) { this.stop(); return; }
@@ -158,7 +158,7 @@ export class FrameBar {
    */
   stop() {
     if (this.timer) { this.win.clearInterval(this.timer); this.timer = 0; }
-    this.playBtn.textContent = '▶ ' + ((this.frames && this.frames.playText) || 'Play');
+    this.playBtn.textContent = '▶ ' + ((this.frames && this.frames.playText) || tx('Play'));
     this.playBtn.setAttribute('aria-pressed', 'false');
   }
 }

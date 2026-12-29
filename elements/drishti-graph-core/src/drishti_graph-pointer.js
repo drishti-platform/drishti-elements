@@ -18,7 +18,7 @@
    rounds, hovering shows the tooltip; the minimap moves the view. Keys on the canvas: the arrows move to the neighbour that lies in that
    direction (or the nearest node when nothing has the focus), Enter selects, Shift+Enter adds, e or F2 explains, Shift+E expands around (the host's expand option; else explains), X expands, C collapses,
    P pins or unpins, Delete hides, + and − zoom, 0 fits, Escape clears; each move is announced. */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { pointInPolygon } from './drishti_graph-canvas.js';
 
 /**
@@ -80,7 +80,7 @@ export function installPointer(G, P) {
     if (d.kind === 'lasso') {
       const ids = d.pts.length > 2 ? G.visibleNodes().filter((n) => { const s = G.toScreen(n.id); return s && pointInPolygon(s.x, s.y, d.pts); }).map((n) => n.id) : [];
       G.drawLasso(null);
-      if (ids.length) { G.select(ids, { add: e.shiftKey || e.ctrlKey || e.metaKey }); announce(ids.length + ' nodes selected by the lasso'); }
+      if (ids.length) { G.select(ids, { add: e.shiftKey || e.ctrlKey || e.metaKey }); announce(ids.length + tx(' nodes selected by the lasso')); }
       return;
     }
     if (d.kind === 'node' && d.moved) { G.pin([d.id], { keep: true }); return; }
@@ -125,7 +125,7 @@ function keys(G, e) {
       const all = G.visibleNodes().map((n) => Object.assign({ id: n.id }, G.positionOf(n.id) || {})).filter((c) => typeof c.x === 'number');
       next = neighbourInDirection(from, all, dirs[k]);
     }
-    if (next) { G.setFocus(next); } else { announce('Nothing further ' + dirs[k]); }
+    if (next) { G.setFocus(next); } else { announce(tx('Nothing further {x}', { x: dirs[k] })); }
     return;
   }
   const act = {

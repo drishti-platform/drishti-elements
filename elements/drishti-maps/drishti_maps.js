@@ -701,6 +701,7 @@
   })();
   /* ---- src/drishti_chart-regions.js ---- */
   __m["src/drishti_chart-regions.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var WORLD_REGIONS = __m["src/drishti_world-regions.js"].WORLD_REGIONS;
     const REGION_START_LEVELS = Object.freeze(['world', 'continents']);
     function isRegionLevel(level) { return level === 'continents' || /^(CT|SR)-[A-Z-]+$/.test(String(level)); }
@@ -742,12 +743,12 @@
         Object.keys(R.continents).forEach((ct) => place(ct, R.continents[ct], [].concat.apply([], Object.keys(R.subregions).filter((s) => R.subregions[s].continent === ct).map((s) => R.subregions[s].countries))));
       } else if (/^CT-/.test(level)) {
         if (!R.continents[level]) { throw new Error('no continent ' + level); }
-        kind = 'subregions'; title = R.continents[level]; trail = [{ level: 'continents', label: 'World regions' }];
+        kind = 'subregions'; title = R.continents[level]; trail = [{ level: 'continents', label: tx('World regions') }];
         Object.keys(R.subregions).filter((s) => R.subregions[s].continent === level).forEach((s) => place(s, R.subregions[s].name, R.subregions[s].countries));
       } else if (/^SR-/.test(level)) {
         const sr = R.subregions[level];
         if (!sr) { throw new Error('no sub-region ' + level); }
-        kind = 'countries'; title = sr.name; trail = [{ level: 'continents', label: 'World regions' }, { level: sr.continent, label: R.continents[sr.continent] }];
+        kind = 'countries'; title = sr.name; trail = [{ level: 'continents', label: tx('World regions') }, { level: sr.continent, label: R.continents[sr.continent] }];
         sr.countries.forEach((c) => {
           const item = world.by.code[c];
           if (!item) { return; }

@@ -1306,6 +1306,20 @@
           "live"
         ]
       }
+    },
+    "drishti-locale-hi": {
+      "title": "Hindi: the words of every fixed label the libraries and the grid say; a lazy library a page loads when it wants Hindi",
+      "summary": "Hindi words for the libraries and the grid (a lazy library)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "provides": {
+        "words": [
+          "hi"
+        ]
+      }
     }
   }
 }

@@ -18,6 +18,7 @@
    Division › Desk › Book); then the fields by display folder; the measures by folder (Σ); then "More fields", collapsed: the columns a
    hierarchy's levels are built from and the long tail. What a pick does to the wells (a level on or off, a field in or out, another value)
    is here too, so the line and the panes behave the same. */
+import { tg } from '../../drishti-kernel/src/drishti_index.js';
 import { FieldPicker } from '../../drishti-inputs-core/src/drishti_index.js';
 
 const NAMES = { filters: 'Filters', rows: 'Rows', columns: 'Columns', values: 'Values' };
@@ -53,7 +54,7 @@ export function fieldGroups(w, well) {
   const groups = [], levelIds = new Set();
   const axis = well === 'rows' || well === 'columns';
   if (well !== 'values' && w.hierarchies.length) {
-    groups.push({ id: 'hierarchies', label: 'Hierarchies', items: w.hierarchies.map((hh) => {
+    groups.push({ id: 'hierarchies', label: tg('Hierarchies'), items: w.hierarchies.map((hh) => {
       hh.levels.forEach((l) => levelIds.add(l.id));
       const inWell = hh.levels.filter((l) => w.has(well, l.id));
       return { id: 'h:' + hh.id, label: hh.id, detail: hh.levels.map((l) => l.label).join(' › '), icon: '⋔', checked: inWell.length > 0,
@@ -84,7 +85,7 @@ export function fieldGroups(w, well) {
   });
   folders.forEach((items, g) => groups.push({ id: 'f:' + g, label: g, items: items, columns: items.length > 6 }));
   measures.forEach((items, g) => groups.push({ id: 'm:' + g, label: well === 'values' ? g : 'Measures · ' + g, items: items, columns: items.length > 6 }));
-  if (more.length) { groups.push({ id: 'more', label: 'More fields', items: more, collapsed: true }); }
+  if (more.length) { groups.push({ id: 'more', label: tg('More fields'), items: more, collapsed: true }); }
   return groups;
 }
 
@@ -144,7 +145,7 @@ export function openPicker(v, well, anchor) {
     groups: () => fieldGroups(v.activeWells(), well),
     onPick: (item, child) => pickField(v, well, item, child),
     keys: '↑↓ move · → levels · Space on/off · Enter use · Esc close',
-    link: v.o.customize === false ? null : { label: v.model.layout === 'panel' ? 'Close the panes ›' : 'Customize ›', run: () => v.toggleCustomize() } });
+    link: v.o.customize === false ? null : { label: v.model.layout === 'panel' ? tg('Close the panes ›') : tg('Customize ›'), run: () => v.toggleCustomize() } });
   p.open(anchor);
   return p;
 }

@@ -19,7 +19,7 @@
    the gutter, and the problems listed under the editor, each a link to its line), read-only, and a diff view (CodeDiff: side by side
    or unified, highlighted by the same languages, without CodeMirror). Until CodeMirror is on the page the text sits in a plain text
    area, so the value is never lost. */
-import { staticUrl, loadScript, loadStyle, announce, h } from '../../drishti-kernel/src/drishti_index.js';
+import { staticUrl, loadScript, loadStyle, announce, h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { modes, defineModes, tokens } from './drishti_code-modes.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { jsonComplete, jsonLint } from './drishti_code-json.js';
@@ -46,6 +46,14 @@ export function yamlIndentAfter(before) {
   return n;
 }
 
+/** @private resolves once CodeMirror's style sheet applies: an editor made before it measures a line number as wide as the page (seen in Firefox) */
+function styled(doc) {
+  const l = doc && doc.querySelector ? doc.querySelector('link[href*="vendor/codemirror/codemirror.css"]') : null;
+  if (!l || !l.addEventListener) { return Promise.resolve(); }
+  try { if (l.sheet && l.sheet.cssRules.length) { return Promise.resolve(); } } catch (e) { /* not loaded yet */ }
+  return new Promise((resolve) => { l.addEventListener('load', () => resolve(), { once: true }); l.addEventListener('error', () => resolve(), { once: true }); });
+}
+
 /**
  * CodeMirror on the page: the one given, the page's, or the vendored one loaded now (with its style sheet).
  * @param {Object} [given] a CodeMirror to use
@@ -57,7 +65,7 @@ export function ensureCodeMirror(given) {
   if (root.CodeMirror) { defineModes(root.CodeMirror); return Promise.resolve(root.CodeMirror); }
   if (!cmReady) {
     loadStyle(staticUrl('vendor/codemirror/codemirror.css'));
-    cmReady = loadScript(staticUrl('vendor/codemirror/codemirror.js')).then(() => { defineModes(root.CodeMirror); return root.CodeMirror; }, (e) => { cmReady = null; throw e; });
+    cmReady = Promise.all([loadScript(staticUrl('vendor/codemirror/codemirror.js')), styled(root.document)]).then(() => { defineModes(root.CodeMirror); return root.CodeMirror; }, (e) => { cmReady = null; throw e; });
   }
   return cmReady;
 }
@@ -121,7 +129,7 @@ export class CodeEditor extends InputBase {
     this.value = String(o.value || '');
     this.problems = [];
     this.marks = [];
-    this.area = this.el('textarea', { cls: 'di-field di-code-fallback', attrs: { 'aria-label': o.label || 'Code', spellcheck: 'false', readonly: o.readOnly || null } });
+    this.area = this.el('textarea', { cls: 'di-field di-code-fallback', attrs: { 'aria-label': o.label || tx('Code'), spellcheck: 'false', readonly: o.readOnly || null } });
     this.area.value = this.value;
     if (o.height === 'auto') { this.area.rows = 1; this.area.style.minHeight = (o.minHeight || 0) + 'px'; } else { this.area.style.height = o.height + 'px'; }
     this.area.addEventListener('input', () => { this.value = this.area.value; this.changed(); });
@@ -131,18 +139,18 @@ export class CodeEditor extends InputBase {
       if (fn) { e.preventDefault(); fn(); }
     });
     this.box = this.el('div', { cls: 'di-code-box' }, [this.area]);
-    this.list = this.el('ul', { cls: 'di-problems', attrs: { 'aria-label': 'Problems', hidden: true } });
+    this.list = this.el('ul', { cls: 'di-problems', attrs: { 'aria-label': tx('Problems'), hidden: true } });
     host.append(this.box, this.list);
     host.toggleAttribute('data-readonly', !!o.readOnly);
     this.pop = new Popover(this.doc, { cls: 'di-complete-pop', role: 'presentation', theme: host, onClose: () => { this.completing = null; } });
-    this.listbox = new Listbox(this.doc, { label: 'Completions', cap: 50, onPick: (it) => this.accept(it.entry),
+    this.listbox = new Listbox(this.doc, { label: tx('Completions'), cap: 50, onPick: (it) => this.accept(it.entry),
       render: (it, el) => { el.append(h(this.doc, 'span', { cls: 'di-option-label', text: it.label }), h(this.doc, 'span', { cls: 'di-option-detail', text: it.detail })); } });
     const B = this.busy = [1, 0, 0], mark = () => host.toggleAttribute('data-ce-busy', B.some(Boolean));          // engine, lint waited, lints running: Drishti.settled waits
     const lint = debounce(() => { B[1] = 0; B[2] += 1; const d = () => { B[2] -= 1; mark(); }; this.runLint().then(d, d); }, o.lintDelay);
     this.lintSoon = () => { B[1] = 1; mark(); lint(); };
     this.lintSoon.cancel = () => { lint.cancel(); B[1] = 0; mark(); };
     mark();
-    this.ready = ensureCodeMirror(o.CodeMirror).then((CM) => this.mount(CM), () => { this.say('The code editor could not load; the text is edited as plain text'); return null; }).then((r) => { B[0] = 0; mark(); return r; });
+    this.ready = ensureCodeMirror(o.CodeMirror).then((CM) => this.mount(CM), () => { this.say(tx('The code editor could not load; the text is edited as plain text')); return null; }).then((r) => { B[0] = 0; mark(); return r; });
   }
 
   /** @private CodeMirror in place of the text area */
@@ -163,7 +171,7 @@ export class CodeEditor extends InputBase {
       }
       if (this.invalid) { this.setInvalid(true); }
       const ta = cm.getInputField();
-      if (ta) { ta.setAttribute('aria-label', (o.label || 'Code') + (o.readOnly ? ' (read-only)' : '')); }
+      if (ta) { ta.setAttribute('aria-label', (o.label || tx('Code')) + (o.readOnly ? tx(' (read-only)') : '')); }
       if (o.singleLine) { cm.on('beforeChange', (x, ch) => { if (ch.update && ch.text.length > 1) { ch.update(ch.from, ch.to, [ch.text.join(' ')]); } }); }
       cm.on('change', (x, ch) => {
         this.value = cm.getValue();
@@ -277,7 +285,7 @@ export class CodeEditor extends InputBase {
       if (text !== this.value) { return this.problems; }
       this.setProblems(problems || []);
       return this.problems;
-    }, (err) => { this.setProblems([{ line: 1, severity: 'info', message: 'The check could not run: ' + (err && err.message ? err.message : err) }]); return this.problems; });
+    }, (err) => { this.setProblems([{ line: 1, severity: 'info', message: tx('The check could not run: {err}', { err: (err && err.message ? err.message : err) }) }]); return this.problems; });
   }
 
   /**
@@ -300,7 +308,7 @@ export class CodeEditor extends InputBase {
     }
     this.list.textContent = '';
     this.list.hidden = !this.problems.length;
-    this.problems.forEach((p) => this.list.appendChild(h(this.doc, 'li', { cls: 'di-problem di-lint-' + (p.severity || 'error') }, [h(this.doc, 'button', { cls: 'di-link', text: 'Line ' + p.line + ': ' + p.message,
+    this.problems.forEach((p) => this.list.appendChild(h(this.doc, 'li', { cls: 'di-problem di-lint-' + (p.severity || 'error') }, [h(this.doc, 'button', { cls: 'di-link', text: tx('Line {line}: {error}', { line: p.line, error: p.message }),
       attrs: { type: 'button' }, on: { click: () => this.goTo(p.line, p.from || 0) } })])));
     this.host.classList.toggle('di-invalid', this.problems.some((p) => (p.severity || 'error') === 'error'));
     this.emit('lint', { problems: this.problems.slice() });
@@ -441,8 +449,8 @@ export class CodeDiff extends InputBase {
     const hl = (text) => { const span = this.el('span', { cls: 'di-code-line' }); tokens(o.mode, text)[0].forEach((t) => span.appendChild(this.el('span', { cls: t.style ? 'cm-' + t.style.split(' ').join(' cm-') : null, text: t.text }))); return span; };
     this.host.appendChild(this.el('div', { cls: 'di-diff-head' }, [this.el('b', { text: o.labels[0] + ' → ' + o.labels[1] }), ' ', this.el('span', { cls: 'di-diff-add', text: '+' + st.added }), ' ',
       this.el('span', { cls: 'di-diff-del', text: '−' + st.removed }), this.el('span', { cls: 'di-sp' }),
-      this.el('button', { cls: 'di-btn', text: o.layout === 'side' ? 'Unified' : 'Side by side', attrs: { type: 'button' }, data: { act: 'layout' }, on: { click: () => { o.layout = o.layout === 'side' ? 'unified' : 'side'; this.render(); } } })]));
-    const table = this.el('div', { cls: 'di-diff di-diff-' + o.layout, attrs: { role: 'table', 'aria-label': 'Changes: ' + st.added + ' lines added, ' + st.removed + ' removed' } });
+      this.el('button', { cls: 'di-btn', text: o.layout === 'side' ? tx('Unified') : tx('Side by side'), attrs: { type: 'button' }, data: { act: 'layout' }, on: { click: () => { o.layout = o.layout === 'side' ? 'unified' : 'side'; this.render(); } } })]));
+    const table = this.el('div', { cls: 'di-diff di-diff-' + o.layout, attrs: { role: 'table', 'aria-label': tx('Changes: {added} lines added, {removed} removed', { added: st.added, removed: st.removed }) } });
     const cell = (side, mark) => side ? [this.el('span', { cls: 'di-ln', text: String(side.n), attrs: { role: 'cell' } }), this.el('span', { cls: 'di-mark', text: mark, attrs: { role: 'cell', 'aria-label': mark === '+' ? 'added' : mark === '−' ? 'removed' : null } }), this.el('span', { cls: 'di-code-cell', attrs: { role: 'cell' } }, [hl(side.text)])]
       : [this.el('span', { cls: 'di-ln', attrs: { role: 'cell' } }), this.el('span', { cls: 'di-mark', attrs: { role: 'cell' } }), this.el('span', { cls: 'di-code-cell di-empty-side', attrs: { role: 'cell' } })];
     if (o.layout === 'side') {

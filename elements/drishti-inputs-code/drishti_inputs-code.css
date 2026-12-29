@@ -20,9 +20,9 @@
 .di-code.di-invalid .di-code-box { border-color: var(--d-bad); }
 .di-code-fallback { width: 100%; border: 0; border-radius: 0; font-family: var(--d-font-mono); resize: vertical; }
 .di-code .CodeMirror { font-family: var(--d-font-mono); font-size: 12.5px; background: var(--d-surface); color: var(--d-ink); height: auto; }
-.di-code .CodeMirror-gutters { background: var(--d-surface-2); border-right: 1px solid var(--d-border); }
+.di-code .CodeMirror-gutters { background: var(--d-surface-2); border-inline-end: 1px solid var(--d-border); }
 .di-code .CodeMirror-linenumber { color: var(--d-faint); }
-.di-code .CodeMirror-cursor { border-left-color: var(--d-ink); }
+.di-code .CodeMirror-cursor { border-inline-start-color: var(--d-ink); }
 .di-code .CodeMirror-selected, .di-code .CodeMirror-focused .CodeMirror-selected { background: var(--d-accent-tint); }
 .di-code[data-readonly] .CodeMirror { background: var(--d-surface-2); }
 .di-lint-gutter { width: 16px; }
@@ -56,10 +56,10 @@
 .di-diff { border: 1px solid var(--d-border); border-radius: var(--d-radius-8); overflow: auto; font-family: var(--d-font-mono); font-size: 12px; }
 .di-diff-row { display: flex; }
 .di-diff-side .di-diff-row > .di-side { flex: 1; min-width: 0; display: flex; }
-.di-side + .di-side { border-left: 1px solid var(--d-border); }
-.di-ln { width: 42px; flex: none; text-align: right; padding-right: 6px; color: var(--d-faint); user-select: none; }
+.di-side + .di-side { border-inline-start: 1px solid var(--d-border); }
+.di-ln { width: 42px; flex: none; text-align: end; padding-inline-end: 6px; color: var(--d-faint); user-select: none; }
 .di-mark { width: 14px; flex: none; text-align: center; color: var(--d-faint); }
-.di-code-cell { white-space: pre; flex: 1; padding-right: 8px; }
+.di-code-cell { white-space: pre; flex: 1; padding-inline-end: 8px; }
 .di-k-delete, .di-k-changed:first-child { background: color-mix(in srgb, var(--d-bad) 12%, var(--d-surface)); }
 .di-k-insert, .di-k-changed + .di-k-changed { background: color-mix(in srgb, var(--d-ok) 12%, var(--d-surface)); }
 .di-k-none { background: var(--d-surface-2); }

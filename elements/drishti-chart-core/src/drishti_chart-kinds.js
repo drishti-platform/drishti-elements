@@ -18,6 +18,7 @@
    a description (BuiltChart, drishti_chart-spec.js), without a page: the same option under Node and in a browser. Every data item
    carries the rows it was made of (r: row indexes, ids: row ids), so a click explains the right rows and a grid's selection finds its
    marks. Annotations (lines, bands, points, texts) and conditional marks apply to every kind here. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { registerKind } from './drishti_chart-spec.js';
 import { fieldOf, num, members, bin, boxStats, compileCondition } from './drishti_chart-data.js';
 import { toneColour, axisOf, textStyle, alpha, formatterFor } from './drishti_chart-theme.js';
@@ -552,7 +553,7 @@ export function registerAxisKinds() {
   registerKind('bubble', { build: buildScatter, label: 'bubble', cartesian: true });
   registerKind('histogram', { build: buildHistogram, label: 'histogram', cartesian: true });
   registerKind('waterfall', { build: buildWaterfall, label: 'waterfall', cartesian: true });
-  registerKind('boxplot', { build: buildBoxplot, label: 'box plot', cartesian: true });
+  registerKind('boxplot', { build: buildBoxplot, label: tx('box plot'), cartesian: true });
   registerKind('heatmap', { build: buildHeatmap, label: 'heatmap', cartesian: false });
   registerKind('candlestick', { build: buildCandlestick, label: 'candlestick', cartesian: true });
 }

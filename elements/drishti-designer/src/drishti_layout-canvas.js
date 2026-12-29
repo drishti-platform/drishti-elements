@@ -20,7 +20,7 @@
    a DragHub, or HTML5 drops of the host's type). What an item looks like inside is the host's: createItem makes its element (else a
    plain frame), updateItem refreshes it. Undo, copy, paste, group, z-order and delete go through the model. A live region says what
    happened. Nothing inline: positions are set through the CSSOM. */
-import { EventBus, announce, h, trackPointer } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, announce, h, trackPointer, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { designerKeys } from './drishti_keymap.js';
 import { snap } from './drishti_layout-rules.js';
 import { flowHit, showFlowDrop, clearFlowDrop } from './drishti_layout-flow.js';
@@ -71,7 +71,7 @@ export class LayoutCanvas {
     this.offs = [];
     el.classList.add('dd-canvas', this.flow ? 'dd-flow' : 'dd-grid');
     el.setAttribute('role', el.getAttribute('role') || 'application');
-    if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', 'Layout canvas'); }
+    if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', tx('Layout canvas')); }
     if (!this.flow) { el.style.setProperty('--dd-cols', String(this.model.o.cols)); el.style.setProperty('--dd-row', this.o.rowPx + 'px'); el.style.setProperty('--dd-gap', this.o.gap + 'px'); }
     this.offs.push(this.model.on('change', () => this.render()));
     this.offs.push(this.sel.on('change', (s) => { this.mark(); this.events.emit('select', s); }));
@@ -145,7 +145,7 @@ export class LayoutCanvas {
 
   /** @private a plain frame: a heading (the handle) and a body */
   defaultItem(it) {
-    return h(this.doc, 'div', { cls: 'dd-item-frame' }, [h(this.doc, 'div', { cls: 'dd-item-head', text: this.label(it) }), h(this.doc, 'div', { cls: 'dd-item-body' })]);
+    return h(this.doc, 'div', { cls: 'dd-item-frame' }, [h(this.doc, 'div', { cls: 'dd-item-head', text: this.label(it) }), h(this.doc, 'div', { cls: 'dd-item-body', attrs: { tabindex: '0', role: 'group', 'aria-label': this.label(it) } })]);
   }
 
   /** @private grid placement through the CSSOM */
@@ -297,7 +297,7 @@ export class LayoutCanvas {
       end: (ev, committed) => {
         this.els.forEach((x) => x.classList.remove('dd-dragging'));
         if (committed && (dx || dy)) {
-          if (edge) { this.model.resizeBy([id], dx, dy, { label: 'Resize ' + this.label(start[0]) }); } else { this.model.moveBy(ids, dx, dy); }
+          if (edge) { this.model.resizeBy([id], dx, dy, { label: tx('Resize {x}', { x: this.label(start[0]) }) }); } else { this.model.moveBy(ids, dx, dy); }
           this.say(ids);
           this.events.emit('moved', { ids });
         } else { start.forEach((s) => { const x = this.els.get(s.id); if (x) { this.place(x, s); } }); }
@@ -334,7 +334,7 @@ export class LayoutCanvas {
         clearFlowDrop(this);
         if (!committed) { return; }
         const t = flowHit(this, ev.clientX, ev.clientY);
-        if (!t || t.id === id) { if (!t) { announce('Dropped outside the columns: nothing moved.'); } return; }
+        if (!t || t.id === id) { if (!t) { announce(tx('Dropped outside the columns: nothing moved.')); } return; }
         this.events.emit('drop', { payload: { item: id }, item: null, cell: null, target: t, x: ev.clientX, y: ev.clientY });
       }
     });
@@ -344,7 +344,7 @@ export class LayoutCanvas {
   say(ids) {
     const it = this.model.get(ids[0]);
     if (!it) { return; }
-    announce(ids.length > 1 ? ids.length + ' items moved' : this.flow ? this.label(it) + ': ' + (it.span || this.model.o.cols) + ' of ' + this.model.o.cols + ' columns' + (it.h ? ', ' + it.h + ' rows' : '')
+    announce(ids.length > 1 ? ids.length + ' items moved' : this.flow ? this.label(it) + ': ' + (it.span || this.model.o.cols) + tx(' of ') + this.model.o.cols + tx(' columns') + (it.h ? ', ' + it.h + ' rows' : '')
       : this.label(it) + ' at column ' + (it.x + 1) + ', row ' + (it.y + 1) + ', ' + it.w + ' by ' + it.h);
   }
 
@@ -361,13 +361,13 @@ export class LayoutCanvas {
     if (took === false) { return; }                                         // the host leaves this key to the page
     const ids = this.sel.list(), one = this.sel.primary(), m = this.model;
     const needs = ['move', 'size', 'delete', 'copy', 'cut', 'duplicate', 'group', 'ungroup', 'zorder', 'open', 'natural', 'column'];
-    if (needs.indexOf(a.type) >= 0 && !ids.length) { if (a.type !== 'open') { announce('Select an item first.'); } return; }
+    if (needs.indexOf(a.type) >= 0 && !ids.length) { if (a.type !== 'open') { announce(tx('Select an item first.')); } return; }
     e.preventDefault(); e.stopPropagation();
     const ro = this.o.readOnly && ['select', 'copy', 'escape', 'open', 'selectAll'].indexOf(a.type) < 0;
-    if (ro) { announce('This design is read-only.'); return; }
+    if (ro) { announce(tx('This design is read-only.')); return; }
     switch (a.type) {
       case 'move':
-        if (this.flow) { if (!m.step(one, a.dy || a.dx)) { announce(this.label(m.get(one)) + ' is already ' + ((a.dy || a.dx) < 0 ? 'first' : 'last') + ' in its column.'); } }
+        if (this.flow) { if (!m.step(one, a.dy || a.dx)) { announce(this.label(m.get(one)) + tx(' is already ') + ((a.dy || a.dx) < 0 ? 'first' : 'last') + tx(' in its column.')); } }
         else { m.moveBy(ids, a.dx, a.dy, { mergeKey: 'key-move' }); }
         this.say(ids); this.events.emit('moved', { ids }); break;
       case 'size':
@@ -375,19 +375,19 @@ export class LayoutCanvas {
         else { m.resizeBy(ids, a.dx, a.dy, { mergeKey: 'key-size' }); }
         this.say(ids); break;
       case 'natural': if (this.flow) { m.setSize(one, { height: 0 }); this.say([one]); } break;
-      case 'column': if (this.flow) { const it = m.get(one), to = m.inArea(a.area); if ((it.area || m.o.areas[0]) === a.area) { announce(this.label(it) + ' is already in that column.'); } else { m.moveTo(one, { area: a.area, before: to[0] ? to[0].id : null }); } } break;
+      case 'column': if (this.flow) { const it = m.get(one), to = m.inArea(a.area); if ((it.area || m.o.areas[0]) === a.area) { announce(this.label(it) + tx(' is already in that column.')); } else { m.moveTo(one, { area: a.area, before: to[0] ? to[0].id : null }); } } break;
       case 'select': this.selectDir(a.dir); break;
-      case 'delete': { const all = m.expand(ids), list = m.ids(), rest = list.filter((x) => all.indexOf(x) < 0), next = rest[Math.min(list.indexOf(ids[0]), rest.length - 1)] || null; m.remove(ids); this.sel.set(next, 'canvas'); announce('Deleted. Undo brings it back.'); this.focus(); break; }
-      case 'copy': m.copy(ids); announce('Copied'); break;
-      case 'cut': m.copy(ids); m.remove(ids, 'Cut'); announce('Cut'); break;
-      case 'paste': { const made = m.paste(); if (made.length) { this.sel.set(made, 'canvas'); announce('Pasted'); this.focus(); } break; }
+      case 'delete': { const all = m.expand(ids), list = m.ids(), rest = list.filter((x) => all.indexOf(x) < 0), next = rest[Math.min(list.indexOf(ids[0]), rest.length - 1)] || null; m.remove(ids); this.sel.set(next, 'canvas'); announce(tx('Deleted. Undo brings it back.')); this.focus(); break; }
+      case 'copy': m.copy(ids); announce(tx('Copied')); break;
+      case 'cut': m.copy(ids); m.remove(ids, 'Cut'); announce(tx('Cut')); break;
+      case 'paste': { const made = m.paste(); if (made.length) { this.sel.set(made, 'canvas'); announce(tx('Pasted')); this.focus(); } break; }
       case 'duplicate': { const made = m.duplicate(ids); this.sel.set(made, 'canvas'); this.focus(); break; }
       case 'selectAll': this.sel.set(m.ids(), 'canvas'); break;
-      case 'group': if (m.group(ids)) { announce('Grouped ' + ids.length + ' items'); } break;
-      case 'ungroup': m.ungroup(ids); announce('Ungrouped'); break;
+      case 'group': if (m.group(ids)) { announce(tx('Grouped {n} items', { n: ids.length })); } break;
+      case 'ungroup': m.ungroup(ids); announce(tx('Ungrouped')); break;
       case 'zorder': m.zOrder(ids, a.how); break;
       case 'undo': case 'redo':
-        if (m.stack) { const c = m.stack[a.type](); announce(c ? (a.type === 'undo' ? 'Undone: ' : 'Done again: ') + c.label : 'Nothing to ' + a.type); } else { this.events.emit('action', a); }
+        if (m.stack) { const c = m.stack[a.type](); announce(c ? (a.type === 'undo' ? tx('Undone: ') : tx('Done again: ')) + c.label : tx('Nothing to ') + a.type); } else { this.events.emit('action', a); }
         break;
       case 'open': this.events.emit('open', { id: one }); break;
       case 'escape': this.sel.clear(); break;
@@ -412,7 +412,7 @@ export class LayoutCanvas {
     let j = dir === 'first' ? 0 : dir === 'last' ? list.length - 1 : dir === 'next' ? Math.min(list.length - 1, i + 1) : dir === 'prev' ? Math.max(0, i - 1) : i;
     if (dir === 'main' || dir === 'side') {
       const areas = this.model.o.areas, area = dir === 'side' ? areas[areas.length - 1] : areas[0], inArea = this.model.inArea(area);
-      if (!inArea.length) { announce('No items in the ' + (dir === 'side' ? 'side' : 'main') + ' column.'); return; }
+      if (!inArea.length) { announce(tx('No items in the {x} column.', { x: (dir === 'side' ? 'side' : 'main') })); return; }
       const cur = this.model.get(this.sel.primary()), from = cur ? this.model.inArea(cur.area || areas[0]).indexOf(cur) : 0;
       j = list.indexOf(inArea[Math.min(Math.max(0, from), inArea.length - 1)].id);
     }

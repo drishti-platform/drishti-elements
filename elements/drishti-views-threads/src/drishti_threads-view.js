@@ -18,7 +18,7 @@
    (never markup that acts); a restricted author or body is the one restricted chip. A provisional (streaming) message says "Draft", is
    marked busy and is never in a live region: the screen reader hears "<author> is writing" at most every five seconds and "message
    complete" once. The component posts nothing: a composer is the host's own element in a slot. */
-import { h, buttonEl, announce, EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, announce, EventBus, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked, maskChip, maskLabel, maskText } from '../../drishti-values/src/drishti_index.js';
 import { DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { inertContent, inertText, toneClass } from '../../drishti-views-core/src/drishti_index.js';
@@ -29,7 +29,7 @@ export const THREADS_EVENTS = Object.freeze(['select', 'threadOpened', 'streamCo
 
 /** The words the component says; a host passes `words` to say them its own way. */
 export const THREADS_WORDS = Object.freeze({ provisional: 'Draft', writing: '{author} is writing', complete: '{author}: message complete', discarded: '{author}: the draft was discarded',
-  loaded: 'loaded', messages: 'messages', showAll: 'Show all', table: 'The messages as a table', empty: 'No messages', restricted: 'Restricted' });
+  loaded: 'loaded', messages: 'messages', showAll: 'Show all', table: 'The messages as a table', get empty() { return tx('No messages'); }, restricted: 'Restricted' });
 
 /**
  * The options of the threads component.
@@ -66,7 +66,7 @@ export class Threads {
    */
   constructor(host, options) {
     if (!host || !host.ownerDocument) { throw new Error('threads needs an element to fill'); }
-    const o = this.o = Object.assign({ height: 420, bodyMax: 2000, label: 'Messages', markup: 'basic', now: () => Date.now() }, options);
+    const o = this.o = Object.assign({ height: 420, bodyMax: 2000, label: tx('Messages'), markup: 'basic', now: () => Date.now() }, options);
     this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;
     this.words = Object.assign({}, THREADS_WORDS, o.words || {});
     this.events = new EventBus();

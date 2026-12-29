@@ -18,7 +18,7 @@
    table of paths and values. Text only: nothing the agent sent is put in the page as markup. Deltas change the text of one node once per frame; a provisional
    word is never in a live region, only the commit of a step, the end of the run and an error are said. Keys: arrows, Home and End walk the items (one Tab
    stop), Enter on a tool call opens it. Tokens only. */
-import { h, announce, rovingTabindex } from '../../drishti-kernel/src/drishti_index.js';
+import { h, announce, rovingTabindex, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { TurnReducer } from './drishti_agui-turn.js';
 
 /** Every event the turn view emits (on view.events, and as drishti:turn-<kebab-name> on its host). */
@@ -27,7 +27,7 @@ export const TURN_EVENTS = Object.freeze(['select']);
 /** The words the view says; a host passes `words` to say them its own way. */
 export const TURN_WORDS = Object.freeze({ idle: 'Waiting', running: 'Running', finished: 'Finished', error: 'Failed', resuming: 'Resumed from the last committed step',
   provisional: 'Draft', committed: 'Committed', partial: 'The start of this message was not seen', interrupted: 'Interrupted', truncated: 'Cut at the limit', state: 'State', values: 'values',
-  empty: 'Nothing yet', commit: 'A step was committed', finished_say: 'The run finished', failed_say: 'The run failed: {message}', tool: 'Tool', result: 'Result', args: 'Arguments', steps: 'Steps' });
+  get empty() { return tx('Nothing yet'); }, commit: 'A step was committed', finished_say: 'The run finished', failed_say: 'The run failed: {message}', tool: 'Tool', result: 'Result', args: 'Arguments', steps: 'Steps' });
 
 const TONES = { idle: 'muted', running: 'info', finished: 'good', error: 'bad', resuming: 'warn', provisional: 'warn', committed: 'good', running_step: 'info', done: 'good', failed: 'bad' };
 
@@ -64,7 +64,7 @@ export class TurnView {
    */
   constructor(host, options) {
     if (!host || !host.ownerDocument) { throw new Error('the turn view needs an element to fill'); }
-    const o = this.o = Object.assign({ label: 'Agent turn', maxState: 200 }, options);
+    const o = this.o = Object.assign({ label: tx('Agent turn'), maxState: 200 }, options);
     this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;
     this.words = Object.assign({}, TURN_WORDS, o.words);
     this.reducer = o.reducer || new TurnReducer();
@@ -87,7 +87,7 @@ export class TurnView {
     this.host.textContent = '';
     this.root = h(d, 'section', { cls: 'dag', attrs: { 'aria-label': this.o.label } });
     this.head = h(d, 'div', { cls: 'dag-head' });
-    this.list = h(d, 'div', { cls: 'dag-items', attrs: { role: 'list', 'aria-label': this.o.label + ': messages and tool calls' } });
+    this.list = h(d, 'div', { cls: 'dag-items', attrs: { role: 'group', 'aria-label': this.o.label + tx(': messages and tool calls') } });
     this.stateBox = h(d, 'details', { cls: 'dag-state' });
     this.alert = h(d, 'p', { cls: 'dag-error', attrs: { role: 'alert' } });
     this.status = h(d, 'p', { cls: 'dag-status', attrs: { 'aria-live': 'polite' } });
@@ -150,7 +150,7 @@ export class TurnView {
     this.stateBox.hidden = rows.length === 0;
     if (rows.length) {
       this.stateBox.appendChild(h(d, 'summary', { text: w.state + ' (' + rows.length + ' ' + w.values + ')' }));
-      this.stateBox.appendChild(h(d, 'table', { cls: 'dag-table' }, [h(d, 'caption', { text: w.state }), h(d, 'thead', {}, [h(d, 'tr', {}, [h(d, 'th', { text: 'Path', attrs: { scope: 'col' } }), h(d, 'th', { text: 'Value', attrs: { scope: 'col' } })])]),
+      this.stateBox.appendChild(h(d, 'table', { cls: 'dag-table' }, [h(d, 'caption', { text: w.state }), h(d, 'thead', {}, [h(d, 'tr', {}, [h(d, 'th', { text: tx('Path'), attrs: { scope: 'col' } }), h(d, 'th', { text: tx('Value'), attrs: { scope: 'col' } })])]),
         h(d, 'tbody', {}, rows.map((r) => h(d, 'tr', {}, [h(d, 'th', { text: r[0], attrs: { scope: 'row' } }), h(d, 'td', { text: r[1] })])))]));
     }
     this.alert.textContent = t.error ? t.error.message + (t.error.code ? ' (' + t.error.code + ')' : '') : '';

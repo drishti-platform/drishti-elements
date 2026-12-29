@@ -17,7 +17,7 @@
    the group well (a row group); Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it.
    Locks and the words of a refusal come from drishti_plan.js; a refusal is said on the grid's own status line. A touch screen does not drag
    (its scroll is the page's): the column menu and the keys do the same work. */
-import { buttonEl, words } from '../../drishti-kernel/src/drishti_index.js';
+import { buttonEl, tg, words } from '../../drishti-kernel/src/drishti_index.js';
 import { planMove, applyPlan, stepTarget, canPick } from './drishti_plan.js';
 
 /**
@@ -52,11 +52,11 @@ export function groupsOf(m) {
  */
 export function canGroup(m, id) {
   const c = m.columns.get(id);
-  if (!c) { return { ok: false, why: 'no column ' + id }; }
-  if (m.pivotMode) { return { ok: false, why: 'A pivot groups by its Rows well' }; }
-  if (c.restricted) { return { ok: false, why: 'Cannot group by ' + (c.header || c.id) + ': it is restricted for you' }; }
+  if (!c) { return { ok: false, why: tg('no column ') + id }; }
+  if (m.pivotMode) { return { ok: false, why: tg('A pivot groups by its Rows well') }; }
+  if (c.restricted) { return { ok: false, why: tg('Cannot group by ') + (c.header || c.id) + ': it is restricted for you' }; }
   if (!c.canGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
-  if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: 'Rows are already grouped by ' + (c.header || c.id) }; }
+  if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: tg('Rows are already grouped by ') + (c.header || c.id) }; }
   return { ok: true, why: null };
 }
 
@@ -70,17 +70,17 @@ function groupWell(view) {
   const el = doc.createElement('div');
   el.className = 'dg-groupwell';
   el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', 'Row groups: drag a heading here to group the rows by it');
+  el.setAttribute('aria-label', tg('Row groups: drag a heading here to group the rows by it'));
   const draw = () => {
     el.textContent = '';
     const list = groupsOf(m);
-    if (!list.length) { const t = doc.createElement('span'); t.className = 'dg-gw-hint'; t.textContent = 'Drag a heading here to group the rows'; el.appendChild(t); return; }
+    if (!list.length) { const t = doc.createElement('span'); t.className = 'dg-gw-hint'; t.textContent = tg('Drag a heading here to group the rows'); el.appendChild(t); return; }
     list.forEach((id, i) => {
       const c = m.columns.get(id), chip = doc.createElement('span');
       chip.className = 'drishti-chip dg-gw-chip';
       chip.setAttribute('data-col', id);
       const t = doc.createElement('span'); t.textContent = (i ? '› ' : '') + (c ? c.header : id);
-      const b = buttonEl(doc, { cls: 'dg-gw-x', text: '×', attrs: { type: 'button', 'aria-label': 'Stop grouping by ' + (c ? c.header : id) },
+      const b = buttonEl(doc, { cls: 'dg-gw-x', text: '×', attrs: { type: 'button', 'aria-label': tg('Stop grouping by ') + (c ? c.header : id) },
         on: { click: () => { m.setRowGroups(list.filter((x) => x !== id)); view.say('Rows no longer grouped by ' + (c ? c.header : id)); } } });
       chip.append(t, b);
       el.appendChild(chip);

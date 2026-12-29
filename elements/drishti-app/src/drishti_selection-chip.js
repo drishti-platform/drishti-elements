@@ -16,7 +16,7 @@
 /* The selection chip and its history: what is selected across the cards of a page (a grid's rows, a chart's marks, a tree's nodes on the
    shared channels of drishti-link), shown as one chip ("12 selected · Desk Rates ×") with a Clear, and a short history to go back to a
    selection. The history is a model (SelectionHistory, runs under Node); the chip listens to the bus and draws it. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { publishSelection } from '../../drishti-kernel/src/drishti_index.js';
 import { selectionTopic } from '../../drishti-kernel/src/drishti_index.js';
 import { bus as sharedBus } from '../../drishti-kernel/src/drishti_index.js';
@@ -103,14 +103,14 @@ export class SelectionChip {
     this.el.hidden = !this.ids.length && !this.history.list().length;
     if (this.ids.length) {
       this.el.appendChild(h(doc, 'span', { cls: 'drishti-selchip-text', text: this.words(this.ids) }));
-      this.el.appendChild(h(doc, 'button', { cls: 'drishti-selchip-clear', text: '×', attrs: { type: 'button', 'aria-label': 'Clear the selection' }, on: { click: () => this.clear() } }));
-    } else { this.el.appendChild(h(doc, 'span', { cls: 'drishti-selchip-text', text: 'Nothing selected' })); }
+      this.el.appendChild(h(doc, 'button', { cls: 'drishti-selchip-clear', text: '×', attrs: { type: 'button', 'aria-label': tx('Clear the selection') }, on: { click: () => this.clear() } }));
+    } else { this.el.appendChild(h(doc, 'span', { cls: 'drishti-selchip-text', text: tx('Nothing selected') })); }
     const past = this.history.list();
     if (past.length) {
       /* the earlier selections as a disclosure of buttons (drishti-core draws no select: that is drishti-inputs', which core does not require) */
-      const list = h(doc, 'ul', { cls: 'drishti-selchip-past', attrs: { 'aria-label': 'Earlier selections' } },
+      const list = h(doc, 'ul', { cls: 'drishti-selchip-past', attrs: { 'aria-label': tx('Earlier selections') } },
         past.map((x, i) => h(doc, 'li', {}, [h(doc, 'button', { cls: 'drishti-selchip-pick', text: x.label, attrs: { type: 'button' }, on: { click: () => this.restore(i) } })])));
-      this.el.appendChild(h(doc, 'details', { cls: 'drishti-selchip-history' }, [h(doc, 'summary', { text: 'History' }), list]));
+      this.el.appendChild(h(doc, 'details', { cls: 'drishti-selchip-history' }, [h(doc, 'summary', { text: tx('History') }), list]));
     }
   }
 

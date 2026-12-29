@@ -16,7 +16,7 @@
 /* The chart's studio mode : the kinds in a rail (general, maps, then each domain library's), the chart large with its data table under it, and the engine-neutral spec on the right, what a developer writes (or a Sutra,
    a report or a generator produces), with options that change both. Picking a kind draws the studio's sample of it (options.samples, the
    gallery's), or the same spec under the other kind. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { kindList, kindOf, specText } from './drishti_chart-spec.js';
 import { dataTable } from './drishti_chart-parts.js';
 import { selectElement, button } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -44,16 +44,16 @@ export class Studio {
   constructor(chart) {
     this.c = chart;
     const doc = chart.doc;
-    this.rail = h(doc, 'nav', { cls: 'dc-rail', attrs: { 'aria-label': 'Chart kinds' } });
+    this.rail = h(doc, 'nav', { cls: 'dc-rail', attrs: { 'aria-label': tx('Chart kinds') } });
     this.under = h(doc, 'div', { cls: 'dc-studio-table' });
     this.mid = h(doc, 'div', { cls: 'dc-mid' }, [chart.card, this.under]);
-    this.pre = h(doc, 'pre', { cls: 'dc-spec', attrs: { tabindex: '0', 'aria-label': 'The spec' } });
+    this.pre = h(doc, 'pre', { cls: 'dc-spec', attrs: { tabindex: '0', 'aria-label': tx('The spec') } });
     this.opts = h(doc, 'div', { cls: 'dc-opts' });
     this.tab = 'spec';
     const tabBtn = (id, text) => button(doc, { label: text, variant: 'bare', cls: 'dc-tab', role: 'tab', data: { tab: id }, selected: this.tab === id, onClick: () => this.showTab(id) });
     this.tabs = h(doc, 'div', { cls: 'dc-tabs', attrs: { role: 'tablist' } }, [tabBtn('spec', 'Spec'), tabBtn('options', 'Options')]);
-    this.copy = button(doc, { label: 'Copy the spec', variant: 'bare', cls: 'dc-btn', data: { act: 'copy-spec' }, onClick: () => this.c.export('spec') });
-    this.note = h(doc, 'p', { cls: 'dc-note', text: 'The spec names no drawing engine: a page, a Sutra panel, a BI visual and a generator write the same one. Options change the chart and the spec together.' });
+    this.copy = button(doc, { label: tx('Copy the spec'), variant: 'bare', cls: 'dc-btn', data: { act: 'copy-spec' }, onClick: () => this.c.export('spec') });
+    this.note = h(doc, 'p', { cls: 'dc-note', text: tx('The spec names no drawing engine: a page, a Sutra panel, a BI visual and a generator write the same one. Options change the chart and the spec together.') });
     this.right = h(doc, 'div', { cls: 'dc-specpane' }, [this.tabs, this.opts, this.pre, h(doc, 'div', { cls: 'dc-spec-foot' }, [this.copy]), this.note]);
     this.root = h(doc, 'div', { cls: 'dc-studio' }, [this.rail, this.mid, this.right]);
     chart.el.appendChild(this.root);

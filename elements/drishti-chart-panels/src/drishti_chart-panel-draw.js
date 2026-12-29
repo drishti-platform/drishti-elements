@@ -19,7 +19,7 @@
    heatmap and 3D, draws a map with a map helper (the option geo: drishti-chart's geo part, or a host's own) and hands a graph panel to drishti-graph (loaded
    by the host's graph hook: drishti-chart does not import it). One chart that cannot be drawn says so in words and leaves the others.
    Every engine call of a panel chart is in this module. */
-import { need } from '../../drishti-kernel/src/drishti_index.js';
+import { need, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { panelOption, panelTokens } from './drishti_chart-panels.js';
 import { VIA_REPORT, panelVisualOf, panelReportEnv } from './drishti_chart-panels-visual.js';
 
@@ -116,7 +116,7 @@ export class PanelCharts {
     if (c) { c.dispose(); }
     el.removeAttribute(this.o.attr);
     el.className = 'pnl-empty';
-    el.textContent = words || 'No data available';
+    el.textContent = words || tx('No data available');
   }
 
   /** @private the tokens of the view */

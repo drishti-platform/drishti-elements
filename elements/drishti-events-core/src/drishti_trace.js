@@ -18,7 +18,7 @@
    reads it and answers drishti-core's ExplainResult: the steps in words, the first that failed marked. */
 import { matches } from './drishti_envelope.js';
 import { formatCount } from '../../drishti-values/src/drishti_index.js';
-import { pad } from '../../drishti-kernel/src/drishti_index.js';
+import { pad, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * The options of the recorder.
@@ -181,7 +181,7 @@ export function explainWhy(events, q) {
     if (!ok && !failed) { failed = s; }
     return ok;
   };
-  const done = (value) => ({ title: 'Why: ' + (topic || query.id || 'a message'), value: value, steps: steps, failed: failed,
+  const done = (value) => ({ title: tx('Why: {x}', { x: (topic || query.id || 'a message') }), value: value, steps: steps, failed: failed,
     note: r.o.max ? 'From the last ' + formatCount(r.list.length) + ' messages recorded.' : undefined });
   const subs = Array.from(events._subs).filter((s) => topic && safeMatch(s.pattern, topic));
   if (topic && !step('A listener matched', subs.length > 0, subs.length ? subs.map((s) => '`' + s.pattern + '`').join(', ') + ' match `' + topic + '`.'

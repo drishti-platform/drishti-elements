@@ -18,6 +18,7 @@
    (plain descriptions: an id, words, a key, checked or not, and why an item cannot be used), the terminal's command line (written from
    the wells and read back), the status bar's figures and the flash of a changed cell. The layouts (drishti_grid-view.js) draw these;
    Node tests them. */
+import { tg } from '../../drishti-kernel/src/drishti_index.js';
 import { classesFor } from '../../drishti-grid-model/src/drishti_index.js';
 
 /** The view's own events (the engine's are GRID_EVENTS): dispatched on the element as drishti:<kebab-name> and on the grid's bus. */
@@ -371,7 +372,7 @@ export function cellMenuItems(c) {
   return [
     { id: 'explain', label: 'Explain this figure', key: 'E', icon: '?', disabled: !c.explain, why: c.explain ? null : 'this grid has no Explain hook' },
     { sep: true },
-    { id: 'copy', label: 'Copy ' + cells, key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
+    { id: 'copy', label: tg('Copy ') + cells, key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
     { id: 'export-csv', label: 'Export CSV (as shown)', icon: '⤓' }, { id: 'export-xlsx', label: 'Export Excel (values and outline)', key: 'F8' }, { id: 'export-report', label: 'Export Excel (styled workbook)' }, { id: 'export-pdf', label: 'Export PDF (as shown)' }, { id: 'print', label: 'Print' },
     { sep: true },
     { id: 'chart', label: 'Chart this range', key: 'F7', icon: '▤' },

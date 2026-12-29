@@ -18,7 +18,7 @@
    layouts animated (neither when motion is reduced), the transform (zoom, pan, fit, centre), drawing once a frame, the minimap, the
    tooltip, the theme followed (a change of the page's data-theme redraws) and the size followed. Events go on the component's bus and,
    as drishti:<name> DOM events, on its host. */
-import { EventBus, provided, need } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, provided, need, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { visualTheme, formatterFor, DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { maskChip } from '../../drishti-values/src/drishti_index.js';
 import { GraphModel } from './drishti_graph-model.js';
@@ -213,7 +213,7 @@ export class GraphBase {
     const onPage = () => this.layoutOnPage(name, g, lo, run, done);
     const lw = this.layoutWorker(g);
     if (lw) {                                                    // a large graph: off the page's thread, the same functions, the same picture
-      this.P.badge.textContent = 'laying out…';
+      this.P.badge.textContent = tx('laying out…');
       return lw.run(name, g, lo).then((r) => (r ? done(r.positions, r.frames) : this.layoutEnd(run)), () => (run === this.run ? onPage() : undefined));
     }
     return onPage();
@@ -250,7 +250,7 @@ export class GraphBase {
         while (!r.done && Date.now() < until) { r = steps.next(); }
         if (r.done) { resolve(done(r.value, [])); return; }
         if (this.moving() && Date.now() - (this.shownAt || 0) > 120) { this.shownAt = Date.now(); r.value.positions().forEach((p, id) => this.pos.set(id, p)); this.reindex(); if (!this.fitted || this.autoFit) { this.fit(); } else { this.drawNow(); } }
-        this.P.badge.textContent = 'laying out ' + Math.round((100 * r.value.step) / r.value.steps) + '%';
+        this.P.badge.textContent = tx('laying out {steps}%', { steps: Math.round((100 * r.value.step) / r.value.steps) });
         R(tick);
       };
       R(tick);

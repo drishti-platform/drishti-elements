@@ -20,7 +20,7 @@
    line. A non-additive figure is asked of the host (serverMeasures, debounced) and never summed; a selection is shared on drishti-core's
    bus (link); the edit mode collects moves into one proposal the host submits for four eyes (proposal, then applyProposal or
    discardProposal). Every event is on the tree's bus and a DOM event on the host (drishti:selection-changed ...). */
-import { h, EventBus, bus as sharedBus, selectionTopic, announce, provided, need } from '../../drishti-kernel/src/drishti_index.js';
+import { h, EventBus, bus as sharedBus, selectionTopic, announce, provided, need, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { visualTheme, formatterFor, renderExplain, DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { HierarchyModel } from './drishti_tree-model.js';
@@ -150,24 +150,24 @@ export class Tree {
     this.host.classList.add('dt');
     this.host.classList.toggle('dt-bare', o.chrome === false);
     this.host.textContent = '';
-    this.search = h(doc, 'input', { cls: 'dt-input dt-search', attrs: { type: 'search', placeholder: 'Search the tree…', 'aria-label': 'Search the tree' }, data: { ctl: 'search' } });
+    this.search = h(doc, 'input', { cls: 'dt-input dt-search', attrs: { type: 'search', placeholder: tx('Search the tree…'), 'aria-label': tx('Search the tree') }, data: { ctl: 'search' } });
     this.found = h(doc, 'span', { cls: 'dt-lbl', attrs: { 'aria-live': 'polite' } });
     const modes = (o.modes || TREE_MODES).filter((m) => TREE_MODES.indexOf(m) >= 0);
-    this.modeSeg = modes.length > 1 ? h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'Mode' } }, modes.map((m) => h(doc, 'button', { text: MODE_NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } }))) : null;
+    this.modeSeg = modes.length > 1 ? h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': tx('Mode') } }, modes.map((m) => h(doc, 'button', { text: MODE_NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } }))) : null;
     const add = this.model.measures.filter((m) => m.additive !== false);
-    this.sizeSel = selectElement(doc, { label: 'Size by (an additive measure)', search: false, options: add.map((m) => ({ value: m.field, label: m.label })), value: add.some((m) => m.field === this.sizeBy) ? this.sizeBy : undefined }, { class: 'dt-pick', 'data-ctl': 'size' });
+    this.sizeSel = selectElement(doc, { label: tx('Size by (an additive measure)'), search: false, options: add.map((m) => ({ value: m.field, label: m.label })), value: add.some((m) => m.field === this.sizeBy) ? this.sizeBy : undefined }, { class: 'dt-pick', 'data-ctl': 'size' });
     this.sizeBox = h(doc, 'span', { cls: 'dt-sizebox' }, [h(doc, 'span', { cls: 'dt-lbl', text: 'size' }), this.sizeSel]);
     this.editBtn = o.editable ? b('edit', '✎ Edit (propose)', 'Re-parent nodes: the moves become one proposal for review') : null;
     this.altBtn = b('alt', '▦', 'The figures as a table');
     this.altBtn.setAttribute('aria-pressed', 'false');
-    this.toolbar = h(doc, 'div', { cls: 'dt-tb', attrs: { role: 'toolbar', 'aria-label': 'Tree tools' } }, [this.search, this.found, h(doc, 'span', { cls: 'dt-div' }),
+    this.toolbar = h(doc, 'div', { cls: 'dt-tb', attrs: { role: 'toolbar', 'aria-label': tx('Tree tools') } }, [this.search, this.found, h(doc, 'span', { cls: 'dt-div' }),
       b('expand-all', 'Expand all'), b('collapse-all', 'Collapse all'), this.modeSeg ? h(doc, 'span', { cls: 'dt-div' }) : null, this.modeSeg, this.sizeBox,
       h(doc, 'span', { cls: 'dt-sp' }), this.editBtn, h(doc, 'span', { cls: 'dt-div' }), b('png', 'PNG', 'Export the drawing as PNG'), b('svg', 'SVG', 'Export the drawing as SVG'),
       b('csv', 'CSV', 'Export the data as CSV'), b('json', 'JSON', 'Export the data as JSON'), this.altBtn]);
     this.editBar = h(doc, 'div', { cls: 'dt-editbar', attrs: { hidden: true, role: 'status' } });
-    this.crumbs = h(doc, 'nav', { cls: 'dt-crumbs', attrs: { 'aria-label': 'Breadcrumbs' } });
+    this.crumbs = h(doc, 'nav', { cls: 'dt-crumbs', attrs: { 'aria-label': tx('Breadcrumbs') } });
     this.view = h(doc, 'div', { cls: 'dt-view' });
-    this.side = h(doc, 'aside', { cls: 'dt-side', attrs: { 'aria-label': 'The selected node' } });
+    this.side = h(doc, 'aside', { cls: 'dt-side', attrs: { 'aria-label': tx('The selected node') } });
     this.explainBox = h(doc, 'div', { cls: 'dt-explain', attrs: { hidden: true, 'aria-live': 'polite' } });
     this.status = h(doc, 'div', { cls: 'dt-status', attrs: { role: 'status' } });
     this.notices = noticeSlot(doc, o.notices || []);
@@ -194,7 +194,7 @@ export class Tree {
     this.toolbar.querySelectorAll('[data-act="png"],[data-act="svg"]').forEach((x) => { x.disabled = this.mode === 'grid'; });
     if (this.editBtn) { this.editBtn.setAttribute('aria-pressed', String(this.editing)); this.editBtn.classList.toggle('dt-on', this.editing); }
     this.editBar.hidden = !this.editing;
-    this.editBar.textContent = 'Edit mode · ' + (part ? 'select a segment and choose "Move to"' : 'drag a ' + (this.mode === 'org' ? 'box' : 'row') + ' onto its new parent') +
+    this.editBar.textContent = tx('Edit mode · ') + (part ? tx('select a segment and choose "Move to"') : 'drag a ' + (this.mode === 'org' ? 'box' : 'row') + tx(' onto its new parent')) +
       ' · every move becomes part of one proposal for review (four eyes); nothing changes for anyone until it is approved';
     this.drawView();
     this.drawSide();
@@ -434,7 +434,7 @@ export class Tree {
     const why = this.model.moveProblem(id, to);
     if (why) { this.emit('moveRefused', { id: id, to: to, reason: why }); announce(why, { politeness: 'assertive' }); this.failed = why; this.drawSide(); this.failed = null; return false; }
     this.model.move(id, to);
-    announce('Proposed: ' + this.model.node(id).label + ' to ' + this.model.node(to).label);
+    announce(tx('Proposed: {label} to {label2}', { label: this.model.node(id).label, label2: this.model.node(to).label }));
     this.emit('proposal', this.model.proposal());
     this.askSoon();
     return true;
@@ -483,7 +483,7 @@ export class Tree {
       'zoom-out': () => { const f = this.model.node(this.focus); this.focus = f && f.parent ? f.parent.id : null; this.draw(); },
       'zoom-in-org': () => { this.zoom = Math.min(3, this.zoom * 1.25); this.draw(); }, 'zoom-out-org': () => { this.zoom = Math.max(0.2, this.zoom / 1.25); this.draw(); }, fit: () => this.fit(),
       alt: () => { this.altOpen = !this.altOpen; this.altBtn.setAttribute('aria-pressed', String(this.altOpen)); this.draw(); },
-      submit: () => { this.emit('proposalSubmitted', this.model.proposal()); announce('Submitted for review'); }, undo: () => this.undoMove(), discard: () => this.discardProposal(),
+      submit: () => { this.emit('proposalSubmitted', this.model.proposal()); announce(tx('Submitted for review')); }, undo: () => this.undoMove(), discard: () => this.discardProposal(),
       png: () => this.exportAs('png').catch(() => null) /* silent: null is the answer: nothing to save */, svg: () => this.exportAs('svg').catch(() => null) /* silent: null is the answer: nothing to save */, csv: () => this.exportAs('csv'), json: () => this.exportAs('json') };
     if (run[a]) { run[a](); }
   }
@@ -515,7 +515,7 @@ export class Tree {
     else if (mv.act === 'explain') { this.explainNode(mv.to); } else if (mv.act === 'select') { this.select(mv.to); }
     else { this.view.querySelectorAll('[data-id][tabindex="0"]').forEach((x) => x.setAttribute('tabindex', '-1')); }
     const el = this.view.querySelector('[data-id="' + cssId(mv.to) + '"]');
-    if (el) { el.setAttribute('tabindex', '0'); el.focus(); const n = this.model.node(mv.to); announce(n.label + ', level ' + (n.depth + 1)); }
+    if (el) { el.setAttribute('tabindex', '0'); el.focus(); const n = this.model.node(mv.to); announce(n.label + tx(', level ') + (n.depth + 1)); }
   }
 
   /** @private the edit mode: a box or a slice pressed */

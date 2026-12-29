@@ -41,7 +41,7 @@
    Transport: fetch (the host's own: cookies and headers are the host's; the client adds none but the ones given) or the bridge. The wire
    (Arrow and NDJSON pages, the bridge, the change stream) is drishti_rdp-wire.js, the one implementation Rachana's runtime uses too. */
 import { registerMaskReasons, normalizeNotices, relativeDate } from '../../drishti-values/src/drishti_index.js';
-import { fetcher, ulid as newUlid } from '../../drishti-kernel/src/drishti_index.js';
+import { fetcher, ulid as newUlid, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { rowRequest, arrowLib, ARROW_MEDIA } from '../../drishti-data-core/src/drishti_index.js';
 import { RdpError, RdpBridge, rdpArrowPage, rdpNdjsonPage, rdpFollow, rdpHubSubscribe } from './drishti_rdp-wire.js';
 
@@ -97,17 +97,17 @@ function nodeOf(id, f, kind) {
     // through a JSON number; a value that is not such text goes as a number
     const v = (x) => (t === 'date' ? lit(relativeDate(x) || String(x).slice(0, 10), 'date') : t === 'decimal' && DECIMAL.test(String(x).trim()) ? lit(String(x).trim(), 'decimal') : lit(Number(x)));
     if ((o || 'equals') === 'between') { return op('&&', op('>=', c, v(f.value)), op('<=', c, v(f.valueTo))); }
-    if (!CMP[o || 'equals']) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'no filter "' + o + '" for a ' + t + ' column', operation: String(o) }); }
+    if (!CMP[o || 'equals']) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: tx('no filter "{x}" for a {x2} column', { x: o, x2: t }), operation: String(o) }); }
     return op(CMP[o || 'equals'], c, v(f.value));
   }
-  if (f.ignoreAccents) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'a filter that ignores accents is the browser\'s', operation: String(o) }); }
+  if (f.ignoreAccents) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: tx('a filter that ignores accents is the browser\'s'), operation: String(o) }); }
   const raw = String(f.value === undefined || f.value === null ? '' : f.value), q = f.caseSensitive ? raw : raw.toLowerCase(), cc = f.caseSensitive ? c : lower(c);
   switch (o || 'contains') {
     case 'contains': case 'startsWith': case 'endsWith': return op(TEXT[o || 'contains'], cc, lit(q));
     case 'notContains': return op('!', op('contains', cc, lit(q)));
     case 'equals': return op('==', cc, lit(q));
     case 'notEquals': return op('!=', cc, lit(q));
-    default: throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'no text filter "' + o + '"', operation: String(o) });
+    default: throw new RdpError(0, { code: 'rdp.query.unsupported', message: tx('no text filter "{x}"', { x: o }), operation: String(o) });
   }
 }
 
@@ -131,7 +131,7 @@ function neutralLeaf(t, kind) {
     const inn = parts.length === 0 ? lit(false) : parts.length === 1 ? parts[0] : op('||', ...parts);
     return t.op === 'in' ? inn : parts.length === 0 ? null : op('!', inn);
   }
-  if (!NEUTRAL_CMP[t.op]) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'no filter "' + t.op + '"', operation: String(t.op) }); }
+  if (!NEUTRAL_CMP[t.op]) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: tx('no filter "{op}"', { op: t.op }), operation: String(t.op) }); }
   if (t.value === null && (t.op === 'eq' || t.op === 'ne')) { return t.op === 'eq' ? op('is-null', c) : op('!', op('is-null', c)); }
   return op(NEUTRAL_CMP[t.op], c, v(t.value));
 }
@@ -218,7 +218,7 @@ function allowedBase(o) {
   try { url = new URL(String(o.base), origin || undefined); } catch (e) { url = null; }
   const allowed = [origin].concat(o.allow || []).filter(Boolean);
   if (!url || allowed.indexOf(url.origin) < 0) {
-    throw new RdpError(0, { code: 'rdp.forbidden', message: 'The data address ' + (url ? url.origin : String(o.base)) + ' is not on the host\'s allow-list.' });
+    throw new RdpError(0, { code: 'rdp.forbidden', message: tx('The data address {base} is not on the host\'s allow-list.', { base: (url ? url.origin : String(o.base)) }) });
   }
   return url.href.replace(/\/$/, '');
 }
@@ -362,7 +362,7 @@ export function rdpSource(o) {
       if (!wantSample && !wantAround) { return bad('A sample needs top and by, or around.'); }
       if (wantSample && !(spec.top >= 1 && spec.by)) { return bad('A sample is {top: from 1, by: a numeric column}.'); }
       return self.schema().then((s) => {
-        const can = s.can || [], need = (op, why) => { if (!can.includes(op)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot be ' + why + '.', operation: op }); } };
+        const can = s.can || [], need = (op, why) => { if (!can.includes(op)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: tx('This table cannot be {why}.', { why }), operation: op }); } };
         if (wantSample) { need('sample', 'sampled'); }
         if (wantAround) { need('around', 'read around a node'); }
         const kinds = kindsOf(s), q = {}, filter = filterOf(spec.filter, kinds), fixed = o.query && o.query.filter;      // only the filter of the fixed query: sort, limit and columns are invalid with a sample
@@ -382,7 +382,7 @@ export function rdpSource(o) {
     distinct(column, opts) {
       opts = opts || {};
       return self.schema().then((s) => {
-        if (!(s.can || []).includes('distinct')) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot list distinct values.', operation: 'distinct' }); }
+        if (!(s.can || []).includes('distinct')) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: tx('This table cannot list distinct values.'), operation: 'distinct' }); }
         if ((s.columns || []).some((c) => c.name === column && c.masked)) {
           const message = 'Cannot list ' + column + ': the column is restricted for you.';
           if (o.onRefused) { o.onRefused(message); }
@@ -413,7 +413,7 @@ export function rdpSource(o) {
         refuse('sort', req.sortModel.map((x) => x.colId));
         refuse('filter', Object.keys(req.filterModel).filter((k) => req.filterModel[k]));
         refuse('group', req.rowGroupCols);
-        const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
+        const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: tx('This table cannot {why}.', { why }), operation: cap }); } };
         if (req.sortModel.length) { need('sort', 'sort'); }
         const kinds = kindsOf(s);
         const quickColumns = textCols(s);
@@ -476,7 +476,7 @@ export function rdpSource(o) {
      * is not followed; a filter or a window the table does not declare (changes.filter, changes.window) is refused. Returns the function that stops.
      */
     subscribe(fn) {
-      if (past(asOf) || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' }) }); return () => {}; }
+      if (past(asOf) || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: tx('A historical read has no live changes.') }) }); return () => {}; }
       let stopped = false, last = null, stopHook = () => {};
       self.schema().then((s) => {
         if (stopped) { return; }
@@ -491,7 +491,7 @@ export function rdpSource(o) {
         const handle = (fr) => {
           if (fr.t === 'fidelity') {                                   // the host sends the latest change per row, not every change: a notice, until it is full again
             const reduced = fr.mode !== 'full';
-            notices = notices.filter((n) => n.id !== 'rdp.fidelity').concat(reduced ? normalizeNotices([{ id: 'rdp.fidelity', text: 'Reduced detail: the latest change of each row, not every change.', tone: 'warn' }]) : []);
+            notices = notices.filter((n) => n.id !== 'rdp.fidelity').concat(reduced ? normalizeNotices([{ id: 'rdp.fidelity', text: tx('Reduced detail: the latest change of each row, not every change.'), tone: 'warn' }]) : []);
             if (o.onNotices) { o.onNotices(notices.slice()); }
             fn({ type: 'notice', notices: notices.slice(), fidelity: fr.mode });
             return;
@@ -530,11 +530,11 @@ export function rdpSource(o) {
      * historical read is never written to; a table whose can has no write is refused here (rdp.write.unsupported, PROTOCOL 16).
      */
     write(change) {
-      if (past(asOf) || historical) { return Promise.reject(new RdpError(0, { code: 'rdp.write.forbidden', message: 'A historical read cannot be changed.' })); }
+      if (past(asOf) || historical) { return Promise.reject(new RdpError(0, { code: 'rdp.write.forbidden', message: tx('A historical read cannot be changed.') })); }
       const body = Object.assign({ op: 'update' }, change || {});
       if (!body.id) { body.id = ulid(); }
       return self.schema().then((s) => {
-        if (!(s.can || []).includes('write')) { throw new RdpError(0, { code: 'rdp.write.unsupported', message: 'This table takes no changes.' }); }
+        if (!(s.can || []).includes('write')) { throw new RdpError(0, { code: 'rdp.write.unsupported', message: tx('This table takes no changes.') }); }
         const token = typeof o.csrf === 'function' ? o.csrf() : o.csrf;
         const headers = Object.assign({}, o.headers, token ? { 'X-Rachana-CSRF': token } : {});
         if (bridge) { return bridge.write(o.table, body); }

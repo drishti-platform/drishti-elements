@@ -33,7 +33,7 @@
                the same table.
                { kind: 'trace3d', x: 'X', y: 'Y', z: 'Z', order: 'POS', colour: { field: 'MEAN', scale: 'diverging' }, id: 'POS', turn: true } */
 import { fieldOf, num, toneColour, alpha, textStyle, registerKind, rowId, buildScatter, buildHeatmap, trackColour } from '../../drishti-chart-core/src/drishti_index.js';
-import { loadScript, staticUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { loadScript, staticUrl, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** @private a colour encoding over the rows: category (tones) or number (a continuous scale the legend shows) */
 function colourScale(spec, rows, th) {
@@ -186,7 +186,7 @@ export function buildMatrix(spec, rows, env) {
  */
 export function registerSequenceKinds() {
   registerKind('lollipop', { build: buildLollipop, label: 'lollipop', cartesian: true });
-  registerKind('trace3d', { build: buildTrace3d, label: '3D trace', cartesian: false, prepare: ensure3d });
-  registerKind('segmented', { build: buildSegmented, label: 'segmented scatter', cartesian: true });
-  registerKind('matrix', { build: buildMatrix, label: 'category matrix', cartesian: false });
+  registerKind('trace3d', { build: buildTrace3d, label: tx('3D trace'), cartesian: false, prepare: ensure3d });
+  registerKind('segmented', { build: buildSegmented, label: tx('segmented scatter'), cartesian: true });
+  registerKind('matrix', { build: buildMatrix, label: tx('category matrix'), cartesian: false });
 }

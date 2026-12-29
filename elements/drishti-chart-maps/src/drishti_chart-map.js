@@ -22,6 +22,7 @@
        "value": { "field": "ead", "title": "Exposure (EAD)", "format": "money" },
        "metrics": [{ "field": "ead", "title": "Exposure (EAD)", "format": "money" }, { "field": "cpty", "title": "Counterparties", "format": "integer" }],
        "scale": { "type": "quantile", "classes": 5 }, "bubbles": { "field": "trades" }, "drill": "regions" } */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { registerKind, fieldOf, num, quantileBreaks, classOf, rampColour, alpha, formatterFor, textStyle, blend, rowId } from '../../drishti-chart-core/src/drishti_index.js';
 import { findPlace, fitView, locate, bounds } from '../../drishti-maps/src/drishti_index.js';
 
@@ -182,5 +183,5 @@ export function buildMap(spec, rows, geo, env) {
  * @returns {void}
  */
 export function registerMapKind() {
-  registerKind('map', { label: 'map', family: 'map', build: () => { throw new Error('a map is drawn by its view: new Chart(el, {kind: "map", ...})'); } });
+  registerKind('map', { label: 'map', family: 'map', build: () => { throw new Error(tx('a map is drawn by its view: new Chart(el, {kind: "map", ...})')); } });
 }

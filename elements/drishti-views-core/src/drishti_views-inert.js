@@ -18,7 +18,7 @@
    script, no handler, no image load, no link to follow (see drishti_views-inert-text.js). The frame has a label (the attribute label, or
    the property labelEl to fill with a host's own node: a source, a time), and a length cap (max, default 20000 characters): beyond it the
    words stop and a line says how many were left out. Events (on the element, bubbling): drishti:inert-truncated {length, shown}. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { markupNodes } from './drishti_views-words.js';
 import { inertText } from './drishti_views-inert-text.js';
 
@@ -46,7 +46,7 @@ export function inertContent(doc, text, o) {
   const cut = s.length > max, shown = cut ? s.slice(0, max) : s;
   const frag = doc.createDocumentFragment();
   if (o.markup === 'plain') { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-plain' }, inertText(doc, shown))); } else { frag.appendChild(markupNodes(doc, shown, { inert: true })); }
-  if (cut) { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-cut', text: '… ' + (s.length - max) + ' more characters not shown' })); }
+  if (cut) { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-cut', text: tx('… {max} more characters not shown', { max: (s.length - max) }) })); }
   return { nodes: frag, truncated: cut, length: s.length, shown: shown.length };
 }
 
@@ -92,7 +92,7 @@ export function defineInert(o) {
       const doc = this.ownerDocument, label = this.getAttribute('label');
       if (label !== null && !this.labelEl.children.length) { this.labelEl.textContent = label; }
       this.labelEl.hidden = !this.labelEl.firstChild;
-      this.setAttribute('aria-label', label || 'Untrusted content');
+      this.setAttribute('aria-label', label || tx('Untrusted content'));
       const max = parseInt(this.getAttribute('max') || '', 10), r = inertContent(doc, this.text, { markup: this.getAttribute('markup') === 'plain' ? 'plain' : 'basic', max: max > 0 ? max : INERT_MAX });
       this.bodyEl.textContent = '';
       this.bodyEl.appendChild(r.nodes);

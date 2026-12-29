@@ -59,3 +59,19 @@ export function words(key, fallback, vars) {
   if (text === undefined) { text = fallback !== undefined ? fallback : key; }
   return vars ? String(text).replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m)) : String(text);
 }
+
+/**
+ * A fixed label of a library in the current language: the key is "ui:" + the English text, which is also the fallback; {name} places
+ * filled from `vars`. (The grid's own labels are keyed "grid:".)
+ * @param {string} text the English text, for example "Move {name} up"
+ * @param {Object<string, *>} [vars]
+ * @returns {string}
+ */
+export function tx(text, vars) { return words('ui:' + text, text, vars); }
+
+/**
+ * A fixed label of the grid in the current language: the key is "grid:" + the English text, which is also the fallback.
+ * @param {string} text the English text, for example "Select all rows"
+ * @returns {string}
+ */
+export function tg(text) { return words('grid:' + text, text); }

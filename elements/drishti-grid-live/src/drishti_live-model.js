@@ -20,7 +20,7 @@
    The connection is not here either: any object with subscribe(handlers) is a channel (the console's live channel, a test's manual one),
    and httpLiveApi is the one way a page reaches the server's /live endpoints. */
 import { MASK, hasFormat } from '../../drishti-values/src/drishti_index.js';
-import { endpoint, url as drishtiUrl, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { endpoint, url as drishtiUrl, fetcher, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { nestedText } from '../../drishti-grid-model/src/drishti_index.js';
 import { mergeWindow, windowIdsOf } from '../../drishti-grid-window/src/drishti_index.js';
 
@@ -200,7 +200,7 @@ export function editSchema(spec, record) {
     const v = record[f.bind];
     if (v !== undefined && v !== null) { value[f.id] = v; }
   });
-  props.reason = { type: 'string', title: 'Reason', widget: 'textarea', hook: 'live-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'Optional: it goes in the audit.' };
+  props.reason = { type: 'string', title: tg('Reason'), widget: 'textarea', hook: 'live-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'Optional: it goes in the audit.' };
   if (spec.reason === 'required') { required.push('reason'); }
   return { schema: { type: 'object', properties: props, required: required, order: Object.keys(props) }, value: value };
 }

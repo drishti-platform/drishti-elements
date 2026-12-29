@@ -16,7 +16,7 @@
 /* What a panel says about the brushes that reach it (Set 4): the "Filtered by Week W10–W17, Team Data" badge (a button that moves focus to the chip; "Picked"
    on the panel that holds the brush; a field the panel could not take says so there too), the "re-asking..." state while the server's figures come back
    (the old figure stays, dimmed, with aria-busy; no blank flash, the panel keeps its height), and "No rows match" with Clear beside it. */
-import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { describeContext } from './drishti_chips.js';
 import { fieldLabel } from '../../drishti-linked/src/drishti_index.js';
 
@@ -34,7 +34,7 @@ export class PanelState {
     this.frame = frame; this.co = co; this.o = o; this.doc = frame.element.ownerDocument; this.group = o.group || 'page'; this.pubs = [];
     this.badge = buttonEl(this.doc, { cls: 'dl-badge', attrs: { hidden: '' }, on: { click: () => this.go() } });
     this.tag = h(this.doc, 'span', { cls: 'dl-asking-tag', attrs: { hidden: '', 'aria-hidden': 'true' }, text: 're-asking…' });
-    this.zero = h(this.doc, 'div', { cls: 'dl-zero', attrs: { hidden: '', role: 'status' } }, [h(this.doc, 'span', { text: 'No rows match' }), buttonEl(this.doc, { cls: 'dl-zero-clear', text: 'Clear', attrs: { 'aria-label': 'Clear the selections that hide every row' }, on: { click: () => { this.co.clearMany(this.pubs); } } })]);
+    this.zero = h(this.doc, 'div', { cls: 'dl-zero', attrs: { hidden: '', role: 'status' } }, [h(this.doc, 'span', { text: tx('No rows match') }), buttonEl(this.doc, { cls: 'dl-zero-clear', text: tx('Clear'), attrs: { 'aria-label': tx('Clear the selections that hide every row') }, on: { click: () => { this.co.clearMany(this.pubs); } } })]);
     const first = frame.head.querySelector ? frame.head.querySelector('.dl-marks') : null;
     frame.head.insertBefore(this.badge, first || frame.acts || null);
     frame.element.appendChild(this.tag);
@@ -69,7 +69,7 @@ export class PanelState {
     this.badge.textContent = text;
     this.badge.classList.toggle('dl-own', !!ctxs[id] && !pubs.length);
     this.badge.classList.toggle('dl-warn-badge', by['not-filtered'].length + by.refused.length > 0);
-    if (text) { this.badge.setAttribute('aria-label', text + '. Go to the selection.'); this.badge.setAttribute('title', text); } else { this.badge.removeAttribute('aria-label'); this.badge.removeAttribute('title'); }
+    if (text) { this.badge.setAttribute('aria-label', text + tx('. Go to the selection.')); this.badge.setAttribute('title', text); } else { this.badge.removeAttribute('aria-label'); this.badge.removeAttribute('title'); }
     if (!this.pubs.length) { this.zero.hidden = true; }
   }
 

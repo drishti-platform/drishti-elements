@@ -16,6 +16,7 @@
 /* The pure half of a range chart (E30): the cells of the grid's last range as a table, and the chart spec of that table and the reader's choice (the
    table chart of drishti-chart-core: what goes across, the series, the kind). Values are the cells' own (a number stays a number), the headings the
    shown columns'. A range of many rows draws at most RANGE_CHART_ROWS of them and says so. */
+import { tg } from '../../drishti-kernel/src/drishti_index.js';
 import { tableChartSpec } from '../../drishti-chart-core/src/drishti_index.js';
 
 /** The most rows of a range a chart draws. */
@@ -60,6 +61,6 @@ export function rangeTable(model, range) {
  */
 export function rangeChartSpec(model, range, choice) {
   const table = rangeTable(model, range);
-  table.title = 'Range ' + table.columns[0] + (table.columns.length > 1 ? ' to ' + table.columns[table.columns.length - 1] : '');
+  table.title = tg('Range ') + table.columns[0] + (table.columns.length > 1 ? ' to ' + table.columns[table.columns.length - 1] : '');
   return Object.assign(tableChartSpec(table, choice), { table: table });
 }

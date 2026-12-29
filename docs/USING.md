@@ -370,6 +370,24 @@ Every library's entry module, and every part's, imports under Node with no `wind
 (`tests/elements/import-without-browser.test.mjs`), so a server-side render, a bundler or a test runner may import them. Drawing needs a
 browser: a component is made in the page (after hydration in a server-rendered application), not on the server.
 
+## Browser notes
+
+- **Strict Content-Security-Policy:** reading Arrow needs no `'unsafe-eval'`. The vendored Arrow library compiles code only when an
+  application *builds* Arrow data with null sentinels (`vectorFromArray` and the builders); no Drishti library does. A page under a strict
+  policy that builds Arrow data itself passes `nullValues: []` to `makeBuilder`.
+- **Firefox and "more contrast":** the setting is read when the page loads.
+- **Firefox and pasting in your own tests:** a `ClipboardEvent` made by a script carries no clipboard data in Firefox.
+
+## Languages and right to left
+
+Every fixed label is said through the kernel's words hook: `tx(text)` looks up `"ui:" + text` (the grid: `"grid:" + text`) in the language set
+with `setLanguage`, and falls back to the English text itself. A locale is a table given to `defineWords(language, table)`;
+`drishti-locale-hi` is the complete sample (`Drishti.elements.locale_hi.use('hi')`). Set the language before a component is made: one already
+on the page draws its new words the next time it draws. Text a host passes in (a `label`, a title, row data) is shown as given.
+
+Set `dir="rtl"` on the page or an ancestor. The stylesheets use logical sides; the grid also takes a `dir` option. Resize handles, drag
+surfaces, charts and the designer's graph canvas are not mirrored.
+
 ## Earlier spellings
 
 Twenty-two grid options, methods and events have clearer names in 5.0.0. The earlier ones work, and warn once per page, until

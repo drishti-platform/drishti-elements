@@ -16,7 +16,7 @@
 /* Grid conveniences built on the grid's own state and conditional formats: the rule builder (a form from a schema, drishti-inputs'), a
    link that carries a saved view, and the heat-cell pivot preset. No store of their own: a rule is a ConditionalFormat the grid draws, a
    view is the grid's getState(), the preset is a set of grid options. */
-import { openDialog, closeDialog } from '../../drishti-kernel/src/drishti_index.js';
+import { openDialog, closeDialog, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 import { CF_TYPES } from './drishti_grid-ui.js';
 
@@ -60,14 +60,14 @@ export function ruleProblems(r) {
  * @returns {Object}
  */
 export function ruleFormSchema(columns) {
-  return { type: 'object', title: 'Conditional format', required: ['column', 'type'], properties: {
-    column: { type: 'string', title: 'Column', enum: columns.map((c) => c.id), enumLabels: columns.map((c) => c.header || c.id) },
-    type: { type: 'string', title: 'Kind', enum: CF_TYPES.slice(), enumLabels: ['Colour scale', 'Data bars', 'Compare with a figure', 'Top share of the range'], default: 'threshold' },
-    op: { type: 'string', title: 'Comparison', enum: Object.keys(OPS), enumLabels: Object.keys(OPS).map((k) => OPS[k]), default: 'gt', when: { field: 'type', equals: 'threshold' } },
-    value: { type: 'number', title: 'Figure', when: { field: 'type', equals: 'threshold' } },
+  return { type: 'object', title: tg('Conditional format'), required: ['column', 'type'], properties: {
+    column: { type: 'string', title: tg('Column'), enum: columns.map((c) => c.id), enumLabels: columns.map((c) => c.header || c.id) },
+    type: { type: 'string', title: tg('Kind'), enum: CF_TYPES.slice(), enumLabels: ['Colour scale', 'Data bars', 'Compare with a figure', 'Top share of the range'], default: 'threshold' },
+    op: { type: 'string', title: tg('Comparison'), enum: Object.keys(OPS), enumLabels: Object.keys(OPS).map((k) => OPS[k]), default: 'gt', when: { field: 'type', equals: 'threshold' } },
+    value: { type: 'number', title: tg('Figure'), when: { field: 'type', equals: 'threshold' } },
     value2: { type: 'number', title: 'and', when: { field: 'op', equals: 'between' } },
-    percent: { type: 'number', title: 'Top percent', default: 10, when: { field: 'type', equals: 'top' } },
-    tone: { type: 'string', title: 'Tone', enum: TONES.slice(), enumLabels: ['Bad (red)', 'Warning (amber)', 'Good (green)'], default: 'bad' } } };
+    percent: { type: 'number', title: tg('Top percent'), default: 10, when: { field: 'type', equals: 'top' } },
+    tone: { type: 'string', title: tg('Tone'), enum: TONES.slice(), enumLabels: ['Bad (red)', 'Warning (amber)', 'Good (green)'], default: 'bad' } } };
 }
 
 /**
@@ -79,7 +79,7 @@ export function ruleFormSchema(columns) {
 export function openRuleBuilder(grid, o) {
   const doc = grid.doc, dlg = doc.createElement('dialog');
   dlg.className = 'dg-rule-builder';
-  dlg.setAttribute('aria-label', 'Conditional format');
+  dlg.setAttribute('aria-label', tg('Conditional format'));
   doc.body.appendChild(dlg);
   const cols = grid.model.shownColumns().filter((c) => c.type === 'number');
   const form = new Form(dlg, { schema: ruleFormSchema(cols), submitLabel: 'Add rule', doneText: '', onSubmit: (v) => {

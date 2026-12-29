@@ -18,7 +18,7 @@
    by name, or a function of the row, at once or by promise). The height is a number of px or "auto": the panel then takes the height its content
    needs, up to maxHeight (480), and follows it when it grows (a nested grid whose rows arrive late). A panel is made once per open row and kept while it
    stays open (a scroll draws the row again and puts the same panel back, a nested grid keeps its state); closing, or rows that change, take it down. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tg } from '../../drishti-kernel/src/drishti_index.js';
 
 const AUTO_START = 120, AUTO_MAX = 480, NESTED_MAX = 320;
 
@@ -71,7 +71,7 @@ export function detailPanel(body, r, x, dt) {
   const kept = body.detailPanels.get(r);
   if (kept) { return kept.panel; }
   const doc = body.doc, id = body.model.idAt(r);
-  const panel = h(doc, 'div', { cls: 'dg-detail', attrs: { role: 'region', 'aria-label': 'Details of the row', tabindex: '-1' }, style: { top: body.model.viewport.rowHeight + 'px', height: startHeight(dt) + 'px' } });
+  const panel = h(doc, 'div', { cls: 'dg-detail', attrs: { role: 'region', 'aria-label': tg('Details of the row'), tabindex: '-1' }, style: { top: body.model.viewport.rowHeight + 'px', height: startHeight(dt) + 'px' } });
   const entry = { panel: panel, id: id, row: r, height: 0, grid: null, gone: false, ro: null };
   /** Takes the height the content needs (auto), or keeps the number. */
   entry.fit = () => {
@@ -100,10 +100,10 @@ export function detailPanel(body, r, x, dt) {
   const failed = (err) => {
     if (entry.gone) { return; }
     panel.removeAttribute('aria-busy');
-    fill(panel, h(doc, 'div', { cls: 'dg-detail-error', text: 'The details could not be loaded.', attrs: { role: 'alert' } }));
+    fill(panel, h(doc, 'div', { cls: 'dg-detail-error', text: tg('The details could not be loaded.'), attrs: { role: 'alert' } }));
     body.view.emitView('detailFailed', { id: id, error: String((err && err.message) || err) });
   };
-  const wait = () => { panel.setAttribute('aria-busy', 'true'); fill(panel, h(doc, 'div', { cls: 'dg-detail-loading', text: 'Loading…' })); };
+  const wait = () => { panel.setAttribute('aria-busy', 'true'); fill(panel, h(doc, 'div', { cls: 'dg-detail-loading', text: tg('Loading…') })); };
   try {
     if (dt.grid) {
       const spec = typeof dt.grid === 'function' ? dt.grid(x.row) : dt.grid;

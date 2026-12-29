@@ -176,14 +176,14 @@
   })();
   /* ---- src/drishti_threads-view.js ---- */
   __m["src/drishti_threads-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus, tx = __i.tx;
     var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskChip = __i.maskChip, maskLabel = __i.maskLabel, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
     var __i = __lib("drishti-views-core"), inertContent = __i.inertContent, inertText = __i.inertText, toneClass = __i.toneClass;
     var __i = __m["src/drishti_threads-model.js"], ThreadsModel = __i.ThreadsModel, THREAD_ROW = __i.THREAD_ROW;
     const THREADS_EVENTS = Object.freeze(['select', 'threadOpened', 'streamCommitted', 'streamAborted']);
     const THREADS_WORDS = Object.freeze({ provisional: 'Draft', writing: '{author} is writing', complete: '{author}: message complete', discarded: '{author}: the draft was discarded',
-      loaded: 'loaded', messages: 'messages', showAll: 'Show all', table: 'The messages as a table', empty: 'No messages', restricted: 'Restricted' });
+      loaded: 'loaded', messages: 'messages', showAll: 'Show all', table: 'The messages as a table', get empty() { return tx('No messages'); }, restricted: 'Restricted' });
     const say = (words, key, vars) => String(words[key]).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? String(vars[k]) : ''));
     const plain = (v, words) => (isMasked(v) ? maskText(v) || words.restricted : v === null || v === undefined ? '' : String(v));
     function timeText(m) {
@@ -193,7 +193,7 @@
     class Threads {
       constructor(host, options) {
         if (!host || !host.ownerDocument) { throw new Error('threads needs an element to fill'); }
-        const o = this.o = Object.assign({ height: 420, bodyMax: 2000, label: 'Messages', markup: 'basic', now: () => Date.now() }, options);
+        const o = this.o = Object.assign({ height: 420, bodyMax: 2000, label: tx('Messages'), markup: 'basic', now: () => Date.now() }, options);
         this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;
         this.words = Object.assign({}, THREADS_WORDS, o.words || {});
         this.events = new EventBus();

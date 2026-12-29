@@ -17,7 +17,7 @@
    data table (the accessible alternative of every chart, and what CSV exports), the legend's entries, the outline of selected marks
    (linked with a grid's selection), the zoom (an overview window under the chart and drag-to-zoom), and the SVG of a chart drawn off
    screen. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { formatterFor, alpha, textStyle } from './drishti_chart-theme.js';
 
 /**
@@ -87,13 +87,13 @@ export function dataTable(doc, table, caption, o) {
  * @returns {HTMLElement}
  */
 export function legendElement(doc, entries, o) {
-  return h(doc, 'div', { cls: 'dc-legend', attrs: { role: o.toggles ? 'group' : 'list', 'aria-label': 'Legend' } }, entries.map((e) => {
+  return h(doc, 'div', { cls: 'dc-legend', attrs: { role: o.toggles ? 'group' : 'list', 'aria-label': tx('Legend') } }, entries.map((e) => {
     const sw = h(doc, 'i', { cls: 'dc-sw dc-sw-' + (e.style || 'box') });
     sw.style.setProperty(e.style === 'dash' ? 'border-color' : 'background', e.colour);
     if (e.style === 'line') { sw.style.setProperty('background', e.colour); }
     if (!o.toggles) { return h(doc, 'span', { cls: 'dc-lg', attrs: { role: 'listitem' } }, [sw, e.name]); }
     const off = o.hidden.has(e.name);
-    return h(doc, 'button', { cls: 'dc-lg' + (off ? ' dc-off' : ''), attrs: { type: 'button', 'aria-pressed': off ? 'false' : 'true', 'data-name': e.name, title: (off ? 'Show ' : 'Hide ') + e.name },
+    return h(doc, 'button', { cls: 'dc-lg' + (off ? ' dc-off' : ''), attrs: { type: 'button', 'aria-pressed': off ? 'false' : 'true', 'data-name': e.name, title: (off ? tx('Show ') : tx('Hide ')) + e.name },
       on: { click: () => o.onToggle(e.name) } }, [sw, e.name]);
   }));
 }

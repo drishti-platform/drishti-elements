@@ -18,7 +18,7 @@
    follow the roving-tabindex pattern, and a keyboard path for every operation (the buttons of a group's header; Alt+Shift+arrows move the
    active tab to the next group or split). A panel can pop out into its own window and come back. Nothing here knows what a panel holds:
    the page gives the element for each id. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { rovingTabindex, announce } from '../../drishti-kernel/src/drishti_index.js';
 import { resizeHandle } from '../../drishti-resize/src/drishti_index.js';
 import { clamp } from '../../drishti-kernel/src/drishti_index.js';
@@ -231,7 +231,7 @@ export class Dock {
     this.model = o.model;
     this.els = new Map();
     this.windows = new Map();
-    this.root = h(this.doc, 'div', { cls: 'drishti-dock', attrs: { role: 'group', 'aria-label': 'Workspace' } });
+    this.root = h(this.doc, 'div', { cls: 'drishti-dock', attrs: { role: 'group', 'aria-label': tx('Workspace') } });
     host.appendChild(this.root);
     this.off = this.model.onChange(() => this.draw());
     this.draw();
@@ -264,7 +264,7 @@ export class Dock {
     box.append(a, handle, b);
     let size = 1, start = n.ratio;
     try {
-      resizeHandle(handle, { axis: row ? 'x' : 'y', label: 'Resize the panels',
+      resizeHandle(handle, { axis: row ? 'x' : 'y', label: tx('Resize the panels'),
         start: () => { size = (row ? box.clientWidth : box.clientHeight) || 1; start = n.ratio; return null; },
         move: (c, dx, dy) => { n.ratio = share(start + (row ? dx : dy) / size); a.style.flexBasis = (n.ratio * 100) + '%'; b.style.flexBasis = ((1 - n.ratio) * 100) + '%'; },
         end: () => this.model.changed(), reset: () => this.model.setRatio(n, 0.5),
@@ -276,19 +276,19 @@ export class Dock {
   /** @private a tab group: its tabs, its buttons, the shown panel */
   group(n) {
     const doc = this.doc, box = h(doc, 'section', { cls: 'drishti-dock-group' });
-    const tabs = h(doc, 'div', { cls: 'drishti-dock-tabs', attrs: { role: 'tablist', 'aria-label': 'Panels' } });
+    const tabs = h(doc, 'div', { cls: 'drishti-dock-tabs', attrs: { role: 'tablist', 'aria-label': tx('Panels') } });
     n.panels.forEach((id) => {
       tabs.appendChild(h(doc, 'button', { cls: 'drishti-dock-tab', text: this.o.title(id), attrs: { type: 'button', role: 'tab', 'aria-selected': String(id === n.active), id: 'dock-tab-' + id, 'aria-controls': id === n.active ? 'dock-panel-' + id : null },
         data: { panel: id }, on: { click: () => this.model.activate(id), keydown: (e) => this.tabKey(e, id) } }));
     });
     const act = (label, fn) => h(doc, 'button', { cls: 'drishti-dock-act', text: label, attrs: { type: 'button', 'aria-label': label + ': ' + this.o.title(n.active || '') }, on: { click: fn } });
     const tools = n.active ? h(doc, 'span', { cls: 'drishti-dock-tools' }, [
-      act('Split right', () => { this.model.split(n.active, 'row'); announce('Split right', { document: doc }); }),
-      act('Split down', () => { this.model.split(n.active, 'column'); announce('Split down', { document: doc }); }),
+      act('Split right', () => { this.model.split(n.active, 'row'); announce(tx('Split right'), { document: doc }); }),
+      act('Split down', () => { this.model.split(n.active, 'column'); announce(tx('Split down'), { document: doc }); }),
       this.o.popOut ? act('Pop out', () => this.popOut(n.active)) : null,
       act('Close', () => this.model.close(n.active))]) : null;
     const body = h(doc, 'div', { cls: 'drishti-dock-body', attrs: { role: 'tabpanel', id: n.active ? 'dock-panel-' + n.active : null, 'aria-labelledby': n.active ? 'dock-tab-' + n.active : null } });
-    if (n.active) { body.appendChild(this.panelEl(n.active)); } else { body.appendChild(h(doc, 'p', { cls: 'drishti-dock-empty', text: 'No panels' })); }
+    if (n.active) { body.appendChild(this.panelEl(n.active)); } else { body.appendChild(h(doc, 'p', { cls: 'drishti-dock-empty', text: tx('No panels') })); }
     box.append(h(doc, 'div', { cls: 'drishti-dock-head' }, [tabs, tools]), body);
     if (tabs.children.length) { rovingTabindex(tabs, { selector: '[role=tab]', orientation: 'horizontal', onMove: (el) => this.model.activate(el.dataset.panel) }); }
     return box;

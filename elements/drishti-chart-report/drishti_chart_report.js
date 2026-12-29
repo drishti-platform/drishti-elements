@@ -66,6 +66,7 @@
   })();
   /* ---- src/drishti_chart-report-kinds.js ---- */
   __m["src/drishti_chart-report-kinds.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __lib("drishti-values"), maskText = __i.maskText, restrictedValue = __i.restrictedValue;
     const HEX = /^#[0-9a-fA-F]{6}$/;
     const REPORT_NO_DATA = 'No data for this selection. If you expected rows: the filters may exclude them, or none of your roles has access to the rows here (ask the owner of the data).';
@@ -358,7 +359,7 @@
       if (!steps) {
         steps = [];
         sr.values.forEach((v, i) => { const d = typeof v === 'number' ? v : 0; steps.push({ label: s.labels[i], from: run, to: run + d, delta: d }); run += d; });
-        steps.push({ label: 'Total', from: 0, to: run, delta: run, total: true });
+        steps.push({ label: tx('Total'), from: 0, to: run, delta: run, total: true });
       }
       const pick = (x) => x.colour || (x.total ? t.link : x.delta >= 0 ? t.pos : t.neg), mode = fit ? fit.mode : 'none';
       const item = (params, api) => {
@@ -601,7 +602,7 @@
           ]
         }
       });
-      const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + ': median ' + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + ' to ' + F(tb.rows[i][5]) + (count(tb.rows[i]) !== null ? ', ' + count(tb.rows[i]) + ' members' : '') }));
+      const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + tx(': median ') + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + tx(' to ') + F(tb.rows[i][5]) + (count(tb.rows[i]) !== null ? ', ' + count(tb.rows[i]) + ' members' : '') }));
       return { option, marks: { field: field && tb.names[0] === field ? field : null, items: field ? items : [], byName: (n) => (field ? items.find((q) => q.label === n) : null) } };
     }
     function calendar(spec, res, env) {
@@ -659,7 +660,7 @@
   })();
   /* ---- src/drishti_chart-report.js ---- */
   __m["src/drishti_chart-report.js"] = (function () {
-    var finite = __lib("drishti-kernel").isFiniteNumber;
+    var __i = __lib("drishti-kernel"), finite = __i.isFiniteNumber, tx = __i.tx;
     var rangeBrush = __lib("drishti-chart-core").rangeBrush;
     var nearBar = __m["src/drishti_chart-report-hit.js"].nearBar;
     var __i = __m["src/drishti_chart-report-kinds.js"], reportOption = __i.reportOption, reportBrush = __i.reportBrush, reportBase = __i.reportBase, reportTable = __i.reportTable, sparklineOption = __i.sparklineOption, REPORT_NO_DATA = __i.REPORT_NO_DATA;
@@ -721,7 +722,7 @@
       o = o || {};
       if (!engineOf(o)) { return reportNote(host, 'The chart library did not load.', o); }
       clear(host);
-      const box = make(host.ownerDocument, 'div', o.cls || CLASSES.chart, Object.assign({ role: 'img', 'aria-label': o.label || 'Chart' }, o.attrs || {}));
+      const box = make(host.ownerDocument, 'div', o.cls || CLASSES.chart, Object.assign({ role: 'img', 'aria-label': o.label || tx('Chart') }, o.attrs || {}));
       host.appendChild(box);
       const c = new OptionChart(box, { echarts: o.echarts }).draw(option);
       box.setAttribute('data-ready', '1');
@@ -871,7 +872,7 @@
       const redraw = () => { inner.dispose(); inner = drawPlaces(host, spec, env, tb, w, o) || inner; };
       const crumb = (country) => {
         if (!drill && !country) { return; }
-        const nav = make(doc, 'nav', clsOf(env, 'crumb'), { 'aria-label': 'Map level' });
+        const nav = make(doc, 'nav', clsOf(env, 'crumb'), { 'aria-label': tx('Map level') });
         const world = make(doc, 'button', clsOf(env, 'up'), { type: 'button', 'data-map-up': '' }, 'World');
         world.addEventListener('click', () => { mapLevel[spec.id] = null; redraw(); });
         if (!country) { nav.appendChild(make(doc, 'span', clsOf(env, 'here'), { 'aria-current': 'location' }, 'World')); }
@@ -900,7 +901,7 @@
         const items = [], list = [];
         by.forEach((e, k) => {
           items.push({ code: k, value: e.v, text: text(e.v) });
-          list.push({ value: e.raw, label: e.c.name, iso: k, text: e.c.name + ': ' + text(e.v) + (e.regional ? ' (all regions)' : '') });
+          list.push({ value: e.raw, label: e.c.name, iso: k, text: e.c.name + ': ' + text(e.v) + (e.regional ? tx(' (all regions)') : '') });
         });
         const marks = { field: loc, items: list, byName: (n) => list.find((x) => x.iso === n) };
         marks.pick = (mark) => {

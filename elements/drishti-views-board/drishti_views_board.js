@@ -36,6 +36,7 @@
   var __m = {};
   /* ---- src/drishti_board-model.js ---- */
   __m["src/drishti_board-model.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskText = __i.maskText;
     const OTHER = '\u0000other';
     const SEP = '\u001f';
@@ -69,7 +70,7 @@
         });
         const lbl = (map, v) => (map && map[v] !== undefined ? map[v] : v);
         const columns = c.order.map((v) => ({ value: text(v), label: lbl(c.labels, text(v)), other: false }));
-        if (anyOther) { columns.push({ value: OTHER, label: this.o.otherLabel || 'Other', other: true }); }
+        if (anyOther) { columns.push({ value: OTHER, label: this.o.otherLabel || tx('Other'), other: true }); }
         let lanes = [{ value: '', label: '' }];
         if (laneOpt) {
           const first = (laneOpt.order || []).map(text);
@@ -121,13 +122,13 @@
   })();
   /* ---- src/drishti_board-view.js ---- */
   __m["src/drishti_board-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, EventBus = __i.EventBus, tx = __i.tx;
     var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
     var toneClass = __lib("drishti-views-core").toneClass;
     var __i = __m["src/drishti_board-model.js"], BoardModel = __i.BoardModel, OTHER = __i.OTHER;
     const BOARD_EVENTS = Object.freeze(['select', 'move']);
-    const BOARD_WORDS = Object.freeze({ cards: 'cards', loaded: 'loaded', shown: 'shown', other: 'Other', table: 'The cards as a table', empty: 'No cards', leftOut: 'not in a listed column', moved: '{title} moved to {column}',
+    const BOARD_WORDS = Object.freeze({ cards: 'cards', loaded: 'loaded', shown: 'shown', other: 'Other', table: 'The cards as a table', get empty() { return tx('No cards'); }, leftOut: 'not in a listed column', moved: '{title} moved to {column}',
       movedMany: '{n} cards moved', moveTo: 'Move {title} to {column}: Enter to move, Escape to cancel', cancelled: 'Move cancelled', raised: 'Move requested: {column}' });
     const CARD = { comfortable: 76, compact: 64, terminal: 48 };
     const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? String(v[k]) : ''));
@@ -135,7 +136,7 @@
     class Board {
       constructor(host, options) {
         if (!host || !host.ownerDocument) { throw new Error('board needs an element to fill'); }
-        const o = this.o = Object.assign({ height: 360, label: 'Board', now: () => Date.now() }, options);
+        const o = this.o = Object.assign({ height: 360, label: tx('Board'), now: () => Date.now() }, options);
         if (!o.columns || !Array.isArray(o.columns.order) || !o.columns.field) { throw new Error('board needs columns: {field, order}'); }
         this.card = Object.assign({ title: o.key || 'id' }, o.card || {});
         this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;

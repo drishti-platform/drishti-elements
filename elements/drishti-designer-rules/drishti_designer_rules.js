@@ -124,7 +124,7 @@
   })();
   /* ---- src/drishti_rules-editor.js ---- */
   __m["src/drishti_rules-editor.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, tx = __i.tx;
     var __i = __m["src/drishti_rules-model.js"], OPS = __i.OPS, OP_WORDS = __i.OP_WORDS, KINDS = __i.KINDS, KIND_WORDS = __i.KIND_WORDS, ICON_SETS = __i.ICON_SETS, ICON_GLYPHS = __i.ICON_GLYPHS, defaultRule = __i.defaultRule, defaultRow = __i.defaultRow, changeKind = __i.changeKind, tidyAll = __i.tidyAll, ruleProblem = __i.ruleProblem, rowProblem = __i.rowProblem, describe = __i.describe, kindWord = __i.kindWord, move = __i.move, given = __i.given, contrastInk = __i.contrastInk;
     let SEQ = 0;
     const copyList = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'object' ? Object.assign({}, r) : r)) : []);
@@ -160,11 +160,11 @@
       emit() {
         this.remember(); if (this.o.onChange) { this.o.onChange(this.getValue()); } }
       render(focusKey) {
-        const box = this.el('fieldset', { cls: 'dr-rules', data: { rules: this.o.control }, attrs: { 'aria-label': this.o.label || (this.short ? 'Conditional colours' : 'Conditional formatting') } });
-        box.appendChild(this.el('legend', { cls: 'dr-legend', text: this.o.label || (this.short ? 'Conditional colours' : 'Conditional formatting') }));
+        const box = this.el('fieldset', { cls: 'dr-rules', data: { rules: this.o.control }, attrs: { 'aria-label': this.o.label || (this.short ? tx('Conditional colours') : tx('Conditional formatting')) } });
+        box.appendChild(this.el('legend', { cls: 'dr-legend', text: this.o.label || (this.short ? tx('Conditional colours') : tx('Conditional formatting')) }));
         this.cards = this.el('div', { cls: 'dr-cards', data: { rulesList: '' } });
         this.list.forEach((r, i) => this.cards.appendChild(this.card(i)));
-        if (!this.list.length) { this.cards.appendChild(this.el('p', { cls: 'dr-empty', text: this.short ? 'No colours yet.' : 'No rules yet.' })); }
+        if (!this.list.length) { this.cards.appendChild(this.el('p', { cls: 'dr-empty', text: this.short ? tx('No colours yet.') : tx('No rules yet.') })); }
         box.appendChild(this.cards);
         const bar = this.ro ? null : this.addBar();
         if (bar) { box.appendChild(bar); }
@@ -213,7 +213,7 @@
         c.addEventListener('change', () => apply(c.value));
         const kids = [c];
         if (o.optional && !this.ro) {
-          kids.push(this.button({ cls: 'dr-btn dr-clear', attrs: { type: 'button', 'aria-label': 'No ' + label.toLowerCase(), disabled: none || null }, data: { rk: i + '.' + key + '-none' }, text: 'None', on: { click: () => apply(undefined, true) } }));
+          kids.push(this.button({ cls: 'dr-btn dr-clear', attrs: { type: 'button', 'aria-label': tx('No {x}', { x: label.toLowerCase() }), disabled: none || null }, data: { rk: i + '.' + key + '-none' }, text: tx('None'), on: { click: () => apply(undefined, true) } }));
         }
         const w = this.el('div', { cls: 'dr-field dr-field-colour' }, [this.el('label', { attrs: { for: c.id }, text: label }), this.el('span', { cls: 'dr-colourbox' }, kids)]);
         return w;
@@ -245,7 +245,7 @@
         if (t) { t.textContent = describe(r); }
         const w = this.short ? rowProblem(r) : ruleProblem(r);
         if (prob) { prob.textContent = w; prob.hidden = !w; }
-        card.setAttribute('aria-label', (this.short ? 'Colour ' : 'Rule ') + (i + 1) + ', ' + describe(r));
+        card.setAttribute('aria-label', (this.short ? tx('Colour ') : tx('Rule ')) + (i + 1) + ', ' + describe(r));
       }
       setOpen(i) {
         this.open = i;
@@ -259,10 +259,10 @@
       card(i) {
         const r = this.list[i], short = this.short;
         const known = r && typeof r === 'object' && (short || KINDS.indexOf(r.type) >= 0);
-        const card = this.el('div', { cls: 'dr-card', attrs: { role: 'group', 'aria-label': (short ? 'Colour ' : 'Rule ') + (i + 1) + ', ' + describe(r) }, data: { rule: String(i), ruleType: short ? 'short' : String(r && r.type) } });
+        const card = this.el('div', { cls: 'dr-card', attrs: { role: 'group', 'aria-label': (short ? tx('Colour ') : tx('Rule ')) + (i + 1) + ', ' + describe(r) }, data: { rule: String(i), ruleType: short ? 'short' : String(r && r.type) } });
         const open = this.open === i && known, bodyId = this.uid(i + '-body');
         const toggle = this.button({ cls: 'dr-toggle', attrs: { type: 'button', 'aria-expanded': known ? String(open) : null, 'aria-controls': known ? bodyId : null, disabled: known ? null : true }, data: { rk: i + '.toggle' }, on: { click: () => this.setOpen(this.open === i ? -1 : i) } },
-          [(short ? 'Colour ' : 'Rule ') + (i + 1) + ' ', this.el('span', { cls: 'dr-chip', text: short ? 'short form' : kindWord(r && r.type) })]);
+          [(short ? tx('Colour ') : tx('Rule ')) + (i + 1) + ' ', this.el('span', { cls: 'dr-chip', text: short ? tx('short form') : kindWord(r && r.type) })]);
         const head = this.el('div', { cls: 'dr-card-head' }, [
           this.el('strong', { cls: 'dr-title' }, [toggle]),
           this.el('span', { cls: 'dr-title-words', text: describe(r) })]);
@@ -281,7 +281,7 @@
           this.shift(i, e.key === 'ArrowUp' ? -1 : 1);
         });
         if (!known) {
-          card.appendChild(this.el('p', { cls: 'dr-problem', attrs: { role: 'status' }, text: 'This rule is not one the editor knows; change it in Advanced. It is kept as it is.' }));
+          card.appendChild(this.el('p', { cls: 'dr-problem', attrs: { role: 'status' }, text: tx('This rule is not one the editor knows; change it in Advanced. It is kept as it is.') }));
           return card;
         }
         card.appendChild(this.el('div', { cls: 'dr-preview', attrs: { 'aria-hidden': 'true' } }));
@@ -304,8 +304,8 @@
           : this.text(i, 'apply', r.type === 'values' ? 'Field to colour' : 'What it colours', r.apply, (x) => this.patch(i, { apply: x }, false), { placeholder: r.type === 'values' ? 'a field' : 'a measure' }));
         if (r.type === 'rule') {
           const others = on.filter((m) => m !== r.apply);
-          out.push(others.length ? this.pick(i, 'on', 'When this measure', others, null, r.on || '', (x) => this.patch(i, { on: x || undefined }, false), { empty: 'its own value' })
-            : this.text(i, 'on', 'When this measure', r.on, (x) => this.patch(i, { on: x || undefined }, false), { placeholder: 'its own value' }));
+          out.push(others.length ? this.pick(i, 'on', 'When this measure', others, null, r.on || '', (x) => this.patch(i, { on: x || undefined }, false), { empty: tx('its own value') })
+            : this.text(i, 'on', 'When this measure', r.on, (x) => this.patch(i, { on: x || undefined }, false), { placeholder: tx('its own value') }));
           out.push(this.pick(i, 'op', 'Comparison', OPS, OP_WORDS, r.op, (x) => this.patch(i, x === 'between' ? { op: x } : { op: x, to: undefined }, true, i + '.op')));
           out.push(this.num(i, 'value', r.op === 'between' ? 'From' : 'Value', r.value, (x) => this.patch(i, { value: x }, false)));
           if (r.op === 'between') { out.push(this.num(i, 'to', 'and', r.to, (x) => this.patch(i, { to: x }, false))); }
@@ -317,15 +317,15 @@
           if (r.mid) { out.push(this.colour(i, 'mid', 'Middle value', r.mid, (x) => this.patch(i, { mid: x }, false))); }
           out.push(this.colour(i, 'max', 'Highest value', r.max, (x) => this.patch(i, { max: x }, false)));
           out.push(this.pick(i, 'target', 'Colours the', ['font'], ['text'], r.target === 'font' ? 'font' : '', (x) => this.patch(i, { target: x || undefined }, false), { empty: 'background' }));
-          out.push(this.num(i, 'minValue', 'Lowest number', r.minValue, (x) => this.patch(i, { minValue: x }, false), { placeholder: 'lowest shown' }));
-          if (r.mid) { out.push(this.num(i, 'midValue', 'Middle number', r.midValue, (x) => this.patch(i, { midValue: x }, false), { placeholder: 'the middle' })); }
-          out.push(this.num(i, 'maxValue', 'Highest number', r.maxValue, (x) => this.patch(i, { maxValue: x }, false), { placeholder: 'highest shown' }));
+          out.push(this.num(i, 'minValue', 'Lowest number', r.minValue, (x) => this.patch(i, { minValue: x }, false), { placeholder: tx('lowest shown') }));
+          if (r.mid) { out.push(this.num(i, 'midValue', 'Middle number', r.midValue, (x) => this.patch(i, { midValue: x }, false), { placeholder: tx('the middle') })); }
+          out.push(this.num(i, 'maxValue', 'Highest number', r.maxValue, (x) => this.patch(i, { maxValue: x }, false), { placeholder: tx('highest shown') }));
         } else if (r.type === 'icons') {
           const t = Array.isArray(r.thresholds) ? r.thresholds : [];
           out.push(this.pick(i, 'icons', 'Icons', ICON_SETS, null, r.icons || 'arrows', (x) => this.patch(i, { icons: x }, false)));
           const now = () => (Array.isArray(this.list[i].thresholds) ? this.list[i].thresholds : []);     // read when written: the card is not drawn again for a number
           out.push(this.num(i, 't1', 'Low below', t[0], (x) => this.patch(i, { thresholds: x === undefined ? [] : now().length > 1 ? [x, now()[1]] : [x] }, false)));
-          out.push(this.num(i, 't2', 'High from', t[1], (x) => this.patch(i, { thresholds: x === undefined ? now().slice(0, 1) : [now()[0], x] }, false), { placeholder: 'the same as low' }));
+          out.push(this.num(i, 't2', 'High from', t[1], (x) => this.patch(i, { thresholds: x === undefined ? now().slice(0, 1) : [now()[0], x] }, false), { placeholder: tx('the same as low') }));
           out.push(this.tick(i, 'reverse', 'Low is good (reverse the icons)', !!r.reverse, (x) => this.patch(i, { reverse: x || undefined }, false)));
         } else if (r.type === 'values') {
           out.push(this.pick(i, 'target', 'Colours the', ['background'], null, r.target === 'background' ? 'background' : '', (x) => this.patch(i, { target: x || undefined }, false), { empty: 'text' }));
@@ -335,30 +335,30 @@
       }
       valueMap(i, r) {
         const map = r.colours && typeof r.colours === 'object' ? r.colours : {}, held = () => (this.list[i].colours && typeof this.list[i].colours === 'object' ? this.list[i].colours : {});
-        const box = this.el('div', { cls: 'dr-map', attrs: { role: 'group', 'aria-label': 'Colour per value' }, data: { ruleColours: '' } });
+        const box = this.el('div', { cls: 'dr-map', attrs: { role: 'group', 'aria-label': tx('Colour per value') }, data: { ruleColours: '' } });
         Object.keys(map).forEach((name, j) => {
-          const c = this.el('input', { cls: 'dr-colour', attrs: { type: 'color', 'aria-label': 'Colour of ' + name, disabled: this.ro || null }, data: { rk: i + '.v' + j, ruleValueColour: name } });
+          const c = this.el('input', { cls: 'dr-colour', attrs: { type: 'color', 'aria-label': tx('Colour of {name}', { name }), disabled: this.ro || null }, data: { rk: i + '.v' + j, ruleValueColour: name } });
           c.value = /^#[0-9a-fA-F]{6}$/.test(map[name]) ? map[name].toLowerCase() : '#000000';
           c.addEventListener('change', () => this.patch(i, { colours: Object.assign({}, held(), { [name]: c.value }) }, false));
           const row = this.el('div', { cls: 'dr-map-row', data: { ruleColourOf: name } }, [this.el('span', { cls: 'dr-map-name', text: name }), c]);
           if (!this.ro) {
-            row.appendChild(this.button({ cls: 'dr-btn', attrs: { type: 'button', 'aria-label': 'Remove the colour of ' + name }, data: { rk: i + '.v' + j + 'x' }, text: 'Remove', on: { click: () => {
+            row.appendChild(this.button({ cls: 'dr-btn', attrs: { type: 'button', 'aria-label': tx('Remove the colour of {name}', { name }) }, data: { rk: i + '.v' + j + 'x' }, text: tx('Remove'), on: { click: () => {
               const next = Object.assign({}, held()); delete next[name];
               this.patch(i, { colours: next }, true, i + '.vnew');
-              announce('Removed the colour of ' + name, { document: this.doc });
+              announce(tx('Removed the colour of {name}', { name }), { document: this.doc });
             } } }));
           }
           box.appendChild(row);
         });
         if (!this.ro) {
-          const nm = this.el('input', { cls: 'dr-control', attrs: { type: 'text', autocomplete: 'off', 'aria-label': 'A value of ' + (r.apply || 'the field') + ' to colour', placeholder: 'A value of ' + (r.apply || 'the field') }, data: { rk: i + '.vnew' } });
+          const nm = this.el('input', { cls: 'dr-control', attrs: { type: 'text', autocomplete: 'off', 'aria-label': tx('A value of {x} to colour', { x: (r.apply || 'the field') }), placeholder: tx('A value of {x}', { x: (r.apply || 'the field') }) }, data: { rk: i + '.vnew' } });
           const go = () => {
             const v = nm.value.trim();
             if (!v || Object.prototype.hasOwnProperty.call(held(), v)) { nm.setAttribute('aria-invalid', v ? 'true' : 'false'); return; }
             this.patch(i, { colours: Object.assign({}, held(), { [v]: '#1565c0' }) }, true, i + '.vnew');
           };
           nm.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-          box.appendChild(this.el('div', { cls: 'dr-map-add' }, [nm, this.button({ cls: 'dr-btn', attrs: { type: 'button' }, data: { ruleValueAdd: '' }, text: 'Colour it', on: { click: go } })]));
+          box.appendChild(this.el('div', { cls: 'dr-map-add' }, [nm, this.button({ cls: 'dr-btn', attrs: { type: 'button' }, data: { ruleValueAdd: '' }, text: tx('Colour it'), on: { click: go } })]));
         }
         return box;
       }
@@ -373,7 +373,7 @@
       preview(r, p) {
         p.textContent = '';
         const sw = (colour, bg, text) => {
-          const s = this.el('span', { cls: 'dr-sample', text: text || 'Aa' });
+          const s = this.el('span', { cls: 'dr-sample', text: text || tx('Aa') });
           const ink = colour || (bg ? contrastInk(bg) : '');   // text on a fill the rule sets reads by contrast; the rule's own text colour stays what it says
           if (ink) { s.style.setProperty('color', ink); }
           if (bg) { s.style.setProperty('background', bg); }
@@ -398,28 +398,28 @@
       addBar() {
         const bar = this.el('div', { cls: 'dr-add' });
         if (this.short) { return null; }                  // one way to add: the short form only shows the rows a Sutra already has
-        const s = this.el('select', { cls: 'dr-control', attrs: { id: this.uid('add'), 'aria-label': 'Kind of the new rule' }, data: { rk: 'add-kind', addRuleKind: '' } });
+        const s = this.el('select', { cls: 'dr-control', attrs: { id: this.uid('add'), 'aria-label': tx('Kind of the new rule') }, data: { rk: 'add-kind', addRuleKind: '' } });
         KINDS.forEach((k, j) => s.appendChild(this.el('option', { attrs: { value: k }, text: KIND_WORDS[j] })));
         s.value = this.kind;
         s.addEventListener('change', () => { this.kind = s.value; });
         bar.appendChild(s);
-        bar.appendChild(this.button({ cls: 'dr-btn dr-add-btn', attrs: { type: 'button' }, data: { addRule: '' }, text: 'Add a rule', on: { click: () => this.add() } }));
+        bar.appendChild(this.button({ cls: 'dr-btn dr-add-btn', attrs: { type: 'button' }, data: { addRule: '' }, text: tx('Add a rule'), on: { click: () => this.add() } }));
         return bar;
       }
       add() {
         const max = this.short ? 20 : 30;
-        if (this.list.length >= max) { announce('No more than ' + max + ' rules', { document: this.doc }); return; }
+        if (this.list.length >= max) { announce(tx('No more than {max} rules', { max }), { document: this.doc }); return; }
         this.list.push(this.short ? defaultRow(this.env) : defaultRule(this.kind, this.env));
         this.open = this.list.length - 1;
         this.render((this.list.length - 1) + (this.short ? '.measure' : '.type'));
-        announce((this.short ? 'Colour ' : 'Rule ') + this.list.length + ' added', { document: this.doc });
+        announce((this.short ? tx('Colour ') : tx('Rule ')) + this.list.length + tx(' added'), { document: this.doc });
         this.emit();
       }
       remove(i) {
         this.list.splice(i, 1);
         this.open = -1;
         this.render(this.list.length ? Math.min(i, this.list.length - 1) + '.remove' : 'add-kind');
-        announce((this.short ? 'Colour ' : 'Rule ') + (i + 1) + ' removed', { document: this.doc });
+        announce((this.short ? tx('Colour ') : tx('Rule ')) + (i + 1) + tx(' removed'), { document: this.doc });
         this.emit();
       }
       shift(i, by) {
@@ -428,7 +428,7 @@
         this.list = next;
         this.open = this.open === i ? j : (this.open === j ? i : this.open);
         this.render(j + '.' + (by < 0 ? (j === 0 ? 'down' : 'up') : (j === this.list.length - 1 ? 'up' : 'down')));
-        announce((this.short ? 'Colour ' : 'Rule ') + (i + 1) + ' moved to place ' + (j + 1), { document: this.doc });
+        announce((this.short ? tx('Colour ') : tx('Rule ')) + (i + 1) + tx(' moved to place ') + (j + 1), { document: this.doc });
         this.emit();
       }
     }

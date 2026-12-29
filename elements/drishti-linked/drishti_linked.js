@@ -236,19 +236,6 @@
     const text = (x) => (typeof x === 'string' ? x : null);
     const count = (x) => (typeof x === 'number' ? x : null);
     const labels = (x) => (Array.isArray(x) ? x.map(String) : []);
-    const num = (x) => (typeof x === 'number' && x > 0 ? x : 0);
-    function qualityOf(q) {
-      if (!q || typeof q !== 'object') { return null; }
-      const links = q.links && typeof q.links === 'object' ? q.links : {}, words = q.columnWords && typeof q.columnWords === 'object' ? q.columnWords : {};
-      const columnWords = {};
-      Object.keys(words).forEach((k) => { if (typeof words[k] === 'string') { columnWords[k] = words[k]; } });
-      return Object.freeze({
-        state: text(q.state), warn: num(q.warn), fail: num(q.fail), notRun: num(q.notRun), held: q.held === true, runAt: text(q.runAt),
-        holds: (Array.isArray(q.holds) ? q.holds : []).filter((x) => x && typeof x === 'object')
-          .map((x) => Object.freeze({ id: text(x.id), reason: text(x.reason), placedBy: text(x.placedBy), placedAt: text(x.placedAt), rule: text(x.rule) })),
-        issues: num(q.issues), links: Object.freeze({ issues: text(links.issues), page: text(links.page) }), columns: labels(q.columns), columnWords: Object.freeze(columnWords)
-      });
-    }
     function marksOf(a) {
       a = a || {};
       const s = a.marks && typeof a.marks === 'object' ? a.marks : a, N = MARK_NAMES;
@@ -274,8 +261,7 @@
         historical: !!a.historical,
         stale: !!a.stale,
         liveOnly: !!a.liveOnly,
-        notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : (Array.isArray(a.notices) ? a.notices.map(String) : []),
-        quality: qualityOf(s.quality || a.quality)
+        notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : (Array.isArray(a.notices) ? a.notices.map(String) : [])
       });
     }
     function withMarks(marks, change) { return marksOf(Object.assign({}, marks, change)); }
@@ -297,7 +283,7 @@
       if (m.stale) { return 'the answer is stale: an official figure is not drawn from it'; }
       return null;
     }
-    return { MARK_NAMES, qualityOf, marksOf, withMarks, sameVersion, nf, markWords, officialRefusal };
+    return { MARK_NAMES, marksOf, withMarks, sameVersion, nf, markWords, officialRefusal };
   })();
   /* ---- src/drishti_coordinator.js ---- */
   __m["src/drishti_coordinator.js"] = (function () {
@@ -799,34 +785,21 @@
   })();
   /* ---- src/drishti_mark-pills.js ---- */
   __m["src/drishti_mark-pills.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, words = __i.words, kernelAnnounce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, kernelAnnounce = __i.announce, tx = __i.tx;
     var nf = __m["src/drishti_marks.js"].nf;
-    const PILL_ORDER = ['held', 'quality', 'stale', 'partial', 'thinned', 'asOf', 'liveOnly'];
+    const PILL_ORDER = ['stale', 'partial', 'thinned', 'asOf', 'liveOnly'];
     const ROW_LISTING = ['grid', 'table', 'live', 'list', 'pivot'];
     const MAX_PILLS = 2;
-    const GLYPH = { held: '⛔', quality: '⚠', stale: '⏱', partial: '◐', thinned: '⋯', asOf: '◷', liveOnly: '⊘' };
-    const WORD = { held: 'Held', quality: 'Checks failed', stale: 'Stale', partial: 'Partial', thinned: 'Thinned', asOf: 'As of', liveOnly: 'Live only' };
-    const TONE = { held: 'danger', quality: 'warn', stale: 'warn', partial: 'warn', thinned: 'info', asOf: 'hist', liveOnly: 'muted' };
-    const safeHref = (x) => (typeof x === 'string' && x && !/^\s*[a-z][a-z0-9+.-]*:/i.test(x.replace(/^\s*https?:/i, '')) ? x : null);
-    function qualityWords(q) {
-      const holds = q.holds.map((x) => [x.reason || words('linked.quality.noReason', 'No reason given'),
-        words('linked.quality.placed', 'Placed by {who}, {when}', { who: x.placedBy || words('linked.quality.someone', 'someone'), when: x.placedAt || words('linked.quality.unknownTime', 'time not given') })]);
-      const counts = words('linked.quality.counts', '{fail} failed, {warn} warned, {notRun} not run', { fail: q.fail, warn: q.warn, notRun: q.notRun });
-      const links = [[q.links.issues, words('linked.quality.openIssues', 'Open issues')], [q.links.page, words('linked.quality.page', 'Data quality')]]
-        .map((l) => ({ href: safeHref(l[0]), text: l[1] })).filter((l) => l.href);
-      return { holds: holds, counts: counts, links: links };
-    }
+    const GLYPH = { stale: '⏱', partial: '◐', thinned: '⋯', asOf: '◷', liveOnly: '⊘' };
+    const WORD = { stale: 'Stale', partial: 'Partial', thinned: 'Thinned', asOf: 'As of', liveOnly: 'Live only' };
+    const TONE = { stale: 'warn', partial: 'warn', thinned: 'info', asOf: 'hist', liveOnly: 'muted' };
     function ageText(ms) {
       const m = Math.floor(Math.max(0, ms) / 60000);
       return m < 1 ? 'under 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h';
     }
     function pillsOf(m, o) {
       const now = o && typeof o.now === 'number' ? o.now : Date.now(), out = [], add = (key, number, why, fields) => out.push({ key: key, word: WORD[key], number: number, text: WORD[key] + (number ? ' ' + number : ''), glyph: GLYPH[key], tone: TONE[key], why: why.filter(Boolean), fields: fields.filter((f) => f[1] !== null && f[1] !== undefined) });
-      const q = m.quality || null, failed = q ? q.fail + q.warn : 0;
-      const qualityPill = (key, word) => { const qw = qualityWords(q); out.push({ key: key, word: word, number: null, text: word, glyph: GLYPH[key], tone: TONE[key], why: [], fields: [], quality: qw }); };
       const by = {
-        held: () => q && q.held && qualityPill('held', words('linked.quality.held', 'Held')),
-        quality: () => q && !q.held && (q.state === 'warned' || q.state === 'failed') && qualityPill('quality', failed === 1 ? words('linked.quality.oneFailed', '1 check failed') : words('linked.quality.nFailed', '{n} checks failed', { n: failed })),
         stale: () => m.stale && add('stale', m.staleSince !== null ? ageText(now - m.staleSince) : null, [m.why, m.reason], [['stale', 'true'], ['reason', m.reason]]),
         partial: () => m.partial && add('partial', m.cap !== null && m.rowsSeen !== null ? nf(m.cap) + ' of ' + nf(m.rowsSeen) : null, [m.cut, m.why], [['rowsSeen', m.rowsSeen === null ? null : nf(m.rowsSeen)], ['cap', m.cap === null ? null : nf(m.cap)], ['cut', m.cut], ['order', m.order]]),
         thinned: () => m.thinned && add('thinned', m.thinnedIn !== null && m.thinnedOut !== null ? nf(m.thinnedIn) + ' → ' + nf(m.thinnedOut) : null, [m.rule, m.why], [['in', m.thinnedIn === null ? null : nf(m.thinnedIn)], ['out', m.thinnedOut === null ? null : nf(m.thinnedOut)], ['method', m.method], ['rule', m.rule]]),
@@ -842,7 +815,7 @@
         o = o || {};
         this.doc = doc; this.title = o.title || ''; this.max = o.max || MAX_PILLS; this.now = o.now || (() => Date.now());
         this.say = o.announce || ((t) => kernelAnnounce(t, { politeness: 'polite', document: doc }));
-        this.el = h(doc, 'span', { cls: 'dl-marks', attrs: { role: 'group', 'aria-label': 'Panel marks', hidden: '' } });
+        this.el = h(doc, 'span', { cls: 'dl-marks', attrs: { role: 'group', 'aria-label': tx('Panel marks'), hidden: '' } });
         this.note = h(doc, 'div', { cls: 'dl-note', attrs: { hidden: '' } });
         this.pop = null; this.opener = null; this.keys = []; this._out = null;
         this._onKey = (e) => { if (e.key === 'Escape' && this.pop) { e.preventDefault(); e.stopPropagation(); this.close(true); } };
@@ -858,7 +831,7 @@
         this.close(false);
         while (this.el.firstChild) { this.el.removeChild(this.el.firstChild); }
         shown.forEach((p) => this.el.appendChild(this.pill(p, [p])));
-        if (rest.length) { const more = buttonEl(doc, { cls: 'dl-pill dl-more', text: '+' + rest.length, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': rest.length + ' more mark' + (rest.length > 1 ? 's' : '') + ': ' + rest.map((p) => p.text).join(', ') }, on: { click: () => this.open(more, rest) } }); this.el.appendChild(more); }
+        if (rest.length) { const more = buttonEl(doc, { cls: 'dl-pill dl-more', text: '+' + rest.length, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': rest.length + tx(' more mark') + (rest.length > 1 ? 's' : '') + ': ' + rest.map((p) => p.text).join(', ') }, on: { click: () => this.open(more, rest) } }); this.el.appendChild(more); }
         this.el.hidden = !pills.length;
         const note = m.partial && o.rowListing ? pills.filter((p) => p.key === 'partial')[0] : null;
         while (this.note.firstChild) { this.note.removeChild(this.note.firstChild); }
@@ -868,7 +841,7 @@
           this.note.appendChild(nb);
         }
         this.note.hidden = !note;
-        ['held', 'stale', 'partial'].forEach((k) => {
+        ['stale', 'partial'].forEach((k) => {
           if (keys.indexOf(k) >= 0 && was.indexOf(k) < 0) { const p = pills.filter((x) => x.key === k)[0]; this.say((this.title ? this.title + ': ' : '') + p.text.toLowerCase()); }
         });
         return pills;
@@ -888,14 +861,9 @@
           if (i) { body.push(h(doc, 'hr')); }
           body.push(h(doc, 'h5', {}, [h(doc, 'span', { cls: 'dl-pill dl-' + p.tone }, [h(doc, 'span', { cls: 'dl-glyph', text: p.glyph, attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { text: p.word })]), h(doc, 'span', { text: p.number || '' })]));
           p.why.forEach((w) => body.push(h(doc, 'p', { text: w })));
-          if (p.quality) {
-            p.quality.holds.forEach((x) => body.push(h(doc, 'p', { cls: 'dl-hold' }, [h(doc, 'span', { text: x[0] }), h(doc, 'br'), h(doc, 'small', { text: x[1] })])));
-            body.push(h(doc, 'p', { text: p.quality.counts }));
-            if (p.quality.links.length) { body.push(h(doc, 'p', { cls: 'dl-links' }, p.quality.links.map((l) => h(doc, 'a', { text: l.text, attrs: { href: l.href } })))); }
-          }
           if (p.fields.length) { body.push(h(doc, 'dl', {}, [].concat.apply([], p.fields.map((f) => [h(doc, 'dt', { text: f[0] }), h(doc, 'dd', { text: String(f[1]) })])))); }
         });
-        const close = buttonEl(doc, { cls: 'dl-close', text: 'Close', on: { click: () => this.close(true) } });
+        const close = buttonEl(doc, { cls: 'dl-close', text: tx('Close'), on: { click: () => this.close(true) } });
         const pop = h(doc, 'div', { cls: 'dl-pop', attrs: { role: 'dialog', id: id, tabindex: '-1', 'aria-label': (this.title ? this.title + ': ' : '') + list.map((p) => p.word).join(', ') } }, body.concat([close]));
         pop.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); close.focus(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(true); } });
         this.pop = pop; this.opener = opener;
@@ -915,12 +883,12 @@
       }
       dispose() { this.close(false); this.el.remove(); this.note.remove(); }
     }
-    return { PILL_ORDER, ROW_LISTING, MAX_PILLS, qualityWords, ageText, pillsOf, partialNote, MarkPills };
+    return { PILL_ORDER, ROW_LISTING, MAX_PILLS, ageText, pillsOf, partialNote, MarkPills };
   })();
   /* ---- src/drishti_painter.js ---- */
   __m["src/drishti_painter.js"] = (function () {
     var marksOf = __m["src/drishti_marks.js"].marksOf;
-    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loaded = __i.loaded, load = __i.load, h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loaded = __i.loaded, load = __i.load, h = __i.h, buttonEl = __i.buttonEl, tx = __i.tx;
     var __i = __lib("drishti-values"), asOfWords = __i.asOfWords, LIVE = __i.LIVE;
     var __i = __m["src/drishti_mark-pills.js"], MarkPills = __i.MarkPills, ROW_LISTING = __i.ROW_LISTING;
     const SHEET = 'elements/drishti-linked/drishti_linked.css';
@@ -980,12 +948,12 @@
         const on = !!(m && m.liveOnly) && !!s.frame.body, clock = co.clock;
         if (on && !s.lo) {
           const doc = s.frame.element.ownerDocument;
-          s.lo = h(doc, 'div', { cls: 'dl-liveonly', attrs: { role: 'status', hidden: '' } }, [h(doc, 'b', { text: 'Live only' }), h(doc, 'p', { cls: 'dl-lo-why' }),
-            buttonEl(doc, { cls: 'dl-lo-live', text: 'Back to live', attrs: { type: 'button' }, on: { click: () => { if (o.live) { o.live(); } else if (clock) { clock.set(LIVE); } } } })]);
+          s.lo = h(doc, 'div', { cls: 'dl-liveonly', attrs: { role: 'status', hidden: '' } }, [h(doc, 'b', { text: tx('Live only') }), h(doc, 'p', { cls: 'dl-lo-why' }),
+            buttonEl(doc, { cls: 'dl-lo-live', text: tx('Back to live'), attrs: { type: 'button' }, on: { click: () => { if (o.live) { o.live(); } else if (clock) { clock.set(LIVE); } } } })]);
           s.frame.body.parentNode.insertBefore(s.lo, s.frame.body.nextSibling);
         }
         if (!s.lo) { return; }
-        if (on) { s.lo.querySelector('.dl-lo-why').textContent = 'This table keeps no history, so it cannot show ' + (clock ? asOfWords(clock.value) : 'the past') + '. Nothing is drawn rather than today\'s rows.'; }
+        if (on) { s.lo.querySelector('.dl-lo-why').textContent = tx('This table keeps no history, so it cannot show {x}. Nothing is drawn rather than today\'s rows.', { x: (clock ? asOfWords(clock.value) : 'the past') }); }
         s.lo.hidden = !on; s.frame.body.hidden = on;
       };
       const busy = (s, on) => {
@@ -1004,7 +972,7 @@
           const n = say; say = null;
           if (!n || !o.announce || !(n.read.size + n.live.size)) { return; }
           const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
-          o.announce((n.at === LIVE ? 'Page live' : 'Page as of ' + asOfWords(n.at)) + ': ' + pl(n.read.size, 'panel') + ' re-read' + (n.live.size ? ', ' + n.live.size + ' live only' : ''));
+          o.announce((n.at === LIVE ? tx('Page live') : tx('Page as of ') + asOfWords(n.at)) + ': ' + pl(n.read.size, 'panel') + tx(' re-read') + (n.live.size ? ', ' + n.live.size + ' live only' : ''));
         }),
         co.onChange(() => slots.forEach((s) => { if (s.state) { s.state.refresh(); } })),
         co.onAsk((id, on) => { const s = slots.get(id); if (s && s.state) { s.state.asking(on); } }),
@@ -1036,7 +1004,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "NAMES": __m["src/drishti_interact.js"].NAMES, "PAGE_GROUP": __m["src/drishti_interact.js"].PAGE_GROUP, "DEFAULT_BRUSH": __m["src/drishti_interact.js"].DEFAULT_BRUSH, "readInteract": __m["src/drishti_interact.js"].readInteract, "entryOf": __m["src/drishti_interact.js"].entryOf, "clockWordOf": __m["src/drishti_interact.js"].clockWordOf, "fieldLabel": __m["src/drishti_interact.js"].fieldLabel, "keysContext": __m["src/drishti_contexts.js"].keysContext, "filterContext": __m["src/drishti_contexts.js"].filterContext, "rangeContext": __m["src/drishti_contexts.js"].rangeContext, "pickContext": __m["src/drishti_contexts.js"].pickContext, "isContext": __m["src/drishti_contexts.js"].isContext, "treeOf": __m["src/drishti_contexts.js"].treeOf, "andTrees": __m["src/drishti_contexts.js"].andTrees, "treeKey": __m["src/drishti_contexts.js"].treeKey, "bitsOf": __m["src/drishti_contexts.js"].bitsOf, "fieldsOf": __m["src/drishti_contexts.js"].fieldsOf, "pruneTree": __m["src/drishti_contexts.js"].pruneTree, "FilterRefused": __m["src/drishti_contexts.js"].FilterRefused, "MARK_NAMES": __m["src/drishti_marks.js"].MARK_NAMES, "marksOf": __m["src/drishti_marks.js"].marksOf, "qualityOf": __m["src/drishti_marks.js"].qualityOf, "withMarks": __m["src/drishti_marks.js"].withMarks, "sameVersion": __m["src/drishti_marks.js"].sameVersion, "markWords": __m["src/drishti_marks.js"].markWords, "officialRefusal": __m["src/drishti_marks.js"].officialRefusal, "PageClock": __m["src/drishti_clock.js"].PageClock, "PageFrame": __m["src/drishti_page-frame.js"].PageFrame, "FrameView": __m["src/drishti_page-frame.js"].FrameView, "LIMITS": __m["src/drishti_page-frame.js"].LIMITS, "slotKey": __m["src/drishti_page-frame.js"].slotKey, "LinkCoordinator": __m["src/drishti_coordinator.js"].LinkCoordinator, "MarkPills": __m["src/drishti_mark-pills.js"].MarkPills, "pillsOf": __m["src/drishti_mark-pills.js"].pillsOf, "qualityWords": __m["src/drishti_mark-pills.js"].qualityWords, "partialNote": __m["src/drishti_mark-pills.js"].partialNote, "ageText": __m["src/drishti_mark-pills.js"].ageText, "PILL_ORDER": __m["src/drishti_mark-pills.js"].PILL_ORDER, "ROW_LISTING": __m["src/drishti_mark-pills.js"].ROW_LISTING, "MAX_PILLS": __m["src/drishti_mark-pills.js"].MAX_PILLS, "linkedPainter": __m["src/drishti_painter.js"].linkedPainter };
+    return { "NAMES": __m["src/drishti_interact.js"].NAMES, "PAGE_GROUP": __m["src/drishti_interact.js"].PAGE_GROUP, "DEFAULT_BRUSH": __m["src/drishti_interact.js"].DEFAULT_BRUSH, "readInteract": __m["src/drishti_interact.js"].readInteract, "entryOf": __m["src/drishti_interact.js"].entryOf, "clockWordOf": __m["src/drishti_interact.js"].clockWordOf, "fieldLabel": __m["src/drishti_interact.js"].fieldLabel, "keysContext": __m["src/drishti_contexts.js"].keysContext, "filterContext": __m["src/drishti_contexts.js"].filterContext, "rangeContext": __m["src/drishti_contexts.js"].rangeContext, "pickContext": __m["src/drishti_contexts.js"].pickContext, "isContext": __m["src/drishti_contexts.js"].isContext, "treeOf": __m["src/drishti_contexts.js"].treeOf, "andTrees": __m["src/drishti_contexts.js"].andTrees, "treeKey": __m["src/drishti_contexts.js"].treeKey, "bitsOf": __m["src/drishti_contexts.js"].bitsOf, "fieldsOf": __m["src/drishti_contexts.js"].fieldsOf, "pruneTree": __m["src/drishti_contexts.js"].pruneTree, "FilterRefused": __m["src/drishti_contexts.js"].FilterRefused, "MARK_NAMES": __m["src/drishti_marks.js"].MARK_NAMES, "marksOf": __m["src/drishti_marks.js"].marksOf, "withMarks": __m["src/drishti_marks.js"].withMarks, "sameVersion": __m["src/drishti_marks.js"].sameVersion, "markWords": __m["src/drishti_marks.js"].markWords, "officialRefusal": __m["src/drishti_marks.js"].officialRefusal, "PageClock": __m["src/drishti_clock.js"].PageClock, "PageFrame": __m["src/drishti_page-frame.js"].PageFrame, "FrameView": __m["src/drishti_page-frame.js"].FrameView, "LIMITS": __m["src/drishti_page-frame.js"].LIMITS, "slotKey": __m["src/drishti_page-frame.js"].slotKey, "LinkCoordinator": __m["src/drishti_coordinator.js"].LinkCoordinator, "MarkPills": __m["src/drishti_mark-pills.js"].MarkPills, "pillsOf": __m["src/drishti_mark-pills.js"].pillsOf, "partialNote": __m["src/drishti_mark-pills.js"].partialNote, "ageText": __m["src/drishti_mark-pills.js"].ageText, "PILL_ORDER": __m["src/drishti_mark-pills.js"].PILL_ORDER, "ROW_LISTING": __m["src/drishti_mark-pills.js"].ROW_LISTING, "MAX_PILLS": __m["src/drishti_mark-pills.js"].MAX_PILLS, "linkedPainter": __m["src/drishti_painter.js"].linkedPainter };
   })();
   return Object.freeze(Object.assign({ library: "drishti-linked", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

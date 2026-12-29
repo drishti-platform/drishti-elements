@@ -18,7 +18,7 @@
    the ARIA combobox pattern (a search box that owns a listbox, aria-activedescendant on the active option), a count announced to a screen
    reader, and on a phone a sheet over the whole width with 44 px rows. The page's commands come from register() or from the console's
    keymap registry (keymapCommands: every key a page registered, by its description). The look is css/drishti_palette.css (tokens only). */
-import { h, safeUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, safeUrl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { announce } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
@@ -82,7 +82,7 @@ export function rankCommands(commands, query, limit) {
  */
 export function keymapCommands(registry, doc) {
   return registry.list().filter((r) => r.description && r.keys && r.keys.length && r.keys[0].indexOf(' ') < 0 && r.id.indexOf('palette') < 0).map((r) => ({
-    id: 'key:' + r.id, title: r.description, group: r.group || 'Keys', keys: r.keys.slice(0, 2),
+    id: 'key:' + r.id, title: r.description, group: r.group || tx('Keys'), keys: r.keys.slice(0, 2),
     run: () => {
       const parts = r.keys[0].split('+'), key = parts.pop();
       const win = doc.defaultView;
@@ -104,7 +104,7 @@ export class CommandPalette {
    */
   constructor(doc, o) {
     this.doc = doc;
-    this.o = Object.assign({ placeholder: 'Type a command, a page or a word', label: 'Command palette', empty: 'Nothing matches. Try fewer letters.', limit: 50 }, o || {});
+    this.o = Object.assign({ placeholder: tx('Type a command, a page or a word'), label: tx('Command palette'), empty: tx('Nothing matches. Try fewer letters.'), limit: 50 }, o || {});
     this.commands = [];
     this.shown = [];
     this.active = 0;

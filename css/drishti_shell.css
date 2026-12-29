@@ -16,7 +16,7 @@
 /* The application shell and the command line (drishti-core drishti_app-shell.js, drishti_command-line.js). Tokens only; the bar wraps on a
    narrow screen and every target is 44 px high on a phone. */
 .drishti-shell { display: flex; flex-direction: column; min-height: 100%; background: var(--d-bg); color: var(--d-ink); }
-.drishti-shell-skip { position: absolute; left: var(--d-sp-8); top: calc(-1 * var(--d-sp-32)); z-index: var(--d-z-float); padding: var(--d-sp-6) var(--d-sp-10); background: var(--d-surface); color: var(--d-ink);
+.drishti-shell-skip { position: absolute; inset-inline-start: var(--d-sp-8); top: calc(-1 * var(--d-sp-32)); z-index: var(--d-z-float); padding: var(--d-sp-6) var(--d-sp-10); background: var(--d-surface); color: var(--d-ink);
   border: 2px solid var(--d-accent); border-radius: var(--d-radius); }
 .drishti-shell-skip:focus { top: var(--d-sp-8); }
 .drishti-shell-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-10); padding: var(--d-sp-6) var(--d-sp-12); background: var(--d-nav); color: var(--d-ink);
@@ -42,7 +42,7 @@
 .drishti-shell-fact-bad dd { color: var(--d-bad); }
 .drishti-shell-fact-warn dd { color: var(--d-warn); }
 .drishti-shell-fact-good dd { color: var(--d-ok); }
-.drishti-shell-actions { display: flex; flex-wrap: wrap; gap: var(--d-sp-6); margin-left: auto; }
+.drishti-shell-actions { display: flex; flex-wrap: wrap; gap: var(--d-sp-6); margin-inline-start: auto; }
 .drishti-shell-action { min-height: 28px; padding: var(--d-sp-3) var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); color: var(--d-ink);
   font: inherit; font-size: var(--d-fs-13); text-decoration: none; cursor: pointer; }
 .drishti-shell-action:hover:not(:disabled) { border-color: var(--d-accent); }
@@ -53,15 +53,15 @@
 .drishti-shell-tab[aria-current="page"] { color: var(--d-ink); border-bottom-color: var(--d-accent); font-weight: 600; }
 .drishti-shell-main { flex: 1 1 auto; min-height: 0; padding: var(--d-sp-12); outline: none; }
 .drishti-shell-foot { display: flex; flex-wrap: wrap; gap: var(--d-sp-12); padding: var(--d-sp-6) var(--d-sp-12); border-top: 1px solid var(--d-border); background: var(--d-surface); color: var(--d-muted); font-size: var(--d-fs-12); }
-.drishti-shell-foot-text { margin-right: auto; }
+.drishti-shell-foot-text { margin-inline-end: auto; }
 .drishti-shell-foot-item { color: var(--d-link); }
-.drishti-shell-toasts { position: fixed; right: var(--d-sp-12); bottom: var(--d-sp-12); z-index: var(--d-z-toast); display: flex; flex-direction: column; gap: var(--d-sp-6); max-width: min(420px, calc(100vw - var(--d-sp-24))); }
+.drishti-shell-toasts { position: fixed; inset-inline-end: var(--d-sp-12); bottom: var(--d-sp-12); z-index: var(--d-z-toast); display: flex; flex-direction: column; gap: var(--d-sp-6); max-width: min(420px, calc(100vw - var(--d-sp-24))); }
 .drishti-shell-toast { display: flex; align-items: center; gap: var(--d-sp-8); padding: var(--d-sp-8) var(--d-sp-12); background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border);
-  border-left-width: 4px; border-radius: var(--d-radius); box-shadow: var(--d-elev-toast); }
-.drishti-shell-toast-good { border-left-color: var(--d-ok); }
-.drishti-shell-toast-warn { border-left-color: var(--d-warn); }
-.drishti-shell-toast-bad { border-left-color: var(--d-bad); }
-.drishti-shell-toast-action { margin-left: auto; min-height: 28px; border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-bg-2); color: var(--d-ink); font: inherit; cursor: pointer; }
+  border-inline-start-width: 4px; border-radius: var(--d-radius); box-shadow: var(--d-elev-toast); }
+.drishti-shell-toast-good { border-inline-start-color: var(--d-ok); }
+.drishti-shell-toast-warn { border-inline-start-color: var(--d-warn); }
+.drishti-shell-toast-bad { border-inline-start-color: var(--d-bad); }
+.drishti-shell-toast-action { margin-inline-start: auto; min-height: 28px; border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-bg-2); color: var(--d-ink); font: inherit; cursor: pointer; }
 /* the command line */
 .drishti-cmdline { position: relative; display: flex; align-items: center; gap: var(--d-sp-4); }
 .drishti-cmdline-input { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: var(--d-sp-3) var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius);
@@ -70,7 +70,7 @@
 .drishti-cmdline-input[aria-invalid="true"] { border-color: var(--d-bad); }
 .drishti-cmdline-go { min-height: 32px; padding: 0 var(--d-sp-10); border: 1px solid var(--d-accent); border-radius: var(--d-radius); background: var(--d-accent); color: var(--d-on-accent); font: inherit; font-weight: 600; cursor: pointer; }
 .drishti-cmdline-go:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
-.drishti-cmdline-list { position: absolute; top: 100%; left: 0; right: 0; z-index: var(--d-z-dropdown); margin: var(--d-sp-2) 0 0; padding: var(--d-sp-3) 0; list-style: none; max-height: 50vh; overflow-y: auto;
+.drishti-cmdline-list { position: absolute; top: 100%; inset-inline-start: 0; inset-inline-end: 0; z-index: var(--d-z-dropdown); margin: var(--d-sp-2) 0 0; padding: var(--d-sp-3) 0; list-style: none; max-height: 50vh; overflow-y: auto;
   background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius); box-shadow: var(--d-elev-list); }
 .drishti-cmdline-list[hidden] { display: none; }
 .drishti-cmdline-item { display: flex; gap: var(--d-sp-8); align-items: baseline; padding: var(--d-sp-5) var(--d-sp-10); cursor: pointer; }

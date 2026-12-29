@@ -76,6 +76,7 @@
   })();
   /* ---- src/drishti_column-map.js ---- */
   __m["src/drishti_column-map.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var Select = __lib("drishti-inputs-core").Select;
     var __i = __m["src/drishti_column-map-rules.js"], identityMap = __i.identityMap, mapProblems = __i.mapProblems, asColumn = __i.asColumn;
@@ -86,12 +87,12 @@
         this.targets = (o.targets || []).map((t) => (typeof t === 'string' ? { name: t } : t));
         this.cols = (o.columns || []).map(asColumn);
         this.value = Object.assign({}, o.autoMatch ? identityMap(this.targets, this.cols) : {}, o.value || {});
-        this.table = this.el('table', { cls: 'di-colmap-table', attrs: { 'aria-label': o.label || 'Column mapping' } });
+        this.table = this.el('table', { cls: 'di-colmap-table', attrs: { 'aria-label': o.label || tx('Column mapping') } });
         this.table.appendChild(this.el('thead', {}, [this.el('tr', {}, ['Column', 'Type', 'Your column'].map((t) => this.el('th', { text: t, attrs: { scope: 'col' } })))]));
         this.body = this.el('tbody');
         this.table.appendChild(this.body);
         this.summary = this.el('div', { cls: 'di-msg di-colmap-summary', attrs: { 'aria-live': 'polite' } });
-        this.match = this.el('button', { cls: 'di-btn di-colmap-match', text: 'Match by name', attrs: { type: 'button' }, data: { act: 'match' }, on: { click: () => this.matchByName() } });
+        this.match = this.el('button', { cls: 'di-btn di-colmap-match', text: tx('Match by name'), attrs: { type: 'button' }, data: { act: 'match' }, on: { click: () => this.matchByName() } });
         host.append(this.el('div', { cls: 'di-colmap-tools' }, [this.match]), this.table, this.summary);
         this.selects = new Map();
         this.draw();
@@ -104,14 +105,14 @@
         this.selects.clear();
         this.targets.forEach((t, i) => {
           const hostCell = this.el('div', { cls: 'di-colmap-select' });
-          const sel = new Select(hostCell, { options: this.choices(), value: this.value[t.name] === undefined ? '' : this.value[t.name], label: (t.label || t.name) + ': your column', disabled: !!this.o.disabled });
+          const sel = new Select(hostCell, { options: this.choices(), value: this.value[t.name] === undefined ? '' : this.value[t.name], label: (t.label || t.name) + tx(': your column'), disabled: !!this.o.disabled });
           sel.control.id = this.uidOf(i);
           sel.on('change', (d) => { this.setOne(t.name, d.value); });
           this.selects.set(t.name, sel);
           const msg = this.el('div', { cls: 'di-msg', attrs: { id: this.uidOf(i) + '-msg', 'aria-live': 'polite' } });
           sel.control.setAttribute('aria-describedby', msg.id);
           const name = this.el('td', { cls: 'di-colmap-name' }, [this.el('label', { text: t.label || t.name, attrs: { for: sel.control.id } }),
-            t.required ? this.el('span', { cls: 'di-req', text: ' *', attrs: { title: 'Required', 'aria-label': 'required' } }) : null]);
+            t.required ? this.el('span', { cls: 'di-req', text: ' *', attrs: { title: tx('Required'), 'aria-label': 'required' } }) : null]);
           if (t.description) { name.appendChild(this.el('div', { cls: 'di-help', text: t.description })); }
           this.body.appendChild(this.el('tr', { data: { local: t.name } }, [name, this.el('td', { cls: 'di-colmap-type', text: t.type || '' }), this.el('td', {}, [hostCell, msg])]));
         });
@@ -128,7 +129,7 @@
           if (sel) { sel.control.setAttribute('aria-invalid', by.has(t.name) ? 'true' : 'false'); }
         });
         const mapped = this.targets.filter((t) => this.value[t.name]).length;
-        this.summary.textContent = bad.length ? bad.length + (bad.length === 1 ? ' problem' : ' problems') + ' in the mapping' : mapped + ' of ' + this.targets.length + ' mapped';
+        this.summary.textContent = bad.length ? bad.length + (bad.length === 1 ? tx(' problem') : tx(' problems')) + ' in the mapping' : mapped + tx(' of ') + this.targets.length + tx(' mapped');
         this.summary.classList.toggle('di-colmap-ok', !bad.length);
         return bad;
       }
@@ -155,7 +156,7 @@
   /* ---- src/drishti_schema.js ---- */
   __m["src/drishti_schema.js"] = (function () {
     var __i = __lib("drishti-values"), formatNumber = __i.formatNumber, formatDate = __i.formatDate, isoDate = __i.isoDate, parseNumberText = __i.parseNumberText, isMasked = __i.isMasked;
-    var isObject = __lib("drishti-kernel").isObject;
+    var __i = __lib("drishti-kernel"), isObject = __i.isObject, tx = __i.tx;
     var __i = __lib("drishti-inputs-dates"), parseTime = __i.parseTime, parseDateTime = __i.parseDateTime;
     var __i = __m["src/drishti_column-map-rules.js"], identityMap = __i.identityMap, mapProblems = __i.mapProblems;
     function words(key) {
@@ -217,17 +218,17 @@
       const flat = (p) => String(p).replace(/\[\d+\]/g, '[]');
       const check = (c, f) => {
         const say = (m) => out.push({ path: f.path, field: f.label, message: f.label + ': ' + m });
-        if (!c || typeof c !== 'object' || Array.isArray(c)) { say('its "when" must be an object such as {field, equals}'); return; }
+        if (!c || typeof c !== 'object' || Array.isArray(c)) { say(tx('its "when" must be an object such as {field, equals}')); return; }
         if (c.all !== undefined || c.any !== undefined) {
-          ['all', 'any'].forEach((k) => { if (c[k] !== undefined) { if (Array.isArray(c[k])) { c[k].forEach((x) => check(x, f)); } else { say('"' + k + '" in its "when" must be a list of conditions'); } } });
+          ['all', 'any'].forEach((k) => { if (c[k] !== undefined) { if (Array.isArray(c[k])) { c[k].forEach((x) => check(x, f)); } else { say(tx('"{x}" in its "when" must be a list of conditions', { x: k })); } } });
           return;
         }
         if (c.not !== undefined) { check(c.not, f); return; }
         const word = CONDITION_WORDS.filter((w) => w in c);
-        if (!word.length) { const bad = Object.keys(c).filter((k) => k !== 'field'); say('its "when" has ' + (bad.length ? 'no known test ("' + bad.join('", "') + '" is not one)' : 'no test') + '; use ' + CONDITION_WORDS.join(', ')); }
-        if (typeof c.field !== 'string' || !c.field) { say('its "when" names no field to look at'); return; }
+        if (!word.length) { const bad = Object.keys(c).filter((k) => k !== 'field'); say(tx('its "when" has {x}; use {x2}', { x: (bad.length ? 'no known test ("' + bad.join('", "') + '" is not one)' : 'no test'), x2: CONDITION_WORDS.join(', ') })); }
+        if (typeof c.field !== 'string' || !c.field) { say(tx('its "when" names no field to look at')); return; }
         const target = flat(c.field.charAt(0) === '/' ? c.field.slice(1) : sibling(f.path, c.field));
-        if (!known.has(target)) { say('its "when" looks at "' + c.field + '", which is not a field of this form'); }
+        if (!known.has(target)) { say(tx('its "when" looks at "{field}", which is not a field of this form', { field: c.field })); }
       };
       asked.forEach((f) => check(f.field.when, f));
       return out;
@@ -405,6 +406,7 @@
   })();
   /* ---- src/drishti_form-fields.js ---- */
   __m["src/drishti_form-fields.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __lib("drishti-values"), formatNumber = __i.formatNumber, isMasked = __i.isMasked, maskChip = __i.maskChip;
     var __i = __m["src/drishti_schema.js"], fieldsOf = __i.fieldsOf, getPath = __i.getPath, parseField = __i.parseField, words = __i.words, currencyOf = __i.currencyOf, offeredValues = __i.offeredValues;
     var DatePicker = __lib("drishti-inputs-dates").DatePicker;
@@ -520,10 +522,10 @@
           }
           const box = form.doc.createElement('drishti-select'), empty = fs.allowEmpty !== false;
           box.className = 'di-form-widget';
-          const choices = (empty ? [{ value: '', label: fs.emptyLabel || (f.required ? 'Pick one' : '(none)') }] : []).concat(list.map((o) => ({ value: String(o.value), label: o.label })));
+          const choices = (empty ? [{ value: '', label: fs.emptyLabel || (f.required ? tx('Pick one') : tx('(none)')) }] : []).concat(list.map((o) => ({ value: String(o.value), label: o.label })));
           const has = v !== undefined && v !== null && list.some((o) => String(o.value) === String(v));
           const sel = part.widget = new Select(box, { options: choices, value: has ? String(v) : empty ? '' : undefined, label: f.label, disabled: ro,
-            placeholder: !has && !empty && f.required ? 'Pick one' : undefined });
+            placeholder: !has && !empty && f.required ? tx('Pick one') : undefined });
           box.component = sel;                                     // made here: the element does not make a second one when it joins the page
           part.names = fs.name ? form.el('span', { cls: 'di-names', attrs: { hidden: true } }) : null;
           sel.control.id = id;
@@ -610,7 +612,7 @@
           inp.addEventListener('blur', () => { if (!part.parseError && numeric) { inp.value = show(getPath(form.values, f.path)); } touch(); });
           control = inp;
           if (money) {                                            // the currency beside the amount: fixed, or what another field holds
-            part.ccy = form.el('span', { cls: 'di-unit', text: currencyOf(fs, form.values, f.path) || '—', attrs: { id: id + '-ccy', title: 'Currency', 'data-ccy-of': f.path } });
+            part.ccy = form.el('span', { cls: 'di-unit', text: currencyOf(fs, form.values, f.path) || '—', attrs: { id: id + '-ccy', title: tx('Currency'), 'data-ccy-of': f.path } });
             inp.setAttribute('aria-describedby', described + ' ' + id + '-ccy');
             control = form.el('div', { cls: 'di-control di-adorned' }, [inp, part.ccy]);
           }
@@ -631,21 +633,21 @@
     }
     function drawRepeat(form, f, wrap, msg, help, ro) {
       const fs = f.field, list = getPath(form.values, f.path) || [];
-      const box = form.el('fieldset', { cls: 'di-fieldset di-repeat' }, [form.el('legend', { text: f.label }), form.el('span', { cls: 'di-count', text: list.length + (list.length === 1 ? ' item' : ' items') })]);
+      const box = form.el('fieldset', { cls: 'di-fieldset di-repeat' }, [form.el('legend', { text: f.label }), form.el('span', { cls: 'di-count', text: list.length + (list.length === 1 ? tx(' item') : tx(' items')) })]);
       if (help) { box.appendChild(help); }
       list.forEach((item, i) => {
         const p = f.path + '[' + i + ']', name = (fs.items.title || words(f.key).replace(/s$/, '')) + ' ' + (i + 1);
         const group = form.el('div', { cls: 'di-repeat-item', attrs: { role: 'group', 'aria-label': name }, data: { index: String(i) } }, [form.el('div', { cls: 'di-repeat-head' }, [form.el('b', { text: name }), form.el('span', { cls: 'di-sp' }),
-          ro ? null : form.el('button', { cls: 'di-btn', text: '↑', attrs: { type: 'button', 'aria-label': 'Move ' + name + ' up', disabled: i === 0 || null }, on: { click: () => form.moveItem(f.path, i, -1) } }),
-          ro ? null : form.el('button', { cls: 'di-btn', text: '↓', attrs: { type: 'button', 'aria-label': 'Move ' + name + ' down', disabled: i === list.length - 1 || null }, on: { click: () => form.moveItem(f.path, i, 1) } }),
-          ro ? null : form.el('button', { cls: 'di-btn', text: 'Remove', attrs: { type: 'button', 'aria-label': 'Remove ' + name, disabled: (fs.minItems && list.length <= fs.minItems) || null }, data: { act: 'remove' }, on: { click: () => form.removeItem(f.path, i) } })])]);
+          ro ? null : form.el('button', { cls: 'di-btn', text: '↑', attrs: { type: 'button', 'aria-label': tx('Move {name} up', { name }), disabled: i === 0 || null }, on: { click: () => form.moveItem(f.path, i, -1) } }),
+          ro ? null : form.el('button', { cls: 'di-btn', text: '↓', attrs: { type: 'button', 'aria-label': tx('Move {name} down', { name }), disabled: i === list.length - 1 || null }, on: { click: () => form.moveItem(f.path, i, 1) } }),
+          ro ? null : form.el('button', { cls: 'di-btn', text: tx('Remove'), attrs: { type: 'button', 'aria-label': tx('Remove {name}', { name }), disabled: (fs.minItems && list.length <= fs.minItems) || null }, data: { act: 'remove' }, on: { click: () => form.removeItem(f.path, i) } })])]);
         applyHook(group, fs.itemHook);
         const subs = fieldsOf(fs.items, p);
         subs.forEach((sub) => group.appendChild(drawField(form, subs.length === 1 ? Object.assign({}, sub, { label: name }) : sub)));   // one field an item: it is named as the item
         box.appendChild(group);
       });
       if (!ro) {
-        const add = form.el('button', { cls: 'di-btn', text: fs.addLabel || 'Add ' + (fs.items.title || words(f.key).replace(/s$/, '')).toLowerCase(), attrs: { type: 'button', disabled: (fs.maxItems && list.length >= fs.maxItems) || null }, data: { act: 'add' }, on: { click: () => form.addItem(f.path) } });
+        const add = form.el('button', { cls: 'di-btn', text: fs.addLabel || tx('Add ') + (fs.items.title || words(f.key).replace(/s$/, '')).toLowerCase(), attrs: { type: 'button', disabled: (fs.maxItems && list.length >= fs.maxItems) || null }, data: { act: 'add' }, on: { click: () => form.addItem(f.path) } });
         applyHook(add, fs.addHook);
         box.appendChild(add);
       }
@@ -669,7 +671,7 @@
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var isMasked = __lib("drishti-values").isMasked;
     var __i = __m["src/drishti_schema.js"], fieldsOf = __i.fieldsOf, defaults = __i.defaults, getPath = __i.getPath, setPath = __i.setPath, conditionHolds = __i.conditionHolds, conditionProblems = __i.conditionProblems, validate = __i.validate, visibleValue = __i.visibleValue, changes = __i.changes, currencyOf = __i.currencyOf, offeredValues = __i.offeredValues;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
@@ -695,7 +697,7 @@
         if (this.o.embedded) { this.o.live = true; }
         this.pathAttr = this.o.pathAttr || 'data-path';
         this.form = this.el(this.o.embedded ? 'div' : 'form', { cls: 'di-form-el' + (this.o.layout === 'columns' ? ' di-columns' : this.o.layout === 'inline' ? ' di-inline' : '') + (this.o.live ? ' di-live' : ''),
-          attrs: { novalidate: this.o.embedded ? null : true, role: this.o.embedded ? 'group' : null, 'aria-label': this.o.label || this.schema.title || 'Form' } });
+          attrs: { novalidate: this.o.embedded ? null : true, role: this.o.embedded ? 'group' : null, 'aria-label': this.o.label || this.schema.title || tx('Form') } });
         if (!this.o.embedded) { this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(); }); }
         host.appendChild(this.form);
         this.render();
@@ -712,7 +714,7 @@
         this.banner = this.el('div', { cls: 'di-form-banner', attrs: { role: 'status', hidden: true } });
         this.form.append(this.summary, this.banner);
         if (this.schemaProblems.length) {                                              // a condition that cannot be read: said, never a silently hidden field
-          this.form.appendChild(this.el('div', { cls: 'di-form-schema', attrs: { role: 'alert' } }, [this.el('b', { text: 'The form has ' + (this.schemaProblems.length === 1 ? 'a condition' : this.schemaProblems.length + ' conditions') + ' it cannot read:' }),
+          this.form.appendChild(this.el('div', { cls: 'di-form-schema', attrs: { role: 'alert' } }, [this.el('b', { text: tx('The form has {x} it cannot read:', { x: (this.schemaProblems.length === 1 ? 'a condition' : this.schemaProblems.length + ' conditions') }) }),
             this.el('ul', {}, this.schemaProblems.map((p) => this.el('li', { text: p.message, data: { path: p.path } })))]));
         }
         if (this.o.steps && this.o.steps.length) { this.form.appendChild(this.stepBar()); }
@@ -729,8 +731,8 @@
         this.submitBtns = [];
         if (this.state !== 'editing' || this.o.live || this.o.actions === false) { bar.hidden = true; return bar; }
         const steps = this.o.steps || [], last = !steps.length || this.at >= steps.length - 1;
-        if (steps.length && this.at > 0) { bar.appendChild(this.el('button', { cls: 'di-btn', text: 'Back', attrs: { type: 'button' }, data: { act: 'back' }, on: { click: () => this.goTo(this.at - 1) } })); }
-        if (!last) { bar.appendChild(this.el('button', { cls: 'di-btn di-primary', text: 'Next', attrs: { type: 'button' }, data: { act: 'next' }, on: { click: () => this.next() } })); }
+        if (steps.length && this.at > 0) { bar.appendChild(this.el('button', { cls: 'di-btn', text: tx('Back'), attrs: { type: 'button' }, data: { act: 'back' }, on: { click: () => this.goTo(this.at - 1) } })); }
+        if (!last) { bar.appendChild(this.el('button', { cls: 'di-btn di-primary', text: tx('Next'), attrs: { type: 'button' }, data: { act: 'next' }, on: { click: () => this.next() } })); }
         else if (Array.isArray(this.o.submits) && this.o.submits.length) {
           const list = this.o.submits.filter((a) => a && a.id && a.label), main = Math.max(0, list.findIndex((a) => a.primary));
           list.forEach((a, i) => {
@@ -741,7 +743,7 @@
             bar.appendChild(b);
           });
         } else {
-          this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? 'Submit for approval' : (this.o.submitLabel || 'Save'), attrs: { type: 'submit' }, data: { act: 'submit' } });
+          this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? tx('Submit for approval') : (this.o.submitLabel || tx('Save')), attrs: { type: 'submit' }, data: { act: 'submit' } });
           if (this.o.submitHook) { this.submitBtn.setAttribute('data-' + this.o.submitHook, ''); }
           bar.appendChild(this.submitBtn);
         }
@@ -749,11 +751,11 @@
           bar.appendChild(this.el('button', { cls: 'di-btn', text: this.o.cancelLabel, attrs: { type: 'button' }, data: { act: 'cancel' },
             on: { click: () => { const values = this.getValue(); this.emit('cancel', { values: values }); if (this.o.onCancel) { this.o.onCancel(values); } } } }));
         }
-        if (this.o.resetButton !== false) { bar.appendChild(this.el('button', { cls: 'di-btn', text: 'Reset', attrs: { type: 'button' }, data: { act: 'reset' }, on: { click: () => this.reset() } })); }
+        if (this.o.resetButton !== false) { bar.appendChild(this.el('button', { cls: 'di-btn', text: tx('Reset'), attrs: { type: 'button' }, data: { act: 'reset' }, on: { click: () => this.reset() } })); }
         return bar;
       }
       stepBar() {
-        const ol = this.el('ol', { cls: 'di-steps', attrs: { 'aria-label': 'Steps' } });
+        const ol = this.el('ol', { cls: 'di-steps', attrs: { 'aria-label': tx('Steps') } });
         this.o.steps.forEach((st, i) => ol.appendChild(this.el('li', { cls: 'di-step' + (i === this.at ? ' di-current' : i < this.at ? ' di-done' : ''), text: (i < this.at ? '✓ ' : '') + st.title,
           attrs: { 'aria-current': i === this.at ? 'step' : null }, data: { step: st.id } })));
         const cur = this.o.steps[this.at];
@@ -773,7 +775,7 @@
         const first = this.form.querySelector('.di-form-field:not([hidden]) input, .di-form-field:not([hidden]) select, .di-form-field:not([hidden]) textarea');
         if (first) { first.focus(); }
         this.emit('step', { index: this.at, id: this.o.steps[this.at].id });
-        announce('Step ' + (this.at + 1) + ' of ' + n + ': ' + this.o.steps[this.at].title);
+        announce(tx('Step {x} of {x2}: {title}', { x: (this.at + 1), x2: n, title: this.o.steps[this.at].title }));
       }
       next() {
         const id = this.o.steps[this.at].id;
@@ -789,9 +791,9 @@
       addItem(path) {
         const fs = this.parts.get(path).f.field, list = (getPath(this.values, path) || []).concat([defaults(fs.items)]);
         this.change(path, list, true);
-        announce('Added; ' + list.length + ' now');
+        announce(tx('Added; {n} now', { n: list.length }));
       }
-      removeItem(path, i) { const list = (getPath(this.values, path) || []).slice(); list.splice(i, 1); this.change(path, list, true); announce('Removed; ' + list.length + ' left'); }
+      removeItem(path, i) { const list = (getPath(this.values, path) || []).slice(); list.splice(i, 1); this.change(path, list, true); announce(tx('Removed; {n} left', { n: list.length })); }
       moveItem(path, i, d) { const list = (getPath(this.values, path) || []).slice(), x = list[i]; list.splice(i, 1); list.splice(i + d, 0, x); this.change(path, list, true); }
       change(path, value, redraw) {
         if (isMasked(getPath(this.values, path))) { return; }          // a restricted value cannot be edited
@@ -853,7 +855,7 @@
         this.summary.textContent = '';
         this.summary.hidden = !shown.length;
         if (!shown.length) { return; }
-        this.summary.appendChild(this.el('b', { text: shown.length === 1 ? 'One thing to fix:' : shown.length + ' things to fix:' }));
+        this.summary.appendChild(this.el('b', { text: shown.length === 1 ? tx('One thing to fix:') : shown.length + tx(' things to fix:') }));
         const ul = this.el('ul');
         shown.forEach((p) => ul.appendChild(this.el('li', {}, [this.el('a', { text: this.errors[p], attrs: { href: '#' + this.parts.get(p).id }, on: { click: (e) => { e.preventDefault(); this.focusField(p); } } })])));
         this.summary.appendChild(ul);
@@ -892,37 +894,37 @@
             this.emit('submitted', { values: values, result: result, action: action });
             return true;
           });
-        }).catch((err) => { this.busy(false); this.say('Could not save: ' + (err && err.message ? err.message : err), 'bad'); return false; });
+        }).catch((err) => { this.busy(false); this.say(tx('Could not save: {err}', { err: (err && err.message ? err.message : err) }), 'bad'); return false; });
       }
       propose(values, action) {
         const fe = this.o.fourEyes, diff = changes(visibleValue(this.schema, this.initial), values);
         return new Promise((resolve) => {
-          const dlg = this.el('dialog', { cls: 'di-dialog di-four-eyes', attrs: { 'aria-label': 'Submit for approval' } });
+          const dlg = this.el('dialog', { cls: 'di-dialog di-four-eyes', attrs: { 'aria-label': tx('Submit for approval') } });
           const list = this.el('ul', { cls: 'di-changes' });
-          diff.forEach((c) => list.appendChild(this.el('li', {}, [this.el('b', { text: c.path }), ' ', this.el('del', { text: c.old === undefined ? '(none)' : JSON.stringify(c.old) }), ' → ', this.el('ins', { text: c.value === undefined ? '(none)' : JSON.stringify(c.value) })])));
-          const comment = this.el('textarea', { cls: 'di-field', attrs: { rows: '3', 'aria-label': 'Why (the approver reads it)', placeholder: 'Why: the approver reads this' } });
+          diff.forEach((c) => list.appendChild(this.el('li', {}, [this.el('b', { text: c.path }), ' ', this.el('del', { text: c.old === undefined ? tx('(none)') : JSON.stringify(c.old) }), ' → ', this.el('ins', { text: c.value === undefined ? tx('(none)') : JSON.stringify(c.value) })])));
+          const comment = this.el('textarea', { cls: 'di-field', attrs: { rows: '3', 'aria-label': tx('Why (the approver reads it)'), placeholder: tx('Why: the approver reads this') } });
           const who = this.el('div', { cls: 'di-form-widget' });
-          const approver = fe.approvers ? new Combobox(who, { source: fe.approvers, label: 'Approver', placeholder: 'Any approver' }) : null;
+          const approver = fe.approvers ? new Combobox(who, { source: fe.approvers, label: tx('Approver'), placeholder: tx('Any approver') }) : null;
           const msg = this.el('div', { cls: 'di-msg', attrs: { 'aria-live': 'polite' } });
           const done = (ok) => { dlg.close(); dlg.remove(); if (approver) { approver.destroy(); } resolve(ok); };
           const send = () => {
-            if (fe.requireComment !== false && !comment.value.trim()) { msg.textContent = 'Say why: the approver reads it'; comment.setAttribute('aria-invalid', 'true'); comment.focus(); return; }
+            if (fe.requireComment !== false && !comment.value.trim()) { msg.textContent = tx('Say why: the approver reads it'); comment.setAttribute('aria-invalid', 'true'); comment.focus(); return; }
             const proposal = { values: values, changes: diff, comment: comment.value.trim(), approver: approver && approver.getValue() ? approver.getValue().value : null };
             if (action !== undefined) { proposal.action = action; }
-            msg.textContent = 'Filing…';
+            msg.textContent = tx('Filing…');
             Promise.resolve(fe.submit(proposal)).then((result) => {
               this.state = 'proposed';
               this.proposal = { proposal: proposal, result: result || {} };
               this.render();
-              this.say('Proposal ' + ((result && result.id) || '') + ' waits for approval' + (proposal.approver ? ' by ' + proposal.approver : '') + '; the form is read-only until it is decided', 'warn');
+              this.say(tx('Proposal {x} waits for approval{x2}; the form is read-only until it is decided', { x: ((result && result.id) || ''), x2: (proposal.approver ? ' by ' + proposal.approver : '') }), 'warn');
               this.emit('proposed', { proposal: proposal, result: result });
               done(true);
-            }, (err) => { msg.textContent = 'Could not file the proposal: ' + (err && err.message ? err.message : err); });
+            }, (err) => { msg.textContent = tx('Could not file the proposal: {err}', { err: (err && err.message ? err.message : err) }); });
           };
-          dlg.append(this.el('h3', { text: 'Submit for approval' }), this.el('p', { text: diff.length ? diff.length + (diff.length === 1 ? ' change' : ' changes') + ' for a second person to approve:' : 'Nothing changed.' }), list,
-            this.el('label', { cls: 'di-label', text: 'Comment' }), comment, approver ? this.el('label', { cls: 'di-label', text: 'Approver' }) : null, approver ? who : null, msg,
-            this.el('div', { cls: 'di-form-actions' }, [this.el('button', { cls: 'di-btn di-primary', text: 'Submit', attrs: { type: 'button', disabled: diff.length ? null : true }, data: { act: 'propose' }, on: { click: send } }),
-              this.el('button', { cls: 'di-btn', text: 'Cancel', attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => done(false) } })]));
+          dlg.append(this.el('h3', { text: tx('Submit for approval') }), this.el('p', { text: diff.length ? diff.length + (diff.length === 1 ? ' change' : ' changes') + ' for a second person to approve:' : 'Nothing changed.' }), list,
+            this.el('label', { cls: 'di-label', text: tx('Comment') }), comment, approver ? this.el('label', { cls: 'di-label', text: tx('Approver') }) : null, approver ? who : null, msg,
+            this.el('div', { cls: 'di-form-actions' }, [this.el('button', { cls: 'di-btn di-primary', text: tx('Submit'), attrs: { type: 'button', disabled: diff.length ? null : true }, data: { act: 'propose' }, on: { click: send } }),
+              this.el('button', { cls: 'di-btn', text: tx('Cancel'), attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => done(false) } })]));
           dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
           this.doc.body.appendChild(dlg);
           dlg.showModal();
@@ -935,7 +937,7 @@
         this.state = 'editing';
         this.proposal = null;
         this.render();
-        this.say(decision === 'approved' ? 'Approved' + (note ? ': ' + note : '') : 'Rejected' + (note ? ': ' + note : '') + '; the values are back as they were', decision === 'approved' ? 'ok' : 'bad');
+        this.say(decision === 'approved' ? tx('Approved') + (note ? ': ' + note : '') : tx('Rejected') + (note ? ': ' + note : '') + tx('; the values are back as they were'), decision === 'approved' ? 'ok' : 'bad');
       }
       busy(on) { (this.submitBtns && this.submitBtns.length ? this.submitBtns : [this.submitBtn]).forEach((b) => { if (b) { b.disabled = on; } }); this.form.setAttribute('aria-busy', String(on)); }
       setField(path, value) {
@@ -1000,7 +1002,7 @@
   })();
   /* ---- src/drishti_guarded-action.js ---- */
   __m["src/drishti_guarded-action.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var Form = __m["src/drishti_form.js"].Form;
     var button = __lib("drishti-inputs-core").button;
@@ -1011,7 +1013,7 @@
         super(holder, options, 'di-guarded');
         if (!this.o.title) { throw new Error('a guarded action needs a title'); }
         this.now = this.o.now || (() => Date.now());
-        this.acts = (Array.isArray(this.o.actions) && this.o.actions.length ? this.o.actions : [{ id: 'apply', label: 'Apply' }]).filter((a) => a && a.id && a.label);
+        this.acts = (Array.isArray(this.o.actions) && this.o.actions.length ? this.o.actions : [{ id: 'apply', label: tx('Apply') }]).filter((a) => a && a.id && a.label);
         this.expired = false;
         this.settle = null;
         this.done = new Promise((resolve) => { this.settle = resolve; });
@@ -1034,18 +1036,18 @@
         const rid = this.id = 'di-guarded-' + Math.random().toString(36).slice(2, 8);
         if (o.reason !== 'none') {
           this.reasonBox = this.el('textarea', { cls: 'di-field', attrs: { rows: '3', id: rid + '-reason', 'aria-describedby': rid + '-msg' }, data: { guarded: 'reason' } });
-          kids.push(this.el('label', { cls: 'di-label', text: (o.reasonLabel || 'Reason') + (o.reason === 'required' ? ' (required)' : ''), attrs: { for: rid + '-reason' } }), this.reasonBox);
+          kids.push(this.el('label', { cls: 'di-label', text: (o.reasonLabel || tx('Reason')) + (o.reason === 'required' ? tx(' (required)') : ''), attrs: { for: rid + '-reason' } }), this.reasonBox);
         }
         if (o.typedConfirm) {
           this.typed = this.el('input', { cls: 'di-field', attrs: { type: 'text', id: rid + '-typed', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': rid + '-msg' }, data: { guarded: 'typed' },
             on: { input: () => this.refresh() } });
-          kids.push(this.el('label', { cls: 'di-label', text: 'Type ' + o.typedConfirm + ' to go on', attrs: { for: rid + '-typed' } }), this.typed);
+          kids.push(this.el('label', { cls: 'di-label', text: tx('Type {typedConfirm} to go on', { typedConfirm: o.typedConfirm }), attrs: { for: rid + '-typed' } }), this.typed);
         }
         this.msg = this.el('div', { cls: 'di-msg', attrs: { id: rid + '-msg', 'aria-live': 'polite' } });
         kids.push(this.msg);
         this.buttons = this.acts.map((a, i) => button(this.doc, { variant: 'bare', cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), label: a.label, data: { act: 'guarded', action: a.id },
           onClick: () => this.choose(a, i === 0) }));
-        this.cancelBtn = button(this.doc, { variant: 'bare', cls: 'di-btn', label: o.cancelLabel || 'Cancel', data: { act: 'cancel' }, onClick: () => this.cancel() });
+        this.cancelBtn = button(this.doc, { variant: 'bare', cls: 'di-btn', label: o.cancelLabel || tx('Cancel'), data: { act: 'cancel' }, onClick: () => this.cancel() });
         kids.push(this.el('div', { cls: 'di-form-actions' }, this.buttons.concat([this.cancelBtn])));
         kids.forEach((k) => { if (k) { this.dlg.appendChild(k); } });
         this.dlg.addEventListener('cancel', (e) => { e.preventDefault(); this.cancel(); });
@@ -1057,17 +1059,17 @@
         const at = this.expiry();
         if (at !== null) {
           const left = at - this.now();
-          if (left <= 0) { this.expire(); } else { this.timer = this.win.setTimeout(() => this.expire(), Math.min(left, 2147483647)); this.expiryEl.hidden = false; this.expiryEl.textContent = 'This review is good until ' + new Date(at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'; }
+          if (left <= 0) { this.expire(); } else { this.timer = this.win.setTimeout(() => this.expire(), Math.min(left, 2147483647)); this.expiryEl.hidden = false; this.expiryEl.textContent = tx('This review is good until {x} UTC', { x: new Date(at).toISOString().replace('T', ' ').slice(0, 19) }); }
         }
       }
       preview(p) {
         if (p && p.nodeType) { return this.el('div', { cls: 'di-guarded-preview' }, [p]); }
-        const ul = this.el('ul', { cls: 'di-guarded-preview', attrs: { 'aria-label': 'What will change' } });
+        const ul = this.el('ul', { cls: 'di-guarded-preview', attrs: { 'aria-label': tx('What will change') } });
         (Array.isArray(p) ? p : []).forEach((it) => {
           if (!it || !it.text) { return; }
           const kids = [this.el('span', { cls: 'di-guarded-text', text: String(it.text) })];
           if (it.detail) { kids.push(this.el('span', { cls: 'di-help', text: ' ' + it.detail })); }
-          (Array.isArray(it.blocks) ? it.blocks : []).forEach((b) => kids.push(this.el('span', { cls: 'di-guarded-blocks', text: 'Blocks: ' + b })));
+          (Array.isArray(it.blocks) ? it.blocks : []).forEach((b) => kids.push(this.el('span', { cls: 'di-guarded-blocks', text: tx('Blocks: {x}', { x: b }) })));
           ul.appendChild(this.el('li', { cls: 'di-guarded-item' + (it.tone ? ' di-t-' + it.tone : ''), data: { item: String(it.id === undefined ? '' : it.id) } }, kids));
         });
         return ul;
@@ -1080,9 +1082,9 @@
         if (this.expired || this.closed) { return; }
         this.expired = true;
         this.expiryEl.hidden = false;
-        this.expiryEl.textContent = 'This review expired: close it and open it again to see what changed.';
+        this.expiryEl.textContent = tx('This review expired: close it and open it again to see what changed.');
         this.refresh();
-        announce('This review expired');
+        announce(tx('This review expired'));
         this.emit('expired', { hash: this.o.hash });
       }
       problem(words, el) { this.msg.textContent = words; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } announce(words); }
@@ -1093,15 +1095,15 @@
         if (this.typed) { this.typed.removeAttribute('aria-invalid'); }
         const needReason = o.reason === 'required' && (main !== false || a.needsReason);
         const reason = this.reasonBox ? this.reasonBox.value.trim() : '';
-        if (main !== false && this.form) { const r = this.form.validate(); if (!r.ok) { this.msg.textContent = ''; this.form.focusField(Object.keys(r.errors)[0]); announce(Object.keys(r.errors).length + ' problems'); return this.done; } }
-        if (needReason && !reason) { this.problem('Say why: it is kept with the action', this.reasonBox); return this.done; }
-        if (main && o.typedConfirm && (!this.typed || this.typed.value !== o.typedConfirm)) { this.problem('Type ' + o.typedConfirm + ' to go on', this.typed); return this.done; }
+        if (main !== false && this.form) { const r = this.form.validate(); if (!r.ok) { this.msg.textContent = ''; this.form.focusField(Object.keys(r.errors)[0]); announce(Object.keys(r.errors).length + tx(' problems')); return this.done; } }
+        if (needReason && !reason) { this.problem(tx('Say why: it is kept with the action'), this.reasonBox); return this.done; }
+        if (main && o.typedConfirm && (!this.typed || this.typed.value !== o.typedConfirm)) { this.problem(tx('Type {typedConfirm} to go on', { typedConfirm: o.typedConfirm }), this.typed); return this.done; }
         const answer = { ok: true, action: a.id, values: this.form ? this.form.getValue() : {}, reason: reason, hash: o.hash };
         this.buttons.forEach((b) => { b.disabled = true; });
-        this.msg.textContent = 'Working…';
+        this.msg.textContent = tx('Working…');
         const fe = o.fourEyes && main !== false ? o.fourEyes : null;
         const run = fe ? Promise.resolve(fe.submit({ values: answer.values, changes: [], comment: reason, approver: null, action: a.id, hash: o.hash })) : Promise.resolve(o.run ? o.run(answer) : null);
-        run.then((result) => { answer.result = result; this.finish(answer); }, (err) => { this.msg.textContent = 'Could not do it: ' + (err && err.message ? err.message : err); this.refresh(); });
+        run.then((result) => { answer.result = result; this.finish(answer); }, (err) => { this.msg.textContent = tx('Could not do it: {err}', { err: (err && err.message ? err.message : err) }); this.refresh(); });
         return this.done;
       }
       finish(answer) {
@@ -1137,6 +1139,7 @@
   })();
   /* ---- src/drishti_native.js ---- */
   __m["src/drishti_native.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var HolidayCalendar = __lib("drishti-inputs-dates").HolidayCalendar;
     var DatePicker = __lib("drishti-inputs-dates").DatePicker;
     var __i = __lib("drishti-inputs-dates"), TimePicker = __i.TimePicker, DateTimePicker = __i.DateTimePicker;
@@ -1161,7 +1164,7 @@
         step: o.stepMinutes || (+input.getAttribute('step') >= 60 ? +input.getAttribute('step') / 60 : 15), min: input.getAttribute('min') || undefined, max: input.getAttribute('max') || undefined } }));
     }
     function upgradeDateTimeInput(input, options) {
-      return upgrade(input, options, (o, ds, start, cal, business) => ({ Cls: DateTimePicker, opts: { value: start || null, required: input.required, label: o.label || labelOf(input, 'Date and time'),
+      return upgrade(input, options, (o, ds, start, cal, business) => ({ Cls: DateTimePicker, opts: { value: start || null, required: input.required, label: o.label || labelOf(input, tx('Date and time')),
         timeZone: o.timeZone || ds.timeZone || undefined, calendar: cal || undefined, businessOnly: business, min: input.getAttribute('min') || undefined, max: input.getAttribute('max') || undefined } }));
     }
     function upgrade(input, options, make) {
@@ -1224,7 +1227,7 @@
       host.className = 'di-upgraded di-upgraded-checks';
       if (group.id) { host.setAttribute('data-for', group.id); }
       group.insertAdjacentElement('beforebegin', host);
-      const picker = new MultiSelect(host, { options: opts(), value: ticked(), label: o.label || group.getAttribute('aria-label') || 'Options', maxChips: o.maxChips || 3, placeholder: o.placeholder || 'Any' });
+      const picker = new MultiSelect(host, { options: opts(), value: ticked(), label: o.label || group.getAttribute('aria-label') || tx('Options'), maxChips: o.maxChips || 3, placeholder: o.placeholder || tx('Any') });
       group.hidden = true;
       let writing = false;
       picker.on('change', (e) => {

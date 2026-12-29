@@ -191,7 +191,7 @@
   })();
   /* ---- src/drishti_brush-ui.js ---- */
   __m["src/drishti_brush-ui.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var __i = __m["src/drishti_brush.js"], BrushModel = __i.BrushModel, specOf = __i.specOf;
     const HOLD = 450;       // ms of a long press
     const SLOP = 10;        // px a finger may move before it is a scroll
@@ -320,15 +320,15 @@
         if (ctx) {
           const r = this.co.publish(this.id, ctx);
           if (!r.ok) { m.clear(); this.say(this.title() + ': ' + r.reason); this.tell(r.reason); }
-          else { this.tell(what === 'picked' ? 'Picked ' + m.words() : 'Cleared'); }
-        } else { this.co.clear(this.id); this.tell('Cleared'); }
+          else { this.tell(what === 'picked' ? tx('Picked ') + m.words() : tx('Cleared')); }
+        } else { this.co.clear(this.id); this.tell(tx('Cleared')); }
         this.paint();
       }
       follow() {
         const m = this.model;
         if (!m) { return; }
         const ctx = this.co.contexts(this.im.group)[this.id] || null, mine = m.context();
-        if (JSON.stringify(ctx) !== JSON.stringify(mine)) { m.adopt(ctx); this.tell(ctx ? 'Picked ' + m.words() : 'Cleared'); }
+        if (JSON.stringify(ctx) !== JSON.stringify(mine)) { m.adopt(ctx); this.tell(ctx ? tx('Picked ') + m.words() : tx('Cleared')); }
         this.paint();
       }
       xs() {

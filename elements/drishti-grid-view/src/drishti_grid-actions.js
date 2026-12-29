@@ -25,7 +25,7 @@ import { aggFunc } from '../../drishti-grid-model/src/drishti_index.js';
 import { XLSX_TYPE } from '../../drishti-grid-model/src/drishti_index.js';
 import { columnMenuItems, cellMenuItems, FUNCTION_KEYS, parseCondition, parseValueList, pivotMeasures } from './drishti_grid-ui.js';
 import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
-import { openDialog, h, url as drishtiUrl, copyText, need, provided } from '../../drishti-kernel/src/drishti_index.js';
+import { openDialog, h, url as drishtiUrl, copyText, need, provided, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { editorOf } from '../../drishti-grid-model/src/drishti_index.js';
 
 /**
@@ -154,7 +154,7 @@ export function openColumnMenu(v, c, anchor) {
     pinned: col.pinned, pinTotals: v.ui.pinTotals, explain: !!v.o.explain, rowHeader: !!col.rowHeader, list: col.type === 'list' });
   if (piv && col.additive === false) { items.forEach((it) => { if (it.id === 'agg:server') { it.label = col.measure; } }); }
   (v.menuHooks || []).forEach((f) => f('column', { column: col.id, header: col.header }, items));      // the host's items and a part's (E35)
-  v.menu.open(items, { anchor: anchor, label: 'Column menu: ' + col.header, theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
+  v.menu.open(items, { anchor: anchor, label: tg('Column menu: ') + col.header, theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
   v.emitView('menuOpened', { menu: 'column', column: col.id });
 }
 
@@ -186,7 +186,7 @@ function columnAction(v, c, id, val, anchor) {
   }
   if (id === 'value-filter') {
     if (piv) { v.wells.valueFilterMenu(-1, anchor); return; }
-    v.menu.open([{ heading: 'Filter ' + col.header }, { id: 'cond', label: col.header, input: { placeholder: '> 400k' } }], { anchor: anchor, label: 'Value filter', theme: v.host, run: (x, text) => {
+    v.menu.open([{ heading: tg('Filter ') + col.header }, { id: 'cond', label: col.header, input: { placeholder: '> 400k' } }], { anchor: anchor, label: 'Value filter', theme: v.host, run: (x, text) => {
       const cnd = parseCondition(text);
       if (!cnd) { v.say('Write a condition such as > 400k or < 0'); return; }
       m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: { type: 'number', op: cnd.op, value: cnd.value } }));
@@ -260,7 +260,7 @@ export function openCellMenu(v, r, c, at) {
     items.push({ sep: true }, { id: 'edit', label: 'Edit the cell', key: 'F2', icon: '✎', disabled: !can, why: can ? null : 'this cell cannot be edited' },
       { id: 'undo', label: 'Undo the last edit', key: 'Ctrl+Z', disabled: !hist.undo, why: hist.undo ? null : 'nothing to undo' },
       { id: 'redo', label: 'Redo', key: 'Ctrl+Y', disabled: !hist.redo, why: hist.redo ? null : 'nothing to redo' },
-      { id: 'clear-cells', label: 'Clear ' + (cells > 1 ? 'the ' + cells + ' cells' : 'the cell'), key: 'Delete' });
+      { id: 'clear-cells', label: tg('Clear ') + (cells > 1 ? 'the ' + cells + ' cells' : 'the cell'), key: 'Delete' });
   }
   (v.menuHooks || []).forEach((f) => f('cell', { row: r, rowId: m.idAt(r), column: col.id, at: at }, items));
   v.menu.open(items, { x: at.x, y: at.y, label: 'Cell menu', theme: v.host, run: (id) => { if (v.hostRun && v.hostRun(id)) { return; } v.emitView('menuAction', { menu: 'cell', action: id, row: r, column: col.id }); runAction(v, id, { row: r, col: c }); } });
@@ -311,12 +311,12 @@ function drill(v, at) {
     v.emitView('drillThrough', { context: ctx, rows: rows.length });
     const doc = v.doc, place = h(doc, 'div', { cls: 'dg-dialog-grid' });
     const scope = ctx.coords ? Object.keys(ctx.coords).map((k) => k + ' = ' + ctx.coords[k]).join(', ') : ctx.path ? ctx.path.join(' › ') : ctx.header;
-    const dlg = h(doc, 'dialog', { cls: 'dg-dialog', attrs: { 'aria-label': 'Rows behind ' + scope } }, [
-      h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: rows.length + (rows.length === 1 ? ' row' : ' rows') }), ' behind ' + (scope || 'the cell'),
-        h(doc, 'button', { cls: 'dg-btn dg-dialog-close', text: 'Close', attrs: { type: 'button' }, on: { click: () => dlg.close() } })]), place]);
+    const dlg = h(doc, 'dialog', { cls: 'dg-dialog', attrs: { 'aria-label': tg('Rows behind ') + scope } }, [
+      h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: rows.length + (rows.length === 1 ? tg(' row') : tg(' rows')) }), ' behind ' + (scope || 'the cell'),
+        h(doc, 'button', { cls: 'dg-btn dg-dialog-close', text: tg('Close'), attrs: { type: 'button' }, on: { click: () => dlg.close() } })]), place]);
     doc.body.appendChild(dlg);
     openDialog(dlg, { focus: '.dg-dialog-close' });
-    const inner = new v.constructor(place, { columns: v.o.columns, rows: rows, layout: 'wells', density: m.density, title: 'Rows', checkboxes: false, getRowId: v.o.getRowId });
+    const inner = new v.constructor(place, { columns: v.o.columns, rows: rows, layout: 'wells', density: m.density, title: tg('Rows'), checkboxes: false, getRowId: v.o.getRowId });
     dlg.addEventListener('close', () => { inner.destroy(); dlg.remove(); });
     v.lastDrill = { rows: rows.length, dialog: dlg };
     return dlg;
@@ -425,7 +425,7 @@ export function toolbarAction(v, act, btn) {
       const out = [{ heading: 'Conditional formatting' }];
       targets(v).forEach((t) => {
         const has = (type) => v.formats.some((r) => r.type === type && (r.column === t.column || (t.measure && r.measure === t.measure)));
-        out.push({ id: 'cf:colourScale:' + t.key, label: 'Colour scale on ' + t.label, checked: has('colourScale'), keep: true }, { id: 'cf:dataBar:' + t.key, label: 'Data bars on ' + t.label, checked: has('dataBar'), keep: true });
+        out.push({ id: 'cf:colourScale:' + t.key, label: tg('Colour scale on ') + t.label, checked: has('colourScale'), keep: true }, { id: 'cf:dataBar:' + t.key, label: tg('Data bars on ') + t.label, checked: has('dataBar'), keep: true });
       });
       out.push({ sep: true }, { id: 'cf-clear', label: 'Clear all formatting' });
       return out;

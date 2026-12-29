@@ -17,6 +17,7 @@
    the grid (reorder), to another grid of the same `group` (move or copy), onto a drop zone of the host's, or, in a tree of rows that name their parent, onto the
    middle of a row to become its child. Ctrl+Alt+Up and Down move the focused row or the selected rows one place. The part changes the rows it owns (the
    grid's own `rows`: `managed`, the default); the host may take the drop itself (`onDrop`, `canDrop`). A reorder of a sorted or grouped list is refused in words. */
+import { tg } from '../../drishti-kernel/src/drishti_index.js';
 import { planRowMove, planReparent, dropWhere } from './drishti_rowplan.js';
 
 /** @private the rows of a grid by id, in the source order */
@@ -104,7 +105,7 @@ export function attach(view) {
       if (!x || !x.row || m.pivotMode) { if (has) { has.remove(); } return; }
       if (has) { return; }
       const g = doc.createElement('span');
-      g.className = 'dg-grip'; g.setAttribute('aria-hidden', 'true'); g.setAttribute('data-r', String(r)); g.title = 'Drag to move the row'; g.textContent = '⋮⋮';
+      g.className = 'dg-grip'; g.setAttribute('aria-hidden', 'true'); g.setAttribute('data-r', String(r)); g.title = tg('Drag to move the row'); g.textContent = '⋮⋮';
       row.insertBefore(g, row.firstChild);
     });
   };

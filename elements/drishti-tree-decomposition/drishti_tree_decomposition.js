@@ -38,7 +38,7 @@
   /* ---- src/drishti_decomposition.js ---- */
   __m["src/drishti_decomposition.js"] = (function () {
     var __i = __lib("drishti-values"), formatCompact = __i.formatCompact, formatNumber = __i.formatNumber;
-    var NS = __lib("drishti-kernel").SVG_NS;
+    var __i = __lib("drishti-kernel"), NS = __i.SVG_NS, tx = __i.tx;
     class Decomposition {
       constructor(host, options) {
         this.host = host;
@@ -48,7 +48,7 @@
         this.seq = 0;
         this.host.classList.add('dt-decomp');
         this.host.setAttribute('role', 'group');
-        this.host.setAttribute('aria-label', 'Decomposition of ' + options.title);
+        this.host.setAttribute('aria-label', tx('Decomposition of {title}', { title: options.title }));
         this.load(0, null, []);
       }
       fmt(v, unit) {
@@ -151,7 +151,7 @@
         if (l.error) { const p = this.el('p', 'dt-col-note dt-col-error', l.error); p.setAttribute('role', 'alert'); col.appendChild(p); return col; }
         const a = l.answer;
         if (depth === 0) {
-          const root = this.box(-1, 0, { label: 'Total', value: a.node && a.node.value, component: null }, a.unit, Math.abs((a.node && a.node.value) || 0), true, a.componentLabel);
+          const root = this.box(-1, 0, { label: tx('Total'), value: a.node && a.node.value, component: null }, a.unit, Math.abs((a.node && a.node.value) || 0), true, a.componentLabel);
           root.classList.add('dt-box-root');
           col.appendChild(root);
         }

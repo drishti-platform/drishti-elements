@@ -19,7 +19,7 @@
    split pane, the function keys; the default of VaR screens). The density (comfortable, compact, terminal) is separate. Below 640 px a
    grid keeps its first column pinned and scrolls across; a pivot shows one value column with a measure switcher. The chrome (toolbar,
    status bar, command line, keys) is drishti_grid-shell.js; menus, keys and actions drishti_grid-actions.js. */
-import { announce, need, provided } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, need, provided, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { GridModel, parseTsv } from '../../drishti-grid-model/src/drishti_index.js';
 import { LAYOUTS, DENSITIES, themeStyle, renamedOptions, renamedColumn, renamedMethod } from '../../drishti-grid-model/src/drishti_index.js';
 import { GridBody } from './drishti_grid-body.js';
@@ -242,8 +242,8 @@ export class Grid extends GridBase {
     on('refused', (p) => this.say(p.words));
     on('pivotError', (p) => this.say('The pivot could not be computed: ' + (p.error && p.error.message ? p.error.message : p.error)));
     on('sortChanged', (p) => announce(p.sortModel.length ? 'Sorted by ' + p.sortModel.map((s) => this.headerOf(s.colId) + ' ' + (s.sort === 'asc' ? 'ascending' : 'descending')).join(', ') : 'Sort cleared'));
-    on('filterChanged', () => announce('Filter changed: ' + m.rowCount() + ' rows'));
-    on('pivotChanged', (p) => { announce('Pivot: ' + p.rows + ' rows'); this.flash.reset(); });
+    on('filterChanged', () => announce(tg('Filter changed: ') + m.rowCount() + ' rows'));
+    on('pivotChanged', (p) => { announce(tg('Pivot: ') + p.rows + ' rows'); this.flash.reset(); });
     this.body.scroller.addEventListener('keydown', (e) => onKey(this, e));
     this.body.scroller.addEventListener('paste', (e) => {
       if (e.target.closest && e.target.closest('.dg-editor')) { return; }
@@ -365,7 +365,7 @@ export class Grid extends GridBase {
       renderExplainArea(this);
       const ctx = this.model.cellContext(r, c);
       this.emitView('explainShown', { context: ctx, result: res });
-      announce('Explain: ' + (res && res.title ? res.title + ' ' + (res.value || '') : (ctx ? ctx.header + ' ' + ctx.text : '')));
+      announce(tg('Explain: ') + (res && res.title ? res.title + ' ' + (res.value || '') : (ctx ? ctx.header + ' ' + ctx.text : '')));
       return res;
     }, (err) => { if (this.ex === ex) { ex.loading = false; ex.error = err; renderExplainArea(this); } return null; });
   }

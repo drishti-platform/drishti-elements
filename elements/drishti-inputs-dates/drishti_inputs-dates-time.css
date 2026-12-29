@@ -20,4 +20,4 @@
 .di-datetime-row .di-datetime-date { flex: 1 1 10rem; }
 .di-datetime-row .di-datetime-time { flex: 0 1 7.5rem; }
 .di-zone, .di-unit { color: var(--d-muted); font-size: 0.9em; white-space: nowrap; align-self: center; }
-.di-adorned { padding-right: 8px; }
+.di-adorned { padding-inline-end: 8px; }

@@ -15,6 +15,7 @@
  */
 /* The module model's data rules, with no drawing: which modules a list shows (the filter), how they group (by family), what a person types for a
    change (the word MODULE), and the one sentence for a part the server cannot answer yet. The drawing parts read these. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The sentence every part of the module model shows where its server side is not built yet. */
 export const NOT_AVAILABLE = 'Not available on this server yet';
@@ -114,7 +115,7 @@ export function switcherSections(lenses, modules, filter) {
   const out = [];
   const ls = (lenses || []).filter((l) => matchesText({ id: l.id, title: l.title }, filter))
     .map((l) => ({ kind: 'lens', id: l.id, title: l.title, href: l.href || null, current: !!l.current, pinned: false }));
-  if (ls.length) { out.push({ heading: 'Lenses', items: ls }); }
+  if (ls.length) { out.push({ heading: tx('Lenses'), items: ls }); }
   groupByFamily((modules || []).filter((m) => m.active), filter).forEach((g) => {
     out.push({ heading: g.family, items: g.modules.map((m) => ({ kind: 'module', id: m.id, title: m.title, href: m.landing || null, current: false, pinned: !!m.pinned })) });
   });
