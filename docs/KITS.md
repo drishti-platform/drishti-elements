@@ -194,6 +194,7 @@ work until the next major release. Write `reactKit(React).DrishtiGrid`, `vueComp
 - Typed components per element for Angular and Svelte (today: the directive with `CUSTOM_ELEMENTS_SCHEMA`, and the action).
 - A grid header drawn by a framework component, and the host's own menu items through the kits.
 
-## Not covered
+## Forms
 
-- No element is form-associated: a kit input is not submitted by a surrounding `<form>`; read `value` in `onChange`.
+The value inputs of drishti-inputs-core are form-associated ([WEB_COMPONENTS.md](WEB_COMPONENTS.md) lists them): with a `name`, a kit input
+inside a `<form>` is submitted, reset and turned off with it. A kit reads the value in `onChange` either way.
