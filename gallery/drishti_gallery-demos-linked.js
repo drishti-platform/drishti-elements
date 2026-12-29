@@ -137,7 +137,7 @@
           };
           frame.view('t', { id: 'list' }).on('change', draw);
           draw();
-          const button = (label, fn) => { const b = bar.appendChild(document.createElement('button')); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; };
+          const button = (label, fn) => bar.appendChild(E.inputs_core.button(document, { label: label, onClick: fn }));
           const pause = button('Pause', () => { clock.pause(!clock.paused); pause.textContent = clock.paused ? 'Resume' : 'Pause'; });
           let seq = 1;
           button('Send an update', () => {

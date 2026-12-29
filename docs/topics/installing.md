@@ -331,7 +331,7 @@ Drishti Math, checked against shared test vectors generated from it. A figure co
 reported or used for a limit comes from the server, and a page labels a browser figure with `markPreview(el)` (the word Preview). Every argument
 is named (`quantile(x, 0.99, 'R7')`, `variance(x, 1)`); NaN and empty input follow the server function by function. Large arrays run off the
 page's thread with `new MathRunner().run(name, args)`, which needs `worker-src 'self'` and falls back to the page's thread with the same
-function. The rules, the tolerances and the examples are in the [maths guide](guides/math.md).
+function. The rules, the tolerances and the examples are in the [maths guide](../guides/math.md).
 
 ## Content-Security-Policy
 

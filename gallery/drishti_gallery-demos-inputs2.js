@@ -67,7 +67,7 @@
     found.demo.examples.push(extra);
   });
 
-  const grid = firstOf('drishti-grid');
+  const grid = firstOf('drishti-grid');   // the <drishti-grid> custom element's demo
   if (grid) {
     grid.demo.examples.push({ id: 'grid-ready-event', title: 'When the grid is made', words: 'ready hands you the grid, its plain API.', height: grid.example.height, data: grid.example.data,
       element: Object.assign({}, grid.example.element, { on: { ready: function (detail) { console.log('rows', detail.grid.model.rowCount()); } } }) });

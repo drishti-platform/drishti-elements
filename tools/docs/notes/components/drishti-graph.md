@@ -19,7 +19,7 @@ Show how things connect: nodes, the edges between them, and the measures on them
 ## When to use
 
 - Use it for lineage, dependencies, ownership and flows, where the question is what reaches what.
-- For a strict hierarchy (one parent each), use `drishti-tree`: it reads faster.
+- For a strict hierarchy (one parent each), use the `<drishti-tree>` custom element: it reads faster.
 - For very large networks, filter or group first (`groupBy`); a graph of tens of thousands of nodes is not readable.
 
 ## Accessibility

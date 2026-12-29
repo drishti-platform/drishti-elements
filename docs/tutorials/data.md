@@ -246,7 +246,7 @@ Drishti.elements.load('drishti-data-rdp').then(() => {
     const el = host.appendChild(document.createElement('drishti-graph'));
     el.setAttribute('density', 'compact');
     let gone = false;
-    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-graph']).then(() => {
+    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-graph-core']).then(() => {
       const net = Drishti.elements.data_rdp.rdpGraph({ base: '/rdp', name: 'net', fetch: data.graphFetch });
       return net.load({ top: options.top, by: 'w' }).then((r) => {
         if (gone) { return; }
@@ -281,7 +281,7 @@ Drishti.elements.load('drishti-data-rdp').then(() => {
     const el = host.appendChild(document.createElement('drishti-graph'));
     el.setAttribute('density', 'compact');
     let gone = false;
-    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-graph']).then(() => {
+    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-graph-core']).then(() => {
       const net = Drishti.elements.data_rdp.rdpGraph({ base: '/rdp', name: 'net', fetch: data.graphFetch });
       return net.load({ top: options.top, by: 'w' }).then((r) => {
         if (gone) { return; }

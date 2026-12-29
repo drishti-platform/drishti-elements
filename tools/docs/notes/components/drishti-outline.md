@@ -19,7 +19,7 @@ The structure of a design as a tree: select, rename your view of it, and move it
 ## When to use
 
 - Use it next to a canvas or a YAML pane so a reader can find an item that is hidden or small.
-- For business hierarchies with figures, use `drishti-tree`.
+- For business hierarchies with figures, use the `<drishti-tree>` custom element.
 
 ## Accessibility
 

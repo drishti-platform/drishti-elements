@@ -139,10 +139,7 @@
         pane.appendChild(document.createElement('h3')).textContent = name;
         const chosen = document.createElement('output');
         ['Red', 'Green', 'Blue'].forEach((colour) => {
-          const button = pane.appendChild(document.createElement('button'));
-          button.type = 'button';
-          button.textContent = colour;
-          button.addEventListener('click', () => { events.publish('ui.selection.colour', { ids: [colour] }); });
+          pane.appendChild(E.inputs_core.button(document, { label: colour, onClick: () => { events.publish('ui.selection.colour', { ids: [colour] }); } }));
         });
         pane.appendChild(chosen);
         events.on('ui.selection.colour', (m) => { chosen.textContent = ' Chosen: ' + m.data.ids.join(', '); });
@@ -233,13 +230,10 @@
       events.subscribe('weather.town.*', () => {}, { where: (m) => m.topic !== 'weather.town.Nice' });
       const out = document.createElement('output');
       ['weather.city.Paris', 'weather.town.Lyon', 'weather.town.Nice'].forEach((topic) => {
-        const button = host.appendChild(document.createElement('button'));
-        button.type = 'button';
-        button.textContent = 'Why ' + topic + '?';
-        button.addEventListener('click', () => {
+        host.appendChild(E.inputs_core.button(document, { label: 'Why ' + topic + '?', onClick: () => {
           server.publish(topic, { sky: 'sun' });
           setTimeout(() => { const r = events.explain({ topic }); out.textContent = topic + ': ' + (r.failed ? r.failed.label : 'delivered'); }, 50);
-        });
+        } }));
       });
       host.appendChild(out);
       return { destroy: () => { events.destroy(); server.close(); host.textContent = ''; } };

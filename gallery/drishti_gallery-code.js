@@ -358,6 +358,7 @@
       lines.push('<div id="example" style="height: ' + m.height + 'px"></div>', '<script src="/elements/drishti-kernel/drishti_kernel.js"></script>', '<script>');
       dataLines(m, '// ').forEach((l) => lines.push(l));
       const libs = (G && G.librariesFor) ? G.librariesFor(m.library) : [m.library];          // the libraries the mounter loads (a family's together)
+      usedLibraries(m.create, G).forEach((n) => { if (libs.indexOf(n) < 0) { libs.push(n); } });  // and those its create reaches (E.inputs_core...)
       lines.push('Drishti.elements.load(' + (libs.length === 1 ? "'" + libs[0] + "'" : "['" + libs.join("', '") + "']") + ').then(() => {', "  const host = document.getElementById('example');");
       if (m.options !== undefined) { const t = literal(m.options, N, '  '); bindings.push({ name: 'options', kind: 'options', text: t }); lines.push('  const options = ' + t + ';'); }
       const p = fnParts(m.create);
@@ -421,6 +422,21 @@
     out.optionKeys = o && typeof o === 'object' && !isRef(o) ? Object.keys(o) : [];
     const row = kitRow(G, m.tag), text = desc.after ? String(desc.after) : '';
     out.methods = row ? row.methods.filter((x) => new RegExp('\\bel\\.' + x + '\\(').test(text)) : [];
+    return out;
+  }
+
+  /**
+   * The libraries a class example's create reaches by namespace (E.inputs_core, Drishti.elements.events_link): their names when the manifest
+   * holds them, so the printed page loads what the example runs on.
+   * @param {Function} create
+   * @param {Object} G
+   * @returns {string[]}
+   */
+  function usedLibraries(create, G) {
+    const k = G && G.E && G.E.kernel, all = k && k.manifest ? k.manifest().libraries || {} : {}, out = [];
+    const re = /\b(?:E|elements)\.([a-z][a-z0-9_]*)\b/g, text = typeof create === 'function' ? String(create) : '';
+    let hit;
+    while ((hit = re.exec(text)) !== null) { const n = 'drishti-' + hit[1].replace(/_/g, '-'); if (all[n] && out.indexOf(n) < 0) { out.push(n); } }
     return out;
   }
 

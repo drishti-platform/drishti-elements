@@ -99,7 +99,7 @@ Drishti.elements.load('drishti-math-finance').then(() => {
       M.markPreview(cell);
       return { measure: m[1], value: value };
     });
-    const chart = make(root, 'drishti-chart');
+    const chart = make(root, 'drishti-chart');   // the <drishti-chart> custom element
     chart.style.display = 'block';
     chart.style.height = '320px';
     const update = function () {
