@@ -21,29 +21,25 @@ The code editor and diff over CodeMirror
 
 library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,845 bytes · not form-associated · light DOM
 
-```example code-diff-0
-import { CodeDiff } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-const codeDiff = new CodeDiff(document.getElementById('code-diff'), {
-  mode: 'yaml',
-  labels: ['Published', 'Draft'],
-  original: 'kind: view
-title: Desk risk
-panels:
-  - grid: $positions
-  - chart: $pnl
-',
-  value: 'kind: view
-title: Desk risk and limits
-panels:
-  - grid: $positions
-  - chart: $pnl
-  - grid: $limits
-'
+```example code-diff
+<drishti-code-diff></drishti-code-diff>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code-diff');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      mode: 'yaml',
+      labels: ['Published', 'Draft'],
+      original: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n  - chart: $pnl\n',
+      value: 'kind: view\ntitle: Desk risk and limits\npanels:\n  - grid: $positions\n  - chart: $pnl\n  - grid: $limits\n'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#code-diff)
 
 ## When to use
 

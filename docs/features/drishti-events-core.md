@@ -29,7 +29,7 @@ events.on('$events.state', (m) => console.log(m.data.state));
 events.subscribe('feed', null, { deliver: 'frame' }).toGrid(grid, { getRowId: (r) => r.ID });   // at most one batch in the grid at a time
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#connection-0)
 
 ## When to use
 
@@ -53,7 +53,7 @@ sub.toGrid(grid, { getRowId: (r) => r.ID });   // the latest value per key, one 
 statusBadge(document.getElementById('badge'), events);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-ticker-0)
 
 ### 100 a second, at once
 
@@ -69,7 +69,7 @@ sub.toGrid(grid, { getRowId: (r) => r.ID });   // the latest value per key, one 
 statusBadge(document.getElementById('badge'), events);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#events-ticker-1)
 
 ### Answered in time
 
@@ -89,7 +89,7 @@ const who = await events.request('chat.who', {}, { timeoutMs: 2000, signal: ask.
 events.reply('chat.who', () => ({ here: ['Ann', 'Ben'] }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-chat-0)
 
 ### Too slow: the request times out
 
@@ -107,7 +107,7 @@ const who = await events.request('chat.who', {}, { timeoutMs: 2000, signal: ask.
 events.reply('chat.who', () => ({ here: ['Ann', 'Ben'] }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#events-chat-1)
 
 ### A selection shared across tabs
 
@@ -122,7 +122,7 @@ events.on('ui.selection.colour', (m) => show(m.data.ids));
 events.publish('ui.selection.colour', { ids: ['Blue'] });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-tabs-0)
 
 ### Edits that wait
 
@@ -136,7 +136,7 @@ events.publish('notes.edit', { text: 'edit 1' }, { queue: 'persist' });   // wai
 statusBadge(document.getElementById('badge'), events);   // "Offline: 5 changes waiting"
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-offline-0)
 
 ### Faults on purpose
 
@@ -155,7 +155,7 @@ server.duplicate(3); // each delivered once
 server.restart();    // a new epoch: the client resyncs
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-faults-0)
 
 ### Heal, catch up, reduce
 
@@ -173,7 +173,7 @@ const sub = events.subscribe('counter.>', (m) => show(m.seq, latencyFrom(m)));  
 events.on('$events.fidelity', (m) => log(m.data));    // { pattern, mode: 'coalesced' | 'full', since }; sub.state === 'coalesced'
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-live-state-0)
 
 ### No listener matches
 
@@ -188,7 +188,7 @@ const why = events.explain({ topic: 'weather.city.Paris' });   // the steps, the
 Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-why-0)
 
 ### Delivered
 
@@ -201,7 +201,7 @@ const why = events.explain({ topic: 'weather.town.Lyon' });   // the steps, the 
 Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#events-why-1)
 
 ### Filtered out
 
@@ -214,7 +214,7 @@ const why = events.explain({ topic: 'weather.town.Nice' });   // the steps, the 
 Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#events-why-2)
 
 ### Docked
 
@@ -228,7 +228,7 @@ events.inspect(document.getElementById('dock'));   // into a dock's panel; inspe
 // or from the command palette: palette.register(inspectorCommand(events))
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-inspector-0)
 
 ## API
 

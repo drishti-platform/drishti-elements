@@ -21,22 +21,29 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-```example tabs-0
-import { Tabs } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const tabs = new Tabs(document.getElementById('tabs'), {
-  tabs: [
-    { id: 'overview', label: 'Overview', content: 'The overview panel.' },
-    { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
-    { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
-    { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
-  ],
-  orientation: 'horizontal',
-  label: 'Sections'
+```example tabs
+<drishti-tabs></drishti-tabs>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tabs');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      tabs: [
+        { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+        { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+        { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+        { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+      ],
+      orientation: 'horizontal',
+      label: 'Sections'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tabs)
 
 ## When to use
 
@@ -46,23 +53,30 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### Vertical, Enter or Space opens
 
-```example tabs-1
-import { Tabs } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const tabs = new Tabs(document.getElementById('tabs'), {
-  tabs: [
-    { id: 'overview', label: 'Overview', content: 'The overview panel.' },
-    { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
-    { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
-    { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
-  ],
-  orientation: 'vertical',
-  manual: true,
-  label: 'Sections'
+```example tabs-vertical-enter-or-space-opens
+<drishti-tabs></drishti-tabs>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tabs');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      tabs: [
+        { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+        { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+        { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+        { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+      ],
+      orientation: 'vertical',
+      manual: true,
+      label: 'Sections'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tabs-vertical-enter-or-space-opens)
 
 ## API
 

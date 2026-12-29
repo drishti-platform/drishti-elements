@@ -32,7 +32,7 @@ Drishti.elements.views_core.paint(document.getElementById('blotter'), {
 // a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#view-datasets-0)
 
 ## When to use
 
@@ -53,7 +53,7 @@ Drishti.elements.views_core.paint(document.getElementById('blotter'), {
 // a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#view-datasets-1)
 
 ### A risk hierarchy
 
@@ -68,7 +68,7 @@ Drishti.elements.views_core.paint(document.getElementById('blotter'), {
 // a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#view-datasets-2)
 
 ### Multi-series charts
 
@@ -83,7 +83,7 @@ Drishti.elements.views_core.paint(document.getElementById('blotter'), {
 // a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#view-datasets-3)
 
 ### A pivot
 
@@ -98,7 +98,7 @@ Drishti.elements.views_core.paint(document.getElementById('blotter'), {
 // a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=4)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#view-datasets-4)
 
 ### The world
 
@@ -112,7 +112,7 @@ Drishti.elements.views_core.paint(document.getElementById('book'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#view-maps-0)
 
 ### United States
 
@@ -124,7 +124,7 @@ Drishti.elements.views_core.paint(document.getElementById('book'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#view-maps-1)
 
 ### Canada
 
@@ -136,7 +136,7 @@ Drishti.elements.views_core.paint(document.getElementById('book'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#view-maps-2)
 
 ### Points as bubbles
 
@@ -148,7 +148,7 @@ Drishti.elements.views_core.paint(document.getElementById('book'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#view-maps-3)
 
 ### Live: select and approve
 
@@ -159,7 +159,7 @@ const view = Drishti.elements.views_core.paint(el, '/views/orders.json', { host:
 view.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' selected'));   // the panel's selection, in the order shown
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bulk-0)
 
 ### A past date
 
@@ -168,7 +168,7 @@ const view = Drishti.elements.views_core.paint(el, '/views/orders.json', { host:
 view.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' selected'));   // the panel's selection, in the order shown
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bulk-1)
 
 ## API
 

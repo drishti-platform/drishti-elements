@@ -241,7 +241,7 @@ def framework_table(e: dict) -> list[str]:
 def component_page(e: dict, ctx: dict) -> str:
     lib = e["library"]
     n = note("components", e["tag"], ctx["root"])
-    mine = [x for x in ctx["examples"] if x["component"] == e["tag"]]
+    mine = sorted((x for x in ctx["examples"] if x["component"] == e["tag"]), key=lambda x: not x["code"]["react"])   # one in five forms leads
     lead = (n or {}).get("lead") or e.get("lead") or ctx["libs"].get(lib, {}).get("summary", "")
     out = header(ctx["hdr"], f"the page of <{e['tag']}>") + [f"# `<{e['tag']}>`", "", md(lead) if "\n" not in lead else lead, "",
                                                              chips(lib, ctx["libs"].get(lib, {}), ctx["written"].get(lib, {}), ctx["size"](lib), e), ""]

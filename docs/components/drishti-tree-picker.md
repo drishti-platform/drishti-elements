@@ -21,14 +21,23 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-```example tree-picker-0
-import { TreePicker } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// nodes, loadChildren: your data and hooks (the gallery passes its sample ones)
-const treePicker = new TreePicker(document.getElementById('tree-picker'), { nodes, loadChildren, inline: true, label: 'Books' });
+```example tree-picker
+<drishti-tree-picker></drishti-tree-picker>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.nodes: the example data, nodes, synthetic (your own)
+//   data.loadChildren: a stand-in for your own loadChildren
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree-picker');
+  Drishti.elements.kits.bindElement(el, {
+    options: { nodes: data.nodes, loadChildren: data.loadChildren, inline: true, label: 'Books' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-picker)
 
 ## When to use
 

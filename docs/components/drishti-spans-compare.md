@@ -35,7 +35,7 @@ el.options = {
 el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-0)
 
 ## When to use
 
@@ -59,7 +59,7 @@ el.options = {
 el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-1)
 
 ### A matching the host gives
 
@@ -77,7 +77,7 @@ el.options = {
 el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-2)
 
 ### Terminal density
 
@@ -95,7 +95,7 @@ el.options = {
 el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-3)
 
 ## API
 

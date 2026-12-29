@@ -21,21 +21,28 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-```example split-pane-0
-import { SplitPane } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const split = new SplitPane(document.getElementById('split'), {
-  panes: [
-    { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
-    { id: 'preview', content: 'Preview', size: 2, min: 120 },
-    { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
-  ],
-  direction: 'horizontal',
-  label: 'Editor and preview'
+```example split-pane
+<drishti-split></drishti-split>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-split');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      panes: [
+        { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+        { id: 'preview', content: 'Preview', size: 2, min: 120 },
+        { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+      ],
+      direction: 'horizontal',
+      label: 'Editor and preview'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#split-pane)
 
 ## When to use
 
@@ -45,21 +52,28 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### One above another
 
-```example split-pane-1
-import { SplitPane } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const split = new SplitPane(document.getElementById('split'), {
-  panes: [
-    { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
-    { id: 'preview', content: 'Preview', size: 2, min: 120 },
-    { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
-  ],
-  direction: 'vertical',
-  label: 'Editor and preview'
+```example split-pane-one-above-another
+<drishti-split></drishti-split>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-split');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      panes: [
+        { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+        { id: 'preview', content: 'Preview', size: 2, min: 120 },
+        { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+      ],
+      direction: 'vertical',
+      label: 'Editor and preview'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#split-pane-one-above-another)
 
 ## API
 

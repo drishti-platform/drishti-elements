@@ -21,14 +21,22 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-```example select-0
-import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const select = new Select(document.getElementById('select'), { options, value: 'USD', label: 'Reporting currency', search: 'auto' });
+```example select
+<drishti-select></drishti-select>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.selectOptions: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-select');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.selectOptions, value: 'USD', label: 'Reporting currency', search: 'auto' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#select)
 
 ## When to use
 
@@ -38,25 +46,53 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### Horizon, three choices
 
-```example select-1
-import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const select = new Select(document.getElementById('select'), { options, value: '1d', label: 'Horizon', search: 'auto' });
+```example select-horizon-three-choices
+<drishti-select></drishti-select>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-select');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      options: [
+        { value: '1d', label: '1-day' },
+        { value: '10d:sqrt10', label: '10-day (√10)' },
+        { value: '10d:sum', label: '10-day (sum)' }
+      ],
+      value: '1d',
+      label: 'Horizon',
+      search: 'auto'
+    }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#select-horizon-three-choices)
 
 ### Nothing picked yet
 
-```example select-2
-import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const select = new Select(document.getElementById('select'), { options, label: 'Reporting currency', placeholder: 'Pick a currency', search: 'auto' });
+```example select-nothing-picked-yet
+<drishti-select></drishti-select>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.selectOptions: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-select');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      options: data.selectOptions,
+      label: 'Reporting currency',
+      placeholder: 'Pick a currency',
+      search: 'auto'
+    }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#select-nothing-picked-yet)
 
 ## API
 

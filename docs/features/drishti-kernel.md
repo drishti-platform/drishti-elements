@@ -29,7 +29,7 @@ const block = Drishti.elements.values.stateBlock(document, 'error', {
 host.appendChild(block);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#states-0)
 
 ## When to use
 
@@ -47,7 +47,7 @@ const block = Drishti.elements.values.stateBlock(document, 'error', {
 host.appendChild(block);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#states-1)
 
 ### Stale
 
@@ -59,7 +59,7 @@ const block = Drishti.elements.values.stateBlock(document, 'error', {
 host.appendChild(block);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#states-2)
 
 ### Empty
 
@@ -71,7 +71,7 @@ const block = Drishti.elements.values.stateBlock(document, 'error', {
 host.appendChild(block);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#states-3)
 
 ### A registered reason
 
@@ -86,7 +86,7 @@ host.append(notices.el, chip);
 core.maskText({ $masked: true, reason: 'desk' });   // 'Restricted (desk)' in a copy
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#restricted-0)
 
 ### An unknown reason: the plain mask
 
@@ -99,7 +99,7 @@ host.append(notices.el, chip);
 core.maskText({ $masked: true, reason: 'desk' });   // 'Restricted (desk)' in a copy
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#restricted-1)
 
 ### No notice
 
@@ -112,7 +112,7 @@ host.append(notices.el, chip);
 core.maskText({ $masked: true, reason: 'desk' });   // 'Restricted (desk)' in a copy
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#restricted-2)
 
 ### Open it, type "vp"
 
@@ -125,7 +125,7 @@ palette.register({ id: 'go.var', title: 'Go to the VaR page', group: 'Pages', hr
 E.bindPaletteKey(window, palette, Drishti.keys);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=command-palette&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=command-palette&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=command-palette&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=command-palette&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#command-palette-0)
 
 ### Three panels
 
@@ -140,7 +140,7 @@ model.onChange(() => keep.save(model));
 // next time: keep.load(['Positions', 'Limits', 'Notes']) || model
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=dock&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=dock&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=dock&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=dock&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#dock-0)
 
 ### Pick three selections
 
@@ -151,7 +151,7 @@ const chip = new Drishti.elements.app.SelectionChip(host, { channel: 'trades' })
 // grids, charts and trees linked to 'trades' publish; chip.clear() clears for every card
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=selection-chip&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=selection-chip&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=selection-chip&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=selection-chip&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#selection-chip-0)
 
 ### Risk tab, 3 alerts
 
@@ -173,7 +173,7 @@ keys.install(document);   // a second claim of a chord in one scope throws, nami
 host.appendChild(shell.el);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#app-shell-0)
 
 ### No alerts
 
@@ -193,7 +193,7 @@ keys.install(document);   // a second claim of a chord in one scope throws, nami
 host.appendChild(shell.el);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#app-shell-1)
 
 ### Business dates
 
@@ -210,7 +210,7 @@ const api = new core.ApiClient({ asOf: () => asOf.get(), asOfHeaders: (v) => cor
 host.appendChild(asOf.el);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#as-of-0)
 
 ### Instants by the hour
 
@@ -225,7 +225,7 @@ const api = new core.ApiClient({ asOf: () => asOf.get(), asOfHeaders: (v) => cor
 host.appendChild(asOf.el);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#as-of-1)
 
 ### Host positions
 
@@ -240,7 +240,7 @@ const api = new core.ApiClient({ asOf: () => asOf.get(), asOfHeaders: (v) => cor
 host.appendChild(asOf.el);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#as-of-2)
 
 ### A risk figure that fell
 
@@ -255,7 +255,7 @@ host.appendChild(core.figure(document, {
 }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#figure-0)
 
 ### Restricted
 
@@ -268,7 +268,7 @@ host.appendChild(core.figure(document, {
 }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#figure-1)
 
 ### Two decimals
 
@@ -280,7 +280,7 @@ import { formatNumber } from '/elements/drishti-values/src/drishti_index.js';
 formatNumber(-30205543.218, { decimals: 2 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#formats-0)
 
 ### Compact (1.2m)
 
@@ -290,7 +290,7 @@ import { formatCompact } from '/elements/drishti-values/src/drishti_index.js';
 formatCompact(-30205543.218, { decimals: 2 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#formats-1)
 
 ### Money
 
@@ -300,7 +300,7 @@ import { formatCurrency } from '/elements/drishti-values/src/drishti_index.js';
 formatCurrency(-30205543.218, 'JPY', { decimals: 2 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#formats-2)
 
 ### The current theme's tokens
 
@@ -314,7 +314,7 @@ const t = tokens();
 contrastRatio(t['--d-ink'], t['--d-bg']);   // WCAG ratio
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=theme&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=theme&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=theme&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=theme&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#theme-0)
 
 ### Emit and listen
 
@@ -330,7 +330,7 @@ bus.emit('trade.booked', { id: 'T1' });
 off();
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-0)
 
 ### Three steps over three cards
 
@@ -343,7 +343,7 @@ import { Tour } from '/elements/drishti-app/src/drishti_index.js';
 const tour = new Tour(document.querySelector('#board'), { steps: 4, onStep: (n) => console.log('step', n) });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tour&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tour&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tour&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tour&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tour-0)
 
 ### Toast, dialog, drawer
 
@@ -357,7 +357,7 @@ openDialog(document.querySelector('dialog'));
 const close = openDrawer(document.querySelector('aside'), { onClose: () => {} });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=overlays&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=overlays&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=overlays&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=overlays&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#overlays-0)
 
 ### A card
 
@@ -388,7 +388,7 @@ renderExplain(el, { result: {
 } }, 'card');
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#explain-0)
 
 ### A split pane (the terminal layout)
 
@@ -417,7 +417,7 @@ renderExplain(el, { result: {
 } }, 'split');
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#explain-1)
 
 ### Answers, problems and retries
 
@@ -430,7 +430,7 @@ const api = createClient({ retries: 2, retryDelay: 100, timeout: 0 });
 const desks = await api.get('/api/v1/desks');   // an ApiError with words, code and fix when it fails
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=api-client&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=api-client&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=api-client&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=api-client&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#api-client-0)
 
 ### A toolbar with a roving tab index
 
@@ -445,7 +445,7 @@ rovingTabindex(document.querySelector('[role=tablist]'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=a11y&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=a11y&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=a11y&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=a11y&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#a11y-0)
 
 ## API
 

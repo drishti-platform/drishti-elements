@@ -21,14 +21,22 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-```example combobox-0
-import { Combobox } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// search: your data and hooks (the gallery passes its sample ones)
-const combobox = new Combobox(document.getElementById('combobox'), { source: search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' });
+```example combobox
+<drishti-combobox></drishti-combobox>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.search: a stand-in for your own search
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-combobox');
+  Drishti.elements.kits.bindElement(el, {
+    options: { source: data.search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#combobox)
 
 ## When to use
 

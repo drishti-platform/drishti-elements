@@ -21,13 +21,20 @@ Date, date-range, time and date-time pickers with holiday calendars
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,387 bytes · not form-associated · light DOM
 
-```example date-picker-0
-import { DatePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
-
-const date = new DatePicker(document.getElementById('date'), { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' });
+```example date-picker
+<drishti-date></drishti-date>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#date-picker)
 
 ## When to use
 
@@ -37,13 +44,26 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### TARGET, any day
 
-```example date-picker-1
-import { DatePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
-
-const date = new DatePicker(document.getElementById('date'), { value: '2026-11-05', calendar: 'TARGET', asOf: '2026-11-06', businessOnly: false, label: 'Business date' });
+```example date-picker-target-any-day
+<drishti-date></drishti-date>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: '2026-11-05',
+      calendar: 'TARGET',
+      asOf: '2026-11-06',
+      businessOnly: false,
+      label: 'Business date'
+    }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#date-picker-target-any-day)
 
 ## API
 

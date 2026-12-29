@@ -33,7 +33,7 @@ shell.on('theme', (e) => saveForThePerson(e.detail.theme));
 shell.on('action', (e) => run(e.detail.effects));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#shell-0)
 
 ## When to use
 
@@ -55,7 +55,7 @@ shell.on('theme', (e) => saveForThePerson(e.detail.theme));
 shell.on('action', (e) => run(e.detail.effects));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#shell-1)
 
 ### The page asks
 
@@ -71,7 +71,7 @@ shell.on('theme', (e) => saveForThePerson(e.detail.theme));
 shell.on('action', (e) => run(e.detail.effects));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#shell-2)
 
 ### Signed out
 
@@ -87,7 +87,7 @@ shell.on('theme', (e) => saveForThePerson(e.detail.theme));
 shell.on('action', (e) => run(e.detail.effects));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#shell-3)
 
 ### For print
 
@@ -103,7 +103,7 @@ shell.on('theme', (e) => saveForThePerson(e.detail.theme));
 shell.on('action', (e) => run(e.detail.effects));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=4)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#shell-4)
 
 ### A picked date
 
@@ -119,7 +119,7 @@ shell.on('theme', (e) => saveForThePerson(e.detail.theme));
 shell.on('action', (e) => run(e.detail.effects));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=5)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=page&ex=5) · [Open on its own](../../gallery/drishti_example-frame.html#shell-5)
 
 ### Compact
 
@@ -130,7 +130,7 @@ const view = Drishti.elements.views_core.paint(document.getElementById('orders')
 view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#view-0)
 
 ### Stale
 
@@ -139,7 +139,7 @@ const view = Drishti.elements.views_core.paint(document.getElementById('orders')
 view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#view-1)
 
 ### Terminal
 
@@ -148,7 +148,7 @@ const view = Drishti.elements.views_core.paint(document.getElementById('orders')
 view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#view-2)
 
 ### A past date: read only
 
@@ -162,7 +162,7 @@ const asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publ
 // the host reads the past (the view's address, its bind) and paints; the view marks itself and refuses writes
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#historical-0)
 
 ### Live
 
@@ -174,7 +174,7 @@ const asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publ
 // the host reads the past (the view's address, its bind) and paints; the view marks itself and refuses writes
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#historical-1)
 
 ### Two threads
 
@@ -188,7 +188,7 @@ s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
 threads.on('select', (e) => open(e.link));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#threads-0)
 
 ### Host counts
 
@@ -200,7 +200,7 @@ s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
 threads.on('select', (e) => open(e.link));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#threads-1)
 
 ### A message being written
 
@@ -212,7 +212,7 @@ s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
 threads.on('select', (e) => open(e.link));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#threads-2)
 
 ### Only the last thread open
 
@@ -224,7 +224,7 @@ s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
 threads.on('select', (e) => open(e.link));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#threads-3)
 
 ### Columns
 
@@ -238,7 +238,7 @@ board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: 
 board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#board-0)
 
 ### Lanes by team
 
@@ -250,7 +250,7 @@ board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: 
 board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#board-1)
 
 ### Host counts
 
@@ -262,7 +262,7 @@ board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: 
 board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#board-2)
 
 ### PnL by desk
 
@@ -275,7 +275,7 @@ const view = Drishti.elements.views_core.paint(el, viewModel, {
 view.on('control-change', (e) => console.log(e.detail.control, e.detail.value));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#field-parameters-0)
 
 ### VaR by region
 
@@ -286,7 +286,7 @@ const view = Drishti.elements.views_core.paint(el, viewModel, {
 view.on('control-change', (e) => console.log(e.detail.control, e.detail.value));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#field-parameters-1)
 
 ## Its elements
 

@@ -21,11 +21,59 @@ Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mod
 
 library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,210 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example tree-lineage
+<drishti-tree mode="org" density="compact"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.treeLineageRows: the example data, rows, synthetic (your own)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.treeLineageRows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] },
+      download: data.download,
+      title: 'Lineage',
+      openDepth: -1
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-lineage)
 
 ## When to use
 
 See the [family guide](../guides/tree.md) for what the family is for.
+
+## Examples
+
+### As a tree grid
+
+```example tree-lineage-as-a-tree-grid
+<drishti-tree mode="grid" density="compact"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.treeLineageRows: the example data, rows, synthetic (your own)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.treeLineageRows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] },
+      download: data.download,
+      title: 'Lineage',
+      openDepth: -1
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tree-lineage-as-a-tree-grid)
 
 ## API
 

@@ -21,6 +21,142 @@ The chart spec over ECharts: the axis kinds and the map, Explain, the studio, ex
 
 library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 144,609 bytes · not form-associated · light DOM
 
+```example map
+<drishti-chart density="compact" map-mode="ranking"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.world: exposure by country, ISO codes (your figures by place)
+//   data.markExplain: a stand-in for the server's Explain of a mark (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.placeData: a stand-in for your server's figures of a drilled-into country's regions, (level) => Promise of rows
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'map',
+      title: 'Exposure by country of risk',
+      data: { rows: data.world },
+      place: 'code',
+      id: 'code',
+      metrics: [
+        { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+        { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+        { field: 'cpty', title: 'Counterparties', format: 'integer' }
+      ],
+      scale: { type: 'quantile', classes: 5 },
+      drill: 'regions'
+    },
+    options: {
+      explain: data.markExplain,
+      download: data.download,
+      mapsBase: '/vendor/echarts/maps/',
+      height: 440,
+      placeData: data.placeData
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map)
+
+## When to use
+
+See the [family guide](../guides/chart.md) for what the family is for.
+
+## Examples
+
+### The United States over its table
+
+```example map-the-united-states-over-its
+<drishti-chart density="compact" map-mode="table"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.world: exposure by country, ISO codes (your figures by place)
+//   data.markExplain: a stand-in for the server's Explain of a mark (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.placeData: a stand-in for your server's figures of a drilled-into country's regions, (level) => Promise of rows
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'map',
+      title: 'Exposure by country of risk',
+      data: { rows: data.world },
+      place: 'code',
+      id: 'code',
+      metrics: [
+        { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+        { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+        { field: 'cpty', title: 'Counterparties', format: 'integer' }
+      ],
+      scale: { type: 'quantile', classes: 5 },
+      drill: 'regions',
+      level: 'USA'
+    },
+    options: {
+      explain: data.markExplain,
+      download: data.download,
+      mapsBase: '/vendor/echarts/maps/',
+      height: 440,
+      placeData: data.placeData
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#map-the-united-states-over-its)
+
+### Canada: provinces and territories
+
+```example map-canada-provinces-and-territories
+<drishti-chart density="compact" map-mode="ranking"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.world: exposure by country, ISO codes (your figures by place)
+//   data.markExplain: a stand-in for the server's Explain of a mark (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.placeData: a stand-in for your server's figures of a drilled-into country's regions, (level) => Promise of rows
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'map',
+      title: 'Exposure by country of risk',
+      data: { rows: data.world },
+      place: 'code',
+      id: 'code',
+      metrics: [
+        { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+        { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+        { field: 'cpty', title: 'Counterparties', format: 'integer' }
+      ],
+      scale: { type: 'quantile', classes: 5 },
+      drill: 'regions',
+      level: 'CAN'
+    },
+    options: {
+      explain: data.markExplain,
+      download: data.download,
+      mapsBase: '/vendor/echarts/maps/',
+      height: 440,
+      placeData: data.placeData
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#map-canada-provinces-and-territories)
+
+### Exposure by continent
+
+The world by continent, then a continent's sub-regions, then a sub-region's countries, then a country's first-level regions: double-click (or the Drill button) to go down, the breadcrumb to go up. One grouping (world-regions.yaml) is read by the map and by the server, so a figure by region is the server's; the map only draws it. The Data table is the alternative.
+
 ```example map-world-regions-0
 import { Chart } from '/elements/drishti-chart-core/src/drishti_index.js';   // the library (new Chart(el, spec)); it registers <drishti-chart> too
 const chart = document.getElementById('chart');
@@ -30,11 +166,7 @@ chart.spec = spec;
 chart.options = { placeData: (level) => fetch('/api/exposure?by=' + level).then((r) => r.json()) };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=page&ex=0)
-
-## When to use
-
-See the [family guide](../guides/chart.md) for what the family is for.
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map-world-regions-0)
 
 ## API
 

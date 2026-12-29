@@ -46,7 +46,7 @@ new Drishti.elements.tree_decomposition.Decomposition(document.getElementById('v
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#decomposition-0)
 
 ## When to use
 

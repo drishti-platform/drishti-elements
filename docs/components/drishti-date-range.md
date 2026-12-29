@@ -21,13 +21,20 @@ Date, date-range, time and date-time pickers with holiday calendars
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,387 bytes · not form-associated · light DOM
 
-```example date-range-0
-import { DateRangePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
-
-const dateRange = new DateRangePicker(document.getElementById('date-range'), { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' });
+```example date-range
+<drishti-date-range></drishti-date-range>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date-range');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#date-range)
 
 ## When to use
 

@@ -30,7 +30,7 @@ new Drishti.elements.inputs_filters.WhatIf(host, {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-0)
 
 ## When to use
 
@@ -49,7 +49,7 @@ new Drishti.elements.inputs_filters.WhatIf(host, {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-1)
 
 ### Range
 
@@ -62,7 +62,7 @@ new Drishti.elements.inputs_filters.WhatIf(host, {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-2)
 
 ### Desk and VaR
 
@@ -74,7 +74,7 @@ q.on('change', ({ value, text }) => grid.setFilterModel(toFilter(value)));
 q.setValue('desk = Rates AND var > 100');
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#query-builder-0)
 
 ## Its elements
 

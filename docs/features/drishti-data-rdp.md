@@ -40,7 +40,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#rdp-source-0)
 
 ## When to use
 
@@ -68,7 +68,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#rdp-source-1)
 
 ### The 120 heaviest edges
 
@@ -86,7 +86,7 @@ graph.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#rdp-graph-0)
 
 ### The 240 heaviest
 
@@ -102,7 +102,7 @@ graph.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#rdp-graph-1)
 
 ## API
 

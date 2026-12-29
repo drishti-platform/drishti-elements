@@ -29,7 +29,7 @@ const canvas = new LayoutCanvas(screen, { model, selection: new Selection(), key
 canvas.adopt(panelsById, { main, right });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#flow-canvas-0)
 
 ## When to use
 

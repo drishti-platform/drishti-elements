@@ -33,7 +33,7 @@ host.append(el);
 const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#inert-0)
 
 ## When to use
 
@@ -55,7 +55,7 @@ host.append(el);
 const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#inert-1)
 
 ### Hidden characters
 
@@ -71,7 +71,7 @@ host.append(el);
 const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#inert-2)
 
 ### Capped
 
@@ -87,7 +87,7 @@ host.append(el);
 const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#inert-3)
 
 ## API
 

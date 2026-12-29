@@ -21,14 +21,22 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-```example nav-list-0
-import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// items: your data and hooks (the gallery passes its sample ones)
-const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks' });
+```example nav-list
+<drishti-nav-list></drishti-nav-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.items: the example data, items, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-nav-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { items: data.items, label: 'Blocks', placeholder: 'Search blocks' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#nav-list)
 
 ## When to use
 
@@ -38,14 +46,22 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### Branches open
 
-```example nav-list-1
-import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// items: your data and hooks (the gallery passes its sample ones)
-const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks', expanded: true });
+```example nav-list-branches-open
+<drishti-nav-list></drishti-nav-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.items: the example data, items, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-nav-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { items: data.items, label: 'Blocks', placeholder: 'Search blocks', expanded: true }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#nav-list-branches-open)
 
 ## API
 

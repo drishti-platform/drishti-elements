@@ -21,22 +21,30 @@ The code editor and diff over CodeMirror
 
 library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,845 bytes · not form-associated · light DOM
 
-```example code-editor-0
-import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-// catalogue, lint: your data and hooks (the gallery passes its sample ones)
-const code = new CodeEditor(document.getElementById('code'), {
-  value: 'if(var(99, 1d) > 1.5m, "breach", "ok")
-round(sum(NOTIONAL) / 1e6, 2)',
-  catalogue,
-  lint,
-  mode: 'rachana',
-  height: 140,
-  label: 'Limit rule'
+```example code-editor
+<drishti-code></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.catalogue: the example data, catalogue, synthetic (your own)
+//   data.lint: a stand-in for your own lint
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)',
+      catalogue: data.catalogue,
+      lint: data.lint,
+      mode: 'rachana',
+      height: 140,
+      label: 'Limit rule'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#code-editor)
 
 ## When to use
 
@@ -46,54 +54,63 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### YAML, read-only
 
-```example code-editor-1
-import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-// catalogue, lint: your data and hooks (the gallery passes its sample ones)
-const code = new CodeEditor(document.getElementById('code'), {
-  value: 'kind: view
-title: Desk risk
-panels:
-  - grid: $positions
-',
-  catalogue,
-  lint,
-  mode: 'yaml',
-  readOnly: true,
-  height: 140,
-  label: 'Limit rule'
+```example code-editor-yaml-read-only
+<drishti-code></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.catalogue: the example data, catalogue, synthetic (your own)
+//   data.lint: a stand-in for your own lint
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n',
+      catalogue: data.catalogue,
+      lint: data.lint,
+      mode: 'yaml',
+      readOnly: true,
+      height: 140,
+      label: 'Limit rule'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#code-editor-yaml-read-only)
 
 ### JSON with a schema: completion and lint
 
-```example code-editor-2
-import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-// jsonSchema: your data and hooks (the gallery passes its sample ones)
-const code = new CodeEditor(document.getElementById('code'), {
-  value: '{
-  "mode": "strict",
-  "amount": "big",
-  "extra": 1
-}',
-  catalogue: [
-    { name: 'sum', signature: 'sum(measure)', description: 'adds the members' },
-    { name: 'var', signature: 'var(confidence, horizon)', description: 'value at risk, not additive' },
-    { name: 'es', signature: 'es(confidence, horizon)' },
-    { name: 'round', signature: 'round(x, digits)' },
-    { name: 'if', signature: 'if(test, then, else)' }
-  ],
-  jsonSchema,
-  mode: 'json',
-  height: 140,
-  label: 'Limit rule'
+```example code-editor-json-with-a-schema-completion
+<drishti-code></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.jsonSchema: the example data, jsonSchema, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: '{\n  "mode": "strict",\n  "amount": "big",\n  "extra": 1\n}',
+      catalogue: [
+        { name: 'sum', signature: 'sum(measure)', description: 'adds the members' },
+        { name: 'var', signature: 'var(confidence, horizon)', description: 'value at risk, not additive' },
+        { name: 'es', signature: 'es(confidence, horizon)' },
+        { name: 'round', signature: 'round(x, digits)' },
+        { name: 'if', signature: 'if(test, then, else)' }
+      ],
+      jsonSchema: data.jsonSchema,
+      mode: 'json',
+      height: 140,
+      label: 'Limit rule'
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#code-editor-json-with-a-schema-completion)
 
 ## API
 

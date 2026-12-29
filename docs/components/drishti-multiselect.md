@@ -21,14 +21,22 @@ Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, 
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-```example multiselect-0
-import { MultiSelect } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const multiselect = new MultiSelect(document.getElementById('multiselect'), { options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' });
+```example multiselect
+<drishti-multiselect></drishti-multiselect>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.options: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-multiselect');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#multiselect)
 
 ## When to use
 
@@ -38,14 +46,22 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### At most three
 
-```example multiselect-1
-import { MultiSelect } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const multiselect = new MultiSelect(document.getElementById('multiselect'), { options, value: ['USD', 'EUR'], maxChips: 3, max: 3, label: 'Currencies' });
+```example multiselect-at-most-three
+<drishti-multiselect></drishti-multiselect>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.options: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-multiselect');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.options, value: ['USD', 'EUR'], maxChips: 3, max: 3, label: 'Currencies' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#multiselect-at-most-three)
 
 ## API
 

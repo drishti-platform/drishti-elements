@@ -159,9 +159,12 @@ def tutorial(gid: str, mine: list[dict], hdr: str) -> str:
         out += [f"## Step {n}: {d['title']}", "", md(d["summary"]), "", f"[Open it in the gallery]({link(d['id'])}).", ""]
         for i, e in enumerate(d["examples"]):
             out += [f"### {md(e['title'])}", "", f"[Run this example]({link(d['id'], i)})."
-                    + (" It differs from the first by " + ", ".join(f"`{k}` = `{json.dumps(v)}`" for k, v in e["values"].items()) + "." if i and e["values"] else "")]
-            if e["js"]:
-                out += ["", "```js", e["js"].rstrip(), "```"]
+                    + (" It differs from the first by " + ", ".join(f"`{k}` = `{json.dumps(v)}`" for k, v in e["values"].items()) + "." if i and e.get("values") else "")]
+            if e.get("words"):
+                out += ["", md(e["words"])]
+            js = e.get("js") or (e.get("code") or {}).get("plain") or ""      # an example descriptor prints its plain form (gallery_demos.mjs)
+            if js:
+                out += ["", "```js", js.rstrip(), "```"]
             out.append("")
     if not mine:
         out.append("This family has no example in the gallery of this version.")

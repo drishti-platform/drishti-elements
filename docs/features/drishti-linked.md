@@ -39,7 +39,7 @@ const page = paint(el, view, { linked: painter });
 // the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-page-0)
 
 ## When to use
 
@@ -65,7 +65,7 @@ const page = paint(el, view, { linked: painter });
 // the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#linked-page-1)
 
 ### Data quality: held data and failed checks
 
@@ -85,7 +85,7 @@ const page = paint(el, view, { linked: painter });
 // the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=page&ex=2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#linked-page-2)
 
 ## API
 

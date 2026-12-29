@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The code tabs and the Copy button of every live example on a docs page (tools/docs/render_site.py draws them, the ```example <id>```
-   blocks). Picking a framework picks it on every example of the page and is kept in the address (?fw=react), so a link or a reload keeps it;
+   blocks), and the height of each example's frame (the frame posts it once drawn). Picking a framework picks it on every example of the page and is kept in the address (?fw=react), so a link or a reload keeps it;
    nothing is stored. The arrow keys, Home and End move between the tabs (the tabs pattern of the ARIA practices). No HTML built from text. */
 (function () {
   'use strict';
@@ -40,6 +40,16 @@
     if (fw === 'plain') { url.searchParams.delete('fw'); } else { url.searchParams.set('fw', fw); }
     window.history.replaceState(null, '', url.toString());
   }
+
+  // the example frame says its height once it has drawn ({type: 'drishti-example', id, status, height}; same origin only): the frame takes it
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.origin !== window.location.origin || !d || d.type !== 'drishti-example' || !(d.height > 0)) { return; }
+    figures.forEach(function (f) {
+      var frame = f.querySelector('iframe.example-frame');
+      if (frame && frame.contentWindow === e.source) { frame.height = String(Math.max(160, Math.min(900, Math.ceil(d.height)))); }
+    });
+  });
 
   var start = new URLSearchParams(window.location.search).get('fw');
   if (start) { figures.forEach(function (f) { show(f, start); }); }

@@ -21,14 +21,32 @@ Forms from a schema, the guarded action, column mapping, a page's own fields upg
 
 library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 92,843 bytes · not form-associated · light DOM
 
-```example column-map-0
-import { ColumnMap } from '/elements/drishti-inputs-forms/src/drishti_index.js';
-
-// targets, columns: your data and hooks (the gallery passes its sample ones)
-const columnMap = new ColumnMap(document.getElementById('column-map'), { targets, columns, label: 'Trade columns', unique: false });
+```example column-map
+<drishti-column-map></drishti-column-map>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-column-map');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      targets: [
+        { name: 'TRADE_ID', type: 'string', required: true },
+        { name: 'NOTIONAL', type: 'number', required: true },
+        { name: 'DESK', type: 'string' },
+        { name: 'TRADE_DATE', type: 'date', required: true }
+      ],
+      columns: data.columns,
+      label: 'Trade columns',
+      unique: false
+    }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=page&ex=0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#column-map)
 
 ## When to use
 
@@ -38,14 +56,32 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ### Each column used once
 
-```example column-map-1
-import { ColumnMap } from '/elements/drishti-inputs-forms/src/drishti_index.js';
-
-// targets, columns: your data and hooks (the gallery passes its sample ones)
-const columnMap = new ColumnMap(document.getElementById('column-map'), { targets, columns, label: 'Trade columns', unique: true });
+```example column-map-each-column-used-once
+<drishti-column-map></drishti-column-map>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-column-map');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      targets: [
+        { name: 'TRADE_ID', type: 'string', required: true },
+        { name: 'NOTIONAL', type: 'number', required: true },
+        { name: 'DESK', type: 'string' },
+        { name: 'TRADE_DATE', type: 'date', required: true }
+      ],
+      columns: data.columns,
+      label: 'Trade columns',
+      unique: true
+    }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=page&ex=1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#column-map-each-column-used-once)
 
 ## API
 
