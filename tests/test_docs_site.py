@@ -13,8 +13,8 @@
 # See the LICENSE file in the root of this repository.
 
 """The docs site (tools/docs/render_site.py), with no release build: every document of the repository becomes a page, every link resolves, the
-pages load nothing from another address and carry a strict Content-Security-Policy, the search index lists every page, the drafts for counsel
-are not published, and the product domain goes to CNAME only when it is set. The site over a real release tree is built by the pages workflow."""
+pages load nothing from another address and carry a strict Content-Security-Policy, the search index lists every page, and
+ the product domain goes to CNAME only when it is set. The site over a real release tree is built by the pages workflow."""
 import json
 import re
 import sys
@@ -37,12 +37,11 @@ def made(tmp_path_factory):
     return out, site.render_docs(out, VERSION)
 
 
-def test_every_document_has_a_page_and_the_drafts_are_not_published(made):
+def test_every_document_has_a_page(made):
     out, result = made
     docs = [d for _, ds in site.documents() for d in ds]
     assert {"README.md", "CHANGELOG.md", "SECURITY.md", "docs/POLICY.md", "docs/TASKS.md", "docs/USING.md", "docs/guides/grid.md", "docs/api/drishti-grid-model.md"} <= set(docs)
     assert len(docs) == len(set(docs))
-    assert not [d for d in docs if d.startswith("legal/")]
     for d in docs:
         assert (out / site.page_of(d)).is_file(), d
     assert (out / "index.html").is_file() and (out / "docs" / "index.html").is_file() and (out / "docs" / "search.html").is_file()

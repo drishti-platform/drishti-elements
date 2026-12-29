@@ -85,8 +85,7 @@ A major release because a library is removed and twenty-two grid names change; t
   is generated from `vendor/VENDOR.md` by the same reader as the notices, and a test keeps the two in step.
 - **A task guide for building a data screen.** `docs/TASKS.md` shows, task by task, how to show rows, sort, group and total, pin and size columns,
   edit cells, filter, export, take live updates, follow a theme and work from the keyboard with Elements.
-- **Draft licence terms for counsel.** `legal/` holds a draft commercial licence agreement, a draft evaluation licence and the questions for counsel.
-  They are drafts that grant nothing; `LICENSE` is still the only licence text that applies.
+- **Commercial and evaluation licences are available on request.** `LICENSE` stays the licence text of the repository.
 
 ## 4.2.1 (unreleased)
 

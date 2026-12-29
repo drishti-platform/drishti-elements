@@ -211,8 +211,8 @@ and an in-page search.
 
 Proprietary. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. This repository is visible to the public, but no licence is granted: you may not copy,
 use, modify or distribute this code without the copyright holder's written permission. See [LICENSE](LICENSE). Third-party libraries under `vendor/` keep
-their own licences, listed in [vendor/VENDOR.md](vendor/VENDOR.md). Contributions are not accepted at this time. Draft commercial and evaluation
-terms are in [legal/](legal/README.md); they are drafts for review by counsel, grant nothing and are not offered.
+their own licences, listed in [vendor/VENDOR.md](vendor/VENDOR.md). Contributions are not accepted at this time. Commercial and evaluation licences are
+available on request.
 
 ## Ownership and contact
 

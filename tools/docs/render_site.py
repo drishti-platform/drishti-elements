@@ -27,7 +27,7 @@ written here so that the build needs no package. Every asset the pages load is a
 no web font, no script or sheet from another address. The pages carry a strict Content-Security-Policy (no inline script or style), and the build
 refuses a site in which any page, sheet or script would load something from another address (``foreign_assets``). A link to a document resolves to
 its page; a link to a file the release tree holds stays a link into the tree; a link to a source file the tree does not hold goes to the file in the
-public repository at the release's tag. The drafts under ``legal/`` are not published (they are for counsel)."""
+public repository at the release's tag."""
 from __future__ import annotations
 
 import argparse
@@ -55,7 +55,6 @@ SECTIONS = (                       # the contents bar, in order; a document no l
     ("Product", ("docs/POLICY.md", "SECURITY.md", "docs/DESIGN.md", "docs/BENCHMARK.md", "docs/ROADMAP.md", "CHANGELOG.md")),
 )
 FOLDED = ("Reference",)            # long sections drawn closed unless the page is in them
-LEFT_OUT = ("legal/",)             # never published: drafts for counsel
 SEARCH_TEXT = 40000                # characters of a page's text in the search index
 
 HTML_ASSET = re.compile(r"<(?:script|link|img|iframe|source|video|audio|embed|object|track|image|use|input)\b[^>]*?\s(?:src|href|srcset|data|poster|xlink:href)"
@@ -68,7 +67,6 @@ JS_ASSET = re.compile(r"\bimport\s*(?:\(\s*|[^'\";]*?\bfrom\s*)[\"'](?:https?:)?
 def documents(root: Path = ROOT) -> list[tuple[str, list[str]]]:
     """``[(section, [repository path of each document])]``: every ``.md`` of ``docs/`` (any depth) and the three at the root, each once."""
     every = sorted({p.relative_to(root).as_posix() for p in (root / "docs").rglob("*.md")} | {f for f in ("README.md", "CHANGELOG.md", "SECURITY.md") if (root / f).is_file()})
-    every = [d for d in every if not d.startswith(LEFT_OUT)]
     placed: set[str] = set()
     out = []
     for title, globs in SECTIONS:
