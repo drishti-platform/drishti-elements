@@ -60,10 +60,9 @@ const LEGACY = [
   'events-chat', 'events-faults', 'events-inspector', 'events-live-state', 'events-offline', 'events-tabs', 'events-ticker', 'events-why', 'explain',
   'export', 'field-parameters', 'figure', 'filter-bar', 'flow-canvas', 'formats', 'frames', 'geo-helper', 'graph', 'graph-lineage', 'graph-linked',
   'graph-marks', 'graph-review', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
-  'grid-rules', 'guarded-action', 'historical', 'icicle', 'inert', 'layouts', 'linked', 'linked-brush', 'linked-chips', 'linked-live', 'linked-page',
+  'grid-rules', 'guarded-action', 'historical', 'inert', 'layouts', 'linked', 'linked-brush', 'linked-chips', 'linked-live', 'linked-page',
   'live', 'map-world-regions', 'module-switcher', 'overlays', 'query-builder', 'rdp-graph', 'rdp-source', 'restricted', 'run-compare',
-  'selection-chip', 'sequence', 'server-blocks', 'shell', 'small-multiples', 'spans', 'states', 'sunburst', 'theme', 'threads', 'tour', 'tree',
-  'tree-edit', 'vega-lite', 'view', 'view-datasets', 'view-maps', 'what-if'
+  'selection-chip', 'server-blocks', 'shell', 'small-multiples', 'states', 'theme', 'threads', 'tour', 'vega-lite', 'view', 'view-datasets', 'view-maps', 'what-if'
 ];
 
 test('the older demos are a shrinking list: none added, each converted one taken off', () => {
