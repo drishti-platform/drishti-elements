@@ -16,7 +16,7 @@
 // configure({ minified: true }) (5.0.0): the loader asks for the minified file of a library of the manifest, never of a host's own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { configure, load, register, manifest } from '../../elements/drishti-kernel/src/drishti_loader.js';
+import { configure, load, register, manifest } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const added = [];
 const node = () => ({ setAttribute() {}, dataset: {} });

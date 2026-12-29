@@ -52,7 +52,8 @@ A major release because a library is removed and twenty-two grid names change; t
   tested from 5.1.
 
 - **Minified bundles with source maps.** The release tree holds `drishti_<name>.min.js` and its map beside every bundle, about a third smaller;
-  `pack --min` packs them, and `configure({ minified: true })` makes the loader fetch them. Each has a byte budget.
+  `pack --min` packs them, and `configure({ minified: true })` makes the loader fetch them. Each has a byte budget. The minifier (terser) is
+  vendored under `tools/vendor/terser`, so the bytes do not depend on the machine.
 
 - **Install from a file as a package.** The release zip holds `drishti-elements-<version>.tgz`: `npm install ./drishti-elements-<version>.tgz`
   gives `@drishti/elements` with an export per library. Nothing is published to a registry.

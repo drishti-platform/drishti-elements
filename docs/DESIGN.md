@@ -738,7 +738,7 @@ headers, the loader's `ELEMENTS_VERSION`, the release tree's index, the catalogu
 entries (the grid's exports about two hundred names), so an independent version per library would need a compatibility matrix across the whole set; in lockstep every
 combination a page can load was built and tested together, and the index's hashes say which libraries moved. A released version never changes; a fault is fixed by the
 next patch version. Each library's manifest names a stability tier (`stable`, `preview`, `internal`); [POLICY.md](POLICY.md) says what each promises. The release also
-holds a minified form of every bundle and part with its source map (`build.py`'s `minify`, the system's `terser`; never committed) and an npm-shaped tarball with an
+holds a minified form of every bundle and part with its source map (`build.py`'s `minify`, the vendored terser; never committed) and an npm-shaped tarball with an
 `exports` entry per library.
 
 ## 11. Documentation, the gallery and the checks

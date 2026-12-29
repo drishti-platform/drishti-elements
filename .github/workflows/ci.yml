@@ -28,7 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: sudo apt-get update && sudo apt-get install -y terser node-typescript      # the minifier of the release, the compiler of its declarations
+      # a test tool only (the declarations are written by Python): pinned, outside the tree. The minifier is vendored (tools/vendor/terser).
+      - run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/ts" typescript@6.0.3 && echo "DRISHTI_TYPESCRIPT=$RUNNER_TEMP/ts/node_modules/typescript" >> "$GITHUB_ENV"
       - run: pip install -r tests/requirements.txt
       - run: playwright install --with-deps chromium
       - run: python3 tools/elements/build.py --check && python3 tools/docs/elements_api.py --check && python3 tools/license_headers.py

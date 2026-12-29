@@ -128,5 +128,7 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
     record = {"elements": version, "libraries": {n: version for n in names},
               "requested": libs, "maps": "none" if not groups else ("all" if groups is True else sorted(groups)), "theme": chosen or "all", "engines": engine_names,
               "files": dist.integrity(files)}
+    if minified:
+        record["minifier"], record["reproducible"] = f"terser {dist.builder.terser_version()}", not dist.builder.override()
     (out / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return record

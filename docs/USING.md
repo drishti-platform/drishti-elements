@@ -77,9 +77,10 @@ registered):
 ```
 
 `pack --min` puts the minified libraries in `drishti-elements.js` and writes `drishti-elements.js.map`. The vendored engines are shipped as their
-projects built them. The hashes in `drishti-elements.json` cover the minified files and the maps like every other file. The minifier is the
-system's `terser` (`DRISHTI_TERSER` names another); the version used is recorded in `drishti-elements.json` (`minifier`), and the same sources
-with the same version make the same bytes.
+projects built them. The hashes in `drishti-elements.json` cover the minified files and the maps like every other file. The minifier is
+terser, vendored under `tools/vendor/terser` and run by Node, so the same sources make the same bytes on any machine; its version is recorded in
+`drishti-elements.json` (`minifier`, `reproducible`). `DRISHTI_TERSER` (another terser command) is for experiments: such a build records
+`reproducible: false`.
 
 ## TypeScript
 

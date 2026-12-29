@@ -140,8 +140,7 @@ recipes for each host are in [docs/RECIPES.md](docs/RECIPES.md).
 | Python | 3.13 | the build, the checks, the test runner (Linux and macOS `python3`, Windows `py -3.13`) |
 | Node | 20 or later | the Node tests |
 | Playwright with Chromium | pinned in `tests/requirements.txt` | the browser tests |
-| terser | the system package `terser` (or `DRISHTI_TERSER`) | the minified bundles of `dist` and `pack --min` |
-| TypeScript | the system package `node-typescript` (or `DRISHTI_TYPESCRIPT`) | the test that compiles the declarations |
+| TypeScript | 6.0 (CI pins it; `DRISHTI_TYPESCRIPT` names the package's folder) | the test that compiles the declarations |
 
 Drishti never makes a virtual environment: install the test requirements into the Python you choose, once:
 

@@ -461,12 +461,24 @@ def test_minifying_again_makes_the_same_bytes():
     assert dist.builder.minify(f) == first
 
 
-def test_a_missing_minifier_stops_the_release_in_words(monkeypatch):
-    monkeypatch.delenv("DRISHTI_TERSER", raising=False)
-    monkeypatch.setattr(dist.builder.shutil, "which", lambda name: None)
+def test_another_minifier_is_refused_in_words_when_it_does_not_run_and_marks_the_build_otherwise(monkeypatch):
     monkeypatch.setattr(dist.builder, "_minified", {})
-    with pytest.raises(dist.DistError, match="terser"):
+    monkeypatch.delenv("DRISHTI_TERSER", raising=False)
+    assert not dist.builder.override() and dist.builder.terser_version() == "5.46.1"              # the vendored one
+    monkeypatch.setenv("DRISHTI_TERSER", "/nowhere/terser")
+    with pytest.raises(dist.DistError, match="does not run"):
         dist.minified(TRAIN, "drishti-values")
+    with pytest.raises(dist.builder.BuildError, match="DRISHTI_TERSER"):
+        dist.builder.terser_version()
+
+
+def test_the_release_says_it_is_reproducible_and_carries_the_minifiers_licences(built):
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    man = json.loads(files["drishti-elements.json"])
+    assert man["minifier"] == "terser 5.46.1" and man["reproducible"] is True
+    notices = files["THIRD-PARTY-NOTICES.txt"].decode("utf-8")
+    assert "Text of tools/vendor/LICENSE" not in notices and "Text of tools/vendor/terser/LICENSE" in notices and "Text of tools/vendor/terser/jridgewell/LICENSE" in notices
+    assert "tools/vendor/terser/terser.cjs" in files and "tools/elements/minify.cjs" in files
 
 
 def test_a_minified_pack_loads_and_has_a_map(tmp_path):

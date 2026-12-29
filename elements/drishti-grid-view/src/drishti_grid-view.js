@@ -38,7 +38,7 @@ let seq = 0;
 /**
  * @typedef {Object} GridViewOptions
  * Everything GridModel takes (columns, rows or datasource, serverPivot, explain, clientAggregation, live ...), and:
- * @extends {import('../../drishti-grid-model/src/drishti_grid.js').GridOptions}
+ * @extends {import('../../drishti-grid-model/src/drishti_index.js').GridOptions}
  * @property {('wells'|'panel'|'terminal')} [layout='wells'] the arrangement (VaR screens: terminal)
  * @property {('comfortable'|'compact'|'terminal')} [density='compact']
  * @property {string} [title] the toolbar's title

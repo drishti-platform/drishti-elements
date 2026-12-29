@@ -45,9 +45,9 @@ MANIFEST = ELEMENTS / "drishti_elements.json"
 TOKENS = "css/drishti_tokens.css"
 HEADER_TEXT = (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8").strip()
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
-SHIPPED = ("gallery", "data", "config", "brand")                   # folders of the repository copied into the tree as they are
+SHIPPED = ("gallery", "data", "config", "brand", "tools/vendor")                   # folders of the repository copied into the tree as they are
 SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "docs/POLICY.md", "vendor/VENDOR.md", "vendor/echarts/PATCHED.md", "elements/drishti_train.json",
-                 "tools/elements/build.py", "tools/elements/manifest.py")   # build.py imports manifest.py: both ship, or the vendored tool cannot run
+                 "tools/elements/build.py", "tools/elements/manifest.py", "tools/elements/minify.cjs")   # build.py imports manifest.py: both ship, or the vendored tool cannot run
 
 
 class DistError(Exception):
@@ -492,7 +492,8 @@ def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
             raise DistError(f"{f} is listed in SHIPPED_FILES and is not on disk")
         files[f] = (ROOT / f).read_bytes()
     files[IMPORTMAP] = import_map(train)
-    files[NOTICES] = third_party_notices(ROOT / "vendor", (ROOT / "vendor" / "VENDOR.md").read_text(encoding="utf-8"), train.version)
+    files[NOTICES] = third_party_notices(ROOT / "vendor", (ROOT / "vendor" / "VENDOR.md").read_text(encoding="utf-8"), train.version,
+                                         ROOT / "tools" / "vendor")           # the release tree ships the minifier with the build tool
     files[custom_elements.MANIFEST_NAME] = custom_elements.manifest_bytes(train.version)   # the web components, read from the code (Node)
     check_tools_standalone(files)
     files[package_name(train.version)] = package_tarball(train, files)
@@ -523,10 +524,10 @@ def vendor_rows(vendor_md: str) -> list[dict]:
     return rows
 
 
-def third_party_notices(vendor: Path, vendor_md: str, version: str) -> bytes:
+def third_party_notices(vendor: Path, vendor_md: str, version: str, tools_vendor: Path | None = None) -> bytes:
     """``THIRD-PARTY-NOTICES.txt`` of the release tree, from ``vendor/VENDOR.md``: for each vendored library its name, version and licence, then
     the licence and notice texts beside it and what was changed (its ``PATCHED.md``). A folder under ``vendor/`` that no row of VENDOR.md names
-    refuses the distribution, so nothing is shipped without its notice."""
+    refuses the distribution, so nothing is shipped without its notice. ``tools_vendor``: the vendored build tools the release tree also ships."""
     rows = vendor_rows(vendor_md)
     for r in rows:
         if r["folder"] and not (vendor / r["folder"]).is_dir():
@@ -553,6 +554,8 @@ def third_party_notices(vendor: Path, vendor_md: str, version: str) -> bytes:
             done.add(rel)
             title = "Changes made to it (" if lic.name.upper() == "PATCHED.MD" else "Text of "
             out += ["=" * 100, f"{title}vendor/{rel}" + (")" if title.startswith("Changes") else ""), "", lic.read_text(encoding="utf-8", errors="replace").rstrip(), ""]
+    for lic in sorted(p for p in tools_vendor.rglob("*") if p.is_file() and LICENCE_FILE.match(p.name)) if tools_vendor else []:
+        out += ["=" * 100, f"Text of tools/vendor/{lic.relative_to(tools_vendor).as_posix()}", "", lic.read_text(encoding="utf-8").rstrip(), ""]
     return ("\n".join(out) + "\n").encode("utf-8")
 
 
@@ -646,7 +649,7 @@ def dist_manifest(train: Train, libs: list[str], files: dict[str, bytes], since:
         if spec.get("legacy"):
             e["legacy"] = spec["legacy"]
         entries[n] = e
-    body = {"name": "drishti-elements", "version": train.version, "minifier": f"terser {builder.terser_version()}",
+    body = {"name": "drishti-elements", "version": train.version, "minifier": f"terser {builder.terser_version()}", "reproducible": not builder.override(),
             "package": package_name(train.version), "libraries": entries,
             "themes": [p[len("themes/drishti-theme-"):-4] for p in sorted(files) if p.startswith("themes/drishti-theme-") and p.endswith(".css")]}
     if since is not None:
