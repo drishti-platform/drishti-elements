@@ -72,7 +72,7 @@ Drishti.elements.load('drishti-math-finance').then(() => {
     const cells = measures.map(function (m) {
       const row = make(body, 'tr');
       make(row, 'th', m[0]).scope = 'row';
-      make(row, 'td', m[1](current).toFixed(0));
+      make(row, 'td', m[1].call(null, current).toFixed(0));
       const cell = make(row, 'td');
       const value = make(cell, 'span');
       M.markPreview(cell);

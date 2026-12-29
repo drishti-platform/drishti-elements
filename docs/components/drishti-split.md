@@ -82,7 +82,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example split-every-field
-<drishti-split label="Panes" step="20"></drishti-split>
+<drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
@@ -95,7 +95,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
         { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
       ],
       direction: 'horizontal',
-      label: 'Editor and preview'
+      label: 'Panes',
+      step: 20
     },
     onResize: function (detail) { console.log(detail); },
     onResized: function (detail) { console.log(detail); }
