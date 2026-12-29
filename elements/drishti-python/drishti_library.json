@@ -1,0 +1,23 @@
+{
+  "name": "drishti-python",
+  "title": "Python in the browser, as a preview: a runner that calls host-declared, reviewed Python functions (NumPy, SciPy) by name in a Pyodide worker, with typed arrays in and out, one call at a time, timeouts and cancellation that end the worker, and every answer marked as a preview",
+  "summary": "Calls host-declared Python functions in a Pyodide worker: typed arrays, timeouts, cancellation, preview answers",
+  "stability": "preview",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "workers": [
+    "drishti_python-worker.js"
+  ],
+  "provides": {
+    "python.runner": [
+      "page"
+    ]
+  },
+  "budget": {
+    "js": 30000,
+    "min": 14000
+  },
+  "since": "5.1.0"
+}

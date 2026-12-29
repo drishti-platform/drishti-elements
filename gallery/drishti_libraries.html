@@ -27,12 +27,12 @@
 <body>
 <main class="lb-main">
 <h1>The libraries of Drishti Elements 5.0.0</h1>
-<p>80 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
+<p>81 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
 <h2>Foundation</h2>
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">101,889</td><td class="lb-num">102,100</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
+<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">101,990</td><td class="lb-num">102,100</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
 <tr><th scope="row"><code>drishti-icons</code></th><td>1</td><td class="lb-num">182,914</td><td class="lb-num">186,000</td><td>3.7.0</td><td>The icon library</td><td>kernel</td><td>provides views.part: icons</td></tr>
 <tr><th scope="row"><code>drishti-keys</code></th><td>1</td><td class="lb-num">12,078</td><td class="lb-num">13,000</td><td>3.7.0</td><td>The key registry and key maps (Drishti.GridKeys)</td><td>kernel</td><td></td></tr>
 <tr><th scope="row"><code>drishti-resize</code></th><td>1</td><td class="lb-num">19,430</td><td class="lb-num">20,000</td><td>3.7.0</td><td>Resize handles for panels and tables</td><td>kernel</td><td></td></tr>
@@ -174,6 +174,13 @@
 <tr><th scope="row"><code>drishti-modules</code></th><td>1</td><td class="lb-num">32,385</td><td class="lb-num">33,600</td><td>3.7.0</td><td>Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state</td><td>kernel</td><td></td></tr>
 </tbody>
 </table>
+<h2>Python</h2>
+<table class="lb-table">
+<thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>drishti-python</code></th><td>1</td><td class="lb-num">20,037</td><td class="lb-num">30,000</td><td>5.1.0</td><td>Calls host-declared Python functions in a Pyodide worker: typed arrays, timeouts, cancellation, preview answers</td><td>kernel</td><td>provides python.runner: page</td></tr>
+</tbody>
+</table>
 <h2>Tables</h2>
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
@@ -214,16 +221,16 @@
 <table class="lb-table">
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
-<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">101,889 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">989,145 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,082,429 bytes</td><td>12</td></tr>
-<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">449,453 bytes + ECharts</td><td>5</td></tr>
-<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">398,885 bytes</td><td>5</td></tr>
-<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">467,667 bytes</td><td>5</td></tr>
-<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">516,042 bytes</td><td>6</td></tr>
-<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">548,556 bytes + ECharts</td><td>7</td></tr>
-<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">258,315 bytes</td><td>3</td></tr>
-<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">776,828 bytes</td><td>10</td></tr>
+<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">101,990 bytes</td><td>1</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">989,246 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,082,530 bytes</td><td>12</td></tr>
+<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">449,554 bytes + ECharts</td><td>5</td></tr>
+<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">398,986 bytes</td><td>5</td></tr>
+<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">467,768 bytes</td><td>5</td></tr>
+<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">516,143 bytes</td><td>6</td></tr>
+<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">548,657 bytes + ECharts</td><td>7</td></tr>
+<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">258,416 bytes</td><td>3</td></tr>
+<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">776,929 bytes</td><td>10</td></tr>
 </tbody>
 </table>
 </main>

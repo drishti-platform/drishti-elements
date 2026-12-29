@@ -16,13 +16,13 @@
 
 # The libraries of Drishti Elements 5.0.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **80 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [Installing and using](topics/installing.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **81 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [Installing and using](topics/installing.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | stable | 0 | 101,889 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | stable | 0 | 101,990 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | stable | 1 | 182,914 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | stable | 1 | 12,078 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | stable | 1 | 19,430 | Resize handles for panels and tables | `kernel` |
@@ -150,6 +150,12 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 |---|---|---|---|---|---|
 | [`drishti-modules`](api/drishti-modules.md) | stable | 1 | 32,385 | Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state | `kernel` |
 
+## Python
+
+| Library | Stability | Layer | Bundle | What it is | Requires |
+|---|---|---|---|---|---|
+| [`drishti-python`](api/drishti-python.md) | preview | 1 | 20,037 | Calls host-declared Python functions in a Pyodide worker: typed arrays, timeouts, cancellation, preview answers | `kernel` |
+
 ## Tables
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
@@ -189,16 +195,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 101,889 bytes | 1 |
-| A grid | `grid-view` | 989,145 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,082,429 bytes | 12 |
-| A chart | `chart-core` | 449,453 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 398,885 bytes | 5 |
-| A network | `graph-core` | 467,667 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 516,042 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 548,556 bytes + ECharts | 7 |
-| In-page events | `events-core` | 258,315 bytes | 3 |
-| The designer | `designer` | 776,828 bytes | 10 |
+| Nothing but the kernel | `kernel` | 101,990 bytes | 1 |
+| A grid | `grid-view` | 989,246 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,082,530 bytes | 12 |
+| A chart | `chart-core` | 449,554 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 398,986 bytes | 5 |
+| A network | `graph-core` | 467,768 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 516,143 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 548,657 bytes + ECharts | 7 |
+| In-page events | `events-core` | 258,416 bytes | 3 |
+| The designer | `designer` | 776,929 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
@@ -225,6 +231,7 @@ A library never imports a feature of a sibling by name: it *needs* a point (`vie
 | `grid.xlsx` | [`drishti-grid-xlsx`](api/drishti-grid-xlsx.md): `plain` | `grid-model` |
 | `inputs.widget` | [`drishti-inputs-code`](api/drishti-inputs-code.md): `CodeEditor`; [`drishti-inputs-core`](api/drishti-inputs-core.md): `Select`; [`drishti-inputs-dates`](api/drishti-inputs-dates.md): `DatePicker` | a host |
 | `linked.part` | [`drishti-linked-brush`](api/drishti-linked-brush.md): `brush`; [`drishti-linked-chips`](api/drishti-linked-chips.md): `chips`; [`drishti-linked-live`](api/drishti-linked-live.md): `live` | a host |
+| `python.runner` | [`drishti-python`](api/drishti-python.md): `page` | a host |
 | `tree.layout` | [`drishti-tree-grid`](api/drishti-tree-grid.md): `grid` | `tree-core` |
 | `tree.part` | [`drishti-tree-sequence`](api/drishti-tree-sequence.md): `sequence`; [`drishti-tree-compare`](api/drishti-tree-compare.md): `compare` | `views-core` |
 | `views.part` | [`drishti-icons`](api/drishti-icons.md): `icons`; [`drishti-views-shell`](api/drishti-views-shell.md): `shell`; [`drishti-views-board`](api/drishti-views-board.md): `board`; [`drishti-views-dense`](api/drishti-views-dense.md): `dense`; [`drishti-views-makers`](api/drishti-views-makers.md): `makers`; [`drishti-views-overlays`](api/drishti-views-overlays.md): `overlays`; [`drishti-views-pages`](api/drishti-views-pages.md): `pages`; [`drishti-views-tabletools`](api/drishti-views-tabletools.md): `tabletools`; [`drishti-views-threads`](api/drishti-views-threads.md): `threads` | `views-core`, `views-shell`, `views-pages` |

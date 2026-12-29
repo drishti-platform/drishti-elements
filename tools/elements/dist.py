@@ -47,7 +47,8 @@ HEADER_TEXT = (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 SHIPPED = ("gallery", "data", "config", "brand", "tools/vendor")                   # folders of the repository copied into the tree as they are
 SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "docs/POLICY.md", "vendor/VENDOR.md", "vendor/echarts/PATCHED.md", "elements/drishti_train.json",
-                 "tools/elements/build.py", "tools/elements/manifest.py", "tools/elements/minify.cjs")   # build.py imports manifest.py: both ship, or the vendored tool cannot run
+                 "tools/elements/build.py", "tools/elements/manifest.py", "tools/elements/minify.cjs",
+                 "tools/elements/python_runtime.py")   # build.py imports manifest.py: both ship, or the vendored tool cannot run; python_runtime.py: drishti-python's runtime installer (a host runs it)
 
 
 class DistError(Exception):
