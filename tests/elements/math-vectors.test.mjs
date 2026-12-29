@@ -80,16 +80,20 @@ function close(got, want, tol, path) {
 }
 
 const files = readdirSync(DIR).filter((n) => n.endsWith('.json') && n !== 'MANIFEST.json').sort();
+/* The functions that take a function (root, minimum, integration) have their vectors under callbacks/, run by math-vectors-callbacks.test.mjs
+   (an argument {"objective": name} is a named function there); the manifest and the coverage guard count them here too. */
+const callbackFiles = readdirSync(join(DIR, 'callbacks')).filter((n) => n.endsWith('.json')).sort().map((n) => 'callbacks/' + n);
 
 test('the vector files are the ones the generator wrote (SHA-256 of each, MANIFEST.json)', () => {
   const manifest = JSON.parse(readFileSync(join(DIR, 'MANIFEST.json'), 'utf8'));
-  assert.deepEqual(Object.keys(manifest.files).sort(), files, 'every vector file is listed, and only those');
-  for (const f of files) { assert.equal(createHash('sha256').update(readFileSync(join(DIR, f))).digest('hex'), manifest.files[f], f + ' changed since the manifest was written'); }
+  const all = files.concat(callbackFiles).sort();
+  assert.deepEqual(Object.keys(manifest.files).sort(), all, 'every vector file is listed, and only those');
+  for (const f of all) { assert.equal(createHash('sha256').update(readFileSync(join(DIR, f))).digest('hex'), manifest.files[f], f + ' changed since the manifest was written'); }
 });
 
 test('every export of every entry has at least one vector case', () => {
   const used = new Set();
-  for (const f of files) { for (const c of JSON.parse(readFileSync(join(DIR, f), 'utf8')).cases) { used.add(c.fn); } }
+  for (const f of files.concat(callbackFiles)) { for (const c of JSON.parse(readFileSync(join(DIR, f), 'utf8')).cases) { used.add(c.fn); } }
   const missing = [];
   for (const [lib, mod] of Object.entries(ENTRIES)) {
     for (const [name, v] of Object.entries(mod)) {

@@ -25,7 +25,8 @@ DIR = Path(__file__).resolve().parents[3] / "tests" / "elements" / "math-vectors
 
 
 def main():
-    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(DIR.glob("*.json")) if p.name != "MANIFEST.json"}
+    paths = sorted(DIR.glob("*.json")) + sorted((DIR / "callbacks").glob("*.json"))
+    files = {p.relative_to(DIR).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.name != "MANIFEST.json"}
     body = {"about": "SHA-256 of each vector file as its generator wrote it (tools/elements/math-vectors)", "files": files}
     (DIR / "MANIFEST.json").write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
     print(f"MANIFEST.json: {len(files)} files")
