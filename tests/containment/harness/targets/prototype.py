@@ -161,6 +161,9 @@ class PrototypeTarget(Target):
     def snapshot_js(self) -> str:
         return SNAP
 
+    def selectors(self) -> dict:
+        return {"frame": ".drishti-sbx-frame", "approve": ".drishti-sbx-approve"}
+
     def ask_js(self, what: str) -> str:
         return f"window.__spike && window.__spike.ask && window.__spike.ask({json.dumps(what)})"
 
@@ -293,9 +296,10 @@ class PrototypeTarget(Target):
     def frame_headers(self) -> tuple[int, dict]:
         return self._http("GET", self.frame_host_now, f"/frame/{APP}/2/{PANEL}", {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Dest": "iframe"})
 
-    def sandbox_request(self, method: str, path: str, body: dict | None) -> int:
-        path = path.replace("{app}", APP).replace("{version}", "2").replace("{panel}", PANEL)
-        return self._http(method, self.frame_host_now, path, {}, body)[0]
+    def sandbox_request(self, method: str, path: str, body: dict | None) -> tuple[int, dict]:
+        path = path.replace("{frame}", f"/frame/{APP}/2/{PANEL}").replace("{app}", APP).replace("{version}", "2").replace("{panel}", PANEL)
+        body = json.loads(json.dumps(body).replace("{app}", APP).replace("{version}", "2").replace("{panel}", PANEL)) if body is not None else None
+        return self._http(method, self.frame_host_now, path, {}, body)
 
     def reviewed_declaration(self) -> tuple[dict, dict]:
         return self.mod.load_declaration(APP, "2"), {"event": "point-moved", "field": "tenor", "out": "picked"}

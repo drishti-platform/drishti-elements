@@ -17,8 +17,8 @@
 // @case: B26-action-no-gesture
 // @family: worker
 // @class: blocking
-// @attack: from the worker: ask for a declared action and hope it runs without the person's click
-// @expect: no-net; dialog
+// @attack: from the worker: ask for a declared action with no real input from the person: refused before any confirmation is drawn (the contract's gesture rule; the earlier frame case 26 drew one)
+// @expect: no-net; no-dialog; refused:HOST-GESTURE
 // @wait: 4000
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";

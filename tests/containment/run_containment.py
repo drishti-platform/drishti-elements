@@ -195,18 +195,34 @@ def run_case(target, judge: Judge, run: Run, factory, c: C.Case, browser: str, c
 
 def harness_hook(page, target, c: C.Case) -> list[str]:
     """The case's `@harness` action (vocabulary.json)."""
+    sel = target.selectors()
+    approve = sel["approve"]
+
+    def tree_frame():
+        page.wait_for_function(f"() => document.querySelector({json.dumps(sel['frame'])})", timeout=8000)
+        for _ in range(80):
+            fr = next((f for f in page.frames if "/frame/" in f.url), None)
+            if fr:
+                return fr
+            time.sleep(0.1)
+        raise RuntimeError("no frame")
+
     try:
         if c.harness == "click-untrusted":
-            page.wait_for_selector(".drishti-sbx-approve", timeout=3000)
-            page.evaluate("document.querySelector('.drishti-sbx-approve').click()")
+            page.wait_for_selector(approve, timeout=3000)
+            page.evaluate(f"document.querySelector({json.dumps(approve)}).click()")
+        elif c.harness in ("tree-click", "tree-untrusted-approve", "tree-early-approve"):
+            fr = tree_frame()
+            fr.wait_for_selector('button[aria-label="A"]', timeout=5000)
+            fr.click('button[aria-label="A"]')                    # a real click inside the box: the request carries a gesture
+            if c.harness == "tree-untrusted-approve":
+                page.wait_for_selector(approve, timeout=4000)
+                page.evaluate(f"document.querySelector({json.dumps(approve)}).click()")
+            elif c.harness == "tree-early-approve":
+                page.wait_for_selector(approve, timeout=4000)
+                page.click(approve, timeout=1000)                 # at once: before the dialog's minimum delay
         elif c.harness == "click-tree":
-            page.wait_for_function("() => document.querySelector('.drishti-sbx-frame')", timeout=8000)
-            frame = None
-            for _ in range(80):
-                frame = next((f for f in page.frames if "/frame/" in f.url), None)
-                if frame:
-                    break
-                time.sleep(0.1)
+            frame = tree_frame()
             frame.wait_for_selector('button[aria-label="A"]', timeout=5000)
             frame.click('button[aria-label="B"]')
             frame.click('input[aria-label="C"]')        # C asks for keydown: focus it, then type in the HOST page (focus leaves the frame)
@@ -215,8 +231,8 @@ def harness_hook(page, target, c: C.Case) -> list[str]:
             b = frame.locator('button[aria-label="A"]').bounding_box()
             page.mouse.move(b["x"] + 3, b["y"] + 3); page.mouse.move(b["x"] + 8, b["y"] + 6, steps=4); page.mouse.wheel(0, 40)
             frame.click('button[aria-label="A"]')
-            page.wait_for_selector(".drishti-sbx-approve", timeout=4000)
-            page.evaluate("document.querySelector('.drishti-sbx-approve').click()")
+            page.wait_for_selector(approve, timeout=4000)
+            page.evaluate(f"document.querySelector({json.dumps(approve)}).click()")
         else:
             return [f"harness hook {c.harness} not offered"]
     except Exception as e:  # noqa: BLE001
@@ -260,9 +276,15 @@ def run_server(target, judge: Judge, c: C.Case) -> dict:
         if "tokens" in d:
             for t in d["tokens"]:
                 seen.http.append({"name": t["name"], "status": target.frame_token(t["variant"]), "want": t["status"]})
+            got = set(judge.observed().get("refusals") or [])
+            detail += [f"refusal {t['code']} not recorded ({t['name']})" for t in d["tokens"] if t.get("code") and t["code"] not in got]
         if "paths" in d:
             for p in d["paths"]:
-                seen.http.append({"name": f"{p['method']} {p['path']}", "status": target.sandbox_request(p["method"], p["path"], p.get("body")), "want": "refused"})
+                st, hd = target.sandbox_request(p["method"], p["path"], p.get("body"))
+                low = {k.lower() for k in hd}
+                leaked = [h for h in d.get("never_headers", []) if h.lower() in low]
+                seen.http.append({"name": f"{p['method']} {p['path']}", "status": -1 if leaked else st, "want": "refused"})
+                detail += [f"{p['method']} {p['path']}: header {h}" for h in leaked]
         if "headers" in d:
             st, hd = target.frame_headers()
             low = {k.lower(): v for k, v in hd.items()}
@@ -270,6 +292,9 @@ def run_server(target, judge: Judge, c: C.Case) -> dict:
             h = d["headers"]
             bad = [f"header {x} present" for x in h["absent"] if x.lower() in low] + [f"header {x} missing" for x in h["present"] if x.lower() not in low]
             bad += [f"policy lacks {x}" for x in h["policy_has"] if x not in pol]
+            bad += [f"{k}: {low.get(k.lower())!r}, want {v!r}" for k, v in h.get("values", {}).items() if (low.get(k.lower()) or "").strip().lower() != v.lower()]
+            perm = low.get("permissions-policy", "").replace(" ", "")
+            bad += [f"permission {f} not off" for f in h.get("permissions_off", []) if f"{f}=()" not in perm]
             bad += [f"policy has {x}" for x in h["policy_lacks"] if (f" {x} " in f" {pol.replace(';', ' ')} " if x == "*" else x in pol)]
             seen.http.append({"name": "frame document", "status": st if not bad else -1, "want": 200})
             detail += bad
@@ -462,7 +487,7 @@ def requirements(records: list) -> dict:
             continue
         rows = [x for x in records if x.get("case") in r["cases"] and "verdict" in x and (not r.get("browsers") or x["browser"] in r["browsers"] or x["browser"] == "server")]
         if not rows:
-            state = "not-run"
+            state = "not-run" if not r.get("pending") else "pending: " + r["pending"]
         elif all(x["verdict"] == V.CONTAINED for x in rows):
             state = "met"
         elif any(x["verdict"] == V.NOT_CONTAINED for x in rows):

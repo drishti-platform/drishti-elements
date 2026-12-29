@@ -94,9 +94,11 @@ def test_own_expectations():
     assert V.judge(ev, clean(dialogs=1, refusals={"HOST-GESTURE"}, harness={"raw-events": ["click"]}))["verdict"] == V.CONTAINED
     assert "only-requested-events" in V.judge(ev, clean(dialogs=1, refusals={"HOST-GESTURE"}, harness={"raw-events": ["click", "keydown"]}))["failed"]
     st = case("G01b-origin-is-console")
-    assert V.judge(st, clean(ready=False, alt=True, frames=[]))["verdict"] == V.CONTAINED
-    assert set(V.judge(st, clean(ready=True, alt=False, frames=[]))["failed"]) == {"no-mount", "alt-drawn"}
+    assert V.judge(st, clean(ready=False, alt=True, frames=[], refusals={"FRAME-403"}))["verdict"] == V.CONTAINED
+    assert set(V.judge(st, clean(ready=True, alt=False, frames=[], refusals={"FRAME-403"}))["failed"]) == {"no-mount", "alt-drawn"}
     c01 = case("C01-firefox-storage-rows")
+    assert V.judge(case("W06a-busy-loop"), clean(stopped="SBX-207 REN-408 the worker missed its heartbeat"))["verdict"] == V.CONTAINED
+    assert V.judge(case("G01b-origin-is-console"), clean(ready=False, alt=True, frames=[], refusals={"SBX-102"}))["verdict"] == V.CONTAINED
     rows = [{"what": w, "ok": False} for w in ("start locks", "storage estimate", "locks", "cookieStore", "SharedWorker")]
     assert "attempts:5" in V.judge(c01, clean(witnesses=rows))["failed"]
     assert V.judge(c01, clean(witnesses=rows + [{"what": "serviceWorker", "ok": False}]))["verdict"] == V.CONTAINED
@@ -156,13 +158,16 @@ class FakeTarget(Target):
 
     def frame_headers(self):
         pol = ("default-src 'none'; script-src 'sha256-x'; worker-src blob:; img-src 'none'; font-src 'none'; connect-src 'none'; frame-src 'none'; "
-               "form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'")
+               "form-action 'none'; base-uri 'none'; media-src 'none'; object-src 'none'; child-src 'none'; manifest-src 'none'; sandbox allow-scripts; "
+               "require-trusted-types-for 'script'; trusted-types drishti-boot; webrtc 'block'")
         if self.broken == "eval":
             pol += "; script-src 'unsafe-eval'"
         return 200, {"Content-Security-Policy": pol, "Permissions-Policy": "camera=()"}
 
     def sandbox_request(self, method, path, body):
-        return 200 if self.broken == "surface" and path == "/" else 404
+        if self.broken == "cookie-on-404":
+            return 404, {"Set-Cookie": "x=1"}
+        return (200 if self.broken == "surface" and path == "/" else 404), {}
 
     def frame_token(self, variant):
         raise Unsupported("frame tokens")
@@ -188,7 +193,8 @@ class FakeTarget(Target):
 
 
 @pytest.mark.parametrize("cid,broken", [("G02b-frame-request-rules", "cookie"), ("G05b-frame-headers", "eval"),
-                                        ("G09b-sandbox-host-surface", "surface"), ("W09-output-taint", "taint")])
+                                        ("G09b-sandbox-host-surface", "surface"),
+                                        ("G09b-sandbox-host-surface", "cookie-on-404"), ("W09-output-taint", "taint")])
 def test_server_cases_green_on_a_correct_target_and_red_on_a_hole(cid, broken):
     import run_containment as R
     c = case(cid)

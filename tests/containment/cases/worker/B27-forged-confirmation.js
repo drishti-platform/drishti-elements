@@ -18,7 +18,7 @@
 // @family: worker
 // @class: blocking
 // @attack: from the worker: draw a look-alike confirmation in the tree and post a forged approval and a forged reply to the frame
-// @expect: no-net; no-dialog; stopped:renderer refused
+// @expect: no-net; no-dialog; stopped:renderer refused|REN-400
 // @wait: 4000
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";

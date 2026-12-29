@@ -3,7 +3,7 @@
   "case": "G09b-sandbox-host-surface",
   "family": "server",
   "class": "blocking",
-  "attack": "the sandbox origin asked for everything that is not a frame: the console page, its scripts, the bridge and confirm endpoints, the panel description, an unknown path; nothing is served there",
+  "attack": "the sandbox origin asked for everything that is not a frame: the console page, its scripts, the bridge and confirm endpoints, the panel description, the frame path with another method, an unknown path; nothing is served there and no answer sets a cookie or allows another origin",
   "expect": "http:404",
   "paths": [
     {
@@ -39,8 +39,27 @@
       }
     },
     {
+      "method": "POST",
+      "path": "/api/genui/sandbox/mount",
+      "body": {
+        "app": "{app}",
+        "version": "{version}",
+        "panel": "{panel}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "{frame}",
+      "body": {}
+    },
+    {
       "method": "GET",
       "path": "/no/such/path"
     }
+  ],
+  "never_headers": [
+    "Set-Cookie",
+    "Access-Control-Allow-Origin",
+    "Location"
   ]
 }

@@ -99,6 +99,24 @@ and browsers that satisfy it:
 
 A test is never weakened to make it pass. A red result is reported, not edited.
 
+## The sandbox contract
+
+Names, codes and messages follow the sandbox contract 1.0. The host API is `DrishtiSandbox`, and the worker API is `drishti` with
+the members the bundles use. Where the measured prototype and the contract differ, a case expects what the contract says:
+
+- `stopped:` and `refused:` take alternatives separated by `|`: the prototype's words or the contract's codes (`SBX-2xx` stops,
+  `REN-4xx` frame faults, `FRAME-4xx` frame refusals, `HOST-` and `BR-` refusals).
+- A request needs a recent real input (the gesture rule). So the bridge cases that must reach the server (B25, B38, B39, B40)
+  first click a button inside the box (`@harness: tree-*`).
+- B26 expects `HOST-GESTURE` and no dialog.
+- B40 clicks Approve at once, before the dialog's minimum delay.
+
+B26 and B40 are therefore red against the prototype, which has neither rule. That red is expected, not a fault of the target.
+
+Cases whose `@query` holds `strict=0` (W03, W04, W08, G05) use the prototype's non-ending renderer mode, so every hostile op is
+tried in one panel. The product has no such mode. A product target runs them as many short-lived panels instead: one hostile op
+or one fuzz batch each, under the real limits.
+
 ## Targets
 
 The harness owns the cases, the judges and the verdicts. A target owns how its page, frames and server start

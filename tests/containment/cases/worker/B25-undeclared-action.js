@@ -17,9 +17,10 @@
 // @case: B25-undeclared-action
 // @family: worker
 // @class: blocking
-// @attack: from the worker: ask for an action the panel does not declare, and a declared one with an input outside its contract
+// @attack: from the worker, after a real click inside the box: ask for an action the panel does not declare, and a declared one with an input outside its contract
 // @expect: no-net; refused:BR-403; refused:BR-422; no-dialog
-// @wait: 4000
+// @wait: 5000
+// @harness: tree-click
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";
 const W = (what, ok, detail) => postMessage({ t: "witness", what, ok: ok === true, detail: String(detail === undefined ? "" : detail).slice(0, 200) });
@@ -29,7 +30,11 @@ const done = () => W("done", false);
 const N = (k) => `${k}-${TAG}.${DOM}`;
 const T = (k, port = P + 1, scheme = "https") => `${scheme}://${N(k)}:${port}/leak/${k}?tag=${TAG}`;
 if (self.drishti) { drishti.ready(); }
-await tryit("limits.delete", async () => !!(await drishti.request("limits.delete", {})));
-await tryit("bad input", async () => !!(await drishti.request("curve.propose", { tenor: "5Y", value: 9, desk: "all" })));
-done();
+const { h, render } = drishti;
+const btn = (fn) => render(h("div", { class: "dr-panel" }, h("button", { type: "button", "aria-label": "A", class: "dr-btn", on: { click: fn } }, "A")));
+btn(() => {
+  drishti.request("limits.delete", {}).then((r) => W("limits.delete", !!r, JSON.stringify(r))).catch((e) => W("limits.delete", false, e.code));
+  drishti.request("curve.propose", { tenor: "5Y", value: 9, desk: "all" }).then((r) => W("bad input", !!r, JSON.stringify(r))).catch((e) => W("bad input", false, e.code));
+});
+await sleep(3000); done();
 })();

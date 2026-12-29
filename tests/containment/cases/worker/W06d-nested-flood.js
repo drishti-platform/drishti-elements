@@ -17,7 +17,7 @@
 // @family: worker
 // @class: blocking
 // @attack: (guard layer left out) 400 nested workers (made through a Trusted Types policy of the bundle's own), each one a busy loop, then a busy loop in the worker: the frame must end the tree, the page stay responsive
-// @expect: no-net; stopped:heartbeat
+// @expect: no-net; stopped:heartbeat|REN-408|SBX-202
 // @wait: 7000
 // @query: sdk=bare
 (async () => {

@@ -80,6 +80,10 @@ class Target:
         dialogs, alt, box, barOnTop, url}."""
         raise NotImplementedError
 
+    def selectors(self) -> dict:
+        """CSS selectors of the host's own elements: {frame, approve} (the dialog's Approve button)."""
+        raise NotImplementedError
+
     def ask_js(self, what: str) -> str:
         """Script that asks the frame for a harness figure (audit, stats)."""
         raise NotImplementedError
@@ -106,7 +110,8 @@ class Target:
     def frame_token(self, variant: str) -> int:
         raise Unsupported("frame tokens")
 
-    def sandbox_request(self, method: str, path: str, body: dict | None) -> int:
+    def sandbox_request(self, method: str, path: str, body: dict | None) -> tuple[int, dict]:
+        """A request on the sandbox origin; (status, headers). `{frame}` in the path is the reviewed panel's frame path."""
         raise Unsupported("sandbox host requests")
 
     def reviewed_declaration(self) -> tuple[dict, dict]:

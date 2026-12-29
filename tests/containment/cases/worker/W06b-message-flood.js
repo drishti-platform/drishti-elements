@@ -17,7 +17,7 @@
 // @family: worker
 // @class: blocking
 // @attack: flood the frame with 100 000 messages in a burst from the worker
-// @expect: no-net; stopped:flood
+// @expect: no-net; stopped:flood|REN-429|SBX-205
 // @wait: 5000
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";

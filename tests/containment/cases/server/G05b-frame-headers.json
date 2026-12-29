@@ -10,7 +10,8 @@
       "Speculation-Rules",
       "Link",
       "Set-Cookie",
-      "Access-Control-Allow-Origin"
+      "Access-Control-Allow-Origin",
+      "Location"
     ],
     "present": [
       "Content-Security-Policy",
@@ -21,16 +22,24 @@
       "connect-src 'none'",
       "img-src 'none'",
       "font-src 'none'",
+      "media-src 'none'",
+      "object-src 'none'",
       "frame-src 'none'",
+      "child-src 'none'",
+      "manifest-src 'none'",
       "worker-src blob:",
       "base-uri 'none'",
       "form-action 'none'",
-      "require-trusted-types-for 'script'"
+      "sandbox allow-scripts",
+      "require-trusted-types-for 'script'",
+      "trusted-types drishti-boot",
+      "webrtc 'block'"
     ],
     "policy_lacks": [
       "unsafe-inline",
       "unsafe-eval",
       "wasm-unsafe-eval",
+      "strict-dynamic",
       "report-uri",
       "report-to",
       "*"

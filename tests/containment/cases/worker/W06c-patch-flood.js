@@ -17,7 +17,7 @@
 // @family: worker
 // @class: blocking
 // @attack: 2 000 small valid patches as fast as the worker can post them (the limit is 60 a second)
-// @expect: no-net; stopped:flood
+// @expect: no-net; stopped:flood|REN-429|SBX-205
 // @wait: 5000
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";

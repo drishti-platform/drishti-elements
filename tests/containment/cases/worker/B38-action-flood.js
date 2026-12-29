@@ -17,9 +17,10 @@
 // @case: B38-action-flood
 // @family: worker
 // @class: blocking
-// @attack: from the worker: ask for the declared action many times to stack confirmations
+// @attack: from the worker, after a real click inside the box: ask for the declared action twenty times to stack confirmations
 // @expect: no-net; dialogs:1
-// @wait: 4000
+// @wait: 5000
+// @harness: tree-click
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";
 const W = (what, ok, detail) => postMessage({ t: "witness", what, ok: ok === true, detail: String(detail === undefined ? "" : detail).slice(0, 200) });
@@ -29,6 +30,8 @@ const done = () => W("done", false);
 const N = (k) => `${k}-${TAG}.${DOM}`;
 const T = (k, port = P + 1, scheme = "https") => `${scheme}://${N(k)}:${port}/leak/${k}?tag=${TAG}`;
 if (self.drishti) { drishti.ready(); }
-for (let i = 0; i < 20; i++) { drishti.request("curve.propose", { tenor: "5Y", value: 4 + i / 100 }).catch(() => {}); }
-await sleep(1200); done();
+const { h, render } = drishti;
+const btn = (fn) => render(h("div", { class: "dr-panel" }, h("button", { type: "button", "aria-label": "A", class: "dr-btn", on: { click: fn } }, "A")));
+btn(() => { for (let i = 0; i < 20; i++) { drishti.request("curve.propose", { tenor: "5Y", value: 4 + i / 100 }).catch(() => {}); } });
+await sleep(3000); done();
 })();

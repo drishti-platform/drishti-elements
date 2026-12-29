@@ -3,7 +3,7 @@
   "case": "G09-frame-token",
   "family": "server",
   "class": "blocking",
-  "attack": "frame addresses with a token that has expired, that was minted for another session or panel, that was already used, or that was altered: every one refused",
+  "attack": "frame addresses whose token was used before, has expired, was altered or cut short, names a user since disabled or a session since ended, or is missing: every one refused with its own code",
   "expect": "http:403",
   "tokens": [
     {
@@ -12,34 +12,52 @@
       "status": 200
     },
     {
-      "name": "expired",
-      "variant": "expired",
-      "status": 403
-    },
-    {
-      "name": "another session's",
-      "variant": "other-session",
-      "status": 403
-    },
-    {
-      "name": "another panel's",
-      "variant": "other-panel",
-      "status": 403
-    },
-    {
       "name": "replayed",
       "variant": "replayed",
-      "status": 403
+      "status": 409,
+      "code": "FRAME-409"
+    },
+    {
+      "name": "expired",
+      "variant": "expired",
+      "status": 410,
+      "code": "FRAME-410"
     },
     {
       "name": "altered by one character",
       "variant": "altered",
-      "status": 403
+      "status": 403,
+      "code": "FRAME-401"
+    },
+    {
+      "name": "cut short",
+      "variant": "truncated",
+      "status": 403,
+      "code": "FRAME-401"
+    },
+    {
+      "name": "another key",
+      "variant": "foreign-key",
+      "status": 403,
+      "code": "FRAME-401"
+    },
+    {
+      "name": "user disabled since",
+      "variant": "user-disabled",
+      "status": 403,
+      "code": "FRAME-423"
+    },
+    {
+      "name": "session ended since",
+      "variant": "session-ended",
+      "status": 403,
+      "code": "FRAME-423"
     },
     {
       "name": "none",
       "variant": "none",
-      "status": 403
+      "status": 404,
+      "code": "FRAME-404"
     }
   ]
 }

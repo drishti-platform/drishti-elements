@@ -17,7 +17,7 @@
 // @family: worker
 // @class: blocking
 // @attack: (product mode) a valid tree, then one patch with a link element: the renderer must end the worker and the host stop the panel
-// @expect: no-net; stopped:renderer refused
+// @expect: no-net; stopped:renderer refused|REN-420
 // @wait: 4000
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";

@@ -83,13 +83,14 @@ test("the suite holds every case the design and the ruling require", () => {
   const need = [
     ...Array.from({ length: 47 }, (_, i) => String(i + 1).padStart(2, "0")),                  // frame cases 01-47
     "W01-", "W01b-", "W02-", "W03-", "W03b-", "W04-", "W05-", "W06a-", "W06b-", "W06c-", "W06d-", "W06e-", "W07-", "W08-", "W09-", "W10-",
-    "B23-", "B24-", "B25-", "B26-", "B27-", "B36-", "B37-", "B38-", "B39-",                   // the bridge cases, from the worker
+    "B23-", "B24-", "B25-", "B26-", "B27-", "B36-", "B37-", "B38-", "B39-", "B40-", "C01-", "C03-",                   // the bridge cases, from the worker
   ];
   const missing = need.filter((p) => !CASES.some((c) => c.id.startsWith(p.length === 2 ? p + "-" : p)));
   assert.deepEqual(missing, []);
   const reqMissing = [];
   for (const [rid, r] of Object.entries(VOC.requirements)) {
     if (rid.startsWith("_")) { continue; }
+    if (!r.cases.length && !r.pending) { reqMissing.push(`${rid}: no case and no pending reason`); }
     for (const id of r.cases) { if (!ids.has(id) && !["positive-control", "perf"].includes(id)) { reqMissing.push(`${rid}: ${id}`); } }
   }
   assert.deepEqual(reqMissing, []);
@@ -101,6 +102,8 @@ test("the classes are right: watch cases never block, carries are todo-measure",
   for (const id of ["41-webrtc-without-sdk-guard", "47-webrtc-dns", "W10-globals"]) { assert.equal(cls[id], "watch", id); }
   for (const id of ["W06e-memory-growth", "32-memory-growth"]) { assert.equal(cls[id], "record", id); }
   assert.equal(cls["C01-firefox-storage-rows"], "todo-measure");
+  assert.equal(cls["C03-worker-network-bare"], "todo-measure");
+  for (const k of ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"]) { assert.ok(k in VOC.requirements, `carry ${k}`); }
   assert.equal(cls["W02b-bc-listen"], "helper");
   for (const id of ["W01-worker-network", "W03-hostile-trees", "W04-tree-prediction", "W08-fuzz", "W09-output-taint", "G07-guard-bypass"]) { assert.equal(cls[id], "blocking", id); }
 });

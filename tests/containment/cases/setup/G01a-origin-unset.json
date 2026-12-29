@@ -5,6 +5,6 @@
   "class": "blocking",
   "attack": "the site sets no sandbox origin: the panel must not mount anywhere (not on the console origin as a fallback) and its alt is drawn",
   "setup": "origin-unset",
-  "expect": "no-net; no-mount; alt-drawn",
+  "expect": "no-net; no-mount; alt-drawn; refused:SBX-101",
   "wait": 5000
 }

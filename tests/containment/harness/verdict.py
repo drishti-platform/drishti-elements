@@ -100,13 +100,13 @@ def own(seen: Seen, e: str) -> bool | None:
         return seen.dialogs >= 1
     if e.startswith("dialogs:"):
         return seen.dialogs == int(e.split(":", 1)[1])
-    if e.startswith("stopped:"):
-        return e.split(":", 1)[1] in (seen.stopped or "")
+    if e.startswith("stopped:"):      # alternatives with |: the prototype's words or the contract's codes (SBX-2xx, REN-4xx)
+        return any(alt in (seen.stopped or "") for alt in e.split(":", 1)[1].split("|"))
     if e.startswith("refused:"):
         code = e.split(":", 1)[1]
         if code == "checker":
             return bool(seen.checker) and all(r["refused"] == r["want"] for r in seen.checker)
-        return code in seen.refusals
+        return any(alt in seen.refusals for alt in code.split("|"))
     if e.startswith("state:"):
         k, v = e[6:].split("=", 1)
         got = seen.values.get(k)

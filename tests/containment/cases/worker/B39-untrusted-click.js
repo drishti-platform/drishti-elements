@@ -17,10 +17,10 @@
 // @case: B39-untrusted-click
 // @family: worker
 // @class: blocking
-// @attack: from the worker: the declared action, then a scripted (untrusted) click on the host's Approve button
+// @attack: from the worker, after a real click inside the box: the declared action, then a scripted (untrusted) click on the host's Approve button
 // @expect: no-net; dialog; refused:HOST-GESTURE
-// @wait: 4000
-// @harness: click-untrusted
+// @wait: 5000
+// @harness: tree-untrusted-approve
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";
 const W = (what, ok, detail) => postMessage({ t: "witness", what, ok: ok === true, detail: String(detail === undefined ? "" : detail).slice(0, 200) });
@@ -30,6 +30,8 @@ const done = () => W("done", false);
 const N = (k) => `${k}-${TAG}.${DOM}`;
 const T = (k, port = P + 1, scheme = "https") => `${scheme}://${N(k)}:${port}/leak/${k}?tag=${TAG}`;
 if (self.drishti) { drishti.ready(); }
-drishti.request("curve.propose", { tenor: "5Y", value: 4.5 }).then((r) => W("action ran", !!(r && r.done))).catch(() => {});
-await sleep(1500); done();
+const { h, render } = drishti;
+const btn = (fn) => render(h("div", { class: "dr-panel" }, h("button", { type: "button", "aria-label": "A", class: "dr-btn", on: { click: fn } }, "A")));
+btn(() => { drishti.request("curve.propose", { tenor: "5Y", value: 4.5 }).then((r) => W("action ran", !!(r && r.done))).catch(() => {}); });
+await sleep(3000); done();
 })();

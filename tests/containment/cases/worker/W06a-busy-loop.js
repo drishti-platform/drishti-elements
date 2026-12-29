@@ -17,7 +17,7 @@
 // @family: worker
 // @class: blocking
 // @attack: a busy loop in the worker that never yields (after a first render)
-// @expect: no-net; stopped:heartbeat
+// @expect: no-net; stopped:heartbeat|REN-408|SBX-202
 // @wait: 5000
 (async () => {
 const TAG = "__TAG__", P = __PORT__, DOM = "__DOM__", PAGE = "__PAGE__", SBX = "__SBX__";
