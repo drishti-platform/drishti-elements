@@ -39,8 +39,8 @@ const ENTRIES = { 'drishti-math': MATH };
 if (existsSync(FINANCE)) { ENTRIES['drishti-math-finance'] = await import(FINANCE.href); }
 const M = Object.assign({}, ...Object.values(ENTRIES));
 M.MathError = MATH.MathError; M.Matrix = MATH.Matrix;
-/** Exports that are not called as a function of values: the error and result classes and the lists of allowed words. */
-const NOT_CALLED = new Set(['MathError', 'Matrix', 'Curve']);
+/** Exports that are not functions of values: the error, matrix, curve and runner classes and the preview marker's page helpers. */
+const NOT_CALLED = new Set(['MathError', 'Matrix', 'Curve', 'MathRunner', 'markPreview', 'unmarkPreview']);   // classes, and the page helpers tested in math.test.mjs
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'math-vectors');
 const SPECIAL = { NaN: NaN, Infinity: Infinity, '-Infinity': -Infinity };

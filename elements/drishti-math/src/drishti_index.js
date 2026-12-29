@@ -34,3 +34,5 @@ export {
 } from './drishti_math-series.js';
 export { dot, gemm, gemv, cholesky, lu, solve, qr, leastSquares, symmetricEigen } from './drishti_math-linalg.js';
 export { NELDER_MEAD_DEFAULTS, findRoot, minimiseScalar, nelderMead, simpson, integrate } from './drishti_math-numerics.js';
+export { MATH_WORKER, MathRunner } from './drishti_math-runner.js';
+export { PREVIEW_TEXT, markPreview, unmarkPreview } from './drishti_math-preview.js';
