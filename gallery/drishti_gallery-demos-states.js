@@ -86,23 +86,20 @@
     code: () => ({ js: "const E = Drishti.elements.app;\nconst palette = new E.CommandPalette(document);\npalette.register({ id: 'go.var', title: 'Go to the VaR page', group: 'Pages', href: '/var' });\nE.bindPaletteKey(window, palette, Drishti.keys);", element: '<!-- Ctrl+K opens it -->' })
   }));
 
-  demos.push(fn({
-    id: 'bullet', library: 'drishti-chart-core', title: 'Bullet (limit) bar', about: 'drishti_bullet.js', types: ['BulletOptions'],
-    summary: 'A figure against its limit and the bands behind it: horizontal or vertical, over-limit drawn in the bad tone, with its words in the label for a screen reader. The grid\'s bullet and bar cells are this drawing.',
-    extra: [{ name: 'orientation', control: { kind: 'select', values: ['horizontal', 'vertical'] }, desc: 'The direction of the bar.' }],
-    values: { value: 82, limit: 100, orientation: 'horizontal' },
-    examples: [{ title: 'Within the limit', values: {} }, { title: 'Over the limit', values: { value: 118 } }, { title: 'Vertical', values: { orientation: 'vertical' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
-      box.style.width = values.orientation === 'vertical' ? '2em' : '320px';
-      box.style.height = values.orientation === 'vertical' ? '160px' : '1.6em';
-      box.appendChild(ctx.E.chart_core.bullet(doc, { value: Number(values.value), limit: Number(values.limit), orientation: values.orientation, label: 'VaR 99% 1d',
-        bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
-      host.appendChild(box);
-      return done(box);
-    },
-    code: () => ({ js: "host.appendChild(Drishti.elements.chart_core.bullet(document, {\n  value: 82, limit: 100, label: 'VaR 99% 1d',\n  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]\n}));", element: '<!-- any host element -->' })
-  }));
+  demos.push({ id: 'bullet', library: 'drishti-chart-core', title: 'Bullet (limit) bar', about: 'drishti_bullet.js', types: ['BulletOptions'], events: [], keys: [],
+    summary: 'A figure against its limit with the bands behind it, horizontal or vertical. Over the limit is drawn in the bad tone and said in words for a screen reader. The grid\'s bullet cells are this drawing.',
+    examples: [['bullet-within', 'Within the limit', 82, 'horizontal'], ['bullet-over', 'Over the limit', 118, 'horizontal'], ['bullet-vertical', 'Vertical', 82, 'vertical']].map((x) => ({ id: x[0], title: x[1], words: 'value, limit and bands.', height: x[3] === 'vertical' ? 180 : 60,
+      component: 'drishti-chart-core#bullet', options: { value: x[2], limit: 100, orientation: x[3] },
+      create: function (host, data, options) {
+        const box = host.appendChild(document.createElement('div'));
+        box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
+        box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
+        const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
+          box.appendChild(Drishti.elements.chart_core.bullet(document, { value: options.value, limit: options.limit, orientation: options.orientation, label: 'VaR 99% 1d',
+            bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
+        });
+        return { ready, destroy: () => { box.remove(); } };
+      } })) });
 
   demos.push(fn({
     id: 'grid-cells', library: 'drishti-grid-view', title: 'Grid cells: sparkline, bar, bullet', about: 'drishti_cells.js', types: ['CellDrawOptions'],
@@ -132,36 +129,38 @@
     code: () => ({ js: "const G = Drishti.elements.grid_view;\ngrid.options = { rows, columns: [\n  { field: 'var99', cellRenderer: G.bulletCell({ limit: 'limit', bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 160, tone: 'bad' }] }) },\n  { field: 'notional', cellRenderer: G.barCell({ max: 1000 }) },\n  { field: 'last', cellRenderer: G.sparklineCell({ values: 'trend' }) }\n] };", element: '<drishti-grid id="grid"></drishti-grid>' })
   }));
 
-  demos.push(fn({
-    id: 'colour-scale', library: 'drishti-chart-core', title: 'Colour scale', about: 'drishti_chart-scale.js', types: ['ScaleOptions'],
-    summary: 'A sequential or diverging scale with a midpoint: the colour of a figure and a legend as an element (low, middle, high). The ramps are the theme\'s, so dark and light follow.',
-    extra: [{ name: 'type', control: { kind: 'select', values: ['diverging', 'sequential'] }, desc: 'Sequential or diverging.' }],
-    values: { type: 'diverging', midpoint: 0 },
-    examples: [{ title: 'Diverging about 0', values: {} }, { title: 'Sequential', values: { type: 'sequential' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, th = ctx.E.chart_core.chartTheme({ element: host }), div = values.type === 'diverging';
-      const sc = ctx.E.chart_core.colourScale({ type: values.type, domain: [-40, 100], midpoint: Number(values.midpoint) || 0, ramp: div ? th.diverging : th.sequential, format: (v) => String(Math.round(v)) });
-      const box = ctx.h(doc, 'div', { cls: 'gx-fn' }, [sc.legend(doc), ctx.h(doc, 'p', { cls: 'gx-note', text: 'colour(70) = ' + sc.colour(70) + ', colour(-20) = ' + sc.colour(-20) })]);
-      host.appendChild(box);
-      return done(box);
-    },
-    code: () => ({ js: "const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });\nscale.colour(70);\nhost.appendChild(scale.legend(document));", element: '<!-- any host element -->' })
-  }));
+  demos.push({ id: 'colour-scale', library: 'drishti-chart-core', title: 'Colour scale', about: 'drishti_chart-scale.js', types: ['ScaleOptions'], events: [], keys: [],
+    summary: 'A sequential or diverging scale with a midpoint: the colour of a figure, and a legend as an element. The ramps are the theme\'s, so dark and light follow.',
+    examples: [['scale-diverging', 'Diverging about 0', 'diverging'], ['scale-sequential', 'Sequential', 'sequential']].map((x) => ({ id: x[0], title: x[1], words: 'type, domain, midpoint and ramp.', height: 120,
+      component: 'drishti-chart-core#colourScale', options: { type: x[2], midpoint: 0 },
+      create: function (host, data, options) {
+        const box = host.appendChild(document.createElement('div'));
+        const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
+          const theme = Drishti.elements.chart_core.chartTheme({ element: host });
+          const scale = Drishti.elements.chart_core.colourScale({ type: options.type, domain: [-40, 100], midpoint: options.midpoint,
+            ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: (v) => String(Math.round(v)) });
+          box.appendChild(scale.legend(document));
+          box.appendChild(document.createElement('p')).textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+        });
+        return { ready, destroy: () => { box.remove(); } };
+      } })) });
 
-  demos.push(fn({
-    id: 'small-multiples', library: 'drishti-chart-core', title: 'Small multiples', about: 'drishti_chart-multiples.js', types: ['FacetOptions'],
-    summary: 'One chart per member of a field on one shared y scale, with the crosshair linked: point at a day in one panel and every panel shows it.',
-    values: {}, examples: [{ title: 'VaR by desk', values: {} }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, C = Object.assign({}, ctx.E.chart_core, ctx.E.chart_kinds, ctx.E.chart_panels, ctx.E.chart_vega, ctx.E.maps, ctx.E.chart_maps), rows = [];
-      ['Rates', 'Credit', 'FX', 'Equities'].forEach((d, i) => { for (let k = 0; k < 30; k++) { rows.push({ desk: d, day: k + 1, var: Math.round(20 + i * 8 + 10 * Math.sin((k + i * 3) / 4)) }); } });
-      const box = ctx.h(doc, 'div', { cls: 'gx-fn' });
-      host.appendChild(box);
-      const f = C.facets(box, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows } }, 'desk', { columns: 2, chart: { echarts: root.echarts } });
-      return { target: box, element: box, ready: f.ready, destroy: () => { f.destroy(); box.remove(); } };
-    },
-    code: () => ({ js: "Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day' }, y: { field: 'var' }, data: { rows } }, 'desk', { columns: 2 });", element: '<!-- any host element -->' })
-  }));
+  GAL.dataset('desk-var-rows', { as: 'deskRows', words: '30 days of VaR for four desks, synthetic (your rows)', make: () => ['Rates', 'Credit', 'FX', 'Equities'].reduce((rows, desk, i) => rows.concat(Array.from({ length: 30 }, (_, k) => ({ desk, day: k + 1, var: Math.round(20 + i * 8 + 10 * Math.sin((k + i * 3) / 4)) }))), []) });
+
+  demos.push({ id: 'small-multiples', library: 'drishti-chart-core', title: 'Small multiples', about: 'drishti_chart-multiples.js', types: ['FacetOptions'], events: [], keys: [],
+    summary: 'One chart per member of a field on one shared y scale, with a linked crosshair: point at a day in one panel and every panel shows it.',
+    examples: [{ id: 'facets-var-by-desk', title: 'VaR by desk', words: 'facets(host, spec, field) draws one panel per value.', height: 520, data: ['desk-var-rows'], component: 'drishti-chart-core#facets', options: { columns: 2 },
+      create: function (host, data, options) {
+        const box = host.appendChild(document.createElement('div'));
+        let made = null;
+        let gone = false;
+        const ready = Drishti.elements.kernel.load(['drishti-chart-core', 'drishti-chart-kinds']).then(() => {
+          if (gone) { return null; }
+          made = Drishti.elements.chart_core.facets(box, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.deskRows } }, 'desk', { columns: options.columns, chart: { echarts: window.echarts } });
+          return made.ready;
+        });
+        return { ready, destroy: () => { gone = true; if (made) { made.destroy(); } box.remove(); } };
+      } }] });
 
   demos.push(fn({
     id: 'grid-rules', library: 'drishti-grid-view', title: 'Grid: rule builder, share link, heat pivot', about: 'drishti_grid-rules.js', types: [],
@@ -248,28 +247,29 @@
     code: () => ({ js: "const q = new Drishti.elements.inputs_filters.QueryBuilder(host, { fields: [{ id: 'desk', type: 'enum' }, { id: 'var', type: 'number' }] });\nq.on('change', ({ value, text }) => grid.setFilterModel(toFilter(value)));\nq.setValue('desk = Rates AND var > 100');", element: '<!-- any host element -->' })
   }));
 
-  demos.push(fn({
-    id: 'map-world-regions', library: 'drishti-maps', title: 'Map: world regions', about: 'drishti_chart-regions.js', types: [],
-    summary: 'The world by continent, then a continent\'s sub-regions, then a sub-region\'s countries, then a country\'s first-level regions: double-click (or the Drill button) to go down, the breadcrumb to go up. One grouping (world-regions.yaml) is read by the map and by the server, so a figure by region is the server\'s; the map only draws it. The Data table is the alternative.',
-    values: {}, examples: [{ title: 'Exposure by continent', values: {} }],
-    mount: function (host, values, ctx) {
-      const C = Object.assign({}, ctx.E.chart_core, ctx.E.maps), R = C.WORLD_REGIONS, doc = host.ownerDocument;
-      const val = (code) => { let h = 7; for (let i = 0; i < code.length; i++) { h = (h * 31 + code.charCodeAt(i)) % 997; } return 100 + h; };
-      const rowsFor = (level) => {
-        if (level === 'continents') { return Object.keys(R.continents).map((code) => ({ code, ead: R.subregions && Object.keys(R.subregions).filter((s) => R.subregions[s].continent === code).reduce((n, s) => n + R.subregions[s].countries.length * val(s), 0) })); }
-        if (/^CT-/.test(level)) { return Object.keys(R.subregions).filter((s) => R.subregions[s].continent === level).map((code) => ({ code, ead: R.subregions[code].countries.length * val(code) })); }
-        if (/^SR-/.test(level)) { return R.subregions[level].countries.map((code) => ({ code, ead: val(code) * 3 })); }
-        return [];
-      };
-      const el = doc.createElement('drishti-chart');
-      host.appendChild(el);
-      el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rowsFor('continents') }, place: 'code', id: 'code',
-        metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
-      el.options = { mapsBase: ctx.mapsBase, placeData: (level) => Promise.resolve(rowsFor(level)), height: 440 };
-      return { target: el, element: el, ready: Promise.resolve(), destroy: () => { if (el.chart) { el.chart.destroy(); } el.remove(); } };
-    },
-    code: () => ({ js: "import { Chart } from '/elements/drishti-chart-core/src/drishti_index.js';   // the library (new Chart(el, spec)); it registers <drishti-chart> too\nconst chart = document.getElementById('chart');\nconst spec = { kind: 'map', level: 'continents', place: 'code', data: { rows: byContinent },   // rows from the server, grouped by the same world-regions.yaml\n  metrics: [{ field: 'ead', format: 'money' }] };\nchart.spec = spec;\nchart.options = { placeData: (level) => fetch('/api/exposure?by=' + level).then((r) => r.json()) };", element: '<drishti-chart id="chart"></drishti-chart>' })
-  }));
+  demos.push({ id: 'map-world-regions', library: 'drishti-maps', title: 'Map: world regions', about: 'drishti_chart-regions.js', types: [], events: [], keys: [],
+    summary: 'The world by continent, then sub-regions, countries and a country\'s first-level regions: double-click or use Drill to go down, the breadcrumb to go up. One grouping is read by the map and by the server, so a figure by region is the server\'s. The Data table is the alternative.',
+    examples: [{ id: 'map-regions-drill', title: 'Exposure by continent', words: 'placeData answers each level with rows of code and figure.', height: 480, component: 'drishti-maps#WORLD_REGIONS',
+      create: function (host) {
+        const el = host.appendChild(document.createElement('drishti-chart'));
+        let gone = false;
+        const ready = Drishti.elements.kernel.load(['drishti-chart-core', 'drishti-maps']).then(() => {
+          if (gone) { return; }
+          const regions = Drishti.elements.maps.WORLD_REGIONS;
+          const value = (code) => { let h = 7; for (let i = 0; i < code.length; i += 1) { h = (h * 31 + code.charCodeAt(i)) % 997; } return 100 + h; };
+          const rowsFor = (level) => {
+            const subs = Object.keys(regions.subregions);
+            if (level === 'continents') { return Object.keys(regions.continents).map((code) => ({ code, ead: subs.filter((s) => regions.subregions[s].continent === code).reduce((n, s) => n + regions.subregions[s].countries.length * value(s), 0) })); }
+            if (/^CT-/.test(level)) { return subs.filter((s) => regions.subregions[s].continent === level).map((code) => ({ code, ead: regions.subregions[code].countries.length * value(code) })); }
+            if (/^SR-/.test(level)) { return regions.subregions[level].countries.map((code) => ({ code, ead: value(code) * 3 })); }
+            return [];
+          };
+          el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rowsFor('continents') }, place: 'code', id: 'code',
+            metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
+          el.options = { mapsBase: '/vendor/echarts/maps/', placeData: (level) => Promise.resolve(rowsFor(level)), height: 440 };
+        });
+        return { ready, destroy: () => { gone = true; if (el.chart) { el.chart.destroy(); } el.remove(); } };
+      } }] });
   demos.push(fn({
     id: 'app-shell', title: 'Application shell, command line and keys', about: 'drishti_app-shell.js', types: ['ShellOptions', 'ShellBarItem', 'Mnemonic', 'KeyBinding'],
     summary: 'The frame of a screen from options: a skip link, the top bar (brand, command line with the host\'s mnemonics, as-of slot, icon row with counts), a sub-bar of facts and actions, link tabs, a footer and notifications. The page\'s state travels in one query parameter. Keys come from one registry: a second claim of a chord in the same scope throws, naming both ids. Try: type VAR rates, press Tab, press Enter; press ? with the focus outside a field.',

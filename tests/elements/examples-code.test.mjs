@@ -54,11 +54,10 @@ const EXAMPLES = [].concat(...DEMOS.map((d) => d.examples.map((x) => ({ demo: d,
 
 /* The demos still written the older way (build and mount; some with a hand-written code field). Shrinks to none: C and D convert theirs. */
 const LEGACY = [
-  'a11y', 'api-client', 'app-shell', 'approval', 'as-of', 'bullet', 'colour-scale', 'columnar-data',
-  'columnar-rows', 'command-palette', 'data-source', 'dock', 'events',
+  'a11y', 'api-client', 'app-shell', 'approval', 'as-of', 'columnar-rows', 'command-palette', 'dock', 'events',
   'explain',
-  'export', 'figure', 'filter-bar', 'formats', 'frames', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
-  'grid-rules', 'guarded-action', 'layouts', 'live', 'map-world-regions', 'module-switcher', 'overlays', 'query-builder', 'rdp-graph', 'rdp-source', 'restricted', 'selection-chip', 'server-blocks', 'small-multiples', 'states', 'theme', 'tour', 'what-if'
+  'export', 'figure', 'filter-bar', 'formats', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
+  'grid-rules', 'guarded-action', 'layouts', 'live', 'module-switcher', 'overlays', 'query-builder', 'restricted', 'selection-chip', 'server-blocks', 'states', 'theme', 'tour', 'what-if'
 ];
 
 test('the older demos are a shrinking list: none added, each converted one taken off', () => {

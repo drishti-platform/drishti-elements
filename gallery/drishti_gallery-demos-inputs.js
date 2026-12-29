@@ -856,41 +856,42 @@
   });
 
   /* ---------------- drishti-data ---------------- */
-  function dataDemo(spec) { return Object.assign({ library: 'drishti-data-core', kind: 'function', keys: [], events: [], sutra: () => null }, spec); }
+  GAL.dataset('source-rows', { as: 'sourceRows', words: '20,000 synthetic positions (your rows)', make: () => Array.from({ length: 20000 }, (_, i) => ({ id: 'T-' + (100000 + i), desk: ['Rates', 'FX', 'Credit'][i % 3], mtm: ((i * 7919) % 200001) - 100000 })) });
+  GAL.dataset('frame-answer', { as: 'answer', words: 'a JSON answer of columns and rows, synthetic (your server\'s answer)', make: () => ({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'],
+    rows: Array.from({ length: 40 }, (_, i) => ['T-' + (100000 + i), ['Rates', 'FX', 'Credit'][i % 3], ((i * 7919) % 200001) - 100000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]) }) });
 
-  demos.push(dataDemo({
-    id: 'data-source', title: 'Data sources', about: 'drishti_sources.js', types: [],
-    summary: 'One data-source contract the grid and the chart share: rows in memory, REST pages, server-side rows, Arrow and live; here a memory source paged into a grid as a server would.',
-    extra: [{ name: 'delay', control: { kind: 'select', values: ['30', '300'] }, desc: 'The source\'s answer time (ms), as a server\'s.' }],
-    values: { delay: '30' }, examples: [{ title: '20,000 rows from a memory source', values: {} }],
-    mount: function (host, values, ctx) {
-      const D = ctx.E.data_core, rows = ctx.memo('trades:20000', () => ctx.data.trades(20000));
-      const src = D.memorySource(rows, { delay: +values.delay });
-      const g = host.ownerDocument.createElement('drishti-grid');
-      host.appendChild(g);
-      g.options = { columns: ctx.data.COLUMNS, datasource: src, getRowId: ctx.getRowId, title: 'Trades (memorySource)', blockSize: 100 };
-      return { target: g, element: g, ready: Promise.resolve(), destroy: () => { g.grid.destroy(); g.remove(); } };
-    },
-    code: (values) => ({ js: "import { memorySource } from '/elements/drishti-data-core/src/drishti_index.js';\nimport { Grid } from '/elements/drishti-grid-view/src/drishti_index.js';\n\nconst datasource = memorySource(rows, { delay: " + values.delay + " });   // or restSource(url), serverSideSource(url), arrowSource(url)\nnew Grid(document.getElementById('grid'), { columns, datasource, getRowId, blockSize: 100 });" })
-  }));
+  demos.push({ id: 'data-source', library: 'drishti-data-core', title: 'Data sources', about: 'drishti_sources.js', types: [], events: [], keys: [],
+    summary: 'One data-source contract the grid and the chart share: rows in memory, REST pages, server-side rows, Arrow and live. Here a memory source pages rows into a grid as a server would.',
+    examples: [{ id: 'memory-source', title: '20,000 rows from a memory source', words: 'The grid asks for blocks of 100; delay stands for the server.', height: 420, data: ['source-rows'], component: 'drishti-data-core#memorySource', options: { delay: 30 },
+      create: function (host, data, options) {
+        const grid = host.appendChild(document.createElement('drishti-grid'));
+        grid.style.height = '400px';
+        let gone = false;
+        const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
+          if (gone) { return; }
+          grid.options = { columns: [{ field: 'id', header: 'Trade', width: 120 }, { field: 'desk', header: 'Desk', width: 120 }, { field: 'mtm', header: 'MTM', type: 'number', width: 120 }],
+            datasource: Drishti.elements.data_core.memorySource(data.sourceRows, { delay: options.delay }), getRowId: (r) => r.id, title: 'Trades', blockSize: 100 };
+        });
+        return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); } };
+      } }] });
 
-  demos.push(dataDemo({
-    id: 'frames', title: 'Frames (Arrow and JSON)', about: 'drishti_arrow.js', types: [],
-    summary: 'A frame: typed columns (numbers as Float64Array), rows as views over them, from Arrow (Flight over HTTP where offered) or JSON; toGrid() gives a grid its columns and rows.',
-    values: {}, examples: [{ title: 'A JSON answer as a frame and a grid', values: {} }],
-    mount: function (host, values, ctx) {
-      const D = ctx.E.data_core, doc = host.ownerDocument;
-      const json = { columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: ctx.data.trades(40).map((r, i) => [r.ID, r.DESK, r.MTM, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]) };
-      const fr = D.fromJson(json), gg = fr.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
-      const note = ctx.h(doc, 'p', { cls: 'gx-note', text: fr.length + ' rows, ' + fr.names.length + ' columns: ' + fr.fields().map((f) => f.name + ' ' + f.type).join(', ') });
-      host.appendChild(note);
-      const g = doc.createElement('drishti-grid');
-      host.appendChild(g);
-      g.options = { columns: gg.columns, rows: gg.rows, getRowId: gg.getRowId, title: 'From a frame', checkboxes: false };
-      return { target: g, element: g, ready: Promise.resolve(), destroy: () => { g.grid.destroy(); g.remove(); note.remove(); } };
-    },
-    code: () => ({ js: "import { ArrowClient, fromJson } from '/elements/drishti-data-core/src/drishti_index.js';\n\nconst frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   // or fromJson(answer)\nconst { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });" })
-  }));
+  demos.push({ id: 'frames', library: 'drishti-data-core', title: 'Frames (Arrow and JSON)', about: 'drishti_arrow.js', types: [], events: [], keys: [],
+    summary: 'A frame holds typed columns, with rows as views over them, from Arrow or JSON; toGrid() gives a grid its columns and rows.',
+    examples: [{ id: 'json-frame', title: 'A JSON answer as a frame and a grid', words: 'fromJson(answer).toGrid({ id }) feeds the grid.', height: 420, data: ['frame-answer'], component: 'drishti-data-core#fromJson',
+      create: function (host, data) {
+        const note = host.appendChild(document.createElement('p'));
+        const grid = host.appendChild(document.createElement('drishti-grid'));
+        grid.style.height = '360px';
+        let gone = false;
+        const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
+          if (gone) { return; }
+          const frame = Drishti.elements.data_core.fromJson(data.answer);
+          const parts = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
+          note.textContent = frame.length + ' rows: ' + frame.fields().map((f) => f.name + ' ' + f.type).join(', ');
+          grid.options = { columns: parts.columns, rows: parts.rows, getRowId: parts.getRowId, title: 'From a frame', checkboxes: false };
+        });
+        return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); note.remove(); } };
+      } }] });
 
   demos.push({
     id: 'guarded-action', library: 'drishti-inputs-forms', kind: 'function', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],
