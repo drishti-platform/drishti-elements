@@ -15,7 +15,7 @@
 """The migration kit (3.7.0, package M17): what a page, a host or a test must change to move from the ten libraries of 3.6.0 to the fine ones.
 
     python3 tools/elements/migrate.py --scan FOLDER [--json] [--strict]    # report every old name and every reach into a module; edits NOTHING
-    python3 tools/elements/migrate.py --table                              # the old-to-new name table (the one docs/USING.md carries between its markers)
+    python3 tools/elements/migrate.py --table                              # the old-to-new name table (the one docs/topics/installing.md carries between its markers)
 
 ``--scan`` reads the text files below FOLDER (never writes, never follows a link out of it) and reports four kinds of finding, each with its
 file, line, the text found and what to write instead:
@@ -160,7 +160,7 @@ def table_rows(tree: Tree) -> tuple[list[tuple[str, list[str], bool]], list[tupl
 
 
 def table_markdown(tree: Tree | None = None) -> str:
-    """The old-to-new name table of docs/USING.md (the two constants above)."""
+    """The old-to-new name table of docs/topics/installing.md (the two constants above)."""
     libs, parts = table_rows(tree or Tree(ELEMENTS))
     show = lambda names: ", ".join(f"`{n}`" for n in names)       # noqa: E731
     out = ["| Old name (removed in 4.0.0) | Stood for |", "|---|---|"]

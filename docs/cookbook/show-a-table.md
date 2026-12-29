@@ -18,7 +18,7 @@
 ```example grid
 ```
 
-Install the release tree (see [USING.md](../USING.md#install-the-release-tree)) and load the grid library. The page names one script, the kernel;
+Install the release tree (see [Installing and using](../topics/installing.md#install-the-release-tree)) and load the grid library. The page names one script, the kernel;
 the loader brings everything the grid requires.
 
 ```html
@@ -50,7 +50,7 @@ Drishti.elements.load('drishti-grid-view').then(({ Grid }) => {
   `formula: 'NOTIONAL * RATE / 10000'` makes a calculated column.
 - **Many rows.** The grid draws only the rows in sight, so a long array is fine. For very large tables hold the rows by column
   (`rowModel: 'columnar'`); for rows that live on a server give a `datasource` instead of `rows` and the grid asks for blocks as the reader scrolls
-  (`blockSize`). Which to choose is in [USING.md](../USING.md#where-a-grids-rows-live-rowmodel).
+  (`blockSize`). Which to choose is in [Installing and using](../topics/installing.md#where-a-grids-rows-live-rowmodel).
 - **As a web component**: `<drishti-grid>` takes the same object as its `options` property and sends `drishti:ready` with the grid
   ([WEB_COMPONENTS.md](../WEB_COMPONENTS.md)).
 - **In a bundler project**: `npm install ./drishti-elements-<version>.tgz` from the release zip, then `import { Grid } from '@drishti/elements/grid-view'`.

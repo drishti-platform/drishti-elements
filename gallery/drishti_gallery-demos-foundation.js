@@ -67,10 +67,7 @@
       { id: 'switch-off', title: 'Lock a setting', words: 'A disabled switch keeps its value and cannot be turned; set the options again to lock or unlock it.',
         element: { tag: 'drishti-switch', props: { options: { label: 'Include intraday positions', help: 'Locked while the day is closing' } } },
         after: function (el) {
-          const lock = document.createElement('button');
-          lock.type = 'button';
-          lock.textContent = 'Lock';
-          lock.addEventListener('click', function () { el.options = { label: 'Include intraday positions', disabled: true }; });
+          const lock = Drishti.elements.inputs_core.button(document, { label: 'Lock', onClick: function () { el.options = { label: 'Include intraday positions', disabled: true }; } });
           el.parentNode.appendChild(lock);
         } }
     ]

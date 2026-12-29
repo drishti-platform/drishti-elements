@@ -1193,7 +1193,7 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 The grid is one tab stop with the ARIA grid role. Arrows move cell by cell, Home and End jump along the row, Page Up and Page Down move by a screen,
 Space selects a row or opens a group, Enter or F2 edits a cell and Escape leaves it. Give it a `label` (the default is its `title`) so a screen reader
-can name it. The full key list is in the [accessibility guide](../../topics/accessibility.md).
+can name it. The full key list is in the [accessibility guide](../topics/accessibility.md).
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

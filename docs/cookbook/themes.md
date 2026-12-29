@@ -24,7 +24,7 @@ Drishti.theme.themes();                           // [{ name, scheme }]
 ```
 
 - Elements owns the theme switch: a page includes `themes/drishti-theme-boot.js` in its head for the first paint and calls `Drishti.theme.set`;
-  it never writes `data-theme` itself ([USING.md](../USING.md#theming)).
+  it never writes `data-theme` itself ([Theming](../topics/theming.md)).
 - Every colour, space and radius is a design token (`--d-accent` and the others): override a token after the token sheet to brand all
   components at once.
 - One grid's own look: the `theme` option (`spacing`, `fontSize`, `rowLine`, `columnLine`, `stripe`, `hover`, `accent` and more),

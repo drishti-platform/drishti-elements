@@ -303,7 +303,7 @@ def test_no_px_radius_literal_outside_the_token_sheet():
 #: migration kit and its tests (which plant old names to find them), the 3.6.0 baseline (recorded under the names of 3.6.0), the planted trees of the
 #: module guard's tests, what is generated from the changelogs (the catalogue and the API reference), and the generated Angular kit, whose
 #: selectors and contract keys are the custom elements' tags (<drishti-chart> is a tag, not the library of that name removed in 4.0.0).
-OLD_NAMES_ALLOWED = ("CHANGELOG.md", "elements/drishti-kits/src/drishti_kits-angular.", "README.md", "docs/USING.md", "docs/DESIGN.md", "docs/api/", "gallery/drishti_catalogue.js", "tests/baseline_v3_6_0/",
+OLD_NAMES_ALLOWED = ("CHANGELOG.md", "elements/drishti-kits/src/drishti_kits-angular.", "README.md", "docs/topics/installing.md", "docs/DESIGN.md", "docs/api/", "gallery/drishti_catalogue.js", "tests/baseline_v3_6_0/",
                      "tools/elements/migrate.py", "tools/docs/elements_catalogue.py", "tests/test_elements_migrate.py", "tests/test_elements_modules.py", "tests/test_elements_identity.py")
 
 

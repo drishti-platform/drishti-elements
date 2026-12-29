@@ -55,10 +55,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   Drishti.elements.kits.bindElement(el, {
     options: { label: 'Include intraday positions', help: 'Locked while the day is closing' }
   });
-  const lock = document.createElement('button');
-  lock.type = 'button';
-  lock.textContent = 'Lock';
-  lock.addEventListener('click', function () { el.options = { label: 'Include intraday positions', disabled: true }; });
+  const lock = Drishti.elements.inputs_core.button(document, { label: 'Lock', onClick: function () { el.options = { label: 'Include intraday positions', disabled: true }; } });
   el.parentNode.appendChild(lock);
 });
 </script>

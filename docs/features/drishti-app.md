@@ -30,16 +30,19 @@ library [`drishti-app`](../api/drishti-app.md) · stability [stable](../POLICY.m
 Drishti.elements.load('drishti-app').then(() => {
   const host = document.getElementById('example');
   const create = function (host, data) {
-    const app = Drishti.elements.app;
-    const palette = new app.CommandPalette(document);
-    palette.register(data.commandList.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
-    const off = app.bindPaletteKey(window, palette);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Open the palette (Ctrl+K)';
-    button.addEventListener('click', function () { palette.open(); });
-    host.appendChild(button);
-    return { destroy: function () { off(); palette.destroy(); button.remove(); } };
+    let made = null;
+    const ready = Drishti.elements.load('drishti-inputs-core').then(function () {
+      made = (function () {
+        const app = Drishti.elements.app;
+        const palette = new app.CommandPalette(document);
+        palette.register(data.commandList.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
+        const off = app.bindPaletteKey(window, palette);
+        const button = Drishti.elements.inputs_core.button(document, { label: 'Open the palette (Ctrl+K)', onClick: function () { palette.open(); } });
+        host.appendChild(button);
+        return { destroy: function () { off(); palette.destroy(); button.remove(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
   };
   const made = create(host, data);
 });
@@ -97,17 +100,20 @@ Any grid, chart or tree on the same channel publishes here too.
 Drishti.elements.load('drishti-app').then(() => {
   const host = document.getElementById('example');
   const create = function (host) {
-    const app = Drishti.elements.app;
-    const chip = new app.SelectionChip(host, { channel: 'example-chip', describe: function (ids) { return ids.length + ' trades: ' + ids.join(', '); } });
-    const buttons = [['IRS-1', 'IRS-2', 'FX-9'], ['BND-4'], ['IRS-7', 'IRS-8']].map(function (ids, i) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = 'Select set ' + (i + 1);
-      b.addEventListener('click', function () { Drishti.elements.kernel.publishSelection('example-chip', ids); });
-      host.appendChild(b);
-      return b;
+    let made = null;
+    const ready = Drishti.elements.load('drishti-inputs-core').then(function () {
+      made = (function () {
+        const app = Drishti.elements.app;
+        const chip = new app.SelectionChip(host, { channel: 'example-chip', describe: function (ids) { return ids.length + ' trades: ' + ids.join(', '); } });
+        const buttons = [['IRS-1', 'IRS-2', 'FX-9'], ['BND-4'], ['IRS-7', 'IRS-8']].map(function (ids, i) {
+          const b = Drishti.elements.inputs_core.button(document, { label: 'Select set ' + (i + 1), onClick: function () { Drishti.elements.kernel.publishSelection('example-chip', ids); } });
+          host.appendChild(b);
+          return b;
+        });
+        return { destroy: function () { chip.destroy(); buttons.forEach(function (b) { b.remove(); }); } };
+      }());
     });
-    return { destroy: function () { chip.destroy(); buttons.forEach(function (b) { b.remove(); }); } };
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
   };
   const made = create(host, data);
 });

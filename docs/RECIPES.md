@@ -78,6 +78,6 @@ python3 tools/elements/cli.py pack --libs all --maps --data --out web/vendor/dri
 ```
 
 **Update in step.** The sample is re-vendored and its tests run with every Elements release (`vendor/refresh.py --elements <checkout>` builds the release tree and the pack and
-replaces the older folder). Check the hash of the two files against `drishti-elements-pack.json` ([USING.md](USING.md#versions-and-integrity)).
+replaces the older folder). Check the hash of the two files against `drishti-elements-pack.json` ([Installing and using](topics/installing.md#versions-and-integrity)).
 
 **Do not** let rows pass through the agent: the agent publishes table sources; the page reads the rows, and the server computes the figures per filter.

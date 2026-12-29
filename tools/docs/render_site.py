@@ -60,7 +60,7 @@ CSS_FILE, SEARCH_JS, INDEX_JS, TABS_JS = "drishti_site.css", "drishti_site-searc
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; "
        "base-uri 'none'; form-action 'self'")
 SECTIONS = (                       # the contents bar, in order; a document no line names joins "More", so every document has a page
-    ("Start", ("README.md", "docs/topics/getting-started.md", "docs/USING.md", "docs/KITS.md", "docs/LIBRARIES.md")),
+    ("Start", ("README.md", "docs/topics/getting-started.md", "docs/topics/installing.md", "docs/KITS.md", "docs/LIBRARIES.md")),
     ("Components", ("docs/components/README.md", "docs/components/*.md")),
     ("Features", ("docs/features/README.md", "docs/features/*.md")),
     ("Guides", ("docs/topics/README.md", "docs/topics/*.md")),
@@ -74,7 +74,7 @@ FOLDED = ("Components", "Features", "Families", "Reference")   # long sections d
 GALLERY_LINKS = (("Examples", "gallery/drishti_gallery.html"), ("Showcase", "gallery/showcase/index.html"),
                  ("API search", "gallery/drishti_reference.html"))
 #: documents that moved: the old page stays for one release as a stub with one link, and a link to the old document resolves to the new
-MOVED = {"docs/USING.md": "docs/topics/getting-started.md", "docs/TASKS.md": "docs/cookbook/README.md"}
+MOVED = {"docs/USING.md": "docs/topics/installing.md", "docs/TASKS.md": "docs/cookbook/README.md"}
 SEARCH_TEXT = 400                  # characters of a page's text in the search index (titles, headings and symbols carry the rest)
 INDEX_BUDGET = 400_000             # bytes of the search index file, before compression (the site test holds it)
 #: the first heading cell of a table whose rows name symbols (first cell `name`) -> the kind of each row in the search index

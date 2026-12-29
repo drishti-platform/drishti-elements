@@ -24,4 +24,4 @@ Do not use it for a handful of values (a plain table or a form reads better), or
 
 The grid is one tab stop with the ARIA grid role. Arrows move cell by cell, Home and End jump along the row, Page Up and Page Down move by a screen,
 Space selects a row or opens a group, Enter or F2 edits a cell and Escape leaves it. Give it a `label` (the default is its `title`) so a screen reader
-can name it. The full key list is in the [accessibility guide](../../topics/accessibility.md).
+can name it. The full key list is in the [accessibility guide](../topics/accessibility.md).

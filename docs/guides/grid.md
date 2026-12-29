@@ -67,7 +67,7 @@ Each section names the options and methods; the exact types and words are on the
 
 ### Which lazy part a feature loads
 
-A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [USING.md](../USING.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
+A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [topics/installing.md](../topics/installing.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
 
 | Feature | Option or action | Part (point) |
 |---|---|---|
@@ -210,7 +210,7 @@ A page loads the kernel, then asks for what it uses; the loader brings what each
 </script>
 ```
 
-The same in a module: `import { ... } from '/elements/drishti-grid-view/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-grid-view.md). How to pick libraries, pack them into two files and check their hashes is in [USING.md](../USING.md).
+The same in a module: `import { ... } from '/elements/drishti-grid-view/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-grid-view.md). How to pick libraries, pack them into two files and check their hashes is in [Installing and using](../topics/installing.md).
 
 ## The examples in the gallery
 
