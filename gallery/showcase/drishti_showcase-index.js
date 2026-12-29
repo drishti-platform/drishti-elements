@@ -14,7 +14,8 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The showcases of the gallery, in the order of its landing page: id, title, one line, and the file that composes it (drishti_showcase-<id>.js,
-   loaded by the showcase page when its address names it). Drishti.gallery.showcase(spec) is what a showcase file calls. */
+   loaded by the showcase page when its address names it). Drishti.gallery.showcase(spec) is what a showcase file calls. A demo tagged
+   'showcase' (its one example a whole application) is a showcase too, with no file: the page draws that example full width. */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
@@ -23,6 +24,16 @@
     { id: 'desk', title: 'A desk at a glance', summary: 'Pick a desk: its trades in the grid and their VaR by book follow, over one set of synthetic trades.' }
   ];
   const specs = (GAL.showcaseSpecs = GAL.showcaseSpecs || {});
+
+  /**
+   * Every showcase: those listed above, then every demo tagged 'showcase' (one example that is a whole application), shown full width.
+   * @returns {Array<{id: string, title: string, summary: string, example?: string}>}
+   */
+  GAL.allShowcases = function () {
+    const tagged = (GAL.demos || []).filter((d) => (d.tags || []).indexOf('showcase') >= 0 && d.examples && d.examples[0] && d.examples[0].id)
+      .map((d) => ({ id: d.id, title: d.title, summary: d.summary || '', example: d.examples[0].id }));
+    return GAL.showcases.concat(tagged.filter((t) => !GAL.showcases.some((s) => s.id === t.id)));
+  };
 
   /**
    * Registers a showcase's composition (called by drishti_showcase-<id>.js).

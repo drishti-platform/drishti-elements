@@ -527,7 +527,7 @@
           attrs: { layout: 'wells', density: 'compact' },
           props: {
             options: {
-              columns: { $data: 'trade-columns' },
+              columns: { $data: 'trade-columns-editable' },
               rows: { $data: 'trades' },
               getRowId: { $data: 'row-id' },
               explain: { $data: 'trades-explain' },
@@ -535,6 +535,16 @@
               title: 'Editable trades'
             }
           }
+        },
+        after: function (el) {
+          // a button that writes into the focused editable cell: the value becomes a transaction and a cellValueChanged event
+          const set = Drishti.elements.inputs_core.button(document, { label: 'Set the focused cell to 1,250,000', action: 'set', onClick: function () {
+            const grid = el.grid, focus = grid.model.navigator.focus;
+            if (!focus) { console.log('Click an editable cell (Trader or MTM) first.'); return; }
+            const column = grid.model.shownColumns()[focus.col];
+            grid.model.setCellValue(focus.row, focus.col, column && column.type === 'number' ? 1250000 : 'A. Rao');
+          } });
+          el.before(set);
         }
       }
     ]

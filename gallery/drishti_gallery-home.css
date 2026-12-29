@@ -55,3 +55,4 @@
   .gx-home-filters { position: static; }
 }
 @media (prefers-reduced-motion: reduce) { .gx-home-show, .gx-card-link { transition: none; } .gx-home-show:hover, .gx-card-link:hover { transform: none; } }
+.gx-pagelinks { margin: 4px 0 0; font-size: 12px; } .gx-pagelinks a { color: var(--d-link); }

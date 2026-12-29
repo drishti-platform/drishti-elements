@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The showcase page: reads the showcase id from the address, loads its file, the libraries its examples need and the kits, then draws every
+/* The showcase page: reads the showcase id from the address, loads its file and the libraries of the manifest, then draws every
    panel's example with the one mounter over ONE context (so the panels share their samples: one set of trades), and runs the showcase's wire
    (elements by area, data). Each panel has its source in the five forms (written from its descriptor), "Open in playground" and its gallery
    place; "View source" shows the whole application: every panel's plain form and the wire, as written. window.__showcase reports (the browser
@@ -62,8 +62,14 @@
     return h(doc, 'div', { cls: 'sx-codebox' }, [h(doc, 'div', { cls: 'sx-codehead' }, [list, button('Copy', 'copy', () => copy(pre.textContent))]), pre]);
   }
 
-  const index = (GAL.showcases || []).find((s) => s.id === id);
+  const index = GAL.allShowcases().find((s) => s.id === id);
   if (!index) { fail('there is no showcase "' + id + '"'); return; }
+  if (index.example) {                       // a demo tagged showcase: its one example, full width
+    const ex = GAL.mount.examples().get(index.example);
+    start({ id: id, title: index.title, summary: index.summary, layout: { columns: 'minmax(0, 1fr)', areas: ['app'] },
+      panels: [{ area: 'app', title: index.title, example: index.example, height: ex && ex.example.height }] });
+    return;
+  }
   const script = h(doc, 'script', { attrs: { src: 'drishti_showcase-' + id + '.js' } });
   script.addEventListener('error', () => fail('its file drishti_showcase-' + id + '.js could not be loaded'));
   script.addEventListener('load', () => start(GAL.showcaseSpecs[id]));
@@ -76,12 +82,11 @@
     const missing = panels.filter((x) => !x.found).map((x) => x.example);
     if (missing.length) { fail('it names examples the gallery does not have: ' + missing.join(', ')); return; }
     doc.title = spec.title + ' · Drishti Elements';
-    core.load('drishti-kits').then(() => {
-      const G0 = { kits: NS.elements.kits.KIT_ELEMENTS };
-      const libs = [];
-      panels.forEach((x) => GAL.mount.librariesFor(GAL.mount.libraryOf(x.found.example, G0)).forEach((n) => { if (libs.indexOf(n) < 0 && core.manifest().libraries[n]) { libs.push(n); } }));
-      return libs.reduce((at, n) => at.then(() => core.load(n).catch((e) => { state.errors.push(e.message); })), Promise.resolve());
-    }).then(() => draw(spec, panels)).catch((e) => fail(e && e.message ? e.message : String(e)));
+    /* every library of the manifest, as the gallery and the example frame load them (a row model or a chart kind comes from a library no
+       example names) */
+    const names = Object.keys(core.manifest().libraries).filter((n) => n !== 'drishti-kernel');
+    names.reduce((at, n) => at.then(() => core.load(n).catch((e) => { state.errors.push(e.message); })), Promise.resolve())
+      .then(() => draw(spec, panels)).catch((e) => fail(e && e.message ? e.message : String(e)));
   }
 
   function draw(spec, panels) {
@@ -109,7 +114,7 @@
     panels.forEach((x) => {
       const ex = x.found.example, demo = x.found.demo, i = x.found.index;
       const host = h(doc, 'div', { cls: 'sx-host', attrs: { 'data-example-id': ex.id } });
-      host.style.minHeight = (x.height || ex.height || 320) + 'px';
+      if (GAL.mount.fills(ex, G)) { host.classList.add('sx-view'); host.style.height = (x.height || ex.height || 360) + 'px'; }   // a view fills a box of a known height
       const code = h(doc, 'div', { cls: 'sx-panel-code', attrs: { hidden: 'hidden' } });
       const texts = GAL.code.write(ex, G);
       const panel = h(doc, 'section', { cls: 'sx-panel', attrs: { 'aria-label': x.title, 'data-area': x.area } }, [

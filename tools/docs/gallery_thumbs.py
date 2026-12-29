@@ -42,26 +42,31 @@ def demos(root: Path = ROOT) -> list[dict]:
     return json.loads(out)
 
 
-def showcases(root: Path = ROOT) -> dict[str, dict]:
-    """Showcase id -> {file text, the example ids it names} (read from the files, no page)."""
+def showcases(root: Path = ROOT, listed: list[dict] | None = None) -> dict[str, dict]:
+    """Showcase id -> {file text, the example ids it names} (read from the files, no page): those of the index, then the demos tagged
+    'showcase' (one example each, no file), as the showcase page lists them."""
     out = {}
     index = (root / "gallery" / "showcase" / "drishti_showcase-index.js").read_text(encoding="utf-8")
     for sid in re.findall(r"\{ id: '([a-z0-9-]+)'", index):
         f = root / "gallery" / "showcase" / f"drishti_showcase-{sid}.js"
         text = f.read_text(encoding="utf-8") if f.is_file() else ""
         out[sid] = {"text": text, "examples": re.findall(r"example: '([a-z0-9-]+)'", text)}
+    for d in (listed if listed is not None else demos(root)):
+        if "showcase" in (d.get("tags") or []) and d["id"] not in out and d["examples"]:
+            out[d["id"]] = {"text": "", "examples": [d["examples"][0]["id"]]}
     return out
 
 
 def fingerprints(root: Path = ROOT) -> dict[str, str]:
     """Picture name -> the fingerprint of the source it shows (demo id, or showcase-<id>)."""
     out, by_example = {}, {}
-    for d in demos(root):
+    listed = demos(root)
+    for d in listed:
         fp = hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:16]
         out[d["id"]] = fp
         for e in d["examples"]:
             by_example[e["id"]] = fp
-    for sid, s in showcases(root).items():
+    for sid, s in showcases(root, listed).items():
         parts = [s["text"]] + [by_example.get(e, "?") for e in s["examples"]]
         out["showcase-" + sid] = hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
     return out
