@@ -52,6 +52,8 @@ Use it to let the reader size two or more panes: editor beside preview, list abo
 
 ### One above another
 
+direction: 'vertical' stacks three panes, each with its minimum and one with a maximum; drag or use the arrows on a separator.
+
 ```example split-pane-one-above-another
 <drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -80,7 +82,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example split-every-field
-<drishti-split label="Panes"></drishti-split>
+<drishti-split label="Panes" step="20"></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
@@ -122,7 +124,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `SplitPaneOptions` | read and write | Every option at once (`SplitPaneOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write | Not used: read the sizes with component.getSizes(). |
+| `value` | `number[]` | read and write | Not used: read the sizes with component.getSizes(). |
 
 ### Options
 

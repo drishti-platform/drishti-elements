@@ -64,6 +64,8 @@ person who approves (four eyes). For one or two controls, use the inputs directl
 
 ### Read-only
 
+readOnly shows the values in the column layout and lets none of them be changed.
+
 ```example form-read-only
 <drishti-form></drishti-form>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -175,10 +177,10 @@ The `options` property takes [`FormOptions`](../api/drishti-inputs-forms.md#form
 | `value` | `Object` |  | the starting value (default: the schema's defaults) |
 | `onSubmit` | `function(Object): (Promise<*>\|*)` |  | the value, when it is valid (and there are no four eyes) |
 | `check` | `function(Object): Promise<Object<string, string>>` |  | the server's checks: problems by path |
-| `fourEyes` | `FourEyes` |  |  |
-| `submitLabel` | `string` | `'Save'` |  |
+| `fourEyes` | `FourEyes` |  | sends the change as a proposal for a second person to approve instead of saving it |
+| `submitLabel` | `string` | `'Save'` | the words on the submit button |
 | `doneText` | `string` | `'Saved'` | what the form says once onSubmit answered ('': nothing, for a page that shows the answer itself, such as a check) |
-| `readOnly` | `boolean` | `false` |  |
+| `readOnly` | `boolean` | `false` | the values are shown and cannot be changed |
 | `layout` | `('stacked'\|'columns'\|'inline')` | `'stacked'` | inline: the fields side by side in a row (a filter bar's search and lists) |
 | `locale` | `string` |  | how numbers are read and shown |
 | `live` | `boolean` | `false` | no Save or Reset: each change is the host's at once (a designer's inspector, a property pane) |
@@ -191,7 +193,7 @@ The `options` property takes [`FormOptions`](../api/drishti-inputs-forms.md#form
 | `submitHook` | `string` |  | a data attribute on the submit button ("lookup-go" is data-lookup-go), for tutorials and tests |
 | `resetButton` | `boolean` | `true` | the Reset button |
 | `cancelLabel` | `string` |  | a Cancel button with these words (after Submit; no checks, no validation): it emits cancel {values} and calls onCancel with the values as they are |
-| `onCancel` | `function(Object): *` |  |  |
+| `onCancel` | `function(Object): *` |  | called with the values as they are when the Cancel button is pressed |
 | `submits` | `Array<{id: string, label: string, tone?: string, primary?: boolean}>` |  | named submit actions in place of the one button (Approve, Reject, Save draft): each is a button that validates and submits as that action; the primary one (default: the first) is what Enter does; onSubmit(values, id) and the submitted event carry the id |
 
 ### Events

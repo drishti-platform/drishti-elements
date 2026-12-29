@@ -32,7 +32,7 @@ import { InputBase } from './drishti_inputs-dom.js';
  * @property {boolean} [selected] aria-selected, for a tab
  * @property {boolean} [current] aria-current
  * @property {string} [title] the tooltip
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] the button cannot be pressed and is left out of the tab order
  * @property {string} [cls] extra classes
  * @property {Object<string,string>} [data] data-* attributes (without the prefix)
  * @property {Object<string,string>} [attrs] other attributes (aria-controls, tabindex ...); null or undefined values are left out

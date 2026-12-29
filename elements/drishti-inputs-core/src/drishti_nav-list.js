@@ -35,7 +35,7 @@ import { InputBase, normalizeOptions, searchOptions, uid } from './drishti_input
 
 /**
  * @typedef {Object} NavListOptions
- * @property {NavItem[]} items
+ * @property {NavItem[]} items the entries of the list, each with an id, a label and optional detail, group and children
  * @property {string} [value] the picked item's id
  * @property {boolean} [search=true] show the search field
  * @property {string} [placeholder] the search field's words

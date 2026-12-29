@@ -232,7 +232,48 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 6: Module switcher
+## Step 6: A second language for the fixed labels
+
+A lazy library of Hindi words for the labels the libraries and the grid say themselves. A page that wants it calls use('hi') before it makes its components; without it every label is English. The Hindi text is machine-prepared, not reviewed by a native speaker.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=locale-hi&tab=examples).
+
+### The same labels in two languages
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=locale-hi&tab=examples&ex=0).
+
+Each row is one fixed label, said through the words hook in English and then in Hindi. The language is put back afterwards.
+
+```js
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-locale-hi').then(() => {
+  const host = document.getElementById('example');
+  const options = { labels: ['Search', 'Close', 'Clear', 'Back', 'Next', 'Pause', 'Command line'] };
+  const create = function (box, data, options) {
+    const L = Drishti.elements.locale_hi, K = Drishti.elements.kernel;
+    const before = K.language();
+    const english = options.labels.map((label) => { L.use('en'); return K.tx(label); });
+    const hindi = options.labels.map((label) => { L.use('hi'); return K.tx(label); });
+    L.use(before);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'Fixed labels of the libraries';
+    english.forEach((text, i) => {
+      const tr = table.appendChild(document.createElement('tr'));
+      tr.appendChild(document.createElement('th')).textContent = text;
+      const td = tr.appendChild(document.createElement('td'));
+      td.lang = 'hi'; td.textContent = hindi[i];
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 7: Module switcher
 
 One control for the lenses and the person's modules by family: a trigger and a menu with a filter field that takes the typing, My modules at the end, and a note when the host cannot say which modules the person has.
 
@@ -288,7 +329,7 @@ Drishti.elements.load('drishti-modules').then(() => {
 </script>
 ```
 
-## Step 7: States: empty, loading, error, stale
+## Step 8: States: empty, loading, error, stale
 
 The states every component shows in place of its content, drawn one way: empty (and why), a loading skeleton, an error with a fix, stale figures with their age, restricted.
 
@@ -396,7 +437,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 8: Restricted values and notices
+## Step 9: Restricted values and notices
 
 A value the reader may not see is {"$masked": true, "reason": "..."}: you register the words of each reason and every component draws the same chip. Notices say facts about the whole panel.
 
@@ -431,7 +472,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 9: Command palette
+## Step 10: Command palette
 
 Ctrl+K (Cmd+K) opens a fuzzy-searched list of the commands, pages and words a page registers. Keyboard first: Up, Down, Enter, Escape.
 
@@ -471,7 +512,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 10: Bullet (limit) bar
+## Step 11: Bullet (limit) bar
 
 A figure against its limit and the bands behind it: horizontal or vertical, with its words for a screen reader. The grid's bullet and bar cells are this drawing.
 
@@ -573,7 +614,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 11: Dock layout
+## Step 12: Dock layout
 
 Panels in tab groups and splits, kept as a workspace: Split right and down, Close, the splitters by pointer or arrows. The layout is data and a saved one still opens when panels change.
 
@@ -611,7 +652,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 12: Selection chip and history
+## Step 13: Selection chip and history
 
 What is selected across the cards of a page as one chip with a Clear, and a history to go back to an earlier selection.
 
@@ -650,7 +691,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 13: Application shell, command line and keys
+## Step 14: Application shell, command line and keys
 
 The frame of a screen from options: skip link, top bar with a command line and as-of slot, sub-bar of facts and actions, tabs, footer and notifications. Keys come from one registry. Try: type VAR rates, press Tab, press Enter.
 
@@ -690,7 +731,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 14: As-of control
+## Step 15: As-of control
 
 One as-of value ("live" or a date, instant or position) and one control: a Live toggle, a field, a slider, step buttons and Play. Every change is one bus event, asof.changed.
 
@@ -780,7 +821,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 15: Figure tile
+## Step 16: Figure tile
 
 A KPI tile: label, value, a delta told in an arrow and words as well as a colour, and optionally a sparkline and a meter against a limit.
 
@@ -816,7 +857,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 16: Formats
+## Step 17: Formats
 
 Numbers, money and compact figures by the server's rules: half up on the decimal value, the true minus sign, the named formats of formats.yaml.
 
@@ -912,7 +953,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 17: Theme tokens
+## Step 18: Theme tokens
 
 The theme as CSS custom properties: the themes, the switch and WCAG contrast arithmetic on text tokens.
 
@@ -949,7 +990,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 18: Event bus
+## Step 19: Event bus
 
 A small event bus: on, once, off, emit; the grid, the chart and linked selection talk through it.
 
@@ -984,7 +1025,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 19: Tour
+## Step 20: Tour
 
 A page walked in steps: the parts marked for a step are shown, with Back and Next and the step in words.
 
@@ -1025,7 +1066,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 20: Dialogs, drawers and toasts
+## Step 21: Dialogs, drawers and toasts
 
 A modal dialog that gives focus back, a drawer that keeps Tab inside and closes on Escape, and toasts in one shared tray.
 
@@ -1063,7 +1104,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 21: Explain
+## Step 22: Explain
 
 How a figure was made, drawn the same for a grid cell, a chart mark and a map place: the scope, the steps, the parts, the worst scenarios and the trend. Your server supplies the figures.
 
@@ -1115,7 +1156,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 22: API client
+## Step 23: API client
 
 fetch with the person's token: problems in words with their code and fix, GET retries, a time limit, abort and the as-of header. A stand-in server answers here.
 
@@ -1153,7 +1194,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 23: Accessibility helpers
+## Step 24: Accessibility helpers
 
 A live region (announce), a roving tab index (one Tab stop, arrows inside) and a focus trap: what every component uses for its keyboard.
 

@@ -177,4 +177,27 @@
         return new Drishti.elements.designer_rules.RulesEditor(host, Object.assign({}, options, { onChange: function (rules) { console.log(rules); } }));
       } }]
   });
+  demos.push({
+    id: 'locale-hi', library: 'drishti-locale-hi', title: 'A second language for the fixed labels', about: 'drishti_index.js', types: [],
+    summary: 'A lazy library of Hindi words for the labels the libraries and the grid say themselves. A page that wants it calls use(\'hi\') before it makes its components; without it every label is English. The Hindi text is machine-prepared, not reviewed by a native speaker.',
+    examples: [{ id: 'locale-hi-words', title: 'The same labels in two languages', words: 'Each row is one fixed label, said through the words hook in English and then in Hindi. The language is put back afterwards.', height: 320,
+      component: 'drishti-locale-hi#use', options: { labels: ['Search', 'Close', 'Clear', 'Back', 'Next', 'Pause', 'Command line'] },
+      create: function (box, data, options) {
+        const L = Drishti.elements.locale_hi, K = Drishti.elements.kernel;
+        const before = K.language();
+        const english = options.labels.map((label) => { L.use('en'); return K.tx(label); });
+        const hindi = options.labels.map((label) => { L.use('hi'); return K.tx(label); });
+        L.use(before);
+        const table = document.createElement('table');
+        table.appendChild(document.createElement('caption')).textContent = 'Fixed labels of the libraries';
+        english.forEach((text, i) => {
+          const tr = table.appendChild(document.createElement('tr'));
+          tr.appendChild(document.createElement('th')).textContent = text;
+          const td = tr.appendChild(document.createElement('td'));
+          td.lang = 'hi'; td.textContent = hindi[i];
+        });
+        box.appendChild(table);
+        return { destroy: () => table.remove() };
+      } }]
+  });
 }(typeof window !== 'undefined' ? window : globalThis));

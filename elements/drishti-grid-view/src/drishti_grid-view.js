@@ -39,7 +39,7 @@ let seq = 0;
  * Everything GridModel takes (columns, rows or datasource, serverPivot, explain, clientAggregation, live ...), and:
  * @extends {import('../../drishti-grid-model/src/drishti_index.js').GridOptions}
  * @property {('wells'|'panel'|'terminal')} [layout='wells'] the arrangement (VaR screens: terminal)
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] row height and spacing: comfortable, compact or terminal
  * @property {string} [title] the toolbar's title
  * @property {string} [subtitle] words after it (the source, the date)
  * @property {string} [label] the grid's name for a screen reader (default: the title)

@@ -17,34 +17,78 @@
 
 # `<drishti-tags>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+Free words kept as a list of tags.
 
 library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 58,131 bytes · form-associated · light DOM
 
-```example tags-input-0
-import { TagsInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-// suggestions: your data and hooks (the gallery passes its sample ones)
-const tags = new TagsInput(document.getElementById('tags'), { suggestions, label: 'Desks', value: ['Rates', 'FX'], max: 6 });
+```example tags-input
+<drishti-tags></drishti-tags>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tags');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Desks',
+      value: ['Rates', 'FX'],
+      max: 6,
+      suggestions: ['Rates', 'FX', 'Credit', 'Equity', 'Commodities', 'Treasury', 'Repo', 'Munis']
+    },
+    onChange: function (detail) { console.log('desks', detail.value.join(', ')); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tags-input-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tags-input)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a short list of free words: desks, tickets, labels. Give `suggestions` to offer common ones and `only` to refuse anything else. To pick from a fixed
+list, use a multi-select; for a long one that lives on a server, a combobox.
 
 ## Examples
 
-### Ticket ids that must match a pattern
+### Ticket numbers that must match a pattern
 
-```example tags-input-1
-import { TagsInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+A tag that is not two to five capitals, a dash and digits is refused and said why.
 
-const tags = new TagsInput(document.getElementById('tags'), { label: 'Tickets', value: [], max: 6, pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123' });
+```example tags-input-pattern
+<drishti-tags></drishti-tags>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tags');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Tickets', value: [], pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tags-input-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tags-input-pattern)
+
+### Every attribute and event
+
+The simple settings as attributes, the tags as the value property and a handler for each event.
+
+```example tags-input-every-field
+<drishti-tags label="Reviewers" help="Who must approve" max="4" placeholder="Add a name" required></drishti-tags>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tags');
+  Drishti.elements.kits.bindElement(el, {
+    value: ['A. Rao', 'M. Ito'],
+    disabled: false,
+    onChange: function (detail) { console.log(detail.added, detail.removed); },
+    onInvalid: function (detail) { console.log(detail.reason); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#tags-input-every-field)
 
 ## API
 
@@ -52,12 +96,12 @@ const tags = new TagsInput(document.getElementById('tags'), { label: 'Tickets', 
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | the field and the tags' remove buttons are off |
 | `help` | `string` |  | once, when it joins the page | what the tags are for, said after the field's name |
 | `label` | `string` |  | once, when it joins the page | what the tags are, for a screen reader ("Tags") |
 | `max` | `number` |  | once, when it joins the page | the most tags |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `placeholder` | `string` |  | once, when it joins the page |  |
+| `placeholder` | `string` |  | once, when it joins the page | the words shown in the empty text field |
 | `required` | `boolean` | `false` | once, when it joins the page | no tags is not valid |
 | `value` | `string[]` |  | once, when it joins the page | the starting tags |
 
@@ -67,7 +111,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `min`, `mo
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the field and the remove buttons off and on; reads true while they are off. |
 | `options` | `TagsInputOptions` | read and write | Every option at once (`TagsInputOptions`); setting it draws the element again. |
 | `value` | `TagsInputOptions['value']` | read and write | the starting tags |
 
@@ -86,10 +130,10 @@ The `options` property takes [`TagsInputOptions`](../api/drishti-inputs-more.md#
 | `check` | `function(string): ?string` |  | a reason in words to refuse a tag, or nothing to accept it |
 | `pattern` | `string` |  | a regular expression every tag must match (a check of its own, said as "Not allowed: &lt;tag&gt;") |
 | `separators` | `string[]` |  | what ends a tag as it is typed or pasted (default comma, semicolon and a new line) |
-| `placeholder` | `string` |  |  |
+| `placeholder` | `string` |  | the words shown in the empty text field |
 | `help` | `string` |  | what the tags are for, said after the field's name |
 | `required` | `boolean` | `false` | no tags is not valid |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the field and the tags' remove buttons are off |
 | `readOnly` | `boolean` | `false` | the tags are shown, none added or removed |
 
 ### Events
@@ -98,8 +142,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: string[], added: string[], removed: string[] }` | Tags were added or removed; detail.value is the list as it now stands. |
+| `drishti:invalid` | `{ text: string, reason: string }` | A tag was refused (a duplicate, past the most, or not matching); detail.reason says why. |
 
 ### Methods
 
@@ -137,6 +181,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+The tags are a list, each with a named remove button. Enter or a comma adds what is typed. Backspace in the empty field moves to the last tag, the arrows move between tags
+and Delete removes one. Additions and removals are announced, and a refused tag is said in words under the field. Suggestions follow the combobox pattern.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

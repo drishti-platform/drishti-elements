@@ -17,71 +17,103 @@
 
 # `<drishti-accordion>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+Sections under headings that open and close, several at once or one at a time.
 
 library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 58,131 bytes · not form-associated · light DOM
 
-```example accordion-0
-import { Accordion } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const accordion = new Accordion(document.getElementById('accordion'), {
-  sections: [
-    {
-      id: 'economics',
-      label: 'Economics',
-      detail: '4 fields',
-      content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.'
+```example accordion
+<drishti-accordion></drishti-accordion>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-accordion');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Trade details',
+      value: ['economics'],
+      sections: [
+        {
+          id: 'economics',
+          label: 'Economics',
+          detail: '4 fields',
+          content: 'Notional 25,000,000 USD, fixed 4.25%, 5 years, semi-annual.'
+        },
+        {
+          id: 'parties',
+          label: 'Parties',
+          content: 'Counterparty Acme Bank, book Rates / Swaps, trader A. Rao.'
+        },
+        { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
+        { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
+      ]
     },
-    {
-      id: 'parties',
-      label: 'Parties',
-      content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.'
-    },
-    { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
-    { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
-  ],
-  label: 'Trade details',
-  value: ['economics']
+    onChange: function (detail) { console.log(detail.id, detail.open); }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#accordion-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#accordion)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to fold long material into headed sections a reader opens as needed, such as the parts of a trade. Use `single` when only one should be open. Do not hide what
+every reader needs to see; for peer views of one thing, use tabs.
 
 ## Examples
 
 ### One at a time, never none
 
-```example accordion-1
-import { Accordion } from '/elements/drishti-inputs-more/src/drishti_index.js';
+single closes the other section; collapsible: false keeps one open.
 
-const accordion = new Accordion(document.getElementById('accordion'), {
-  sections: [
-    {
-      id: 'economics',
-      label: 'Economics',
-      detail: '4 fields',
-      content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.'
-    },
-    {
-      id: 'parties',
-      label: 'Parties',
-      content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.'
-    },
-    { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
-    { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
-  ],
-  label: 'Trade details',
-  value: ['economics'],
-  single: true,
-  collapsible: false
+```example accordion-single
+<drishti-accordion></drishti-accordion>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-accordion');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      single: true,
+      collapsible: false,
+      sections: [
+        { id: 'limits', label: 'Limits', content: 'VaR 99% limit 10.0m, used 77%.' },
+        { id: 'breaches', label: 'Breaches', content: 'None this week.' },
+        { id: 'approvals', label: 'Approvals', content: 'One limit change waits for a second signature.' }
+      ]
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#accordion-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#accordion-single)
+
+### Name and open sections as attributes
+
+label names the group for a screen reader; the value property opens sections by id.
+
+```example accordion-attributes
+<drishti-accordion label="Release checklist"></drishti-accordion>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-accordion');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      sections: [
+        { id: 'tests', label: 'Tests', content: 'Unit and browser tests are green.' },
+        { id: 'docs', label: 'Documents', content: 'Pages and examples are current.' },
+        { id: 'approval', label: 'Approval', content: 'Waits for the release owner.' }
+      ]
+    },
+    value: ['tests', 'docs']
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#accordion-attributes)
 
 ## API
 
@@ -99,7 +131,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `AccordionOptions` | read and write | Every option at once (`AccordionOptions`); setting it draws the element again. |
 | `value` | `AccordionOptions['value']` | read and write | the ids of the sections open at the start |
 
@@ -109,7 +141,7 @@ The `options` property takes [`AccordionOptions`](../api/drishti-inputs-more.md#
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `sections` | `AccordionSection[]` |  |  |
+| `sections` | `AccordionSection[]` |  | the sections in the order they are drawn, each with an id, a heading and its content |
 | `value` | `string[]` |  | the ids of the sections open at the start |
 | `single` | `boolean` | `false` | one section open at a time |
 | `collapsible` | `boolean` | `true` | with single: the open section may be closed, leaving none open |
@@ -122,7 +154,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
+| `drishti:change` | `{ value: string[], id: string, open: boolean }` | The reader opened or closed a section; detail.value is the open sections' ids, detail.id the one acted on. |
 
 ### Methods
 
@@ -160,6 +192,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+Each section is a heading (level 3 by default, set with `level`) holding a button with `aria-expanded` and `aria-controls`, over a region named by the heading. Enter or Space
+opens and closes; Down, Up, Home and End move between headings and skip disabled ones. A closed panel stays in the page, so what was typed in it is kept.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

@@ -135,7 +135,7 @@
       {
         id: 'tree-lineage-as-a-tree-grid',
         title: 'As a tree grid',
-        words: '',
+        words: 'The same lineage as rows with a measure column, every level open.',
         element: {
           tag: 'drishti-tree',
           attrs: { mode: 'grid', density: 'compact' },

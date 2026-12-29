@@ -74,11 +74,11 @@ export function timeSlots(step, min, max) {
  * @typedef {Object} TimePickerOptions
  * @property {string} [value] "HH:MM"
  * @property {number} [step=15] minutes between the times offered
- * @property {string} [min]
- * @property {string} [max]
- * @property {boolean} [required=false]
- * @property {string} [label]
- * @property {string} [placeholder]
+ * @property {string} [min] the earliest time allowed, as HH:MM
+ * @property {string} [max] the latest time allowed, as HH:MM
+ * @property {boolean} [required=false] an empty field is not valid
+ * @property {string} [label] the field's accessible name
+ * @property {string} [placeholder] the words shown while the field is empty
  */
 
 /**
@@ -200,12 +200,12 @@ export class TimePicker extends InputBase {
  * @property {string} [value] "YYYY-MM-DDTHH:MM"
  * @property {string} [timeZone] the zone the time is in, named beside it (America/New_York)
  * @property {number} [step=15] the time list's step in minutes
- * @property {(string|Object)} [calendar]
- * @property {boolean} [businessOnly=false]
+ * @property {(string|Object)} [calendar] the business calendar that marks non-working days
+ * @property {boolean} [businessOnly=false] only business days of the calendar may be picked
  * @property {string} [min] "YYYY-MM-DDTHH:MM"
  * @property {string} [max] "YYYY-MM-DDTHH:MM"
- * @property {boolean} [required=false]
- * @property {string} [label]
+ * @property {boolean} [required=false] an empty field is not valid
+ * @property {string} [label] the field's accessible name, also named beside the time list
  */
 
 /**

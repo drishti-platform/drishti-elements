@@ -193,14 +193,14 @@ export class CalendarView {
  * @property {(string|Object)} [calendar='weekends'] the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar
  * @property {string} [asOf] the business date T (default today rolled back to a business day)
  * @property {boolean} [businessOnly=true] only business days may be picked
- * @property {string} [min]
- * @property {string} [max]
+ * @property {string} [min] the earliest date that may be picked or typed (ISO)
+ * @property {string} [max] the latest date that may be picked or typed (ISO)
  * @property {string} [format='d MMM yyyy'] how the field shows the date
  * @property {number} [weekStart=1] 0 Sunday, 1 Monday
  * @property {boolean} [shortcuts=true] the business date, T-1 and the previous month-end under the calendar
- * @property {boolean} [required=false]
+ * @property {boolean} [required=false] an empty field is not valid and is said to be required
  * @property {string} [label] the field's name for a reader
- * @property {string} [placeholder]
+ * @property {string} [placeholder] the words shown while the field is empty
  */
 
 /**

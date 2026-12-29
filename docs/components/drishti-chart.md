@@ -1149,6 +1149,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 ### The United States over its table
 
+level: 'USA' opens the map on the states; map-mode="table" lists the same rows in a table below the map.
+
 ```example map-the-united-states-over-its
 <drishti-chart density="compact" map-mode="table"></drishti-chart>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1191,6 +1193,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#map-the-united-states-over-its)
 
 ### Canada: provinces and territories
+
+level: 'CAN' opens on the provinces and territories; map-mode="ranking" ranks them beside the map.
 
 ```example map-canada-provinces-and-territories
 <drishti-chart density="compact" map-mode="ranking"></drishti-chart>

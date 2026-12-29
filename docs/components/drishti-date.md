@@ -45,6 +45,8 @@ refuses days that are not business days. For any calendar day set `businessOnly:
 
 ### TARGET, any day
 
+The TARGET calendar with businessOnly off: a weekend or a holiday can be picked, and is still marked.
+
 ```example date-picker-target-any-day
 <drishti-date></drishti-date>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -71,7 +73,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example date-every-field
-<drishti-date label="Business date" calendar="US" as-of="2026-11-06" placeholder="yyyy-mm-dd"></drishti-date>
+<drishti-date label="Business date" calendar="US" as-of="2026-11-06" placeholder="yyyy-mm-dd" min="2026-01-01" max="2026-12-31" required></drishti-date>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -99,11 +101,11 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | `as-of` | `string` |  | once, when it joins the page | the business date T (default today rolled back to a business day) Sets the option `asOf`. |
 | `calendar` | `(string\|Object)` | `'weekends'` | once, when it joins the page | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `label` | `string` |  | once, when it joins the page | the field's name for a reader |
-| `max` | `string` |  | once, when it joins the page |  |
-| `min` | `string` |  | once, when it joins the page |  |
+| `max` | `string` |  | once, when it joins the page | the latest date that may be picked or typed (ISO) |
+| `min` | `string` |  | once, when it joins the page | the earliest date that may be picked or typed (ISO) |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
-| `required` | `boolean` | `false` | once, when it joins the page |  |
+| `required` | `boolean` | `false` | once, when it joins the page | an empty field is not valid and is said to be required |
 | `value` | `string` |  | once, when it joins the page | the date (ISO) |
 
 Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `name`, `readonly`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
@@ -126,14 +128,14 @@ The `options` property takes [`DatePickerOptions`](../api/drishti-inputs-dates.m
 | `calendar` | `(string\|Object)` | `'weekends'` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `asOf` | `string` |  | the business date T (default today rolled back to a business day) |
 | `businessOnly` | `boolean` | `true` | only business days may be picked |
-| `min` | `string` |  |  |
-| `max` | `string` |  |  |
+| `min` | `string` |  | the earliest date that may be picked or typed (ISO) |
+| `max` | `string` |  | the latest date that may be picked or typed (ISO) |
 | `format` | `string` | `'d MMM yyyy'` | how the field shows the date |
 | `weekStart` | `number` | `1` | 0 Sunday, 1 Monday |
 | `shortcuts` | `boolean` | `true` | the business date, T-1 and the previous month-end under the calendar |
-| `required` | `boolean` | `false` |  |
+| `required` | `boolean` | `false` | an empty field is not valid and is said to be required |
 | `label` | `string` |  | the field's name for a reader |
-| `placeholder` | `string` |  |  |
+| `placeholder` | `string` |  | the words shown while the field is empty |
 
 ### Events
 

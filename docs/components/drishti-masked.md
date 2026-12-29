@@ -17,43 +17,74 @@
 
 # `<drishti-masked>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+A text field with a fixed shape, such as an account code or a phone number.
 
 library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 58,131 bytes · form-associated · light DOM
 
-```example masked-input-0
-import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const masked = new MaskedInput(document.getElementById('masked'), { label: 'Account', mask: 'AA-999999', upper: true });
+```example masked-input
+<drishti-masked></drishti-masked>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-masked');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Account', mask: 'AA-999999', upper: true },
+    onChange: function (detail) { console.log(detail.value, detail.complete); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#masked-input-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#masked-input)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it when a value has a fixed shape: an account code, a phone number, a date written as digits. In the mask `9` is a digit, `A` a letter, `*` either, and every other
+character is a mark put in for the reader. For free text, or a number that is calculated with, use a plain field or a number input.
 
 ## Examples
 
 ### A phone number
 
-```example masked-input-1
-import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Brackets, a space and a dash are filled in as the digits arrive.
 
-const masked = new MaskedInput(document.getElementById('masked'), { label: 'Desk phone', mask: '(999) 999-9999', upper: false });
+```example masked-input-phone
+<drishti-masked></drishti-masked>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-masked');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Desk phone', mask: '(999) 999-9999' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#masked-input-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#masked-input-phone)
 
-### A date as digits, the characters alone as the value
+### Every attribute and event
 
-```example masked-input-2
-import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+The mask, the value and the rest as attributes; input fires on every keystroke, change when the field is left, invalid when it is incomplete.
 
-const masked = new MaskedInput(document.getElementById('masked'), { label: 'Settlement date', mask: '9999-99-99', valueAs: 'raw', upper: false });
+```example masked-input-every-field
+<drishti-masked label="Settlement date" help="Year, month and day" mask="9999-99-99" placeholder="yyyy-mm-dd" required></drishti-masked>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-masked');
+  Drishti.elements.kits.bindElement(el, {
+    value: '2026-11-06',
+    disabled: false,
+    onInput: function (detail) { console.log('typed', detail.raw); },
+    onChange: function (detail) { console.log('left', detail.value); },
+    onInvalid: function (detail) { console.log(detail.reason); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#masked-input-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#masked-input-every-field)
 
 ## API
 
@@ -61,7 +92,7 @@ const masked = new MaskedInput(document.getElementById('masked'), { label: 'Sett
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | the field is off and left out of the tab order |
 | `help` | `string` |  | once, when it joins the page | what the field is for, said after its name; the shape is said after it |
 | `label` | `string` |  | once, when it joins the page | what the field holds, for a screen reader ("Account") |
 | `mask` | `string` |  | once, when it joins the page | the shape: 9 a digit, A a letter, * a letter or a digit, any other character fixed ("AA-999999", "(999) 999-9999") |
@@ -76,7 +107,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `max`, `min`, `mod
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the field off and on; reads true while it is off. |
 | `options` | `MaskedInputOptions` | read and write | Every option at once (`MaskedInputOptions`); setting it draws the element again. |
 | `value` | `MaskedInputOptions['value']` | read and write | the starting value (the characters alone, or the masked text) |
 
@@ -94,8 +125,8 @@ The `options` property takes [`MaskedInputOptions`](../api/drishti-inputs-more.m
 | `placeholder` | `string` |  | default: the mask with _ for each slot |
 | `help` | `string` |  | what the field is for, said after its name; the shape is said after it |
 | `required` | `boolean` | `false` | an empty field is not valid |
-| `disabled` | `boolean` | `false` |  |
-| `readOnly` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the field is off and left out of the tab order |
+| `readOnly` | `boolean` | `false` | shown and focusable, not edited |
 
 ### Events
 
@@ -103,9 +134,9 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:input` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: string, raw: string, complete: boolean }` | The reader left the field, or pressed Enter, with a different value. |
+| `drishti:input` | `{ value: string, raw: string, complete: boolean }` | Each keystroke or paste; detail.raw holds the characters without the fixed marks and detail.complete says whether every slot is filled. |
+| `drishti:invalid` | `{ text: string, reason: string }` | The value is missing though required, or is incomplete; detail.reason says why in words. |
 
 ### Methods
 
@@ -143,6 +174,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+It is an ordinary text box whose description names the shape. The marks are filled in as the reader types or pastes and the caret stays after the same character; Backspace
+just after a mark removes the character before it. Leaving an incomplete or missing required value marks the field invalid and says how many characters are wanted.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 
