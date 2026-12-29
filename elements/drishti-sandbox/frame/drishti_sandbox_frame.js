@@ -524,7 +524,7 @@
       var now = perf.now();
       if (now - lastBeat > beatMs - 500) { fault('REN-408', 'the worker missed its heartbeat'); return; }
       if (!started && now - T0 > startMs) { fault('REN-409', 'the worker sent no ready in time'); return; }
-      if (now - lastHostBeat >= 450) { lastHostBeat = now; toHost({ t: 'beat' }); }
+      if (now - lastBeat <= 1000 && now - lastHostBeat >= 450) { lastHostBeat = now; toHost({ t: 'beat' }); }   // only while the worker beats
     }, 100);
 
     // -------------------------------------------------------------------------------------------- start the worker from the inert text
