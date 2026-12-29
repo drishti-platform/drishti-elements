@@ -54,6 +54,126 @@ const registry = new Map();
  */
 
 /**
+ * An axis or a channel of a spec (x, y, value, size, colour, category, z, axes): a field's name, or the field with how it is drawn.
+ * @typedef {(string|{field: string, type: ('value'|'category'|'time'|'log'|'temporal'|'quantitative'|'nominal'|'ordinal'), title: string, format: (string|import('../../drishti-values/src/drishti_format.js').NumberOptions),
+ *   domain: Array<(number|string|null)>, labels: boolean, order: string[], scale: string, min: number, max: number, tones: Object<string, string>,
+ *   legend: Array<{name: string, value: (string|number|boolean|null)}>})} ChartAxis
+ */
+
+/**
+ * One series of a spec: a field drawn as a line, bars or points, or a constant (a limit line).
+ * @typedef {Object} ChartSeries
+ * @property {string} [field] the field drawn
+ * @property {string} [name] its name in the legend (default: the field)
+ * @property {number} [value] a constant series (a limit line)
+ * @property {string} [type] the drawing when it differs from the kind's (line, bar)
+ * @property {('solid'|'dashed'|'dotted')} [style]
+ * @property {string} [tone] good, warn, bad, link or a theme tone
+ * @property {boolean} [negate] drawn below zero (a VaR against P&L)
+ * @property {(boolean|string)} [stack] stacked with the others (a name: its own stack)
+ * @property {('left'|'right')} [axis] the value axis it reads (right: a second axis, titled by y2)
+ * @property {boolean} [area] filled below
+ * @property {boolean} [smooth]
+ * @property {number} [opacity] 0 to 1
+ * @property {number} [width] the line's width in pixels
+ * @property {{low: string, high: string, label: string}} [interval] the fields of the series' own bounds (one-sided, never summed)
+ */
+
+/**
+ * What a chart draws: one engine-neutral spec. The keys every kind reads, then the keys of the chart libraries' own kinds (a domain
+ * library's registered kind reads keys of its own, not listed here). checkSpec says what is wrong with one.
+ * @typedef {Object} ChartSpec
+ * @property {('line'|'area'|'bar'|'scatter'|'bubble'|'histogram'|'waterfall'|'boxplot'|'heatmap'|'candlestick'|'pie'|'donut'|'gauge'|'treemap'|'sankey'|'radar'|'violin'|'ridgeline'|'curve'|'density'|'lollipop'|'trace3d'|'segmented'|'matrix'|'map'|'calendar'|'layer')} kind
+ *   the kind (BUILT_IN: the kinds of drishti-chart-core, drishti-chart-kinds and drishti-chart-maps)
+ * @property {string} [title]
+ * @property {string} [subtitle]
+ * @property {string} [asOf] the data's date, for the status line
+ * @property {(Object[]|{rows: Object[], values: Object[], columns: string[], source: string})} [data] the rows, or {source}: the address of a server answer
+ * @property {string} [id] the field that names a row (selection, live updates, Explain)
+ * @property {ChartAxis} [x]
+ * @property {ChartAxis} [y]
+ * @property {ChartAxis} [y2] the second value axis (a series with axis right)
+ * @property {ChartAxis} [value]
+ * @property {ChartAxis} [size]
+ * @property {ChartAxis} [colour]
+ * @property {ChartAxis} [category]
+ * @property {ChartAxis} [z] 3D trace: the third axis
+ * @property {ChartAxis} [axes] radar: the field naming each spoke
+ * @property {(string|{by: string}|ChartSeries[])} [series] the series: a list, or one per member of a field (by)
+ * @property {(boolean|'percent')} [stack] stacked; percent: stacked to 100 %
+ * @property {('vertical'|'horizontal')} [orient]
+ * @property {boolean} [horizontal] bars across (the same as orient horizontal)
+ * @property {(string|boolean)} [sort] the categories' order: asc, desc, by value (value-desc); false: as given
+ * @property {Array<{when: string, field: string, as: string, tone: string, name: string}>} [marks] points that match a condition over the row's fields
+ * @property {Array<{when: string, tone: string}>} [colourWhen] bars or points coloured by a condition
+ * @property {Array<{type: ('line'|'band'|'point'|'text'), axis: ('x'|'y'), value: (string|number|boolean|null), from: (string|number|boolean|null), to: (string|number|boolean|null), text: string, label: string, tone: string}>} [annotations]
+ * @property {('bottom'|'top'|'right'|'none'|false)} [legend]
+ * @property {(boolean|{window: Array<(number|string)>})} [zoom] zoom, and the window shown at the start ([start, end])
+ * @property {('explain'|'select'|'none')} [onClick]
+ * @property {Array<('png'|'svg'|'csv'|'spec')>} [export]
+ * @property {{table: boolean}} [a11y] the data table beside the drawing
+ * @property {Array<{axis: ('x'|'y'), title: string, field: string, values: Object<string, (string|number|boolean|null)>, tones: ?Object<string, string>}>} [tracks] heatmap: strips of cells along an axis
+ * @property {number} [trackSize] heatmap: a track's height in pixels
+ * @property {('rect'|{type: 'rect'})} [brush] a rectangle that selects points (a scatter)
+ * @property {{field: string, play: boolean, interval: number, mode: ('only'|'upto'), label: string}} [frames] steps a field of the rows with a slider and Play
+ * @property {(string|import('../../drishti-values/src/drishti_format.js').NumberOptions)} [format] the values' format
+ * @property {(string|import('../../drishti-values/src/drishti_format.js').NumberOptions)} [tooltipFormat]
+ * @property {boolean} [labels] a label on each bar or point
+ * @property {{type: ('sequential'|'diverging'|'quantile'), mid: number, classes: number}} [scale] the colour scale (heatmap, calendar, map)
+ * @property {{throttleMs: number}} [live] live updates: at most one draw per window
+ * @property {number} [opacity] the marks' opacity, 0 to 1
+ * @property {boolean} [smooth] lines drawn smooth
+ * @property {(boolean|string)} [step] a step line (true: middle; start or end)
+ * @property {boolean} [markers] points on a line (default: up to 60 points)
+ * @property {('circle'|'rect'|'tick-v'|'tick-h')} [symbol] a scatter's point
+ * @property {string} [tone] the marks' tone
+ * @property {(number|'auto')} [bins] histogram: how many bins
+ * @property {{edges: number[], counts: number[]}} [binned] histogram: the server's bins, drawn as they are
+ * @property {number[]} [extent] histogram: the range binned
+ * @property {{below: (number|string), above: (number|string), tone: string}} [tail] histogram: the tail beyond a value marked
+ * @property {(string[]|{field: string})} [totals] waterfall: the total bars (first, last, or a field that marks them)
+ * @property {string} [up] waterfall: the tone of a rise (default good)
+ * @property {string} [down] waterfall: the tone of a fall (default bad)
+ * @property {string} [total] waterfall: the tone of a total (default link)
+ * @property {{low: string, q1: string, median: string, q3: string, high: string, n: string}} [boxes] boxplot: the fields of the server's figures
+ * @property {string} [open] candlestick: the field of the open
+ * @property {string} [close] candlestick: the field of the close
+ * @property {string} [low] candlestick: the field of the low
+ * @property {string} [high] candlestick: the field of the high
+ * @property {boolean} [donut] pie: with a hole
+ * @property {number} [top] pie: the slices kept, the rest in Others (default 12)
+ * @property {number} [min] gauge: the dial's start
+ * @property {number} [max] gauge: the dial's end; radar: the spokes' end
+ * @property {Array<{name: string, from: number, to: number, tone: string}>} [bands] gauge: stretches of the dial; lollipop: stretches of the axis
+ * @property {string[]} [levels] treemap: the fields, outermost first
+ * @property {string} [source] sankey: the field of a flow's start
+ * @property {string} [target] sankey: the field of a flow's end
+ * @property {number} [points] violin, ridgeline: the points of each curve (default 48)
+ * @property {number} [overlap] ridgeline: how far the curves overlap (default 1.6 rows)
+ * @property {('square'|'hex')} [shape] density: the bins' shape
+ * @property {{x: number, y: number}} [cell] density: the bin size
+ * @property {number} [length] lollipop: the axis's end
+ * @property {number} [gap] heatmap, matrix: the gap between cells in pixels
+ * @property {string} [order] 3D trace: the field the points are joined by
+ * @property {boolean} [turn] 3D trace: turned by a drag
+ * @property {('flat'|'table')} [fallback] 3D trace: what is drawn where three dimensions cannot be
+ * @property {string[]} [selected] 3D trace: the ids drawn larger
+ * @property {boolean} [gl] 3D trace: force the drawing on or off
+ * @property {(Array<{name: string, from: number, to: number}>|{values: string[], tones: Object<string, string>})} [segments] segmented: the named parts of the axis
+ * @property {Array<{value: number, label: string, tone: string}>} [thresholds] segmented: lines across the value axis
+ * @property {{field: string, n: number}} [labelTop] segmented: the top n points labelled by a field
+ * @property {{cell: number[], field: string}} [surface] segmented: a surface of values under the points
+ * @property {string} [place] map: the field holding the place's code
+ * @property {string} [level] map: the level drawn (world, or a country's ISO alpha-3)
+ * @property {string} [drill] map: what a double-click opens (regions)
+ * @property {Array<{field: string, title: string, format: (string|import('../../drishti-values/src/drishti_format.js').NumberOptions)}>} [metrics] map: the figures a reader can switch between
+ * @property {(string|{field: string, lon: string, lat: string, label: string, title: string})} [bubbles] map: bubbles sized by a field (at a place, or at lon and lat)
+ * @property {{from: string, to: string, value: string, title: string, rows: Object[]}} [flows] map: lines between two places sized by a figure
+ * @property {(boolean|string)} [disclaimer] map: the words on borders (true: the standard words)
+ * @property {ChartSpec[]} [layers] layer: specs drawn over one another
+ */
+
+/**
  * Registers a kind (a domain library's too). A name already taken is refused unless replace is said.
  * @param {string} name
  * @param {KindDef} def

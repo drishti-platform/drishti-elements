@@ -70,7 +70,6 @@
  "use": {},
  "held": {},
  "below_floor": {
-  "drishti-chart": "the spec has no JSDoc typedef yet: ChartSpec, ChartAxis and ChartSeries move to drishti_chart-spec.js next",
   "drishti-grid": "the data rules (rowRules, cellRules, spans), the pivot options and the chrome options (sidePanel, statusItems, overlay, rowDrag, charts, editing, detail) are open in GridViewOptions' JSDoc: they move to typedefs at source in step 2"
  },
  "event_sources": {
@@ -80,7 +79,7 @@
   }
  },
  "finish_ceiling": {
-  "drishti-chart": 7,
+  "drishti-chart": 5,
   "drishti-form": 14,
   "drishti-graph": 2,
   "drishti-grid": 28

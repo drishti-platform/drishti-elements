@@ -54,7 +54,7 @@ export const CHART_MODES = Object.freeze(['card', 'studio']);
  * @property {Object} [echarts] the engine (default window.echarts)
  * @property {string} [mapsBase] the folder of the map shapes (default: vendor/echarts/maps/ beside the elements folder the core bundle was loaded from; else required)
  * @property {function(string): Promise<Object[]>} [placeData] a map's rows of a level (a country's ISO alpha-3) when it is drilled
- * @property {Object<string, Object>} [samples] the studio's spec of each kind
+ * @property {Object<string, import('./drishti_chart-spec.js').ChartSpec>} [samples] the studio's spec of each kind
  * @property {('ranking'|'table')} [mapMode='ranking'] a map's mode (A or B)
  * @property {function(string, (string|Blob), string): void} [download] where exports go (default: a download)
  * @property {number} [height] the drawing's height in pixels (default 300; a map 440)

@@ -142,3 +142,12 @@ test('the gallery\'s examples are accepted once their page-script parts and samp
   assert.ok(seen >= 60, 'the gallery gave ' + seen + ' examples of the kinds');
   assert.deepEqual(problems, []);
 });
+
+test('ChartSpec offers exactly the chart libraries\' own kinds (BUILT_IN), and they are the kinds the three libraries register', async () => {
+  const core = await import('../../elements/drishti-chart-core/src/drishti_index.js');
+  await import('../../elements/drishti-chart-kinds/src/drishti_index.js');
+  await import('../../elements/drishti-chart-maps/src/drishti_index.js');
+  const doc = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti-chart-core', 'options.schema.json'), 'utf8'));
+  const offered = doc.$defs.ChartSpec.properties.kind.enum.slice().sort();
+  assert.deepEqual(offered, core.kindList().map((k) => k.name).sort());
+});

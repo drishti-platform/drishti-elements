@@ -214,6 +214,7 @@ class Reader:
         else:
             s = self.type_of(base, key[0])
         s, dropped = J.strip_code(s)
+        s = J.mark_rows(s, RULES["data_names"])
         if t["desc"]:
             s = {**s, "description": t["desc"]}
         if dropped:

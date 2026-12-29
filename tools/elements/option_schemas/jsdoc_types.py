@@ -67,6 +67,29 @@ def is_open(s) -> bool:
     return False
 
 
+def holds_rows(s) -> bool:
+    """True when a node is (or offers, in a union) a list of open records: rows."""
+    if not isinstance(s, dict):
+        return False
+    if s.get("type") == "array" and is_open(s.get("items", {})):
+        return True
+    return any(holds_rows(x) or (isinstance(x, dict) and any(holds_rows(v) for v in x.get("properties", {}).values())) for x in s.get("anyOf", []))
+
+
+def mark_rows(s, names) -> dict:
+    """The node with every property named in ``names`` (rows, data) that holds rows marked ``x-class: data``, at any depth: rows come
+    from a panel's data entry, never written by hand."""
+    if isinstance(s, list):
+        return [mark_rows(x, names) for x in s]
+    if not isinstance(s, dict):
+        return s
+    out = {k: mark_rows(v, names) for k, v in s.items()}
+    for k, v in (out.get("properties") or {}).items():
+        if k in names and holds_rows(v):
+            out["properties"][k] = {**v, "x-class": "data"}
+    return out
+
+
 def open_paths(s, path: str = "", defs: dict | None = None, seen: frozenset = frozenset()) -> list[str]:
     """Every place inside a schema that is open (``is_open``), with its JSON path; ``$ref`` into ``defs`` followed once."""
     if not isinstance(s, dict):

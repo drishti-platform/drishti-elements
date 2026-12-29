@@ -1122,7 +1122,8 @@
      "items": {
       "type": "object"
      },
-     "description": "the rows of the block (a group level's rows are its members: {[groupCol]: value, childCount, ...figures})"
+     "description": "the rows of the block (a group level's rows are its members: {[groupCol]: value, childCount, ...figures})",
+     "x-class": "data"
     },
     "rowCount": {
      "type": "number",

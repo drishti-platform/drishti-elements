@@ -4,9 +4,9 @@
  "elementsVersion": "5.0.0",
  "schemaSubset": 1,
  "schemas": {
-  "drishti-chart-core/options.schema.json": "26b87917f4f293bc353bf452720a4a4a136d0be91dee3f01c3f82d357e82f2fd",
+  "drishti-chart-core/options.schema.json": "52d044622b9acd82022c9c2a5abfad107e2a3f9101be5e14a5553a7327dbf8e2",
   "drishti-graph-core/options.schema.json": "7cefde4cf83878f7a50b480a0e3bbcab6c3c2c7e6bdfdb31499b4a81d9ccddad",
-  "drishti-grid-view/options.schema.json": "0b5c9a16cdd4c55877e8a1009fa6ded31e1fca52d6459ef8cdf057623b3c7130",
+  "drishti-grid-view/options.schema.json": "04127b051a8f761696291f20533915c2d544e78ca5d6021243dc7372bc0794bf",
   "drishti-inputs-forms/options.schema.json": "e8bb916b16808added58c4db00579f73f1a700a5184e4e4d332c9a259b74e005"
  },
  "kinds": [
@@ -133,6 +133,10 @@
    "data": [
     {
      "path": "spec.data",
+     "shape": "rows"
+    },
+    {
+     "path": "spec.flows.rows",
      "shape": "rows"
     }
    ],
