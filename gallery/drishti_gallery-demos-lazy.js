@@ -28,33 +28,33 @@
       { field: 'day', header: 'Day', editable: true, width: 110 }, { field: 'note', header: 'Note', editable: true, width: 140 }] });
   dataset('lazy-row-id', { as: 'getRowId', words: 'a stable row id (your key)', make: () => (row) => row.id });
 
-  const grid = (options) => ({ tag: 'drishti-grid', props: { options: Object.assign({ columns: { $data: 'lazy-columns' }, rows: { $data: 'lazy-trades' }, getRowId: { $data: 'lazy-row-id' },
+  const lazyGrid = (options) => ({ tag: 'drishti-grid', props: { options: Object.assign({ columns: { $data: 'lazy-columns' }, rows: { $data: 'lazy-trades' }, getRowId: { $data: 'lazy-row-id' },
     layout: 'terminal', density: 'compact', checkboxes: false }, options) } });
-  const data = ['lazy-columns', 'lazy-trades', 'lazy-row-id'];
+  const NEEDS = ['lazy-columns', 'lazy-trades', 'lazy-row-id'];
 
   demos.push({ id: 'grid-fill', library: 'drishti-grid-fill', title: 'The fill handle', about: 'drishti_series.js', types: [],
     summary: 'Select cells and drag the handle at the corner of the range: the cells continue as a series (10, 20 gives 30, 40; a date steps by its difference). Ctrl+D and Ctrl+R copy the first row or column through the range, as one undo step.',
     examples: [
-      { id: 'fill-handle', title: 'Drag to continue a series', words: 'Select two Qty or Day cells, then drag the corner handle down.', data: data, element: grid({ fillHandle: true }) },
-      { id: 'fill-handle-off', title: 'Without the handle', words: 'fillHandle is off by default.', data: data, element: grid({ fillHandle: false }) }
+      { id: 'fill-handle', title: 'Drag to continue a series', words: 'Select two Qty or Day cells, then drag the corner handle down.', data: NEEDS, element: lazyGrid({ fillHandle: true }) },
+      { id: 'fill-handle-off', title: 'Without the handle', words: 'fillHandle is off by default.', data: NEEDS, element: lazyGrid({ fillHandle: false }) }
     ] });
 
   demos.push({ id: 'grid-clipboard', library: 'drishti-grid-clipboard', title: 'Clipboard: cut, repeat-paste, spreadsheet tables', about: 'drishti_html.js', types: [],
     summary: 'Ctrl+X cuts (the editable cells empty as one undo step), Ctrl+C and Ctrl+V copy. A block pasted into a larger range repeats over it; a table copied from a spreadsheet keeps its types.',
     examples: [
-      { id: 'clipboard-copy-paste', title: 'Copy, cut and paste', words: 'Select cells, copy them, select a larger range and paste.', data: data, element: grid({ clipboard: {} }) },
-      { id: 'clipboard-masked', title: 'A column that never leaves the page', words: 'processCellForClipboard decides what each cell gives away; here the Note column gives only the word "(masked)".', data: data,
-        element: grid({ clipboard: { processCellForClipboard: function (p) { return p.columnId === 'note' ? '(masked)' : p.text; } } }) }
+      { id: 'clipboard-copy-paste', title: 'Copy, cut and paste', words: 'Select cells, copy them, select a larger range and paste.', data: NEEDS, element: lazyGrid({ clipboard: {} }) },
+      { id: 'clipboard-masked', title: 'A column that never leaves the page', words: 'processCellForClipboard decides what each cell gives away; here the Note column gives only the word "(masked)".', data: NEEDS,
+        element: lazyGrid({ clipboard: { processCellForClipboard: function (p) { return p.columnId === 'note' ? '(masked)' : p.text; } } }) }
     ] });
 
   demos.push({ id: 'grid-export', library: 'drishti-grid-export', title: 'Workbook and CSV export', about: 'drishti_workbook.js', types: [],
     summary: 'The Export menu writes the grid as a styled workbook (title row, group headings, a totals row of formulas, list validation) or as CSV with the quoting, line ending and decimal mark you choose.',
-    examples: [{ id: 'export-menu', title: 'Export what you see', words: 'Press Export, or call grid.grid.model.exportWorkbook() in code; the export part loads at that moment.', data: data, element: grid({ title: 'Trades' }) }] });
+    examples: [{ id: 'export-menu', title: 'Export what you see', words: 'Press Export, or call grid.grid.model.exportWorkbook() in code; the export part loads at that moment.', data: NEEDS, element: lazyGrid({ title: 'Trades' }) }] });
 
   demos.push({ id: 'grid-headings', library: 'drishti-grid-headings', title: 'Headings: drag, pin zones, group well, locks', about: 'drishti_plan.js', types: [],
     summary: 'Drag a heading to move it, to an edge to pin it, or onto the bar above the grid to group by it. Alt+Shift+Left or Right moves the focused column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins.',
     examples: [
-      { id: 'headings-group-well', title: 'Group by dragging a heading', words: 'Drop the Desk heading on the bar above the grid.', data: data, element: grid({ headingDrag: true, groupWell: true }) },
+      { id: 'headings-group-well', title: 'Group by dragging a heading', words: 'Drop the Desk heading on the bar above the grid.', data: NEEDS, element: lazyGrid({ headingDrag: true, groupWell: true }) },
       { id: 'headings-locks', title: 'Columns that stay put', words: 'fixedPlace keeps a column where it is, fixedPin keeps its pin, movable: false stops dragging.', data: ['lazy-trades', 'lazy-row-id'],
         element: { tag: 'drishti-grid', props: { options: { rows: { $data: 'lazy-trades' }, getRowId: { $data: 'lazy-row-id' }, headingDrag: true, layout: 'terminal',
           columns: [{ field: 'id', header: 'Trade', pinned: 'left', fixedPin: true, fixedPlace: true }, { field: 'desk', header: 'Desk' }, { field: 'qty', header: 'Qty', type: 'number' }, { field: 'note', header: 'Note', movable: false }] } } } }
