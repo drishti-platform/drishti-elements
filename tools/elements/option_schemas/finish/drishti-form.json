@@ -2,6 +2,9 @@
  "$comment": "<drishti-form>: what FieldSchema and FourEyes leave open, from drishti_schema.js (conditionHolds, the widgets) and drishti_form.js.",
  "def_patch": {
   "FieldSchema": {
+   "hook": {
+    "x-code": "set by a page's script"
+   },
    "default": {
     "x-jsdoc": "JsonValue"
    },

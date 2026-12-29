@@ -301,3 +301,20 @@ def test_no_element_sets_an_attribute_named_from_outside_without_attr_allowed():
     assert not bad, f"an attribute named from outside the library without attrAllowed: {bad}"
     button = _kinds()["el.button"]["options"]
     assert button["attrs"]["class"] == "code-only", "el.button attrs: a page's script only"
+
+
+@pytest.mark.static
+def test_a_sutra_writes_no_data_or_named_attribute_on_a_button_or_a_form_control():
+    """A console page's handlers key on data-*: el.button data and attrs, the same on each button of a group and a form field's hook
+    are a page's script's (code-only), so a Sutra names no attribute of the page through them."""
+    kinds = _kinds()
+    for name in ("data", "attrs"):
+        assert kinds["el.button"]["options"][name]["class"] == "code-only", name
+    inputs = json.loads((ROOT / "elements" / "drishti-inputs-core" / "drishti_options.schema.json").read_text(encoding="utf-8"))
+    button = inputs["$defs"]["ButtonOptions"]
+    assert not {"data", "attrs"} & set(button["properties"]), "a button of a group takes no data or attrs from a Sutra"
+    assert button["additionalProperties"] is False
+    forms = json.loads((ROOT / "elements" / "drishti-inputs-forms" / "drishti_options.schema.json").read_text(encoding="utf-8"))
+    field = forms["$defs"]["FieldSchema"]
+    assert "hook" not in field["properties"] and field["additionalProperties"] is False
+

@@ -24,6 +24,9 @@ kernel theme; the server additions of drishti-math with their vectors.
 
 ### Option schemas and kind manifests (format 1)
 
+- A button's `data` and `attrs` (also on each button of a group) and a form field's `hook` are code-only: a page's script sets them, never
+  a Sutra, so a Sutra writes no `data-*` attribute that a page's handlers might act on through them.
+
 - **One option schema per library** (`elements/<library>/drishti_options.schema.json`, JSON Schema draft 2020-12, schema subset 1 frozen)
   and **one kind manifest** (`elements/drishti_kinds.json`: `manifestVersion`, `elementsVersion`, `schemaSubset`, the SHA-256 of each
   schema file, then a manifest per element: options with their class and level 1.4 type, events with closed, typed details, `bind`,
