@@ -162,6 +162,7 @@ function prices(p) {
 
 /**
  * Simple returns of a price series: r[i] = p[i + 1] / p[i] - 1 (n - 1 values). Prices must be positive and finite. No server twin.
+ * @example simpleReturns([100, 110, 99])   // → [0.1, -0.1]
  * @param {ArrayLike<number>} p
  * @returns {Float64Array}
  */
@@ -174,6 +175,7 @@ export function simpleReturns(p) {
 
 /**
  * Log returns of a price series: r[i] = ln(p[i + 1] / p[i]) (n - 1 values). Prices must be positive and finite. No server twin.
+ * @example logReturns([100, 110, 99])   // → [0.09531017980432493, -0.10536051565782628]
  * @param {ArrayLike<number>} p
  * @returns {Float64Array}
  */
@@ -186,6 +188,7 @@ export function logReturns(p) {
 
 /**
  * The running compensated sum: c[i] = x[0] + ... + x[i]; a NaN makes every later value NaN. No server twin.
+ * @example cumulativeSum([1, 2, 3, -4])   // → [1, 3, 6, 2]
  * @param {ArrayLike<number>} x
  * @returns {Float64Array}
  */
@@ -199,6 +202,7 @@ export function cumulativeSum(x) {
 /**
  * The cumulative return of simple returns: c[i] = (1 + r[0]) ... (1 + r[i]) - 1 (a return of -1 ends at -1; below -1 is refused). Values must
  * be finite. No server twin.
+ * @example cumulativeReturns([0.1, -0.1, 0.05])   // → [0.1, -0.01, 0.0395]
  * @param {ArrayLike<number>} r
  * @returns {Float64Array}
  */
@@ -217,6 +221,8 @@ export function cumulativeReturns(r) {
  * The drawdown of a series of positive values (a price, a wealth index): dd[i] = x[i] / max(x[0..i]) - 1 (0 at a new high); with absolute true
  * (any sign, a cumulative P&L) dd[i] = x[i] - max(x[0..i]). Also the maximum drawdown (the most negative, 0 when none) and the indexes of its
  * peak and trough (-1 when none). Values must be finite. No server twin.
+ * @example drawdown([100, 120, 90, 130], false)   // → {drawdown: [0, 0, -0.25, 0], maxDrawdown: -0.25, peak: 1, trough: 2}
+ * @example drawdown([0, 5, -3, 2], true)   // → {drawdown: [0, 0, -8, -3], maxDrawdown: -8, peak: 1, trough: 2} (a cumulative P&L)
  * @param {ArrayLike<number>} x
  * @param {boolean} absolute
  * @returns {{drawdown: Float64Array, maxDrawdown: number, peak: number, trough: number}}
@@ -385,6 +391,8 @@ export function curve(x, y, kind, extrapolation) {
 /**
  * Resamples a series observed at times t (strictly increasing) onto new times: 'LINEAR' interpolates between the observations, 'PREVIOUS'
  * carries the last observation at or before each time forward. Outside the observed span: NaN (nothing is invented). No server twin.
+ * @example resample([0, 1, 3], [10, 20, 40], [0.5, 2, 4], 'LINEAR')   // → [15, 30, NaN]
+ * @example resample([0, 1, 3], [10, 20, 40], [0.5, 2, 4], 'PREVIOUS')   // → [10, 20, NaN]
  * @param {ArrayLike<number>} t
  * @param {ArrayLike<number>} values
  * @param {ArrayLike<number>} at

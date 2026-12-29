@@ -320,6 +320,7 @@ export function spearman(x, y) { return correlation(rank(x, 'AVERAGE'), rank(y, 
  * A histogram of `bins` equal-width bins over [lo, hi] (NaN for either takes the values' own minimum or maximum): counts[i] holds the values in
  * edges[i] <= v < edges[i + 1], the last bin also holding hi; values outside the range are not counted (outside says how many). NaN in the values: a
  * MathError. A single repeated value with no range given gets [v - 0.5, v + 0.5]. No server twin.
+ * @example histogram([1, 2, 2, 3, 9], 4, 0, 8)   // → {edges: [0, 2, 4, 6, 8], counts: [1, 3, 0, 0], outside: 1}
  * @param {ArrayLike<number>} x
  * @param {number} bins at least 1
  * @param {number} lo NaN for the minimum
