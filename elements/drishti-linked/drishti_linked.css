@@ -23,6 +23,7 @@ h5 > .dl-pill, .dl-pop .dl-pill { cursor: default; }
 .dl-pill:hover { border-color: var(--d-accent); }
 .dl-pill:focus-visible, .dl-note-btn:focus-visible, .dl-close:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
 .dl-warn { color: var(--d-warn); border-color: currentColor; background: color-mix(in srgb, var(--d-warn) 12%, var(--d-surface)); }
+.dl-danger { color: var(--d-bad); border-color: currentColor; font-weight: 600; background: color-mix(in srgb, var(--d-bad) 12%, var(--d-surface)); }
 .dl-info { color: var(--d-accent); background: color-mix(in srgb, var(--d-accent) 10%, var(--d-surface)); }
 .dl-hist { color: var(--d-ink); border-style: double; border-width: 3px; }
 .dl-muted { color: var(--d-muted); border-style: dashed; }
@@ -39,12 +40,15 @@ h5 > .dl-pill, .dl-pop .dl-pill { cursor: default; }
 .dl-pop p { margin: var(--d-sp-2, 2px) 0 var(--d-sp-6, 6px); }
 .dl-pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px var(--d-sp-8, 8px); font-size: 0.9em; }
 .dl-pop dt { color: var(--d-muted); } .dl-pop dd { margin: 0; }
+.dl-pop .dl-hold small { color: var(--d-muted); }
+.dl-pop .dl-links { display: flex; gap: var(--d-sp-12, 12px); flex-wrap: wrap; }
 .dl-pop hr { border: 0; border-top: 1px solid var(--d-border); margin: var(--d-sp-8, 8px) 0; }
 .dl-close { display: block; margin-block: var(--d-sp-8, 8px) 0; margin-inline: auto 0; font: inherit; padding: var(--d-sp-2, 2px) var(--d-sp-10, 10px); border: 1px solid var(--d-border); border-radius: var(--d-radius-4, var(--d-radius-4)); background: var(--d-surface); color: var(--d-ink); cursor: pointer; }
 /* phone width: the pills go on their own line under the title */
 .dv-panel-h:has(.dl-marks) { flex-wrap: wrap; }
 @container (max-width: 40rem) { .dl-marks { flex-basis: 100%; margin-inline-start: 0; order: 5; } }
 @media (max-width: 40rem) { .dl-marks { flex-basis: 100%; margin-inline-start: 0; order: 5; } }
+@media (max-width: 40rem) { .dl-pop { position: fixed; inset-block: auto 0; inset-inline: 0; inline-size: auto; max-inline-size: none; max-block-size: 60vh; border-radius: var(--d-radius-4, 4px) var(--d-radius-4, 4px) 0 0; } }
 /* The re-asking state of any panel: the old figure stays, dimmed (the chips part adds its tag) */
 .dl-asking > .dv-panel-b { opacity: 0.62; }
 /* A table that keeps no history, in the past: nothing is drawn, the reason stands in its place */

@@ -19,9 +19,9 @@
    The core never imports this library. */
 export { NAMES, PAGE_GROUP, DEFAULT_BRUSH, readInteract, entryOf, clockWordOf, fieldLabel } from './drishti_interact.js';
 export { keysContext, filterContext, rangeContext, pickContext, isContext, treeOf, andTrees, treeKey, bitsOf, fieldsOf, pruneTree, FilterRefused } from './drishti_contexts.js';
-export { MARK_NAMES, marksOf, withMarks, sameVersion, markWords, officialRefusal } from './drishti_marks.js';
+export { MARK_NAMES, marksOf, qualityOf, withMarks, sameVersion, markWords, officialRefusal } from './drishti_marks.js';
 export { PageClock } from './drishti_clock.js';
 export { PageFrame, FrameView, LIMITS, slotKey } from './drishti_page-frame.js';
 export { LinkCoordinator } from './drishti_coordinator.js';
-export { MarkPills, pillsOf, partialNote, ageText, PILL_ORDER, ROW_LISTING, MAX_PILLS } from './drishti_mark-pills.js';
+export { MarkPills, pillsOf, qualityWords, partialNote, ageText, PILL_ORDER, ROW_LISTING, MAX_PILLS } from './drishti_mark-pills.js';
 export { linkedPainter } from './drishti_painter.js';

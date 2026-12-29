@@ -9,3 +9,4 @@ elements/drishti-events/src/drishti_flow.js   # 5.0.0: the grid sink calls the g
 elements/drishti-grid/src/drishti_grid-wells-menus.js   # 5.0.0: a wells value's function is agg (earlier spellings renamed)
 elements/drishti-tree/src/drishti_tree-grid.js   # 5.0.0: the tree grid's options use the renamed grid options
 elements/drishti-tree/src/drishti_tree-panel.js   # 5.0.0: the tree grid's options use the renamed grid options
+elements/drishti-grid/src/drishti_grid-body.js   # 5.0.0: a heading carries the data-quality dot of drishti-grid-headings (headNotes)
