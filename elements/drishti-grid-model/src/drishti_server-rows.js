@@ -60,6 +60,15 @@ import { renamedOptions } from './drishti_renamed.js';
  * @property {function(BlockRequest): Promise<BlockAnswer>} getRows
  */
 
+/**
+ * One level of the server-side rows: the top level, an open group or an open tree node, with the blocks of rows loaded for it.
+ * @typedef {Object} Level
+ * @property {string[]} keys the group keys (or tree path) of the level; empty at the top
+ * @property {Map<number, {rows: Object[]}>} blocks the loaded blocks by block number
+ * @property {?number} rowCount the level's count of rows once the server has said it
+ * @property {number} knownEnd the row index after the last row loaded
+ */
+
 function Level(keys) { this.keys = keys; this.blocks = new Map(); this.rowCount = null; this.knownEnd = 0; }
 
 /**
@@ -254,7 +263,7 @@ export class ServerRowModel {
 
   /**
    * The keys of the node or group a loaded row opens, or null when it opens nothing (a leaf).
-   * @param {Object} lv the row's level
+   * @param {Level} lv the row's level
    * @param {Object} r the row
    * @returns {?string[]}
    */

@@ -19,6 +19,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 5.0.0 (unreleased)
 
+- **More BI product names on the guard's list** (`config/names-not-used.txt`).
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
 - **Data quality on a linked page.** An answer's `marks.quality` gives two pills ahead of the others, Held and "N checks failed", with a popover
