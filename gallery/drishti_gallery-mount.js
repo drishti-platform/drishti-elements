@@ -159,6 +159,9 @@
    * @param {Object} G
    * @returns {{html: string, js: string, rows: ?Object[], uses: string[]}}
    */
+  /** The most sample rows a Playground page writes out (its code and its Data grid); the stage itself draws every row. */
+  const PAGE_ROWS = 500;
+
   function pageSource(desc, G) {
     const w = GAL.code.write(desc, G), samples = GAL.code.samplesOf(desc, G);
     let rowsAs = null;
@@ -167,7 +170,8 @@
       if (!rowsAs && Array.isArray(v) && v.length && typeof v[0] === 'object') { rowsAs = s.as; return '  ' + s.as + ': rows'; }
       return '  ' + s.as + ': ' + (typeof v === 'function' ? 'null   // ' + s.words : JSON.stringify(v));
     });
-    const rows = rowsAs ? G.make(samples.find((s) => s.as === rowsAs).name) : null;
+    const all = rowsAs ? G.make(samples.find((s) => s.as === rowsAs).name) : null;
+    const rows = all ? all.slice(0, PAGE_ROWS) : null;      // the first rows only: a 20,000-row sample written out as code would freeze the page
     const lines = w.plain.split('\n'), open = lines.findIndex((l) => /^Drishti\.elements\.load\(/.test(l));
     const html = lines.slice(0, lines.indexOf('<script src="/elements/drishti-kernel/drishti_kernel.js"></script>')).join('\n');
     const body = lines.slice(open + 1, lines.lastIndexOf('});')).map((l) => l.replace(/^ {2}/, '')).join('\n');

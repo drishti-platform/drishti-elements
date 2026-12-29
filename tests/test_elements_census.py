@@ -90,6 +90,7 @@ def test_a_difference_is_reported_in_words():
     assert census.compare(then, then) == []
 
 
+@pytest.mark.chromium_only(reason="the census record is a Chromium measurement: style and boxes differ by engine")
 @pytest.mark.spread
 @pytest.mark.parametrize("library", ["chart", "designer", "events", "graph", "grid", "inputs", "tree", "views"])
 def test_every_harness_page_of_the_library_draws_as_in_3_6_0(browsers, library):
@@ -100,6 +101,7 @@ def test_every_harness_page_of_the_library_draws_as_in_3_6_0(browsers, library):
     assert sum(1 for k in got if k.startswith(only)) == sum(1 for p in census.pages() if p.startswith(only))
 
 
+@pytest.mark.chromium_only(reason="the census record is a Chromium measurement: style and boxes differ by engine")
 @pytest.mark.spread
 @pytest.mark.parametrize("part", range(SLICES))
 def test_the_gallery_demos_draw_as_in_3_6_0(browsers, part):
