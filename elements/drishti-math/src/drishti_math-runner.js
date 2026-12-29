@@ -15,7 +15,7 @@
  */
 /* drishti-math, the worker runner: runs a function of the library by name in the maths worker when the browser has one and the worker file
    loads, else on the page's thread with the same function (never both, never a different answer). One worker, started on first use. */
-import { staticUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { staticUrl, trustedScriptUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { MathError } from './drishti_math-core.js';
 import { WORKER_FUNCTIONS, runByName, wire, unwire } from './drishti_math-table.js';
 
@@ -42,7 +42,7 @@ export class MathRunner {
     const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
     if (!W) { this.failed = true; return null; }
     try {
-      this.w = new W(this.o.url || staticUrl(MATH_WORKER), { type: 'module' });
+      this.w = new W(trustedScriptUrl(this.o.url || staticUrl(MATH_WORKER)), { type: 'module' });   // a TrustedScriptURL where the page requires Trusted Types
       this.w.onmessage = (e) => {
         const p = this.waiting.get(e.data.id);
         if (!p) { return; }

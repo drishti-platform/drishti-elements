@@ -58,6 +58,9 @@ test('refusals cross as MathError; unknown and page-only names are refused', asy
   const w = new M.MathRunner({ Worker: ShimWorker, url: 'shim.js' });
   await assert.rejects(w.run('quantile', [[], 0.5, 'R7']), (e) => e instanceof M.MathError && /at least one value/.test(e.message));
   await assert.rejects(w.run('normal', [0, 1]), M.MathError);
+  for (const pageOnly of ['cholesky', 'lu', 'qr', 'findRoot', 'minimiseScalar', 'nelderMead', 'simpson', 'integrate', 'curve']) { await assert.rejects(w.run(pageOnly, []), M.MathError, pageOnly); }
+  const sol = await w.run('solve', [[[4, 1], [1, 3]], [1, 2]]);
+  assert.deepEqual(sol, M.solve([[4, 1], [1, 3]], [1, 2]), 'solve runs in the worker');
   await assert.rejects(w.run('constructor', []), M.MathError);
   await assert.rejects(w.run('nothing', []), M.MathError);
   assert.ok(w.names().includes('quantiles') && !w.names().includes('curve') && !w.names().includes('MathError'));

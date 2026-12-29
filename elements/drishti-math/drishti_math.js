@@ -906,6 +906,571 @@
     }
     return { ewma, ewmaVariance, difference, rollingMean, rollingVariance, rollingMax, rollingMin, simpleReturns, logReturns, cumulativeSum, cumulativeReturns, drawdown, INTERPOLATION_KINDS, EXTRAPOLATIONS, Curve, curve, resample };
   })();
+  /* ---- src/drishti_math-linalg.js ---- */
+  __m["src/drishti_math-linalg.js"] = (function () {
+    var __i = __m["src/drishti_math-core.js"], MathError = __i.MathError, f64 = __i.f64, Matrix = __i.Matrix, asMatrix = __i.asMatrix;
+    const BLOCK = 128;
+    function pairwiseDot(x, xo, xs, y, yo, ys, n) {
+      if (n <= BLOCK) {
+        let s = 0.0;
+        for (let k = 0; k < n; k++) { s += x[xo + k * xs] * y[yo + k * ys]; }
+        return n === 0 ? 0.0 : s;
+      }
+      const stack = [], level = [];
+      for (let i = 0; i < n; i += BLOCK) {
+        const m = Math.min(BLOCK, n - i);
+        let s = 0.0;
+        for (let k = 0; k < m; k++) { s += x[xo + (i + k) * xs] * y[yo + (i + k) * ys]; }
+        stack.push(s); level.push(0);
+        while (stack.length >= 2 && level[level.length - 1] === level[level.length - 2]) {
+          const newer = stack.pop(); level.pop();
+          stack[stack.length - 1] = stack[stack.length - 1] + newer;
+          level[level.length - 1]++;
+        }
+      }
+      let out = stack[stack.length - 1];
+      for (let i = stack.length - 2; i >= 0; i--) { out = stack[i] + out; }
+      return out;
+    }
+    function square(a, what) {
+      if (a.rows !== a.cols) { throw new MathError(what + ' needs a square matrix, this one is ' + a.rows + ' by ' + a.cols); }
+      return a.rows;
+    }
+    function finite(a, what) {
+      const d = a.data;
+      for (let i = 0; i < d.length; i++) {
+        if (!Number.isFinite(d[i])) {
+          throw new MathError(what + ': the matrix holds ' + d[i] + ' at (' + Math.floor(i / a.cols) + ', ' + (i % a.cols) + ')');
+        }
+      }
+    }
+    function rhs(b, n) {
+      const v = f64(b, 'b');
+      if (v.length !== n) { throw new MathError('b has ' + v.length + ' values, the matrix has order ' + n); }
+      return v;
+    }
+    function dot(x, y) {
+      x = f64(x, 'x'); y = f64(y, 'y');
+      if (x.length !== y.length) { throw new MathError('the vectors differ in length: ' + x.length + ' and ' + y.length); }
+      return pairwiseDot(x, 0, 1, y, 0, 1, x.length);
+    }
+    function gemm(alpha, a, b, beta, c) {
+      a = asMatrix(a, 'a'); b = asMatrix(b, 'b');
+      const m = a.rows, k = a.cols, n = b.cols;
+      const cm = c == null ? null : asMatrix(c, 'c');
+      if (b.rows !== k || (cm && (cm.rows !== m || cm.cols !== n)) || (!cm && beta !== 0)) {
+        throw new MathError('gemm shapes: A is ' + m + ' by ' + k + ', B is ' + b.rows + ' by ' + n + ', C is ' + (cm ? cm.rows + ' by ' + cm.cols : 'missing'));
+      }
+      const out = new Matrix(m, n);
+      for (let i = 0; i < m; i++) {
+        for (let j = 0; j < n; j++) {
+          const s = alpha * pairwiseDot(a.data, i * k, 1, b.data, j, n, k);
+          out.data[i * n + j] = beta === 0 ? s : s + beta * cm.data[i * n + j];
+        }
+      }
+      return out;
+    }
+    function gemv(alpha, a, x, beta, y) {
+      a = asMatrix(a, 'a'); x = f64(x, 'x');
+      const yv = y == null ? null : f64(y, 'y');
+      if (a.cols !== x.length || (yv && yv.length !== a.rows) || (!yv && beta !== 0)) {
+        throw new MathError('gemv shapes: A is ' + a.rows + ' by ' + a.cols + ', x has ' + x.length + ', y has ' + (yv ? yv.length : 'no') + ' values');
+      }
+      const out = new Float64Array(a.rows);
+      for (let i = 0; i < a.rows; i++) {
+        const s = alpha * pairwiseDot(a.data, i * a.cols, 1, x, 0, 1, a.cols);
+        out[i] = beta === 0 ? s : s + beta * yv[i];
+      }
+      return out;
+    }
+    function cholesky(a) {
+      a = asMatrix(a, 'a');
+      const n = square(a, 'cholesky');
+      finite(a, 'cholesky');
+      const l = new Float64Array(n * n);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j <= i; j++) {
+          const v = a.data[i * n + j] - pairwiseDot(l, i * n, 1, l, j * n, 1, j);
+          if (j < i) {
+            l[i * n + j] = v / l[j * n + j];
+          } else {
+            if (!(v > 0.0)) { throw new MathError('the matrix is not positive definite: the pivot of row ' + i + ' is ' + v); }
+            l[i * n + i] = Math.sqrt(v);
+          }
+        }
+      }
+      let logDet = 0.0;
+      for (let i = 0; i < n; i++) { logDet += Math.log(l[i * n + i]); }
+      const solve = (b) => {
+        const y = Float64Array.from(rhs(b, n));
+        for (let i = 0; i < n; i++) {
+          let s = y[i];
+          for (let k = 0; k < i; k++) { s -= l[i * n + k] * y[k]; }
+          y[i] = s / l[i * n + i];
+        }
+        for (let i = n - 1; i >= 0; i--) {
+          let s = y[i];
+          for (let k = i + 1; k < n; k++) { s -= l[k * n + i] * y[k]; }
+          y[i] = s / l[i * n + i];
+        }
+        return y;
+      };
+      return Object.freeze({ order: n, l: new Matrix(n, n, l.slice()), logDeterminant: 2.0 * logDet, solve: solve });
+    }
+    function lu(a) {
+      a = asMatrix(a, 'a');
+      const n = square(a, 'lu');
+      finite(a, 'lu');
+      const m = a.data.slice(), perm = new Int32Array(n);
+      for (let i = 0; i < n; i++) { perm[i] = i; }
+      let sign = 1, singular = false;
+      for (let k = 0; k < n; k++) {
+        let p = k, best = Math.abs(m[k * n + k]);
+        for (let i = k + 1; i < n; i++) { const v = Math.abs(m[i * n + k]); if (v > best) { best = v; p = i; } }
+        if (p !== k) {
+          for (let j = 0; j < n; j++) { const t = m[k * n + j]; m[k * n + j] = m[p * n + j]; m[p * n + j] = t; }
+          const t = perm[k]; perm[k] = perm[p]; perm[p] = t;
+          sign = -sign;
+        }
+        const pivot = m[k * n + k];
+        if (pivot === 0.0) { singular = true; continue; }
+        for (let i = k + 1; i < n; i++) {
+          const f = m[i * n + k] / pivot;
+          m[i * n + k] = f;
+          for (let j = k + 1; j < n; j++) { m[i * n + j] -= f * m[k * n + j]; }
+        }
+      }
+      let det = 0.0;
+      if (!singular) { det = sign; for (let i = 0; i < n; i++) { det *= m[i * n + i]; } }
+      const solve = (b) => {
+        const v = rhs(b, n);
+        if (singular) { throw new MathError('the matrix is singular: a pivot is exactly zero'); }
+        const x = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+          let s = v[perm[i]];
+          for (let k = 0; k < i; k++) { s -= m[i * n + k] * x[k]; }
+          x[i] = s;
+        }
+        for (let i = n - 1; i >= 0; i--) {
+          let s = x[i];
+          for (let k = i + 1; k < n; k++) { s -= m[i * n + k] * x[k]; }
+          x[i] = s / m[i * n + i];
+        }
+        return x;
+      };
+      return Object.freeze({ order: n, packed: new Matrix(n, n, m.slice()), permutation: perm.slice(), singular: singular, determinant: det, solve: solve });
+    }
+    function solve(a, b) {
+      return lu(a).solve(b);
+    }
+    function norm2(x, o, s, n) {
+      let scale = 0.0;
+      for (let k = 0; k < n; k++) {
+        const a = Math.abs(x[o + k * s]);
+        if (a !== a) { return NaN; }
+        if (a > scale) { scale = a; }
+      }
+      if (scale === 0.0 || scale === Infinity) { return scale; }
+      const stack = [], level = [];
+      for (let i = 0; i < n; i += BLOCK) {
+        const m = Math.min(BLOCK, n - i);
+        let t = 0.0;
+        for (let k = 0; k < m; k++) { const u = x[o + (i + k) * s] / scale; t += u * u; }
+        stack.push(t); level.push(0);
+        while (stack.length >= 2 && level[level.length - 1] === level[level.length - 2]) {
+          const newer = stack.pop(); level.pop();
+          stack[stack.length - 1] = stack[stack.length - 1] + newer;
+          level[level.length - 1]++;
+        }
+      }
+      let sum = stack[stack.length - 1];
+      for (let i = stack.length - 2; i >= 0; i--) { sum = stack[i] + sum; }
+      return scale * Math.sqrt(sum);
+    }
+    function qr(a) {
+      a = asMatrix(a, 'a');
+      const m = a.rows, n = a.cols, f = a.data.slice(), kk = Math.min(m, n), tau = new Float64Array(kk);
+      for (let c = 0; c < kk; c++) {
+        const norm = norm2(f, c * n + c, n, m - c);
+        if (!Number.isFinite(norm)) { throw new MathError('the matrix holds a NaN or an infinite value in column ' + c); }
+        if (norm === 0.0) { continue; }
+        const alpha = f[c * n + c], beta = alpha >= 0 ? -norm : norm, v0 = alpha - beta;
+        for (let i = c + 1; i < m; i++) { f[i * n + c] /= v0; }
+        tau[c] = (beta - alpha) / beta;
+        f[c * n + c] = beta;
+        for (let j = c + 1; j < n; j++) {
+          let s = f[c * n + j];
+          for (let i = c + 1; i < m; i++) { s += f[i * n + c] * f[i * n + j]; }
+          s *= tau[c];
+          f[c * n + j] -= s;
+          for (let i = c + 1; i < m; i++) { f[i * n + j] -= s * f[i * n + c]; }
+        }
+      }
+      const reflect = (k, y) => {
+        if (tau[k] === 0.0) { return; }
+        let s = y[k];
+        for (let i = k + 1; i < m; i++) { s += f[i * n + k] * y[i]; }
+        s *= tau[k];
+        y[k] -= s;
+        for (let i = k + 1; i < m; i++) { y[i] -= s * f[i * n + k]; }
+      };
+      const applyQt = (b) => {
+        const v = f64(b, 'b');
+        if (v.length !== m) { throw new MathError('b has ' + v.length + ' values, the matrix has ' + m + ' rows'); }
+        const y = Float64Array.from(v);
+        for (let k = 0; k < kk; k++) { reflect(k, y); }
+        return y;
+      };
+      const r = new Matrix(kk, n), q = new Matrix(m, kk);
+      for (let i = 0; i < kk; i++) { for (let j = i; j < n; j++) { r.data[i * n + j] = f[i * n + j]; } }
+      for (let j = 0; j < kk; j++) {
+        const e = new Float64Array(m);
+        e[j] = 1.0;
+        for (let k = kk - 1; k >= 0; k--) { reflect(k, e); }
+        for (let i = 0; i < m; i++) { q.data[i * kk + j] = e[i]; }
+      }
+      const leastSquares = (b) => {
+        if (m < n) { throw new MathError('least squares needs at least as many rows as columns, the matrix is ' + m + ' by ' + n); }
+        const c = applyQt(b);
+        let big = 0.0;
+        for (let i = 0; i < n; i++) { for (let j = i; j < n; j++) { big += f[i * n + j] * f[i * n + j]; } }
+        big = Math.sqrt(big);
+        const x = new Float64Array(n);
+        for (let i = n - 1; i >= 0; i--) {
+          const d = f[i * n + i];
+          if (!(Math.abs(d) > m * Number.EPSILON * big)) {
+            throw new MathError('the matrix is rank deficient: the diagonal element R[' + i + '][' + i + '] is ' + d + ' against ||R||_F = ' + big);
+          }
+          let s = c[i];
+          for (let j = i + 1; j < n; j++) { s -= f[i * n + j] * x[j]; }
+          x[i] = s / d;
+        }
+        return Object.freeze({ x: x, residualNorm: m > n ? norm2(c, n, 1, m - n) : 0.0 });
+      };
+      return Object.freeze({ rows: m, cols: n, q: q, r: r, applyQt: applyQt, leastSquares: leastSquares });
+    }
+    function leastSquares(a, b) {
+      return qr(a).leastSquares(b);
+    }
+    function totalCompare(a, b) {
+      if (a < b) { return -1; }
+      if (a > b) { return 1; }
+      const na = Object.is(a, -0), nb = Object.is(b, -0);
+      return na === nb ? 0 : na ? -1 : 1;
+    }
+    function rotate(s, v, n, p, q, eps) {
+      const apq = s[p * n + q];
+      if (Math.abs(apq) <= eps * Math.sqrt(Math.abs(s[p * n + p]) * Math.abs(s[q * n + q]))) {
+        s[p * n + q] = 0.0; s[q * n + p] = 0.0;
+        return false;
+      }
+      const theta = (s[q * n + q] - s[p * n + p]) / (2.0 * apq);
+      let t = Math.sign(theta === 0.0 ? 1.0 : theta) / (Math.abs(theta) + Math.sqrt(theta * theta + 1.0));
+      if (!Number.isFinite(theta)) { t = 0.0; }
+      const c = 1.0 / Math.sqrt(t * t + 1.0), sn = t * c;
+      for (let k = 0; k < n; k++) {
+        const skp = s[k * n + p], skq = s[k * n + q];
+        s[k * n + p] = c * skp - sn * skq; s[k * n + q] = sn * skp + c * skq;
+      }
+      for (let k = 0; k < n; k++) {
+        const spk = s[p * n + k], sqk = s[q * n + k];
+        s[p * n + k] = c * spk - sn * sqk; s[q * n + k] = sn * spk + c * sqk;
+      }
+      s[p * n + q] = 0.0; s[q * n + p] = 0.0;
+      for (let k = 0; k < n; k++) {
+        const vkp = v[k * n + p], vkq = v[k * n + q];
+        v[k * n + p] = c * vkp - sn * vkq; v[k * n + q] = sn * vkp + c * vkq;
+      }
+      return true;
+    }
+    function symmetricEigen(a) {
+      a = asMatrix(a, 'a');
+      const n = square(a, 'symmetricEigen');
+      const s = new Float64Array(n * n);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j <= i; j++) {
+          const x = a.data[i * n + j];
+          if (!Number.isFinite(x)) { throw new MathError('the matrix holds a NaN or an infinite value at (' + i + ', ' + j + ')'); }
+          s[i * n + j] = x; s[j * n + i] = x;
+        }
+      }
+      const v = new Float64Array(n * n);
+      for (let i = 0; i < n; i++) { v[i * n + i] = 1.0; }
+      const eps = Number.EPSILON / 2;
+      let sweep = 0;
+      for (; sweep < 60; sweep++) {
+        let rotated = false;
+        for (let p = 0; p < n - 1; p++) {
+          for (let q = p + 1; q < n; q++) { if (rotate(s, v, n, p, q, eps)) { rotated = true; } }
+        }
+        if (!rotated) { break; }
+      }
+      if (sweep === 60) { throw new MathError('the Jacobi iteration did not converge in 60 sweeps'); }
+      const order = Array.from({ length: n }, (_, i) => i);
+      order.sort((x, y) => totalCompare(s[x * n + x], s[y * n + y]) || (x - y));
+      const w = new Float64Array(n), vs = new Matrix(n, n);
+      for (let k = 0; k < n; k++) {
+        const src = order[k];
+        w[k] = s[src * n + src];
+        for (let i = 0; i < n; i++) { vs.data[i * n + k] = v[i * n + src]; }
+      }
+      return Object.freeze({ order: n, values: w, vectors: vs, sweeps: sweep });
+    }
+    return { dot, gemm, gemv, cholesky, lu, solve, qr, leastSquares, symmetricEigen };
+  })();
+  /* ---- src/drishti_math-numerics.js ---- */
+  __m["src/drishti_math-numerics.js"] = (function () {
+    var __i = __m["src/drishti_math-core.js"], MathError = __i.MathError, f64 = __i.f64;
+    const EPS = Number.EPSILON;
+    const NELDER_MEAD_DEFAULTS = Object.freeze({ step: 0.1, restartStep: 0.02, fTolerance: 1e-12, xTolerance: 1e-8, maxIterations: 5000, maxRuns: 4 });
+    function nmOptions(o) {
+      if (!o || typeof o !== 'object') { throw new MathError('nelderMead needs its options: pass NELDER_MEAD_DEFAULTS or a copy of it with changes'); }
+      for (const k of Object.keys(NELDER_MEAD_DEFAULTS)) {
+        if (typeof o[k] !== 'number' || o[k] !== o[k]) { throw new MathError('nelderMead option ' + k + ' must be a number: ' + o[k]); }
+      }
+      return o;
+    }
+    function copySign(m, s) {
+      return (s < 0 || Object.is(s, -0)) ? -Math.abs(m) : Math.abs(m);
+    }
+    function javaCompare(a, b) {
+      if (a < b) { return -1; }
+      if (a > b) { return 1; }
+      const an = a !== a, bn = b !== b;
+      if (an || bn) { return an === bn ? 0 : an ? 1 : -1; }
+      const na = Object.is(a, -0), nb = Object.is(b, -0);
+      return na === nb ? 0 : na ? -1 : 1;
+    }
+    function fn(f) {
+      if (typeof f !== 'function') { throw new MathError('the objective must be a function'); }
+      return f;
+    }
+    function findRoot(f, a, b, tolerance) {
+      fn(f);
+      const tol = tolerance;
+      if (!(tol > 0) || !Number.isFinite(a) || !Number.isFinite(b)) { throw new MathError('the bracket must be finite and the tolerance positive'); }
+      let fa = f(a), fb = f(b);
+      if (fa === 0) { return Object.freeze({ root: a, value: 0, iterations: 0, converged: true }); }
+      if (fb === 0) { return Object.freeze({ root: b, value: 0, iterations: 0, converged: true }); }
+      if (fa * fb > 0 || Number.isNaN(fa * fb)) {
+        throw new MathError('the function has the same sign at both ends of [' + a + ', ' + b + ']: ' + fa + ' and ' + fb);
+      }
+      let c = a, fc = fa, d = b - a, e = d;
+      for (let it = 1; it <= 300; it++) {
+        if (fb !== fb) { return Object.freeze({ root: NaN, value: NaN, iterations: it, converged: false }); }
+        if (fb * fc > 0) { c = a; fc = fa; d = b - a; e = d; }
+        if (Math.abs(fc) < Math.abs(fb)) { a = b; b = c; c = a; fa = fb; fb = fc; fc = fa; }
+        const tol1 = 2 * EPS * Math.abs(b) + 0.5 * tol, xm = 0.5 * (c - b);
+        if (Math.abs(xm) <= tol1 || fb === 0) { return Object.freeze({ root: b, value: fb, iterations: it, converged: true }); }
+        if (Math.abs(e) >= tol1 && Math.abs(fa) > Math.abs(fb)) {
+          const s = fb / fa;
+          let p, q;
+          if (a === c) {
+            p = 2 * xm * s; q = 1 - s;
+          } else {
+            q = fa / fc;
+            const r = fb / fc;
+            p = s * (2 * xm * q * (q - r) - (b - a) * (r - 1));
+            q = (q - 1) * (r - 1) * (s - 1);
+          }
+          if (p > 0) { q = -q; }
+          p = Math.abs(p);
+          if (2 * p < Math.min(3 * xm * q - Math.abs(tol1 * q), Math.abs(e * q))) { e = d; d = p / q; } else { d = xm; e = d; }
+        } else {
+          d = xm; e = d;
+        }
+        a = b; fa = fb;
+        b += Math.abs(d) > tol1 ? d : copySign(tol1, xm);
+        fb = f(b);
+      }
+      return Object.freeze({ root: b, value: fb, iterations: 300, converged: false });
+    }
+    function minimiseScalar(f, a, b, tolerance) {
+      fn(f);
+      const tol = tolerance;
+      if (!(a < b) || !(tol > 0)) { throw new MathError('need a < b and a positive tolerance'); }
+      const golden = 0.3819660112501051, sqrtEps = Math.sqrt(EPS);
+      let x = a + golden * (b - a), w = x, v = x, fx = f(x), fw = fx, fv = fx, d = 0, e = 0, evals = 1;
+      for (let it = 1; it <= 500; it++) {
+        const xm = 0.5 * (a + b), tol1 = sqrtEps * Math.abs(x) + tol / 3, tol2 = 2 * tol1;
+        if (Math.abs(x - xm) <= tol2 - 0.5 * (b - a)) { return Object.freeze({ x: Float64Array.of(x), value: fx, iterations: it, evaluations: evals, converged: true }); }
+        let useGolden = true;
+        if (Math.abs(e) > tol1) {
+          const r = (x - w) * (fx - fv);
+          let q = (x - v) * (fx - fw), p = (x - v) * q - (x - w) * r;
+          q = 2 * (q - r);
+          if (q > 0) { p = -p; }
+          q = Math.abs(q);
+          const etemp = e;
+          e = d;
+          if (!(Math.abs(p) >= Math.abs(0.5 * q * etemp) || p <= q * (a - x) || p >= q * (b - x))) {
+            d = p / q;
+            const u = x + d;
+            if (u - a < tol2 || b - u < tol2) { d = copySign(tol1, xm - x); }
+            useGolden = false;
+          }
+        }
+        if (useGolden) { e = x >= xm ? a - x : b - x; d = golden * e; }
+        const u = Math.abs(d) >= tol1 ? x + d : x + copySign(tol1, d);
+        const fu = f(u);
+        evals++;
+        if (fu <= fx) {
+          if (u >= x) { a = x; } else { b = x; }
+          v = w; w = x; x = u; fv = fw; fw = fx; fx = fu;
+        } else {
+          if (u < x) { a = u; } else { b = u; }
+          if (fu <= fw || w === x) { v = w; w = u; fv = fw; fw = fu; } else if (fu <= fv || v === x || v === w) { v = u; fv = fu; }
+        }
+      }
+      return Object.freeze({ x: Float64Array.of(x), value: fx, iterations: 500, evaluations: evals, converged: false });
+    }
+    function along(c, worst, t) {
+      const p = new Float64Array(c.length);
+      for (let j = 0; j < c.length; j++) { p[j] = c[j] + t * (c[j] - worst[j]); }
+      return p;
+    }
+    function simplex(f, start, step, o, counts) {
+      const d = start.length;
+      let v = new Array(d + 1), fv = new Float64Array(d + 1);
+      v[0] = Float64Array.from(start);
+      for (let i = 1; i <= d; i++) { v[i] = Float64Array.from(start); v[i][i - 1] += step; }
+      for (let i = 0; i <= d; i++) { fv[i] = f(v[i]); }
+      counts[0] += d + 1;
+      let it = 0, done = false;
+      for (; it < o.maxIterations && !done; it++) {
+        const idx = Array.from({ length: d + 1 }, (_, i) => i), ff = fv;
+        idx.sort((p, q) => javaCompare(ff[p], ff[q]));
+        v = idx.map((i) => v[i]);
+        fv = Float64Array.from(idx, (i) => ff[i]);
+        let size = 0;
+        for (let i = 1; i <= d; i++) { for (let j = 0; j < d; j++) { size = Math.max(size, Math.abs(v[i][j] - v[0][j])); } }
+        if (fv[d] - fv[0] <= o.fTolerance * (1.0 + Math.abs(fv[0])) && size <= o.xTolerance) { done = true; break; }
+        const c = new Float64Array(d);
+        for (let i = 0; i < d; i++) { for (let j = 0; j < d; j++) { c[j] += v[i][j] / d; } }
+        const xr = along(c, v[d], 1.0), fr = f(xr);
+        counts[0]++;
+        if (fr < fv[0]) {
+          const xe = along(c, v[d], 2.0), fe = f(xe);
+          counts[0]++;
+          if (fe < fr) { v[d] = xe; fv[d] = fe; } else { v[d] = xr; fv[d] = fr; }
+        } else if (fr < fv[d - 1]) {
+          v[d] = xr; fv[d] = fr;
+        } else {
+          const xc = fr < fv[d] ? along(c, v[d], 0.5) : along(c, v[d], -0.5), fc = f(xc);
+          counts[0]++;
+          if (fc < Math.min(fr, fv[d])) {
+            v[d] = xc; fv[d] = fc;
+          } else {
+            for (let i = 1; i <= d; i++) {
+              for (let j = 0; j < d; j++) { v[i][j] = v[0][j] + 0.5 * (v[i][j] - v[0][j]); }
+              fv[i] = f(v[i]);
+            }
+            counts[0] += d;
+          }
+        }
+      }
+      let best = 0;
+      for (let i = 1; i <= d; i++) { if (fv[i] < fv[best]) { best = i; } }
+      return [fv[best], Float64Array.from(v[best]), it, done];
+    }
+    function nelderMead(f, start, options) {
+      fn(f);
+      let x = Float64Array.from(f64(start, 'start'));
+      if (x.length === 0) { throw new MathError('no variables'); }
+      if (x.some((t) => t !== t)) { throw new MathError('the start holds NaN'); }
+      const o = nmOptions(options);
+      const counts = [0];
+      let best = f(x);
+      counts[0]++;
+      let iterations = 0, converged = false;
+      for (let run = 0; run < Math.max(1, o.maxRuns); run++) {
+        const [fv, result, its, done] = simplex(f, x, run === 0 ? o.step : o.restartStep, o, counts);
+        iterations += its;
+        converged = done;
+        const improved = best - fv > 1e-12 * (1.0 + Math.abs(best));
+        if (fv <= best) { best = fv; x = result; }
+        if (!improved && run > 0) { break; }
+      }
+      return Object.freeze({ x: x, value: best, iterations: iterations, evaluations: counts[0], converged: converged });
+    }
+    function simpson(f, a, b, n) {
+      fn(f);
+      if (!Number.isInteger(n) || n < 2 || n % 2 !== 0) { throw new MathError('simpson needs an even number of intervals of at least 2: ' + n); }
+      if (!Number.isFinite(a) || !Number.isFinite(b)) { throw new MathError('simpson needs finite bounds; integrate takes an infinite one'); }
+      if (a === b) { return 0; }
+      const h = (b - a) / n;
+      let odd = 0, even = 0;
+      for (let i = 1; i < n; i++) {
+        const y = f(a + i * h);
+        if (i % 2 === 1) { odd += y; } else { even += y; }
+      }
+      return (h / 3) * (f(a) + 4 * odd + 2 * even + f(b));
+    }
+    const XGK = [0.991455371120812639206854697526329, 0.949107912342758524526189684047851, 0.864864423359769072789712788640926,
+      0.741531185599394439863864773280788, 0.586087235467691130294144845693013, 0.405845151377397166906606412076961,
+      0.207784955007898467600689403773245, 0.0];
+    const WGK = [0.022935322010529224963732008058970, 0.063092092629978553290700663189204, 0.104790010322250183839876322541518,
+      0.140653259715525918745189590510238, 0.169004726639267902826583426598550, 0.190350578064785409913256402421014,
+      0.204432940075298892414161999234649, 0.209482141084727828012999174891714];
+    const WG = [0.129484966168869693270611432679082, 0.279705391489276667901467771423780, 0.381830050505118944950369775488975,
+      0.417959183673469387755102040816327];
+    function gk15(g, a, b) {
+      const c = 0.5 * (a + b), h = 0.5 * (b - a), fc = g(c);
+      let k = WGK[7] * fc, gs = WG[3] * fc;
+      for (let j = 0; j < 7; j++) {
+        const dx = h * XGK[j], s = g(c - dx) + g(c + dx);
+        k += WGK[j] * s;
+        if (j % 2 === 1) { gs += WG[(j - 1) / 2] * s; }
+      }
+      return { a: a, b: b, value: k * h, error: Math.abs((k - gs) * h) };
+    }
+    function total(parts, key) {
+      let s = 0, c = 0;
+      for (const p of parts) {
+        const v = p[key], t = s + v;
+        c += Math.abs(s) >= Math.abs(v) ? (s - t) + v : (v - t) + s;
+        s = t;
+      }
+      return s + c;
+    }
+    function integrate(f, a, b, options) {
+      fn(f);
+      const o = options;
+      if (!o || typeof o !== 'object') { throw new MathError('integrate needs its options: { tolerance, relTolerance, maxIntervals }'); }
+      if (a !== a || b !== b) { throw new MathError('the bounds must not be NaN'); }
+      if (!(o.tolerance >= 0) || !(o.relTolerance >= 0) || !(o.tolerance > 0 || o.relTolerance > 0)) { throw new MathError('a tolerance must be positive and neither negative'); }
+      if (!Number.isInteger(o.maxIntervals) || o.maxIntervals < 1) { throw new MathError('maxIntervals must be a positive integer: ' + o.maxIntervals); }
+      const done = (value, error, evaluations, intervals, converged) => Object.freeze({ value, error, evaluations, intervals, converged });
+      if (a === b) { return done(0, 0, 0, 0, true); }
+      if (a > b) { const r = integrate(f, b, a, o); return done(-r.value, r.error, r.evaluations, r.intervals, r.converged); }
+      let evaluations = 0;
+      const count = (x) => { evaluations++; return f(x); };
+      let g, lo, hi;
+      if (Number.isFinite(a) && Number.isFinite(b)) {
+        g = count; lo = a; hi = b;
+      } else if (Number.isFinite(a)) {
+        g = (t) => { const u = 1 - t; return count(a + t / u) / (u * u); }; lo = 0; hi = 1;
+      } else if (Number.isFinite(b)) {
+        g = (t) => count(b - (1 - t) / t) / (t * t); lo = 0; hi = 1;
+      } else {
+        g = (t) => { const u = 1 - t * t; return count(t / u) * (1 + t * t) / (u * u); }; lo = -1; hi = 1;
+      }
+      const parts = [gk15(g, lo, hi)];
+      let value = parts[0].value, error = parts[0].error;
+      for (;;) {
+        if (value !== value || error !== error) { return done(NaN, NaN, evaluations, parts.length, false); }
+        if (error <= Math.max(o.tolerance, o.relTolerance * Math.abs(value))) { return done(value, error, evaluations, parts.length, true); }
+        if (parts.length >= o.maxIntervals) { return done(value, error, evaluations, parts.length, false); }
+        let worst = 0;
+        for (let i = 1; i < parts.length; i++) { if (parts[i].error > parts[worst].error) { worst = i; } }
+        const p = parts[worst], mid = 0.5 * (p.a + p.b);
+        if (!(mid > p.a && mid < p.b)) { return done(value, error, evaluations, parts.length, false); }
+        parts.splice(worst, 1, gk15(g, p.a, mid), gk15(g, mid, p.b));
+        value = total(parts, 'value'); error = total(parts, 'error');
+      }
+    }
+    return { NELDER_MEAD_DEFAULTS, findRoot, minimiseScalar, nelderMead, simpson, integrate };
+  })();
   /* ---- src/drishti_math-table.js ---- */
   __m["src/drishti_math-table.js"] = (function () {
     var __i = __m["src/drishti_math-core.js"], MathError = __i.MathError, Matrix = __i.Matrix, asMatrix = __i.asMatrix, sum = __i.sum, hasNaN = __i.hasNaN, sorted = __i.sorted;
@@ -913,13 +1478,14 @@
     var special = __m["src/drishti_math-distributions.js"];
     var series = __m["src/drishti_math-series.js"];
     var ols = __m["src/drishti_math-regression.js"].ols;
+    var __i = __m["src/drishti_math-linalg.js"], dot = __i.dot, gemm = __i.gemm, gemv = __i.gemv, solve = __i.solve, leastSquares = __i.leastSquares, symmetricEigen = __i.symmetricEigen;
     const PAGE_ONLY = new Set(['normal', 'lognormal', 'studentT', 'chiSquared', 'exponential', 'curve', 'Curve']);
     function callables(mod) {
       const out = {};
       for (const [k, v] of Object.entries(mod)) { if (typeof v === 'function' && !PAGE_ONLY.has(k) && !/^[A-Z]/.test(k)) { out[k] = v; } }
       return out;
     }
-    const WORKER_FUNCTIONS = Object.freeze(Object.assign({}, callables(stats), callables(special), callables(series), { sum, hasNaN, sorted, ols }));
+    const WORKER_FUNCTIONS = Object.freeze(Object.assign({}, callables(stats), callables(special), callables(series), { sum, hasNaN, sorted, ols, dot, gemm, gemv, solve, leastSquares, symmetricEigen }));
     function runByName(name, args) {
       const fn = Object.prototype.hasOwnProperty.call(WORKER_FUNCTIONS, name) ? WORKER_FUNCTIONS[name] : null;
       if (!fn) { throw new MathError('no function ' + name + ' runs in the worker' + (PAGE_ONLY.has(name) ? ' (it answers with functions: call it on the page)' : '')); }
@@ -942,7 +1508,7 @@
   })();
   /* ---- src/drishti_math-runner.js ---- */
   __m["src/drishti_math-runner.js"] = (function () {
-    var staticUrl = __lib("drishti-kernel").staticUrl;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, trustedScriptUrl = __i.trustedScriptUrl;
     var MathError = __m["src/drishti_math-core.js"].MathError;
     var __i = __m["src/drishti_math-table.js"], WORKER_FUNCTIONS = __i.WORKER_FUNCTIONS, runByName = __i.runByName, wire = __i.wire, unwire = __i.unwire;
     const MATH_WORKER = 'elements/drishti-math/drishti_math-worker.js';
@@ -957,7 +1523,7 @@
         const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
         if (!W) { this.failed = true; return null; }
         try {
-          this.w = new W(this.o.url || staticUrl(MATH_WORKER), { type: 'module' });
+          this.w = new W(trustedScriptUrl(this.o.url || staticUrl(MATH_WORKER)), { type: 'module' });   // a TrustedScriptURL where the page requires Trusted Types
           this.w.onmessage = (e) => {
             const p = this.waiting.get(e.data.id);
             if (!p) { return; }
@@ -1030,7 +1596,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "MathError": __m["src/drishti_math-core.js"].MathError, "f64": __m["src/drishti_math-core.js"].f64, "hasNaN": __m["src/drishti_math-core.js"].hasNaN, "sum": __m["src/drishti_math-core.js"].sum, "Matrix": __m["src/drishti_math-core.js"].Matrix, "asMatrix": __m["src/drishti_math-core.js"].asMatrix, "sorted": __m["src/drishti_math-core.js"].sorted, "QUANTILE_RULES": __m["src/drishti_math-stats.js"].QUANTILE_RULES, "BIAS": __m["src/drishti_math-stats.js"].BIAS, "TIES": __m["src/drishti_math-stats.js"].TIES, "WEIGHT_KINDS": __m["src/drishti_math-stats.js"].WEIGHT_KINDS, "summary": __m["src/drishti_math-stats.js"].summary, "mean": __m["src/drishti_math-stats.js"].mean, "variance": __m["src/drishti_math-stats.js"].variance, "stdDev": __m["src/drishti_math-stats.js"].stdDev, "skewness": __m["src/drishti_math-stats.js"].skewness, "excessKurtosis": __m["src/drishti_math-stats.js"].excessKurtosis, "min": __m["src/drishti_math-stats.js"].min, "max": __m["src/drishti_math-stats.js"].max, "quantile": __m["src/drishti_math-stats.js"].quantile, "quantiles": __m["src/drishti_math-stats.js"].quantiles, "quantileSorted": __m["src/drishti_math-stats.js"].quantileSorted, "median": __m["src/drishti_math-stats.js"].median, "covariance": __m["src/drishti_math-stats.js"].covariance, "correlation": __m["src/drishti_math-stats.js"].correlation, "covarianceMatrix": __m["src/drishti_math-stats.js"].covarianceMatrix, "correlationMatrix": __m["src/drishti_math-stats.js"].correlationMatrix, "rank": __m["src/drishti_math-stats.js"].rank, "spearman": __m["src/drishti_math-stats.js"].spearman, "weightedMean": __m["src/drishti_math-stats.js"].weightedMean, "weightedVariance": __m["src/drishti_math-stats.js"].weightedVariance, "histogram": __m["src/drishti_math-stats.js"].histogram, "ols": __m["src/drishti_math-regression.js"].ols, "lnGamma": __m["src/drishti_math-distributions.js"].lnGamma, "gamma": __m["src/drishti_math-distributions.js"].gamma, "lnBeta": __m["src/drishti_math-distributions.js"].lnBeta, "erf": __m["src/drishti_math-distributions.js"].erf, "erfc": __m["src/drishti_math-distributions.js"].erfc, "normalCdf": __m["src/drishti_math-distributions.js"].normalCdf, "normalQuantile": __m["src/drishti_math-distributions.js"].normalQuantile, "regularizedGammaP": __m["src/drishti_math-distributions.js"].regularizedGammaP, "regularizedGammaQ": __m["src/drishti_math-distributions.js"].regularizedGammaQ, "regularizedBeta": __m["src/drishti_math-distributions.js"].regularizedBeta, "normal": __m["src/drishti_math-distributions.js"].normal, "lognormal": __m["src/drishti_math-distributions.js"].lognormal, "studentT": __m["src/drishti_math-distributions.js"].studentT, "chiSquared": __m["src/drishti_math-distributions.js"].chiSquared, "exponential": __m["src/drishti_math-distributions.js"].exponential, "ewma": __m["src/drishti_math-series.js"].ewma, "ewmaVariance": __m["src/drishti_math-series.js"].ewmaVariance, "difference": __m["src/drishti_math-series.js"].difference, "rollingMean": __m["src/drishti_math-series.js"].rollingMean, "rollingVariance": __m["src/drishti_math-series.js"].rollingVariance, "rollingMax": __m["src/drishti_math-series.js"].rollingMax, "rollingMin": __m["src/drishti_math-series.js"].rollingMin, "INTERPOLATION_KINDS": __m["src/drishti_math-series.js"].INTERPOLATION_KINDS, "EXTRAPOLATIONS": __m["src/drishti_math-series.js"].EXTRAPOLATIONS, "Curve": __m["src/drishti_math-series.js"].Curve, "curve": __m["src/drishti_math-series.js"].curve, "simpleReturns": __m["src/drishti_math-series.js"].simpleReturns, "logReturns": __m["src/drishti_math-series.js"].logReturns, "cumulativeSum": __m["src/drishti_math-series.js"].cumulativeSum, "cumulativeReturns": __m["src/drishti_math-series.js"].cumulativeReturns, "drawdown": __m["src/drishti_math-series.js"].drawdown, "resample": __m["src/drishti_math-series.js"].resample, "MATH_WORKER": __m["src/drishti_math-runner.js"].MATH_WORKER, "MathRunner": __m["src/drishti_math-runner.js"].MathRunner, "PREVIEW_TEXT": __m["src/drishti_math-preview.js"].PREVIEW_TEXT, "markPreview": __m["src/drishti_math-preview.js"].markPreview, "unmarkPreview": __m["src/drishti_math-preview.js"].unmarkPreview };
+    return { "MathError": __m["src/drishti_math-core.js"].MathError, "f64": __m["src/drishti_math-core.js"].f64, "hasNaN": __m["src/drishti_math-core.js"].hasNaN, "sum": __m["src/drishti_math-core.js"].sum, "Matrix": __m["src/drishti_math-core.js"].Matrix, "asMatrix": __m["src/drishti_math-core.js"].asMatrix, "sorted": __m["src/drishti_math-core.js"].sorted, "QUANTILE_RULES": __m["src/drishti_math-stats.js"].QUANTILE_RULES, "BIAS": __m["src/drishti_math-stats.js"].BIAS, "TIES": __m["src/drishti_math-stats.js"].TIES, "WEIGHT_KINDS": __m["src/drishti_math-stats.js"].WEIGHT_KINDS, "summary": __m["src/drishti_math-stats.js"].summary, "mean": __m["src/drishti_math-stats.js"].mean, "variance": __m["src/drishti_math-stats.js"].variance, "stdDev": __m["src/drishti_math-stats.js"].stdDev, "skewness": __m["src/drishti_math-stats.js"].skewness, "excessKurtosis": __m["src/drishti_math-stats.js"].excessKurtosis, "min": __m["src/drishti_math-stats.js"].min, "max": __m["src/drishti_math-stats.js"].max, "quantile": __m["src/drishti_math-stats.js"].quantile, "quantiles": __m["src/drishti_math-stats.js"].quantiles, "quantileSorted": __m["src/drishti_math-stats.js"].quantileSorted, "median": __m["src/drishti_math-stats.js"].median, "covariance": __m["src/drishti_math-stats.js"].covariance, "correlation": __m["src/drishti_math-stats.js"].correlation, "covarianceMatrix": __m["src/drishti_math-stats.js"].covarianceMatrix, "correlationMatrix": __m["src/drishti_math-stats.js"].correlationMatrix, "rank": __m["src/drishti_math-stats.js"].rank, "spearman": __m["src/drishti_math-stats.js"].spearman, "weightedMean": __m["src/drishti_math-stats.js"].weightedMean, "weightedVariance": __m["src/drishti_math-stats.js"].weightedVariance, "histogram": __m["src/drishti_math-stats.js"].histogram, "ols": __m["src/drishti_math-regression.js"].ols, "lnGamma": __m["src/drishti_math-distributions.js"].lnGamma, "gamma": __m["src/drishti_math-distributions.js"].gamma, "lnBeta": __m["src/drishti_math-distributions.js"].lnBeta, "erf": __m["src/drishti_math-distributions.js"].erf, "erfc": __m["src/drishti_math-distributions.js"].erfc, "normalCdf": __m["src/drishti_math-distributions.js"].normalCdf, "normalQuantile": __m["src/drishti_math-distributions.js"].normalQuantile, "regularizedGammaP": __m["src/drishti_math-distributions.js"].regularizedGammaP, "regularizedGammaQ": __m["src/drishti_math-distributions.js"].regularizedGammaQ, "regularizedBeta": __m["src/drishti_math-distributions.js"].regularizedBeta, "normal": __m["src/drishti_math-distributions.js"].normal, "lognormal": __m["src/drishti_math-distributions.js"].lognormal, "studentT": __m["src/drishti_math-distributions.js"].studentT, "chiSquared": __m["src/drishti_math-distributions.js"].chiSquared, "exponential": __m["src/drishti_math-distributions.js"].exponential, "ewma": __m["src/drishti_math-series.js"].ewma, "ewmaVariance": __m["src/drishti_math-series.js"].ewmaVariance, "difference": __m["src/drishti_math-series.js"].difference, "rollingMean": __m["src/drishti_math-series.js"].rollingMean, "rollingVariance": __m["src/drishti_math-series.js"].rollingVariance, "rollingMax": __m["src/drishti_math-series.js"].rollingMax, "rollingMin": __m["src/drishti_math-series.js"].rollingMin, "INTERPOLATION_KINDS": __m["src/drishti_math-series.js"].INTERPOLATION_KINDS, "EXTRAPOLATIONS": __m["src/drishti_math-series.js"].EXTRAPOLATIONS, "Curve": __m["src/drishti_math-series.js"].Curve, "curve": __m["src/drishti_math-series.js"].curve, "simpleReturns": __m["src/drishti_math-series.js"].simpleReturns, "logReturns": __m["src/drishti_math-series.js"].logReturns, "cumulativeSum": __m["src/drishti_math-series.js"].cumulativeSum, "cumulativeReturns": __m["src/drishti_math-series.js"].cumulativeReturns, "drawdown": __m["src/drishti_math-series.js"].drawdown, "resample": __m["src/drishti_math-series.js"].resample, "dot": __m["src/drishti_math-linalg.js"].dot, "gemm": __m["src/drishti_math-linalg.js"].gemm, "gemv": __m["src/drishti_math-linalg.js"].gemv, "cholesky": __m["src/drishti_math-linalg.js"].cholesky, "lu": __m["src/drishti_math-linalg.js"].lu, "solve": __m["src/drishti_math-linalg.js"].solve, "qr": __m["src/drishti_math-linalg.js"].qr, "leastSquares": __m["src/drishti_math-linalg.js"].leastSquares, "symmetricEigen": __m["src/drishti_math-linalg.js"].symmetricEigen, "NELDER_MEAD_DEFAULTS": __m["src/drishti_math-numerics.js"].NELDER_MEAD_DEFAULTS, "findRoot": __m["src/drishti_math-numerics.js"].findRoot, "minimiseScalar": __m["src/drishti_math-numerics.js"].minimiseScalar, "nelderMead": __m["src/drishti_math-numerics.js"].nelderMead, "simpson": __m["src/drishti_math-numerics.js"].simpson, "integrate": __m["src/drishti_math-numerics.js"].integrate, "MATH_WORKER": __m["src/drishti_math-runner.js"].MATH_WORKER, "MathRunner": __m["src/drishti_math-runner.js"].MathRunner, "PREVIEW_TEXT": __m["src/drishti_math-preview.js"].PREVIEW_TEXT, "markPreview": __m["src/drishti_math-preview.js"].markPreview, "unmarkPreview": __m["src/drishti_math-preview.js"].unmarkPreview };
   })();
   return Object.freeze(Object.assign({ library: "drishti-math", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

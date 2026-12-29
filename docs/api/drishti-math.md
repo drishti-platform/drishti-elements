@@ -18,7 +18,7 @@
 
 Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker
 
-Bundle `elements/drishti-math/drishti_math.js`, global `Drishti.elements.math`, declarations `elements/drishti-math/drishti-math.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.0.0, bundle 60,093 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-math/drishti_math.js`, global `Drishti.elements.math`, declarations `elements/drishti-math/drishti-math.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.0.0, bundle 87,832 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -81,6 +81,8 @@ A dense matrix, row-major: element (i, j) is `data[i * cols + j]`. Every matrix 
 
 #### `Matrix.get(i, j)`
 
+The element (i, j).
+
 | Parameter | Type | Meaning |
 |---|---|---|
 | `i` | `number` |  |
@@ -89,6 +91,8 @@ A dense matrix, row-major: element (i, j) is `data[i * cols + j]`. Every matrix 
 Returns `number`.
 
 #### `Matrix.set(i, j, v)`
+
+Sets the element (i, j).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -100,27 +104,35 @@ Returns `void`.
 
 #### `Matrix.row(i)`
 
+A copy of row i.
+
 | Parameter | Type | Meaning |
 |---|---|---|
 | `i` | `number` |  |
 
-Returns `Float64Array`: a copy of row i.
+Returns `Float64Array`.
 
 #### `Matrix.column(j)`
+
+A copy of column j.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `j` | `number` |  |
 
-Returns `Float64Array`: a copy of column j.
+Returns `Float64Array`.
 
 #### `Matrix.toRows()`
 
-Returns `number[][]`: the rows as plain arrays (for display and JSON).
+The rows as plain arrays (for display and JSON).
+
+Returns `number[][]`.
 
 #### `Matrix.clone()`
 
-Returns `Matrix`: a copy.
+A copy.
+
+Returns `Matrix`.
 
 #### `static Matrix.fromRows(rows)`
 
@@ -778,6 +790,179 @@ Resamples a series observed at times t (strictly increasing) onto new times: 'LI
 
 Returns `Float64Array`.
 
+## drishti_math-linalg.js
+
+### `dot(x, y)`
+
+The dot product of two vectors of equal length, summed pairwise over blocks of 128 (relative error about (log2(n/128) + 130) eps times the sum of \|x y\|). 0 for two empty vectors; NaN when any product is NaN.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `x` | `ArrayLike&lt;number&gt;` |  |
+| `y` | `ArrayLike&lt;number&gt;` |  |
+
+Returns `number`.
+
+### `gemm(alpha, a, b, beta, c)`
+
+The general matrix product alpha A B + beta C, in a new Matrix (C is read, never changed; it may be omitted when beta is 0). Each cell of A B is the pairwise dot product of a row of A and a column of B (the server's gemm gives the same bits).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `alpha` | `number` |  |
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` | m by k |
+| `b` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` | k by n |
+| `beta` | `number` |  |
+| `[c]` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;\|null` | m by n; required unless beta is 0 |
+
+Returns `Matrix`: m by n.
+
+### `gemv(alpha, a, x, beta, y)`
+
+The matrix-vector product alpha A x + beta y, in a new Float64Array (y is read, never changed; it may be omitted when beta is 0). Each value is alpha times the pairwise dot product of a row of A and x.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `alpha` | `number` |  |
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` | m by n |
+| `x` | `ArrayLike&lt;number&gt;` | n values |
+| `beta` | `number` |  |
+| `[y]` | `ArrayLike&lt;number&gt;\|null` | m values; required unless beta is 0 |
+
+Returns `Float64Array`: m values.
+
+### `cholesky(a)`
+
+The Cholesky factorisation A = L L^T of a symmetric positive definite matrix (only the lower triangle is read); backward error \|\|A - L L^T\|\| &lt;= 8 n eps \|\|A\|\|. Refuses, with a MathError naming the row, a matrix that is not positive definite (a pivot not above zero), a matrix that is not square, and one holding NaN or an infinity.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` |  |
+
+Returns `Cholesky`.
+
+### `lu(a)`
+
+The LU factorisation P A = L U with partial pivoting (the largest absolute value of the column, the first on a tie); backward error \|\|P A - L U\|\| &lt;= 8 n eps \|\|A\|\| on well-scaled matrices. An exactly singular matrix is factored and flagged (singular), not refused; a matrix that is not square or holds NaN or an infinity is refused.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` |  |
+
+Returns `Lu`.
+
+### `solve(a, b)`
+
+Solves A x = b by LU with partial pivoting (relative residual \|\|A x - b\|\| / (\|\|A\|\| \|\|x\|\|) &lt;= 8 n eps on well-conditioned systems). Refuses a singular matrix and a b of the wrong length.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` | n by n |
+| `b` | `ArrayLike&lt;number&gt;` | n values |
+
+Returns `Float64Array`: x.
+
+### `qr(a)`
+
+The Householder QR factorisation A = Q R of an m by n matrix; \|\|A - Q R\|\| &lt;= 8 m n eps \|\|A\|\|. Refuses NaN or an infinity in a column.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` |  |
+
+Returns `Qr`.
+
+### `leastSquares(a, b)`
+
+The least-squares solution of A x = b (m &gt;= n) by Householder QR: the residual is orthogonal to the columns of A to 8 m n eps. Refuses a rank-deficient matrix, fewer rows than columns and a b of the wrong length.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` | m by n |
+| `b` | `ArrayLike&lt;number&gt;` | m values |
+
+Returns `LeastSquares`.
+
+### `symmetricEigen(a)`
+
+The eigenvalues (ascending) and eigenvectors of a symmetric matrix by the cyclic Jacobi method (only the lower triangle is read): \|\|A V - V diag(w)\|\| &lt;= 30 n eps \|\|A\|\| and \|\|V^T V - I\|\| &lt;= 30 n eps. Refuses a matrix that is not square, holds NaN or an infinity, or has not converged in 60 sweeps.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `Matrix\|ArrayLike&lt;ArrayLike&lt;number&gt;&gt;` |  |
+
+Returns `SymmetricEigen`.
+
+## drishti_math-numerics.js
+
+### `NELDER_MEAD_DEFAULTS`
+
+The Nelder-Mead defaults, the same as drishti-math's NelderMeadOptions.defaults().
+
+### `findRoot(f, a, b, tolerance)`
+
+A root of f in [a, b] by Brent's method (bisection, secant and inverse quadratic interpolation; never worse than bisection). f(a) and f(b) must differ in sign, or one of them be zero; otherwise, and for a NaN at either end, a MathError. The root is within 2 eps \|x\| + tolerance / 2 of an exact root of the bracket; at most 300 iterations (converged false after them, or when f gives NaN inside).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `function(number): number` |  |
+| `a` | `number` |  |
+| `b` | `number` |  |
+| `tolerance` | `number` | positive (required, as on the server) |
+
+Returns `RootResult`.
+
+### `minimiseScalar(f, a, b, tolerance)`
+
+The minimiser of f in [a, b] by Brent's method (golden section with parabolic interpolation): a local minimum of a unimodal function, the position accurate to about 1.5e-8 \|x\| + tolerance / 3 (the limit of any method that compares values). At most 500 iterations. Refuses a &gt; b or a tolerance that is not positive.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `function(number): number` |  |
+| `a` | `number` |  |
+| `b` | `number` |  |
+| `tolerance` | `number` | positive (required, as on the server) |
+
+Returns `MinResult`.
+
+### `nelderMead(f, start, options)`
+
+Minimises f from start by the Nelder-Mead simplex (reflection 1, expansion 2, contraction 1/2, shrink 1/2), restarted from the best point while a restart still improves the value. Needs no derivatives; use it up to about ten variables. The objective receives a Float64Array it must not keep. Refuses an empty start or a start holding NaN.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `function(Float64Array): number` |  |
+| `start` | `ArrayLike&lt;number&gt;` |  |
+| `options` | `NelderMeadOptions` | all six options (required, as on the server); start from NELDER_MEAD_DEFAULTS |
+
+Returns `MinResult`.
+
+### `simpson(f, a, b, n)`
+
+The composite Simpson rule on n equal intervals (n even, at least 2): (h / 3) (f0 + 4 f1 + 2 f2 + ... + 4 f(n-1) + fn). The error is -(b - a) h^4 f''''(xi) / 180, so cubics are exact. a &gt; b gives the negative of the integral over [b, a]; a = b gives 0. Finite bounds only; a NaN from f gives NaN. No server twin.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `function(number): number` |  |
+| `a` | `number` |  |
+| `b` | `number` |  |
+| `n` | `number` | the number of intervals, even |
+
+Returns `number`.
+
+### `integrate(f, a, b, options)`
+
+The integral of f over [a, b] by the adaptive Gauss-Kronrod 7-15 rule: the interval of largest error estimate (the first on a tie) is halved until the total error estimate is at most max(tolerance, relTolerance \|value\|), or the partition reaches maxIntervals (converged false). Either bound may be infinite: [a, inf) is mapped by x = a + t / (1 - t), (-inf, b] by x = b - (1 - t) / t, (-inf, inf) by x = t / (1 - t^2). The rule never evaluates an end point, so an integrable end-point singularity is handled by the bisection. A NaN from f gives value NaN and converged false. a &gt; b gives the negative of the integral over [b, a]. Deterministic. No server twin.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `function(number): number` |  |
+| `a` | `number` |  |
+| `b` | `number` |  |
+| `options` | `IntegrateOptions` |  |
+
+Returns `IntegralResult`.
+
 ## drishti_math-runner.js
 
 ### `MATH_WORKER`
@@ -871,3 +1056,98 @@ Returns `void`.
 | `quantile` | `function(number): number` | the inverse of cdf; NaN outside [0, 1] |
 | `mean` | `function(): number` |  |
 | `variance` | `function(): number` |  |
+
+### `Cholesky` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `order` | `number` | the order n of the matrix |
+| `l` | `Matrix` | the lower-triangular factor L, A = L L^T (the strict upper triangle is zero) |
+| `logDeterminant` | `number` | the natural logarithm of the determinant of A, 2 sum log L[i][i] |
+| `solve` | `function(ArrayLike&lt;number&gt;): Float64Array` | solves A x = b by a forward and a backward substitution |
+
+### `Lu` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `order` | `number` | the order n of the matrix |
+| `packed` | `Matrix` | L (below the diagonal, unit diagonal implied) and U (on and above it) in one matrix |
+| `permutation` | `Int32Array` | row i of P A is row permutation[i] of A |
+| `singular` | `boolean` | true when a pivot was exactly zero (solve then refuses) |
+| `determinant` | `number` | the sign of the permutation times the product of the diagonal of U (0 when singular) |
+| `solve` | `function(ArrayLike&lt;number&gt;): Float64Array` | solves A x = b; refuses when singular |
+
+### `LeastSquares` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `x` | `Float64Array` | the coefficients that minimise \|\|A x - b\|\| |
+| `residualNorm` | `number` | \|\|A x - b\|\| |
+
+### `Qr` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `rows` | `number` | m |
+| `cols` | `number` | n |
+| `q` | `Matrix` | the thin Q, m by min(m, n), orthonormal columns |
+| `r` | `Matrix` | the upper-triangular R, min(m, n) by n |
+| `applyQt` | `function(ArrayLike&lt;number&gt;): Float64Array` | Q^T b (all m values) |
+| `leastSquares` | `function(ArrayLike&lt;number&gt;): LeastSquares` | the least-squares solution (m &gt;= n; refuses a rank-deficient matrix) |
+
+### `SymmetricEigen` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `order` | `number` | the order n of the matrix |
+| `values` | `Float64Array` | the eigenvalues in ascending order |
+| `vectors` | `Matrix` | the eigenvectors as the columns of an n by n matrix, in the order of values |
+| `sweeps` | `number` | the sweeps the iteration needed (a diagnostic; typically 6 to 10) |
+
+### `RootResult` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `root` | `number` | the root found (NaN when the function gave NaN inside the bracket) |
+| `value` | `number` | the function at the root |
+| `iterations` | `number` | the iterations used |
+| `converged` | `boolean` | true when the bracket shrank below the tolerance |
+
+### `MinResult` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `x` | `Float64Array` | the minimiser |
+| `value` | `number` | the function at x |
+| `iterations` | `number` | the iterations used |
+| `evaluations` | `number` | the function evaluations used |
+| `converged` | `boolean` | true when the tolerance was met |
+
+### `NelderMeadOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `step` | `number` | the initial simplex step (0.1 in the defaults) |
+| `restartStep` | `number` | the step of each restart (0.02) |
+| `fTolerance` | `number` | the relative spread of the vertex values that ends a run (1e-12) |
+| `xTolerance` | `number` | the largest coordinate distance of a vertex from the best that ends a run (1e-8) |
+| `maxIterations` | `number` | the iteration limit of one run (5000) |
+| `maxRuns` | `number` | the most runs, the first included (4) |
+
+### `IntegralResult` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `value` | `number` | the integral |
+| `error` | `number` | the estimated absolute error (the sum over the intervals of \|Kronrod 15 - Gauss 7\|) |
+| `evaluations` | `number` | the function evaluations used |
+| `intervals` | `number` | the intervals of the final partition |
+| `converged` | `boolean` | true when the error estimate met the tolerance within maxIntervals |
+
+### `IntegrateOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `tolerance` | `number` | the absolute tolerance (0 for none) |
+| `relTolerance` | `number` | the relative tolerance (0 for none); the run stops when error &lt;= max(tolerance, relTolerance \|value\|) |
+| `maxIntervals` | `number` | the most intervals of the partition (200 is a good start) |

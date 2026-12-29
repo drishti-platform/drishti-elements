@@ -46,3 +46,21 @@ reported or used for a limit is computed by the server's engines, and a page ask
   worker (none in the browser, a policy that forbids it, a worker that stops) the same function runs on the page's thread: never a different
   answer; `usesWorker()` says which. The distributions and `curve` answer with functions and run on the page's thread only.
 - **Matrices.** One type, `Matrix {rows, cols, data}` (row-major Float64Array); a function also takes an array of equal-length rows.
+
+## Linear algebra and numerics
+
+`dot`, `gemm` and `gemv`, `cholesky`, `lu` (with `solve` and the determinant), `solve`, `qr` and `leastSquares`, `symmetricEigen` (Jacobi) with the
+server's names and argument order; matrices are `Matrix` or arrays of rows, never changed; a factorisation returns a frozen object with the
+server's field names (cholesky: `order`, `l`, `logDeterminant`, `solve`; lu: `order`, `packed`, `permutation`, `singular`, `determinant`, `solve`;
+qr: `rows`, `cols`, `q`, `r`, `applyQt`, `leastSquares`; symmetricEigen: `order`, `values`, `vectors`, `sweeps`). Checked by residual and invariant
+to 1e-10 (a factor's signs and pivots are free). `findRoot` and `minimiseScalar` (Brent), `nelderMead` (pass `NELDER_MEAD_DEFAULTS` or a copy
+with changes), `simpson` and `integrate` (adaptive Gauss-Kronrod, infinite bounds allowed; no server twin). The tolerance is always named.
+Functions that take a function, and `cholesky`, `lu` and `qr`, run on the page's thread only; `MathRunner` refuses them by name.
+
+## Risk previews (drishti-math-finance)
+
+[`drishti-math-finance`](../api/drishti-math-finance.md) holds `historicalVar(pnl, alpha, rule)` with rule `'KTH_WORST'` or `'INTERPOLATED'`,
+`expectedShortfall`, `tailRank`, the parametric forms and `yearFraction(days)` = days / 365, as the server's risk maths defines them: P&L gains
+positive in, losses positive out; k = max(1, min(n, ceil(n (1 - alpha) - 1e-9))); ties and near ties take the older scenario. An empty vector:
+VaR 0, expected shortfall refused. 10-day by the square-root-of-time rule is the 1-day figure times `Math.sqrt(10)`. No other day count and no
+built-in 252. Every figure is a preview: label it Preview, never store, export or check a limit with it.

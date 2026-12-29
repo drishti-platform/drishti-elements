@@ -369,6 +369,7 @@
         "drishti-grid-live": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-grid-view", "drishti-grid-window"], "css": ["elements/drishti-grid-live/drishti_grid-live.css"]},
         "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "needs": ["grid.export", "grid.formula", "grid.xlsx"], "provides": {"grid.rowModel": ["client", "server"]}},
         "drishti-grid-view": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"], "needs": ["grid.band", "grid.charts", "grid.clipboard", "grid.detail", "grid.fill", "grid.headings", "grid.chrome", "grid.tools"]},
+        "drishti-math-finance": {"requires": ["drishti-math"]},
         "drishti-tables": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"]},
         "drishti-grid-columnar": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["columnar"]}},
         "drishti-grid-server": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["server-blocks"]}},

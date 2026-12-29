@@ -179,6 +179,10 @@ One release carries the legal and contract work, the proof, the kits, the compon
   `markPreview` puts the word Preview beside a browser figure, with a longer description for screen readers.
 - **Large arrays off the page's thread.** `MathRunner` runs a function by name in a module worker that needs only `worker-src 'self'`, and on the
   page's thread with the same function when a page has no worker or its policy forbids one.
+- **Linear algebra and numerics in the browser.** Dot and matrix products, Cholesky, LU, solve, QR least squares and symmetric eigenvalues;
+  Brent's root and minimum, Nelder-Mead, Simpson and adaptive integration, with the server maths' names and test vectors.
+- **Risk previews (drishti-math-finance, preview).** Historical VaR and expected shortfall under the server's rank rules, the parametric forms
+  and the year fraction, checked against the server's risk maths; every figure is labelled a preview.
 
 ### Launch
 

@@ -353,6 +353,14 @@
         "grid.tools"
       ]
     },
+    "drishti-math-finance": {
+      "title": "Risk maths in the browser for previews: historical value at risk and expected shortfall of a P&L vector under the server's rank rules, the tail rank, the parametric forms (normal portfolio and its components, Student t, Cornish-Fisher) and the year fraction; the same names and definitions as the server's risk maths, checked against shared test vectors; every figure is a preview",
+      "summary": "Preview VaR and expected shortfall, parametric forms and the year fraction, as the server defines them",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-math"
+      ]
+    },
     "drishti-tables": {
       "title": "Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print",
       "summary": "A page's own tables, sorted, filtered and selected, and the plain renderer",

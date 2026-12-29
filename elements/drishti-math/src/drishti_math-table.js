@@ -14,13 +14,14 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-math, the table of functions a worker may run by name: every function of values whose answer is numbers, typed arrays or plain
-   objects of them (a structured clone carries them). The factories whose answer holds functions (the distributions, curve) and anything taking
-   a callback stay on the page's thread. One table for the worker and for the page's fallback, so both run the same function. */
+   objects of them (a structured clone carries them). The factories whose answer holds functions (the distributions, curve, cholesky, lu, qr)
+   and everything taking a function (root finding, minimisation, integration) stay on the page's thread. One table for the worker and for the page's fallback, so both run the same function. */
 import { MathError, Matrix, asMatrix, sum, hasNaN, sorted } from './drishti_math-core.js';
 import * as stats from './drishti_math-stats.js';
 import * as special from './drishti_math-distributions.js';
 import * as series from './drishti_math-series.js';
 import { ols } from './drishti_math-regression.js';
+import { dot, gemm, gemv, solve, leastSquares, symmetricEigen } from './drishti_math-linalg.js';
 
 const PAGE_ONLY = new Set(['normal', 'lognormal', 'studentT', 'chiSquared', 'exponential', 'curve', 'Curve']);
 
@@ -32,7 +33,7 @@ function callables(mod) {
 }
 
 /** The functions a worker runs by name. */
-export const WORKER_FUNCTIONS = Object.freeze(Object.assign({}, callables(stats), callables(special), callables(series), { sum, hasNaN, sorted, ols }));
+export const WORKER_FUNCTIONS = Object.freeze(Object.assign({}, callables(stats), callables(special), callables(series), { sum, hasNaN, sorted, ols, dot, gemm, gemv, solve, leastSquares, symmetricEigen }));
 
 /**
  * Runs a function of the table by name (the worker's and the page's one way): a Matrix in the arguments may arrive as a plain

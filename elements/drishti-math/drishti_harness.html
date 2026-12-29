@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+  drishti-math's harness: a sample of the library's functions computed on the page and again through MathRunner (in the maths worker, or on
+  the page's thread with ?worker=false, or when the page's policy forbids workers), and the preview marker. The browser test
+  (tests/test_elements_math_browser.py) drives it under a strict CSP. Nothing inline.
+-->
+<html lang="en" data-theme="terminal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drishti-math · harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../css/drishti_math-preview.css">
+</head>
+<body>
+<main>
+  <h1>drishti-math</h1>
+  <p>99% quantile of a made-up sample: <span id="figure"></span></p>
+  <p id="status" role="status"></p>
+</main>
+<script src="../drishti-kernel/drishti_kernel.js"></script>
+<script src="drishti_math.js"></script>
+<script src="drishti_harness.js"></script>
+</body>
+</html>
