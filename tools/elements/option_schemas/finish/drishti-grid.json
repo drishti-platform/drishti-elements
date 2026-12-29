@@ -130,6 +130,11 @@
     "type": "string",
     "x-host": true,
     "description": "an address with {FIELD} replaced by the row's value: the host's, never a Sutra's (a generated address would carry row values away)"
+   },
+   "cellClass": {
+    "type": "string",
+    "pattern": "^[A-Za-z_][\\w-]*( [A-Za-z_][\\w-]*)*$",
+    "description": "classes on a row's cell: names of letters, digits, - and _, separated by one space (the grid drops any other; a Sutra's is refused)"
    }
   }
  },

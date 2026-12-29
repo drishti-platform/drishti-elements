@@ -1397,7 +1397,8 @@
     },
     "cellClass": {
      "type": "string",
-     "description": "classes on a row's cell (letters, digits, - and _ only; others are dropped): a name, or a function of the value and the row"
+     "pattern": "^[A-Za-z_][\\w-]*( [A-Za-z_][\\w-]*)*$",
+     "description": "classes on a row's cell: names of letters, digits, - and _, separated by one space (the grid drops any other; a Sutra's is refused)"
     },
     "cellRules": {
      "type": "array",

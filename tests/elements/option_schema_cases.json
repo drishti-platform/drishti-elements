@@ -632,6 +632,25 @@
     }
    },
    "expect": []
+  },
+  {
+   "name": "a column's cell class is plain class names, never a selector or markup",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "a",
+      "cellClass": "warn bold"
+     },
+     {
+      "field": "b",
+      "cellClass": "x\"><img"
+     }
+    ]
+   },
+   "expect": [
+    "pattern columns[1].cellClass"
+   ]
   }
  ]
 }
