@@ -14,7 +14,7 @@
 
 """The docs site (tools/docs/render_site.py), with no release build: every document of the repository becomes a page, every link resolves, the
 pages load nothing from another address and carry a strict Content-Security-Policy, the search index lists every page, and
- the product domain goes to CNAME, robots.txt, the sitemap and the canonical addresses only when it is set and is a host name, and the site keeps
+ the canonical addresses and the sitemap are under the site's one address (an https address the build checks), and the site keeps
 earlier versions (read from their tags) beside the latest with a picker and a banner. The site over a real release tree is built by the pages workflow."""
 import json
 import re
@@ -115,40 +115,38 @@ def small_repo(tmp_path):
     return root
 
 
-def test_the_product_domain_goes_to_cname_robots_sitemap_and_canonical_addresses_only_when_set(tmp_path):
+def test_canonical_addresses_and_the_sitemap_are_under_the_sites_address(tmp_path):
     root = small_repo(tmp_path)
     plain = site.render_site(tmp_path / "a", "5.0.0", root=root)
-    assert not plain["broken"]
-    assert not any((tmp_path / "a" / f).exists() for f in ("CNAME", "robots.txt", "sitemap.xml"))
+    assert not plain["broken"] and not (tmp_path / "a" / "sitemap.xml").exists()
     assert 'rel="canonical"' not in (tmp_path / "a" / "5.0" / "docs" / "POLICY.html").read_text(encoding="utf-8")
-    site.render_site(tmp_path / "b", "5.0.0", root=root, domain="docs.example.test")
+    url = "https://owner.example.test/drishti-elements/"
+    site.render_site(tmp_path / "b", "5.0.0", root=root, site_url=url)
     b = tmp_path / "b"
-    assert (b / "CNAME").read_text(encoding="utf-8").strip() == "docs.example.test"
-    assert '<link rel="canonical" href="https://docs.example.test/latest/docs/POLICY.html">' in (b / "5.0" / "docs" / "POLICY.html").read_text(encoding="utf-8")
+    assert f'<link rel="canonical" href="{url}latest/docs/POLICY.html">' in (b / "5.0" / "docs" / "POLICY.html").read_text(encoding="utf-8")
     assert 'href="docs/POLICY.html"' in (b / "latest" / "index.html").read_text(encoding="utf-8")
-    assert (b / "robots.txt").read_text(encoding="utf-8").endswith("Sitemap: https://docs.example.test/sitemap.xml\n")
     sitemap = (b / "sitemap.xml").read_text(encoding="utf-8")
-    assert "<loc>https://docs.example.test/latest/docs/POLICY.html</loc>" in sitemap and "/5.0/" not in sitemap
+    assert f"<loc>{url}latest/docs/POLICY.html</loc>" in sitemap and "/5.0/" not in sitemap
+    assert not any((b / f).exists() for f in ("CNAME", "robots.txt"))           # served at the repository's own pages address
     assert 'url=latest/' in (b / "index.html").read_text(encoding="utf-8") and site.foreign_assets(b) == []
-    assert json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))["domain"] == ""   # the domain is not chosen yet
 
 
-def test_a_domain_must_be_a_host_name(tmp_path):
-    for good in ("docs.example.com", "elements.example.co.uk", "a-b.example.io", "x1.example.com"):
-        assert site.valid_domain(good), good
-    for bad in ("https://docs.example.com", "docs.example.com/", "docs.example.com:443", "docs.example.com.", "localhost", "-a.example.com",
-                "a-.example.com", "Docs.Example.com", "docs..example.com", "10.0.0.1", "a_b.example.com", "x" * 64 + ".example.com", ""):
-        assert not site.valid_domain(bad), bad
+def test_the_sites_address_must_be_an_https_address_ending_in_a_slash(tmp_path):
+    for good in ("https://owner.github.io/drishti-elements/", "https://docs.example.com/", "https://a-b.example.io/x/y/"):
+        assert site.valid_site_url(good), good
+    for bad in ("http://owner.github.io/drishti-elements/", "https://owner.github.io/drishti-elements", "https://owner.github.io:443/x/",
+                "https://owner.github.io/x/?q=1", "owner.github.io/x/", "https://localhost/", "https://Owner.github.io/x/", "https://10.0.0.1/",
+                "https://owner.github.io//x/", "https://-a.example.com/", ""):
+        assert not site.valid_site_url(bad), bad
     cfg = tmp_path / "site.json"
-    cfg.write_text(json.dumps({"domain": "https://docs.example.com"}), encoding="utf-8")
-    with pytest.raises(SystemExit, match="not a host name"):
+    cfg.write_text(json.dumps({"url": "owner.github.io/drishti-elements"}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="not the site's address"):
         site.site_config(cfg)
-    cfg.write_text(json.dumps({"domain": "", "earlier_versions": ["4.2.1"]}), encoding="utf-8")
+    cfg.write_text(json.dumps({"url": "https://owner.github.io/drishti-elements/", "earlier_versions": ["4.2.1"]}), encoding="utf-8")
     with pytest.raises(SystemExit, match="release tags"):
         site.site_config(cfg)
-    cfg.write_text(json.dumps({"domain": "docs.example.com", "earlier_versions": ["v4.2.1"]}), encoding="utf-8")
-    assert site.site_config(cfg)["domain"] == "docs.example.com"
-    assert site.site_config()["domain"] == ""
+    real = site.site_config()
+    assert real["url"] == "https://drishti-platform.github.io/drishti-elements/" and real["earlier_versions"] == ["v4.2.1"]
 
 
 def test_the_picker_and_the_banner_link_inside_the_site():
@@ -165,7 +163,7 @@ def tag_here(tag):
 @pytest.mark.skipif(not tag_here("v4.2.1"), reason="the clone holds no tag v4.2.1 (a shallow checkout)")
 def test_the_site_keeps_an_earlier_version_from_its_tag_with_a_banner(tmp_path):
     out = tmp_path / "site"
-    made = site.render_site(out, "5.0.0", earlier=["v4.2.1"], domain="docs.example.test")
+    made = site.render_site(out, "5.0.0", earlier=["v4.2.1"], site_url="https://owner.example.test/drishti-elements/")
     assert [v["version"] for v in made["versions"]] == ["5.0", "4.2"]
     data = json.loads((out / "versions.json").read_text(encoding="utf-8"))
     assert data["latest"] == "5.0" and [(v["path"], v["release"]) for v in data["versions"]] == [("5.0/", "5.0.0"), ("4.2/", "4.2.1")]
@@ -173,8 +171,7 @@ def test_the_site_keeps_an_earlier_version_from_its_tag_with_a_banner(tmp_path):
         assert (out / folder / "docs" / "index.html").is_file() and (out / folder / "docs" / "search.html").is_file(), folder
     old = (out / "4.2" / "docs" / "USING.html").read_text(encoding="utf-8")
     assert 'class="old-version"' in old and 'href="../../latest/docs/index.html"' in old
-    assert '<link rel="canonical" href="https://docs.example.test/4.2/docs/USING.html">' in old
-    assert "/blob/v4.2.1/" in old or "/tree/v4.2.1/" in old or "USING" in old
+    assert '<link rel="canonical" href="https://owner.example.test/drishti-elements/4.2/docs/USING.html">' in old
     new = (out / "latest" / "docs" / "USING.html").read_text(encoding="utf-8")
     assert 'class="old-version"' not in new and 'aria-current="page">5.0 (latest)' in new
     assert (out / "5.0" / "docs" / "KITS.html").is_file() and not (out / "4.2" / "docs" / "KITS.html").exists()   # each version its own documents

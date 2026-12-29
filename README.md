@@ -104,7 +104,7 @@ The guides under `docs/` stay in the repository. [docs/USING.md](docs/USING.md#i
 
 ## The gallery
 
-Every component live, with its options, its events and the code to use it: the docs site at https://ajsinha.github.io/drishti-elements/. To open it locally,
+Every component live, with its options, its events and the code to use it: the docs site at https://drishti-platform.github.io/drishti-elements/. To open it locally,
 build the release tree and serve it:
 
 ```bash

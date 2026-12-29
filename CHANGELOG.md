@@ -109,7 +109,6 @@ A major release because a library is removed and twenty-two grid names change; t
 - **A docs site with every document and a search.** `tools/docs/render_site.py` turns every document of the repository (the guides, tutorials,
   reference pages, policy, security page and CHANGELOG) into pages with a contents bar and a search that runs in the page. Every asset is the
   site's own: no CDN, no web font, a strict Content-Security-Policy, and the build refuses a page that would load anything from another address.
-  The product domain is set in `config/site.json` (empty until it is chosen).
 - **A software bill of materials in every release.** `drishti-elements.cdx.json` (CycloneDX 1.5) sits beside `THIRD-PARTY-NOTICES.txt` in the
   release tree and in a pack: every library with its bundle's hashes and every vendored library with its version, licence and package address. It
   is generated from `vendor/VENDOR.md` by the same reader as the notices, and a test keeps the two in step.
@@ -119,9 +118,8 @@ A major release because a library is removed and twenty-two grid names change; t
 - **The docs site keeps earlier versions, with a version picker.** Each version has its folder (`/5.0/`, `/4.2/`) and `/latest/` is the newest;
   `versions.json` lists them and every page has a picker. The releases kept are the tags in `earlier_versions` of `config/site.json`; each is read
   from its tag and drawn the same way, and every page of an earlier version links to the latest.
-- **The docs site is ready for its own domain.** Set `domain` in `config/site.json` and the build writes `CNAME`, `robots.txt`, `sitemap.xml` and
-  each page's canonical address; a value that is not a valid host name stops the build. [docs/USING.md](docs/USING.md#the-product-domain) lists
-  the DNS records. The domain stays empty until it is chosen.
+- **Each page of the docs site names its canonical address, and the site has a sitemap.** Both are under the site's GitHub Pages address, one
+  value in `config/site.json`, so a search engine lists the latest copy of each page.
 - **A signed release zip.** Each release zip is published with a detached SSH signature and its public key; `python3 tools/elements/cli.py verify`
   (or `ssh-keygen -Y verify`) checks a download with no network. The publisher signs at publish with `cli.py sign`, with a key kept outside the
   repository ([docs/USING.md](docs/USING.md#a-signed-release-zip)).

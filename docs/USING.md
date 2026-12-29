@@ -459,26 +459,11 @@ each tag's documents with `git archive` (the checkout needs the tags) and draws 
 loads nothing from elsewhere. Every page of an earlier version opens with a note that names its version and links to the latest. The newest
 version alone carries the release tree (the gallery, the libraries); an earlier version's links to files go to the repository at its tag.
 
-### The product domain
+### The site's address
 
-The site is served at the repository's pages address until `domain` in `config/site.json` names the product domain. Set it to the bare host name,
-`docs.example.com` (no `https://`, port, path or trailing dot; anything that is not a valid host name stops the build), and the next build writes:
-
-- `CNAME` with the host name, which GitHub Pages reads to serve the site there;
-- a canonical address on every page: `https://<domain>/latest/...` for the newest version (both its folder and `/latest/`), `https://<domain>/<version>/...`
-  for an earlier one;
-- `robots.txt`, allowing every page and naming the sitemap, and `sitemap.xml`, listing every page under `/latest/`.
-
-The DNS records, at the domain's DNS provider:
-
-| The domain | Record | Value |
-|---|---|---|
-| a subdomain (`docs.example.com`, recommended) | `CNAME` | `<owner>.github.io` (the organisation that owns the repository) |
-| an apex domain (`example.com`) | `A` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
-| an apex domain | `AAAA` | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
-
-Then, in the repository's settings under Pages, enter the same domain, wait for the certificate and turn on "Enforce HTTPS". Verifying the domain
-for the organisation (a `TXT` record GitHub shows under the organisation's Pages settings) keeps anyone else from serving a site at it.
+The site is served at the repository's GitHub Pages address, `url` in `config/site.json` (an `https://` address ending in `/`; anything else stops
+the build). Every page names its canonical address under it, `<url>latest/...` for the newest version (both its folder and `/latest/`) and
+`<url><version>/...` for an earlier one, so a search engine lists one copy of each page; `sitemap.xml` lists every page under `/latest/`.
 
 ## More
 
