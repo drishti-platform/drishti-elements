@@ -27,6 +27,30 @@ No example shows this element yet: the [gallery](../../gallery/drishti_gallery.h
 
 See the [family guide](../guides/inputs.md) for what the family is for.
 
+## Examples
+
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example datetime-every-field
+<drishti-datetime label="Valuation cut-off" calendar="US"></drishti-datetime>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-datetime');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-06T16:00', timeZone: 'America/New_York', calendar: 'US', businessOnly: true },
+    value: '2026-11-06T16:00',
+    onChange: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#datetime-every-field)
+
 ## API
 
 ### Attributes

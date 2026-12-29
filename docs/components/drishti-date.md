@@ -65,6 +65,30 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#date-picker-target-any-day)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example date-every-field
+<drishti-date label="Business date" calendar="US" as-of="2026-11-06" placeholder="yyyy-mm-dd"></drishti-date>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' },
+    value: '2026-11-05',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#date-every-field)
+
 ## API
 
 ### Attributes

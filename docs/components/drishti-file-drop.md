@@ -40,6 +40,34 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 Use it for sending a data file. It checks the name ending against `accept`, shows progress and lets the reader cancel. It streams, so large files are fine.
 
+## Examples
+
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example file-drop-every-field
+<drishti-file-drop label="Upload positions"></drishti-file-drop>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-file-drop');
+  Drishti.elements.kits.bindElement(el, {
+    options: { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' },
+    disabled: false,
+    onPick: function (detail) { console.log(detail); },
+    onRefused: function (detail) { console.log(detail); },
+    onProgress: function (detail) { console.log(detail); },
+    onFile: function (detail) { console.log(detail); },
+    onDone: function (detail) { console.log(detail); },
+    onCancel: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#file-drop-every-field)
+
 ## API
 
 ### Attributes

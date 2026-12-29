@@ -40,6 +40,32 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 See the [family guide](../guides/inputs.md) for what the family is for.
 
+## Examples
+
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example date-range-every-field
+<drishti-date-range label="Trade dates" calendar="US" as-of="2026-11-06"></drishti-date-range>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date-range');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#date-range-every-field)
+
 ## API
 
 ### Attributes

@@ -43,6 +43,33 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 Use it when the choices are too many to send to the page: a counterparty or instrument search. `source` is a list or a function that asks your
 server; requests are debounced and old ones are cancelled. With `allowFree` the reader may keep text that matches nothing.
 
+## Examples
+
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example combobox-every-field
+<drishti-combobox label="Counterparty" placeholder="Type a name"></drishti-combobox>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.search: a stand-in for your own search
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-combobox');
+  Drishti.elements.kits.bindElement(el, {
+    options: { source: data.search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onSearch: function (detail) { console.log(detail); },
+    onError: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#combobox-every-field)
+
 ## API
 
 ### Attributes

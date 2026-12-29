@@ -83,6 +83,40 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#column-map-each-column-used-once)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example column-map-every-field
+<drishti-column-map label="Match your columns"></drishti-column-map>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-column-map');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      targets: [
+        { name: 'TRADE_ID', type: 'string', required: true },
+        { name: 'NOTIONAL', type: 'number', required: true },
+        { name: 'DESK', type: 'string' },
+        { name: 'TRADE_DATE', type: 'date', required: true }
+      ],
+      columns: data.columns,
+      label: 'Trade columns',
+      unique: false
+    },
+    value: '',
+    disabled: false,
+    onChange: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#column-map-every-field)
+
 ## API
 
 ### Attributes

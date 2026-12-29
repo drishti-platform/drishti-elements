@@ -63,6 +63,27 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#switch-off)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example switch-every-field
+<drishti-switch label="Live prices" help="Update the table as quotes arrive"></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    value: 'true',
+    disabled: false,
+    onChange: function (detail) { console.log('live', detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#switch-every-field)
+
 ## API
 
 ### Attributes

@@ -63,6 +63,31 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#nav-list-branches-open)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example nav-list-every-field
+<drishti-nav-list label="Screens" placeholder="Filter screens"></drishti-nav-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.items: the example data, items, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-nav-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { items: data.items, label: 'Blocks', placeholder: 'Search blocks' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onExpand: function (detail) { console.log(detail); },
+    onSearch: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#nav-list-every-field)
+
 ## API
 
 ### Attributes

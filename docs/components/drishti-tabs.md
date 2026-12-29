@@ -78,6 +78,37 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tabs-vertical-enter-or-space-opens)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example tabs-every-field
+<drishti-tabs label="Views"></drishti-tabs>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tabs');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      tabs: [
+        { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+        { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+        { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+        { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+      ],
+      orientation: 'horizontal',
+      label: 'Sections'
+    },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#tabs-every-field)
+
 ## API
 
 ### Attributes

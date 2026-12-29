@@ -75,6 +75,35 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#split-pane-one-above-another)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example split-every-field
+<drishti-split label="Panes"></drishti-split>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-split');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      panes: [
+        { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+        { id: 'preview', content: 'Preview', size: 2, min: 120 },
+        { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+      ],
+      direction: 'horizontal',
+      label: 'Editor and preview'
+    },
+    onResize: function (detail) { console.log(detail); },
+    onResized: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#split-every-field)
+
 ## API
 
 ### Attributes
