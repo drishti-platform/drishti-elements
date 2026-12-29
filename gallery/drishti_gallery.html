@@ -16,7 +16,7 @@
 
   The Drishti Elements gallery : the live documentation of every component. Static: it needs no
   server and opens from the file system too (the maps then cannot read their shapes); the console serves it at /elements. The mode by
-  the address: #mode=playground (A, the default) or #mode=docs (B); #c=<component>; #tab=examples|api|a11y|changelog; #o={...} the
+  the address: #mode=home (the landing page, the default), #mode=playground (A) or #mode=docs (B); #c=<component>; #tab=examples|api|a11y|changelog; #o={...} the
   options. drishti-kernel is loaded here; the boot script loads every other library of the manifest with its loader (so a library added to
   drishti_elements.json is in the gallery with no change here). Nothing inline: it runs under a strict CSP.
 -->
@@ -36,6 +36,8 @@
 <link rel="stylesheet" href="../css/drishti_toast.css">
 <link rel="stylesheet" href="../css/drishti_dock.css">
 <link rel="stylesheet" href="drishti_gallery.css">
+<link rel="stylesheet" href="drishti_gallery-home.css">
+<link rel="stylesheet" href="drishti_gallery-contrast.css">
 </head>
 <body>
 <div id="gallery" class="gx-root"><p class="gx-note">Loading the gallery…</p></div>
@@ -54,6 +56,9 @@
 <script src="drishti_gallery-demos-designer.js"></script>
 <script src="drishti_gallery.js"></script>
 <script src="drishti_gallery-page.js"></script>
+<script src="drishti_gallery-home.js"></script>
+<script src="drishti_gallery-thumbs.js"></script>
+<script src="showcase/drishti_showcase-index.js"></script>
 <script src="drishti_gallery-demos-bi.js"></script>
 <script src="drishti_gallery-demos-states.js"></script>
 <script src="drishti_gallery-demos-events.js"></script>
