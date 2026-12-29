@@ -22,17 +22,8 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const SCALARS = ['mode', 'density', 'layout', 'title', 'groupBy', 'sizeBy', 'colourBy', 'minimap', 'animate', 'toolbar', 'height'];
-
-  function typed(values, names) {
-    const o = {};
-    names.forEach((n) => { if (values[n] !== undefined && values[n] !== '') { o[n] = values[n]; } });
-    return o;
-  }
-
   /** Services calling services: gateways, services, stores and queues of six teams in three regions (deterministic). */
-  function services(ctx) {
-    return ctx.memo('graph-services', () => {
+  function makeServices() {
       let seed = 9;
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       const TEAMS = ['Accounts', 'Search', 'Payments', 'Catalogue', 'Delivery', 'Identity'], REGIONS = ['east', 'west', 'central'];
@@ -58,149 +49,74 @@
       const explain = (c) => ({ title: (c.node.rps !== undefined ? 'Requests/s of ' : '') + c.label, value: c.node.rps !== undefined ? String(c.node.rps) : c.type, scope: (c.node.team || '') + ' · ' + (c.node.region || ''),
         steps: [{ label: 'Calls in', value: String(c.node.rps || 0) }, { label: 'Error rate (the server\'s, not summed)', value: String(c.node.errors || 0) + '%' }], note: 'The gallery\'s stand-in server.' });
       return { data, types, measures, expand, explain };
-    });
   }
+  let made = null;
+  const services = () => made || (made = makeServices());
 
-  function mountGraph(host, b) {
-    const el = host.ownerDocument.createElement(b.tag);
-    Object.keys(b.attrs || {}).forEach((k) => { if (b.attrs[k] !== undefined && b.attrs[k] !== null && b.attrs[k] !== '') { el.setAttribute(k, String(b.attrs[k])); } });
-    host.appendChild(el);
-    el.options = b.options;
-    return { target: el, element: el, ready: Promise.resolve(), destroy: () => el.remove() };
-  }
 
-  function graphDemo(spec) {
-    return Object.assign({
-      library: 'drishti-graph-core', kind: 'element', about: 'drishti_graph-view.js', types: ['GraphOptions'], events: ['GRAPH_EVENTS'], keys: ['drishti_graph-pointer.js'],
-      mount: function (host, values, ctx) { return mountGraph(host, this.build(values, ctx)); },
-      sutra: () => null
-    }, spec);
-  }
-
-  function servicesBuild(values, ctx, more) {
-    const s = services(ctx);
-    const o = Object.assign({ types: s.types, measures: s.measures, explain: s.explain, expand: s.expand, download: ctx.download, link: { channel: 'gallery-graph' } },
-      typed(values, SCALARS.filter((n) => n !== 'mode' && n !== 'density' && n !== 'layout')), more);
-    const names = new Map([[s.data, 'data'], [s.types, 'types'], [s.measures, 'measures'], [s.explain, 'explain'], [s.expand, 'expand'], [ctx.download, 'download']]);
-    return { tag: 'drishti-graph', ctor: 'Graph', library: 'drishti-graph-core', attrs: { mode: values.mode, density: values.density, layout: values.layout }, data: s.data, options: Object.assign({ data: s.data }, o),
-      jsOptions: typed(values, ['mode', 'density', 'layout']), names, given: Array.from(new Set(names.values())) };
-  }
-
-  demos.push(graphDemo({
-    id: 'graph', title: 'Graph', summary: 'Networks, cyclic or acyclic, on a canvas for thousands of nodes: force (seeded), layered, radial, circular and grouped layouts; zoom, pan, minimap; expand on demand; the shortest path; groups by an attribute; size and colour by a measure; pin, lasso; Explain; three modes of one component .',
-    values: { mode: 'inspector', density: 'compact', layout: 'force', title: 'Services (synthetic)', sizeBy: 'rps', height: 460 },
-    examples: [{ title: 'Canvas and inspector (the default)', values: {} }, { title: 'Canvas over the linked tables ', values: { mode: 'table' } }, { title: 'Terminal with the GRAPH> line ', values: { mode: 'terminal', density: 'terminal' } },
-      { title: 'Layered (a DAG\'s layers, cycles broken)', values: { layout: 'layered' } }, { title: 'Radial around the busiest node', values: { layout: 'radial' } }, { title: 'Grouped by team', values: { layout: 'grouped', groupBy: '' } },
-      { title: 'Folded into teams', values: { groupBy: 'team' } }, { title: 'Coloured by error rate', values: { colourBy: 'errors' } }],
-    build: function (values, ctx) { return servicesBuild(values, ctx); }
-  }));
-
-  demos.push(graphDemo({
-    id: 'graph-lineage', title: 'Graph: lineage', about: 'drishti_graph-lineage.js', summary: 'The lineage DAG, a preset of the layered layout: sources → tables → models → reports, left to right, each stage a column, status badges on the nodes (ok, stale, failed, running).',
-    values: { mode: 'inspector', density: 'compact', title: 'Lineage (synthetic)', height: 420 },
-    examples: [{ title: 'The lineage', values: {} }, { title: 'Over its tables', values: { mode: 'table' } }],
-    build: function (values, ctx) {
-      const spec = ctx.memo('graph-lineage', () => ({ title: 'Lineage (synthetic)',
+  GAL.dataset('service-network', { as: 'network', words: 'services of six teams calling each other, synthetic (your nodes and edges)', make: () => services().data });
+  GAL.dataset('service-types', { as: 'nodeTypes', words: 'the shape and colour of each node type (your types)', make: () => services().types });
+  GAL.dataset('service-measures', { as: 'graphMeasures', words: 'the figures of a node; a rate does not add up (your measures)', make: () => services().measures });
+  GAL.dataset('service-expand', { as: 'expand', words: 'a stand-in server answering the neighbours of a node (your server\'s call)', make: () => services().expand });
+  GAL.dataset('service-explain', { as: 'graphExplain', words: 'a stand-in for your server\'s Explain of a node', make: () => services().explain });
+  GAL.dataset('service-network-review', { as: 'reviewNetwork', words: 'the same network with some calls denied or pending (your edges, each with a status)',
+    make: () => ({ directed: true, nodes: services().data.nodes, edges: services().data.edges.map((e, i) => Object.assign({}, e, i % 9 === 0 ? { status: 'denied' } : i % 13 === 0 ? { status: 'pending' } : {})) }) });
+  GAL.dataset('lineage-spec', { as: 'spec', words: 'sources, tables, models and reports with a status on some, synthetic (your lineage)', make: () => ({ title: 'Lineage (synthetic)',
         nodes: [{ id: 's0', label: 'Orders feed', stage: 'source' }, { id: 's1', label: 'Prices feed', stage: 'source', status: 'stale' }, { id: 's2', label: 'Reference data', stage: 'source' },
           { id: 't0', label: 'ORDERS', stage: 'table' }, { id: 't1', label: 'PRICES', stage: 'table' }, { id: 't2', label: 'CUSTOMERS', stage: 'table' }, { id: 't3', label: 'POSITIONS', stage: 'table', status: 'bad' },
           { id: 'm0', label: 'Sales model', stage: 'model' }, { id: 'm1', label: 'Finance model', stage: 'model' },
           { id: 'r0', label: 'Daily sales', stage: 'report' }, { id: 'r1', label: 'Board pack', stage: 'report' }, { id: 'r2', label: 'Desk dashboard', stage: 'report', status: 'running' }],
-        edges: [['s0', 't0'], ['s1', 't1'], ['s2', 't2'], ['t0', 't3'], ['t1', 't3'], ['t3', 'm0'], ['t2', 'm0'], ['t0', 'm1'], ['m0', 'r0'], ['m0', 'r2'], ['m1', 'r1'], ['t2', 'r1']].map(([a, b]) => ({ source: a, target: b })) }));
-      const o = ctx.E.graph_core.lineageOptions(spec, Object.assign({ download: ctx.download }, typed(values, ['title', 'height'])));
-      const names = new Map([[o.data, 'data'], [ctx.download, 'download']]);
-      return { tag: 'drishti-graph', ctor: 'Graph', library: 'drishti-graph-core', attrs: { mode: values.mode, density: values.density }, data: o.data, options: o, jsOptions: typed(values, ['mode', 'density']), names, given: Array.from(new Set(names.values())) };
-    },
-    code: function (values) { return presetCode('lineageOptions', 'drishti-graph-core', 'spec', values); }
-  }));
+        edges: [['s0', 't0'], ['s1', 't1'], ['s2', 't2'], ['t0', 't3'], ['t1', 't3'], ['t3', 'm0'], ['t2', 'm0'], ['t0', 'm1'], ['m0', 'r0'], ['m0', 'r2'], ['m1', 'r1'], ['t2', 'r1']].map(([a, b]) => ({ source: a, target: b })) }) });
 
-  /** The services' network with the words of a review: some calls denied or pending, a caption with the host's count, a diff. */
-  demos.push(graphDemo({
-    id: 'graph-review', title: 'Graph: edge words, a sample and a diff', about: 'drishti_graph-diff.js', summary: 'Edge types and status words drawn with a dash and an end (never colour alone), a caption with the host\'s own count of the edges it did not send, Expand around, a diff against yesterday (added +, removed ghosted −, changed ~) with its Changes table, and the layout worker for large graphs.',
-    extra: [{ name: 'changes', control: { kind: 'switch' }, desc: 'Show a diff against yesterday: one service added, one removed (ghosted), one changed.' }],
-    values: { mode: 'inspector', density: 'compact', layout: 'layered', title: 'Services (synthetic), reviewed', height: 460, changes: false },
-    examples: [{ title: 'Edge words and a caption', values: {} }, { title: 'A diff against yesterday', values: { changes: true } }, { title: 'Over the linked tables', values: { mode: 'table', changes: true } }],
-    build: function (values, ctx) {
-      const s = services(ctx), base = servicesBuild(values, ctx);
-      const edges = s.data.edges.map((e, i) => Object.assign({}, e, i % 9 === 0 ? { status: 'denied' } : i % 13 === 0 ? { status: 'pending' } : {}));
-      const data = ctx.memo('graph-review-data', () => ({ directed: true, nodes: s.data.nodes, edges }));
-      const edgeTypes = { denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' }, pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true } };
-      const names = new Map(base.names); names.set(data, 'data');
-      return Object.assign({}, base, { data, names, given: Array.from(new Set(names.values())),
-        options: Object.assign({}, base.options, { data, edgeTypes, caption: { hidden: 120 }, notices: [{ id: 'sample', text: 'A sample: the busiest calls of the day', tone: 'warn' }], tables: true }) });
-    },
-    mount: function (host, values, ctx) {
-      const m = mountGraph(host, this.build(values, ctx));
-      if (values.changes) {
-        const s = services(ctx), svc = s.data.nodes.filter((n) => n.type === 'service');
-        const g = m.element.graph;
-        if (g) { g.diff({ added: { nodes: [{ id: 'svc-new', label: 'Search service 7 (new)', type: 'service', team: 'Search', rps: 640 }], edges: [{ source: 'gw-1', target: 'svc-new', weight: 4 }] },
-          removed: { nodes: [svc[3].id] }, changed: { nodes: [{ id: svc[5].id, fields: ['rps', 'errors'] }] } }, { label: 'against yesterday' }); }
-      }
-      return m;
-    }
-  }));
+  const graphOptions = (more) => Object.assign({ data: { $data: 'service-network' }, types: { $data: 'service-types' }, measures: { $data: 'service-measures' }, explain: { $data: 'service-explain' },
+    expand: { $data: 'service-expand' }, download: { $data: 'download' }, title: 'Services (synthetic)', sizeBy: 'rps' }, more);
+  const graphEx = (id, title, words, attrs, more, extra) => Object.assign({ id, title, words, height: 460,
+    element: { tag: 'drishti-graph', attrs: Object.assign({ mode: 'inspector', density: 'compact' }, attrs), props: { options: graphOptions(more) } } }, extra);
+  const base = { library: 'drishti-graph-core', about: 'drishti_graph-view.js', types: ['GraphOptions'], events: ['GRAPH_EVENTS'], keys: ['drishti_graph-pointer.js'] };
 
-  /** The code of a demo made by a preset: the preset's call, then the graph. */
-  function presetCode(fn, lib, args, values) {
-    const o = JSON.stringify(typed(values, ['mode', 'density']));
-    const imp = "import { " + fn + " } from '/elements/" + lib + "/src/drishti_index.js';";
-    return {
-      element: ['<drishti-graph' + (values.mode ? ' mode="' + values.mode + '"' : '') + '></drishti-graph>', '<script type="module">', imp,
-        "import '/elements/drishti-graph-core/src/drishti_index.js';", '// ' + args + ': your data',
-        "document.querySelector('drishti-graph').options = " + fn + '(' + args + ');', '</script>'].join('\n'),
-      js: ["import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';", imp, '', '// ' + args + ': your data',
-        "const graph = new Graph(document.getElementById('graph'), " + fn + '(' + args + ', ' + o + '));'].join('\n')
-    };
-  }
+  demos.push(Object.assign({ id: 'graph', title: 'Graph', summary: 'Networks on a canvas for thousands of nodes: force, layered, radial and grouped layouts; zoom, pan and minimap; expand on demand; the shortest path; groups, size and colour by a measure; pin and lasso; Explain.',
+    examples: [graphEx('graph-inspector', 'Canvas and inspector', 'The default mode: select a node to inspect it.', { layout: 'force' }),
+      graphEx('graph-terminal', 'Terminal mode', 'mode="terminal" adds a command line.', { mode: 'terminal', density: 'terminal' }),
+      graphEx('graph-layered', 'Layered layout', 'For flows with a direction.', { layout: 'layered' }),
+      graphEx('graph-radial', 'Radial layout', 'Around the busiest node.', { layout: 'radial' }),
+      graphEx('graph-teams', 'Folded into teams', 'groupBy folds nodes into one per team.', {}, { groupBy: 'team' }),
+      graphEx('graph-errors', 'Coloured by error rate', 'colourBy names a measure.', {}, { colourBy: 'errors' })] }, base));
 
-  demos.push(graphDemo({
-    id: 'graph-linked', title: 'Graph and grid, linked', about: 'drishti_link.js', summary: 'A drishti-grid and a graph on the same channel of drishti-core\'s bus: select nodes, the grid selects their rows; select rows, the graph selects the nodes.',
-    values: { mode: 'inspector', density: 'compact', height: 420 },
-    examples: [{ title: 'Services: a grid and the graph', values: {} }],
-    build: function (values, ctx) { return servicesBuild(values, ctx, { tables: false }); },
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, s = services(ctx);
-      const wrap = ctx.h(doc, 'div', { cls: 'gx-linked' });
-      host.appendChild(wrap);
-      const m = mountGraph(wrap, this.build(values, ctx));
-      const g = doc.createElement('drishti-grid');
-      g.setAttribute('density', values.density || 'compact');
-      wrap.appendChild(g);
-      g.options = { columns: [{ field: 'label', header: 'Node', width: 190 }, { field: 'team', header: 'Team' }, { field: 'rps', header: 'Requests/s', type: 'number', format: 'integer' }], rows: s.data.nodes.slice(), getRowId: (r) => r.id, rowSelection: 'multiple', title: 'Nodes' };
-      const unlink = ctx.E.kernel.linkGrid(g.grid, { channel: 'gallery-graph' });
-      m.target = wrap; m.grid = g.grid;
-      m.destroy = () => { unlink(); g.grid.destroy(); wrap.remove(); };
-      return m;
-    },
-    code: function (values, ctx) {
-      const c = ctx.code.elementCode(this.build(values, ctx));
-      c.js = c.js + "\n\n// the grid (drishti-grid) joins the same channel (drishti-core)\nlinkGrid(grid, { channel: 'gallery-graph' });";
-      return c;
-    }
-  }));
-  demos.push(graphDemo({
-    id: 'graph-marks', title: 'Graph: counts, a given path, marks', about: 'drishti_graph-view.js', summary: 'What a host knows and the graph does not: the size of each folded group when its members are not all loaded (groupCounts), a path the host computed (showPath), nodes to ring with or without dimming the rest (highlight), and a restricted label drawn as the shared chip.',
-    values: { mode: 'inspector', density: 'compact', groupBy: 'team', title: 'Services (synthetic)', toolbar: 'top', height: 460 },
-    examples: [{ title: 'Folded groups with the host\'s counts', values: {} }, { title: 'The toolbar over the canvas', values: { toolbar: 'overlay' } }, { title: 'No toolbar: the host draws its own', values: { toolbar: 'none' } }],
-    build: function (values, ctx) {
-      return servicesBuild(values, ctx, { groupCounts: { Accounts: 1200, Search: 5400, Payments: 860, Catalogue: 20300, Delivery: 410, Identity: 95 } });
-    },
-    mount: function (host, values, ctx) {
-      const m = mountGraph(host, this.build(values, ctx));
-      const g = m.element.graph;   // the element mounts when its options are set
-      g.openGroup('group:team=Payments').then(() => {
-        g.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });
-        g.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: false });
-        g.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });
-      });
-      return m;
-    },
-    code: function (values, ctx) {
-      const c = ctx.code.elementCode(this.build(values, ctx));
-      const calls = "\n\n// what the host knows\ngraph.setGroupCounts({ Accounts: 1200, Search: 5400 });   // or the groupCounts option\ngraph.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });\ngraph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: false });   // a ring, nothing dimmed\ngraph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip";
-      c.js = c.js + calls;
-      return c;
-    }
-  }));
+  demos.push(Object.assign({}, base, { id: 'graph-lineage', title: 'Graph: lineage', about: 'drishti_graph-lineage.js', summary: 'A preset of the layered layout: sources, tables, models and reports from left to right, with status badges on the nodes.',
+    examples: [{ id: 'graph-lineage-flow', title: 'The lineage', words: 'lineageOptions turns your spec into graph options.', height: 420, data: ['lineage-spec', 'download'],
+      element: { tag: 'drishti-graph', attrs: { mode: 'inspector', density: 'compact' }, props: {} },
+      after: (el, data) => { el.options = Drishti.elements.graph_core.lineageOptions(data.spec, { download: data.download, title: 'Lineage (synthetic)' }); } }] }));
 
+  demos.push(Object.assign({}, base, { id: 'graph-review', title: 'Graph: edge words, a sample and a diff', about: 'drishti_graph-diff.js', summary: 'Edge status drawn with a dash and an end, never colour alone; a caption with your own count of the edges not sent; a diff against yesterday with its Changes table.',
+    examples: [graphEx('graph-edge-words', 'Edge words and a caption', 'edgeTypes names how each status is drawn; caption and notices are your words.', { layout: 'layered' },
+        { data: { $data: 'service-network-review' }, tables: true, caption: { hidden: 120 }, notices: [{ id: 'sample', text: 'A sample: the busiest calls of the day', tone: 'warn' }],
+          edgeTypes: { denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' }, pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true } } }),
+      graphEx('graph-diff', 'A diff against yesterday', 'diff() marks what was added, removed and changed.', { layout: 'layered' }, { tables: true }, {
+        after: (el) => {
+          el.graph.diff({ added: { nodes: [{ id: 'svc-new', label: 'Search service 7 (new)', type: 'service', team: 'Search', rps: 640 }], edges: [{ source: 'gw-1', target: 'svc-new', weight: 4 }] },
+            removed: { nodes: ['svc-0-3'] }, changed: { nodes: [{ id: 'svc-0-5', fields: ['rps', 'errors'] }] } }, { label: 'against yesterday' });
+        } })] }));
+
+  const linkedSetup = (el, data) => {
+    const grid = el.parentNode.appendChild(document.createElement('drishti-grid'));
+    grid.setAttribute('density', 'compact');
+    grid.options = { columns: [{ field: 'label', header: 'Node', width: 190 }, { field: 'team', header: 'Team' }, { field: 'rps', header: 'Requests/s', type: 'number', format: 'integer' }],
+      rows: data.network.nodes.slice(), getRowId: (r) => r.id, rowSelection: 'multiple', title: 'Nodes' };
+    Drishti.elements.kernel.linkGrid(grid.grid, { channel: 'gallery-graph' });
+  };
+  demos.push(Object.assign({}, base, { id: 'graph-linked', title: 'Graph and grid, linked', about: 'drishti_link.js', summary: 'A grid and a graph on the same channel: select nodes and the grid selects their rows; select rows and the graph selects the nodes.',
+    examples: [graphEx('graph-and-grid', 'A grid and the graph', 'link: { channel } on the graph, linkGrid on the grid.', {}, { link: { channel: 'gallery-graph' } }, { height: 800, data: ['service-network'], after: linkedSetup })] }));
+
+  demos.push(Object.assign({}, base, { id: 'graph-marks', title: 'Graph: counts, a given path, marks', summary: 'What your application knows and the graph does not: the size of folded groups, a path you computed, nodes to ring, and a restricted label drawn as a chip.',
+    examples: [graphEx('graph-host-marks', 'Counts, a path and marks', 'showPath, highlight and applyTransaction draw what you know.', {}, { groupBy: 'team', toolbar: 'top',
+        groupCounts: { Accounts: 1200, Search: 5400, Payments: 860, Catalogue: 20300, Delivery: 410, Identity: 95 } }, {
+      after: (el) => {
+        const graph = el.graph;
+        graph.openGroup('group:team=Payments').then(() => {
+          graph.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });
+          graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the application', dim: false });
+          graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });
+        });
+      } }),
+      graphEx('graph-no-toolbar', 'Draw your own toolbar', 'toolbar: "none" hides it.', {}, { toolbar: 'none' })] }));
 }(typeof window !== 'undefined' ? window : globalThis));

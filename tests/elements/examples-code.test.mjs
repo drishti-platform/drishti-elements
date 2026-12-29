@@ -58,8 +58,7 @@ const LEGACY = [
   'chart-live', 'chart-lollipop', 'chart-matrix', 'chart-segments', 'chart-trace3d', 'chart-tracks', 'colour-scale', 'columnar-data',
   'columnar-rows', 'command-palette', 'connection', 'data-source', 'decomposition', 'designer-graph', 'designer-kit', 'dock', 'events',
   'events-chat', 'events-faults', 'events-inspector', 'events-live-state', 'events-offline', 'events-tabs', 'events-ticker', 'events-why', 'explain',
-  'export', 'field-parameters', 'figure', 'filter-bar', 'flow-canvas', 'formats', 'frames', 'geo-helper', 'graph', 'graph-lineage', 'graph-linked',
-  'graph-marks', 'graph-review', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
+  'export', 'field-parameters', 'figure', 'filter-bar', 'flow-canvas', 'formats', 'frames', 'geo-helper', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
   'grid-rules', 'guarded-action', 'historical', 'inert', 'layouts', 'linked', 'linked-brush', 'linked-chips', 'linked-live', 'linked-page',
   'live', 'map-world-regions', 'module-switcher', 'overlays', 'query-builder', 'rdp-graph', 'rdp-source', 'restricted', 'run-compare',
   'selection-chip', 'server-blocks', 'shell', 'small-multiples', 'states', 'theme', 'threads', 'tour', 'vega-lite', 'view', 'view-datasets', 'view-maps', 'what-if'
