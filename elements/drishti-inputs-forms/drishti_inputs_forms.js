@@ -406,7 +406,7 @@
   })();
   /* ---- src/drishti_form-fields.js ---- */
   __m["src/drishti_form-fields.js"] = (function () {
-    var tx = __lib("drishti-kernel").tx;
+    var __i = __lib("drishti-kernel"), tx = __i.tx, attrAllowed = __i.attrAllowed;
     var __i = __lib("drishti-values"), formatNumber = __i.formatNumber, isMasked = __i.isMasked, maskChip = __i.maskChip;
     var __i = __m["src/drishti_schema.js"], fieldsOf = __i.fieldsOf, getPath = __i.getPath, parseField = __i.parseField, words = __i.words, currencyOf = __i.currencyOf, offeredValues = __i.offeredValues;
     var DatePicker = __lib("drishti-inputs-dates").DatePicker;
@@ -433,8 +433,8 @@
     }
     function applyHook(el, hook) {
       if (!el || !hook) { return; }
-      if (typeof hook === 'string') { el.setAttribute(hook.indexOf('data-') === 0 ? hook : 'data-' + hook, ''); return; }
-      Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else { el.setAttribute(k, hook[k] === true ? '' : String(hook[k])); } });
+      if (typeof hook === 'string') { const n = hook.indexOf('data-') === 0 ? hook : 'data-' + hook; if (attrAllowed(n)) { el.setAttribute(n, ''); } return; }
+      Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else if (attrAllowed(k)) { el.setAttribute(k, hook[k] === true ? '' : String(hook[k])); } });
     }
     function drawField(form, f) {
       const fs = f.field, id = form.id + '-' + f.path.replace(/[^\w]/g, '_'), ro = form.state !== 'editing' || !!fs.readOnly;

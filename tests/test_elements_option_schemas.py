@@ -269,3 +269,35 @@ def test_no_option_text_reaches_html_and_the_markdown_and_attribute_places_are_l
         for n, o in k["options"].items():
             if n in ("attrs", "data") and o["class"] != "data" and o["class"] != "code-only":
                 assert f"{k['tag']}.{n}" in sinks["attributes"], f"{k['tag']}.{n} names attributes: list it under sinks.attributes"
+
+
+#: setAttribute with a name that is not a literal, where the names are the library's own (a fixed list or SVG drawing attributes), never an
+#: option's or a page's: file name -> why. Any other such call must go through the kernel's attrAllowed on the same line.
+FIXED_ATTR_NAMES = {
+    "drishti_chart-scale.js": "['x', 'y'] of the scale bar",
+    "drishti_cells.js": "a sparkline's own SVG attributes",
+    "drishti_grid-body.js": "ROW_ATTRS and CELL_ATTRS, the grid's fixed lists",
+    "drishti_grid-dom.js": "data-density and data-layout copied from the grid's root",
+    "drishti_grid-editors.js": "the editor's ARIA attributes passed to a host editor's element",
+    "drishti_combobox.js": "the combobox ARIA attributes of a page's own input",
+    "drishti_tags-input.js": "the combobox ARIA attributes of its input",
+    "drishti_select.js": "selectEl's attributes, named by the page's script that calls it",
+    "drishti_tree-draw.js": "the tree's own SVG attributes",
+}
+
+
+@pytest.mark.static
+def test_no_element_sets_an_attribute_named_from_outside_without_attr_allowed():
+    """el.button attrs and data and a form field's hook: an attribute whose name comes from an option goes through the kernel's attrAllowed
+    (on* handlers, style, src refused), the one shared check; a name that is not a literal is either checked there or in FIXED_ATTR_NAMES."""
+    libs = sorted({k["library"] for k in _kinds().values()})
+    dynamic = re.compile(r"setAttribute\(\s*(?!['\"`])[^,]+,")
+    bad = []
+    for lib in libs:
+        for f in sorted((ROOT / "elements" / lib / "src").glob("*.js")):
+            for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if dynamic.search(line) and "attrAllowed" not in line and f.name not in FIXED_ATTR_NAMES:
+                    bad.append(f"{f.relative_to(ROOT)}:{i}")
+    assert not bad, f"an attribute named from outside the library without attrAllowed: {bad}"
+    button = _kinds()["el.button"]["options"]
+    assert button["attrs"]["class"] == "code-only", "el.button attrs: a page's script only"

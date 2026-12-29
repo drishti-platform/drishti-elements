@@ -19,7 +19,7 @@
 
 A filterable list of pages or items.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,778 bytes · not form-associated · light DOM
 
 ```example nav-list
 <drishti-nav-list></drishti-nav-list>

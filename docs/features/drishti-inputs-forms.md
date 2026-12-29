@@ -19,7 +19,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,523 bytes
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,622 bytes
 
 ```example guard-reason
 <div id="example" style="height: 560px"></div>

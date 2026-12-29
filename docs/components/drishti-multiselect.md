@@ -19,7 +19,7 @@
 
 Several choices from a list, shown as chips.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,778 bytes · form-associated · light DOM
 
 ```example multiselect
 <drishti-multiselect></drishti-multiselect>

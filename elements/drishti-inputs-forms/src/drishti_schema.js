@@ -80,7 +80,8 @@ import { identityMap, mapProblems } from './drishti_column-map-rules.js';
  * @property {string} [name] the name a surrounding server form submits the value under (hidden inputs; a native control carries it)
  * @property {*} [nameValue] boolean with a name: what is submitted when it is on (default "true")
  * @property {(string|Object<string, string>)} [hook] data attributes on the field's control: "format-title" is data-format-title="";
- *   an object sets each attribute as given (the hooks tutorials and tests find a field by)
+ *   an object sets each attribute the kernel's attrAllowed accepts (never an on* handler or a style; the hooks tutorials and tests find a
+ *   field by)
  * @property {string} [step] the step (of the form's steps) the field belongs to
  * @property {string} [dependsOn] enum lists: the field whose chosen values narrow the values offered (see parents)
  * @property {Object<string, string[]>} [parents] enum lists: for each value, the values of dependsOn it goes with

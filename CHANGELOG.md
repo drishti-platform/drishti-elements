@@ -47,6 +47,8 @@ kernel theme; the server additions of drishti-math with their vectors.
 - **The shell's event details are closed** (find, keys and sign-out carry an empty record; `ready.shell` is the live Shell).
 - **Where text could become markup is listed** (`sinks` in `rules.json`, for the containment gate): no element writes HTML from an option;
   basic markup is drawn as DOM nodes (el.inert's text, el.threads' bodies); el.button's `attrs` and `data` name attributes of the page.
+- **Attributes from options pass the kernel's one check** (`attrAllowed`): el.button's `attrs` (now code-only) and `data`, and a form
+  field's `hook`, never set an on* handler, a style, a src or a name outside the allow-list; such a name is left out.
 
 ### Theme
 
