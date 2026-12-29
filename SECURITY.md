@@ -40,6 +40,9 @@ version, licence, source and, where it was changed, the changes. Their security 
 - a fix is taken by vendoring the fixed upstream version (changes are applied again and described in the engine's `PATCHED.md`), in a patch release;
 - where an upstream line is no longer maintained, the fix is made in the vendored copy and described the same way, until the engine is replaced.
 
+Each release also carries `drishti-elements.cdx.json`, a software bill of materials (CycloneDX) of every library and vendored component with its
+version, licence and hashes, so a scanner can match them against published advisories.
+
 Do not swap a file under `vendor/` in place: the release lists every file's SHA-384, and the libraries are tested with the versions listed.
 
 ## What Elements does in the page

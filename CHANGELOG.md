@@ -74,6 +74,20 @@ A major release because a library is removed and twenty-two grid names change; t
   server-side render, a bundler or a test runner may import Elements; a test keeps it so. `docs/USING.md` says what still needs the page.
 - **The web-component contract.** `docs/WEB_COMPONENTS.md` states, for each of the 39 custom elements, the attributes it watches and reads, its properties, methods and events, its shadow root, slots, `::part` names and form association. It is generated from the code (`tools/elements/custom_elements.py`), and the release tree and the packs carry the same list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0).
 
+### Launch
+
+- **A docs site with every document and a search.** `tools/docs/render_site.py` turns every document of the repository (the guides, tutorials,
+  reference pages, policy, security page and CHANGELOG) into pages with a contents bar and a search that runs in the page. Every asset is the
+  site's own: no CDN, no web font, a strict Content-Security-Policy, and the build refuses a page that would load anything from another address.
+  The product domain is set in `config/site.json` (empty until it is chosen).
+- **A software bill of materials in every release.** `drishti-elements.cdx.json` (CycloneDX 1.5) sits beside `THIRD-PARTY-NOTICES.txt` in the
+  release tree and in a pack: every library with its bundle's hashes and every vendored library with its version, licence and package address. It
+  is generated from `vendor/VENDOR.md` by the same reader as the notices, and a test keeps the two in step.
+- **A task guide for building a data screen.** `docs/TASKS.md` shows, task by task, how to show rows, sort, group and total, pin and size columns,
+  edit cells, filter, export, take live updates, follow a theme and work from the keyboard with Elements.
+- **Draft licence terms for counsel.** `legal/` holds a draft commercial licence agreement, a draft evaluation licence and the questions for counsel.
+  They are drafts that grant nothing; `LICENSE` is still the only licence text that applies.
+
 ## 4.2.1 (unreleased)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the
