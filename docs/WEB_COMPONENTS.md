@@ -17,7 +17,7 @@
 
 # The web components
 
-Elements defines **39 custom elements** in 18 libraries. Each library's `install` defines its own when the library loads in a page; `define({ tag })` (or the library's own define function) registers one under another name. The release tree carries the same list as a Custom Elements Manifest, `custom-elements.json` (schema 2.1.0), for editors and documentation tools.
+Elements defines **39 custom elements** in 18 libraries. Each library's `install` defines its own when the library loads in a page; `define({ tag })` (or the library's own define function) registers one under another name. The release tree carries the same list as a Custom Elements Manifest, `custom-elements.json` (schema 2.1.0), for editors and documentation tools. The framework kits (drishti-kits: React, Vue 3, Svelte, Angular) are generated from the same reading of the code ([KITS.md](KITS.md)).
 
 ## The contract
 

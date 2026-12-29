@@ -1,0 +1,20 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* The kits harness's own page (drishti_harness.html): two cards that fit a phone. */
+html, body { margin: 0; background: var(--d-bg); color: var(--d-ink); font: 13px var(--d-font-sans); }
+.hx-stage { display: grid; gap: 12px; padding: 10px 14px; max-width: 720px; }
+.hx-brand { margin: 0; color: var(--d-accent); font-size: 15px; letter-spacing: 0.1em; }
+.hx-card { padding: 10px; border: 1px solid var(--d-border); border-radius: var(--d-radius-7); background: var(--d-bg-2); }

@@ -32,7 +32,7 @@ LIBRARY_FILE = "drishti_library.json"
 TRAIN_FILE = "drishti_train.json"
 INDEX_FILE = "drishti_elements.json"
 #: Keys of a library manifest that belong to the manifest alone: the generated index (which the runtime and the release ship) never carries them.
-MANIFEST_ONLY = ("name", "indexOrder", "budget", "since", "stability")
+MANIFEST_ONLY = ("name", "indexOrder", "budget", "since", "stability", "subpaths", "peers")   # subpaths, peers: read by the package file only
 PART_MANIFEST_ONLY = ("budget",)
 #: The stability tiers a library's manifest names one of (docs/POLICY.md says what each promises).
 STABILITY = ("stable", "preview", "internal")
