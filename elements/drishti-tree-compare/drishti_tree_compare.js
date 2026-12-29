@@ -196,7 +196,7 @@
         this.boxA = h(d, 'div', { cls: 'ds-plotbox dsc-box' }, [this.plotA]);
         this.boxB = h(d, 'div', { cls: 'ds-plotbox dsc-box' }, [this.plotB]);
         this.head = h(d, 'div', { cls: 'ds-head dsc-head' }, [
-          h(d, 'div', { cls: 'ds-hname dsc-hname' }, [h(d, 'span', { cls: 'ds-hn', text: tx('Span'), attrs: { role: 'columnheader' } }), h(d, 'span', { cls: 'ds-hm', text: tx('Change'), attrs: { role: 'columnheader' } })]),
+          h(d, 'div', { cls: 'ds-hname dsc-hname', attrs: { role: 'row' } }, [h(d, 'span', { cls: 'ds-hn', text: tx('Span'), attrs: { role: 'columnheader' } }), h(d, 'span', { cls: 'ds-hm', text: tx('Change'), attrs: { role: 'columnheader' } })]),
           h(d, 'div', { cls: 'ds-haxis dsc-haxis' }, [h(d, 'span', { cls: 'dsc-runname', text: o.labels.a }), this.axisA]),
           h(d, 'div', { cls: 'ds-haxis dsc-haxis' }, [h(d, 'span', { cls: 'dsc-runname', text: o.labels.b }), this.axisB]),
           this.deltaHead = h(d, 'div', { cls: 'dsc-hdelta' })]);

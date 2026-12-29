@@ -126,7 +126,7 @@ export class Spans {
     this.scroll = h(d, 'div', { cls: 'ds-scroll' });
     this.plotBox = h(d, 'div', { cls: 'ds-plotbox' }, [this.plot]);
     const body = h(d, 'div', { cls: 'ds-rows' }, [this.names, this.plotBox]);
-    this.headNames = h(d, 'div', { cls: 'ds-hname' });
+    this.headNames = h(d, 'div', { cls: 'ds-hname', attrs: { role: 'row' } });
     this.headAxis = h(d, 'div', { cls: 'ds-haxis' }, [this.axis]);
     this.head.appendChild(this.headNames); this.head.appendChild(this.headAxis);
     this.scroll.appendChild(this.head); this.scroll.appendChild(body);

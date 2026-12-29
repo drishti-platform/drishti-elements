@@ -2659,7 +2659,7 @@
           .sort((a, b) => (a.role === 'measure' ? 0 : 1) - (b.role === 'measure' ? 0 : 1));   // the measures first, then the number fields
         cands.slice(0, TOGGLES).forEach((f) => items.push(h(doc, 'button', { cls: 'dg-vtoggle', text: f.header, attrs: { type: 'button', 'aria-pressed': 'false', title: 'Add ' + f.header + ' to Values' }, data: { field: f.id } })));
         items.push(h(doc, 'button', { cls: 'dg-add', text: cands.length > TOGGLES ? '⋯' : '+', attrs: { type: 'button', 'aria-label': 'Values: every measure and field (V)', title: 'Values (V)' }, data: { pick: 'values' } }));
-        return h(doc, 'div', { cls: 'dg-zone dg-zone-values', attrs: { role: 'list', 'aria-label': 'Values' }, data: { well: 'values' } },
+        return h(doc, 'div', { cls: 'dg-zone dg-zone-values', attrs: { role: 'group', 'aria-label': 'Values' }, data: { well: 'values' } },
           [h(doc, 'button', { cls: 'dg-zl dg-pick', text: 'Values', attrs: { type: 'button', 'aria-keyshortcuts': 'V', title: 'Values (V)' }, data: { pick: 'values' } })].concat(items));
       }
       panes(el) {
@@ -2734,7 +2734,7 @@
         } else if (!items.length) { items.push(h(doc, 'span', { cls: 'dg-zone-hint', text: how === 'lane' ? '—' : 'Drop fields here' })); }
         const label = how === 'lane' ? h(doc, 'span', { cls: 'dg-zl', text: LANE[well] })
           : h(doc, 'button', { cls: 'dg-zl dg-pick', text: NAMES[well], attrs: { type: 'button', 'aria-keyshortcuts': KEYS[well], title: NAMES[well] + ' (' + KEYS[well] + ')' }, data: { pick: well } });
-        return h(doc, 'div', { cls: 'dg-zone', attrs: { role: 'list', 'aria-label': NAMES[well] }, data: { well: well } }, [label].concat(items));
+        return h(doc, 'div', { cls: 'dg-zone', attrs: { role: 'group', 'aria-label': NAMES[well] }, data: { well: well } }, [label].concat(items));
       }
       segmentChips(well) {
         return this.w().segments(well).map((s) => (s.hierarchy ? this.hierChip(s, well) : this.chip(s.ids[0], well, s.index)));
@@ -2743,7 +2743,7 @@
         const doc = this.doc, hh = s.hierarchy, labels = s.ids.map((id) => (hh.levels.find((l) => l.id === id) || {}).label || id);
         const text = hh.id + ' ' + labels.join(' › ');
         const deepest = hh.levels.findIndex((l) => l.id === s.ids[s.ids.length - 1]);
-        return h(doc, 'span', { cls: 'dg-chip dg-hchip', attrs: { role: 'listitem', tabindex: '0', draggable: 'true', 'aria-label': text + ' in ' + NAMES[well] + '. Alt+Up and Alt+Down: a level up or down; Enter: its levels; Delete: remove', title: hh.title + ': ' + labels.join(' › ') },
+        return h(doc, 'span', { cls: 'dg-chip dg-hchip', attrs: { role: 'group', tabindex: '0', draggable: 'true', 'aria-label': text + ' in ' + NAMES[well] + '. Alt+Up and Alt+Down: a level up or down; Enter: its levels; Delete: remove', title: hh.title + ': ' + labels.join(' › ') },
           data: { hier: hh.id, well: well, field: s.ids[0], index: String(s.index) } }, [
           h(doc, 'span', { cls: 'dg-ficon', text: '⋔', attrs: { 'aria-hidden': 'true' } }), h(doc, 'b', { text: hh.id }),
           h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'The levels of ' + hh.id }, data: { pick: well } }),
@@ -2772,12 +2772,12 @@
         kids.push(h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Options of ' + text } }));
         if (well) { kids.push(h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Remove ' + text + ' from ' + NAMES[well] } })); }
         return h(doc, 'span', { cls: 'dg-chip' + (c.type === 'number' ? ' dg-measure' : '') + (well === 'values' ? ' dg-vchip' : '') + (c.additive === false ? ' dg-chip-nadd' : ''),
-          attrs: { role: 'listitem', tabindex: '0', draggable: 'true', title: c.description || null, 'aria-label': text + (well ? ' in ' + NAMES[well] : ', a field') + '. Enter for options, Delete to remove' },
+          attrs: { role: 'group', tabindex: '0', draggable: 'true', title: c.description || null, 'aria-label': text + (well ? ' in ' + NAMES[well] : ', a field') + '. Enter for options, Delete to remove' },
           data: { field: colId, well: well, index: String(index) } }, kids);
       }
       vfChip(f, i) {
         const doc = this.doc, text = conditionText(f, (x) => this.view.fmtMeasure(f.by, x));
-        return h(doc, 'span', { cls: 'dg-chip dg-vf', attrs: { role: 'listitem', tabindex: '0', 'aria-label': 'Value filter ' + text }, data: { vf: String(i) } },
+        return h(doc, 'span', { cls: 'dg-chip dg-vf', attrs: { role: 'group', tabindex: '0', 'aria-label': 'Value filter ' + text }, data: { vf: String(i) } },
           [h(doc, 'span', { cls: 'dg-chip-label', text: text }), h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Edit the value filter' } }),
             h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Remove the value filter' } })]);
       }
@@ -3009,7 +3009,7 @@
         root.append(R.main);
       } else if (L === 'terminal') {
         R.cmd = h(doc, 'div', { cls: 'dg-cmd' });
-        R.split = h(doc, 'section', { cls: 'dg-split', attrs: { 'aria-label': 'Explain' } });
+        R.split = h(doc, 'section', { cls: 'dg-split', attrs: { tabindex: '0', 'aria-label': 'Explain' } });
         R.fkeys = h(doc, 'div', { cls: 'dg-fkeys', attrs: { role: 'toolbar', 'aria-label': 'Function keys' } });
         R.main = h(doc, 'div', { cls: 'dg-main' }, [R.center]);
         root.append(R.cmd, R.wells, R.toolbar, R.main, R.split, R.fkeys);

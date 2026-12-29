@@ -503,7 +503,7 @@
         this.host.textContent = '';
         this.root = h(d, 'section', { cls: 'dag', attrs: { 'aria-label': this.o.label } });
         this.head = h(d, 'div', { cls: 'dag-head' });
-        this.list = h(d, 'div', { cls: 'dag-items', attrs: { role: 'list', 'aria-label': this.o.label + tx(': messages and tool calls') } });
+        this.list = h(d, 'div', { cls: 'dag-items', attrs: { role: 'group', 'aria-label': this.o.label + tx(': messages and tool calls') } });
         this.stateBox = h(d, 'details', { cls: 'dag-state' });
         this.alert = h(d, 'p', { cls: 'dag-error', attrs: { role: 'alert' } });
         this.status = h(d, 'p', { cls: 'dag-status', attrs: { 'aria-live': 'polite' } });

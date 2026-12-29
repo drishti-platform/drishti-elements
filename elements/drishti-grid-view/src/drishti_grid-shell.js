@@ -57,7 +57,7 @@ export function buildShell(v) {
     root.append(R.main);
   } else if (L === 'terminal') {
     R.cmd = h(doc, 'div', { cls: 'dg-cmd' });
-    R.split = h(doc, 'section', { cls: 'dg-split', attrs: { 'aria-label': 'Explain' } });
+    R.split = h(doc, 'section', { cls: 'dg-split', attrs: { tabindex: '0', 'aria-label': 'Explain' } });
     R.fkeys = h(doc, 'div', { cls: 'dg-fkeys', attrs: { role: 'toolbar', 'aria-label': 'Function keys' } });
     R.main = h(doc, 'div', { cls: 'dg-main' }, [R.center]);
     root.append(R.cmd, R.wells, R.toolbar, R.main, R.split, R.fkeys);

@@ -49,5 +49,5 @@
 .di-nav-row.di-selected .di-nav-label { font-weight: 600; color: var(--d-accent); }
 .di-nav-row.di-disabled { opacity: 0.5; cursor: default; }
 .di-nav-twist { width: 12px; flex: none; color: var(--d-faint); }
-.di-nav-detail { margin-inline-start: auto; color: var(--d-faint); font-size: 0.88em; }
+.di-nav-detail { margin-inline-start: auto; color: var(--d-muted); font-size: 0.88em; }
 .di-nav-empty { padding: 12px 8px; color: var(--d-faint); }

@@ -166,7 +166,7 @@ export class ApprovalPanel extends InputBase {
   /** @private the payload tree */
   drawPayload() {
     const d = this.doc, rows = payloadRows(this.edited ? this.amended : this.req.payload, this.req.risky), e = (tag, cls, text, attrs) => this.el(tag, { cls: cls, text: text, attrs: attrs });
-    const tree = e('div', 'di-approval-tree', null, { role: 'tree', 'aria-label': tx('The whole request, read only'), 'aria-readonly': 'true' });
+    const tree = e('div', 'di-approval-tree', null, { role: 'tree', 'aria-label': tx('The whole request, read only') });
     let hide = Infinity;
     const items = [];
     rows.forEach((row) => {
