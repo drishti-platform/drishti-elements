@@ -28,7 +28,8 @@
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
-  const MODES = ['playground', 'docs'];
+  const MODES = ['home', 'playground', 'docs'];
+  const MODE_LABELS = { home: 'Home', playground: 'Playground', docs: 'Documentation' };
   const DOC_TABS = [['examples', 'Examples'], ['api', 'API'], ['a11y', 'Accessibility'], ['changelog', 'Changelog'], ['page', 'Playground page']];
   const BADGES = { none: ['ok', 'no server needed'], server: ['srv', 'needs a server'], licence: ['lic', 'needs a licensed module'] };
   /* the code tabs of an example written as a descriptor: the five forms (and its Sutra text when it has one) */
@@ -57,7 +58,7 @@
       this.memoStore = new Map();
       this.audits = {};
       const s = this.readAddress();
-      this.mode = MODES.indexOf(s.mode) >= 0 ? s.mode : (MODES.indexOf(o.mode) >= 0 ? o.mode : 'playground');
+      this.mode = MODES.indexOf(s.mode) >= 0 ? s.mode : s.c ? 'playground' : (MODES.indexOf(o.mode) >= 0 ? o.mode : 'home');
       this.id = this.demos.some((d) => d.id === s.c) ? s.c : (this.demo(o.start || 'grid') || this.demos[0]).id;
       this.G = GAL.mount ? GAL.mount.context({ E: this.E, data: o.data, mapsBase: o.mapsBase }) : null;
       this.codeTab = FORM_TABS.some((t) => t[0] === s.fw) ? s.fw : 'plain';
@@ -130,6 +131,7 @@
       const w = this.doc.defaultView, d = this.demo();
       const p = new URLSearchParams();
       p.set('mode', this.mode);
+      if (this.mode === 'home') { try { w.history.replaceState(null, '', '#' + p.toString()); } catch (e) { /* a file:// page */ } return; }
       p.set('c', this.id);
       if (this.mode === 'docs') { p.set('tab', this.docTab); }
       if (this.codeTab !== 'plain' && d && this.described(d)) { p.set('fw', this.codeTab); }
@@ -149,12 +151,17 @@
       this.el.classList.add('gx');
       this.modeGroup = h(doc, 'span', { cls: 'gx-seg' });
       this.modes = new this.E.inputs_core.ButtonGroup(this.modeGroup, { label: 'Mode', mode: 'single', value: this.mode,
-        buttons: MODES.map((m) => ({ label: m === 'playground' ? 'Playground' : 'Documentation', variant: 'bare', cls: 'gx-seg-btn', data: { mode: m, value: m } })) });
+        buttons: MODES.map((m) => ({ label: MODE_LABELS[m], variant: 'bare', cls: 'gx-seg-btn', data: { mode: m, value: m } })) });
       this.modes.on('change', (e) => this.setMode(e.value));
       this.themeBtn = this.E.inputs_core.button(doc, { label: 'Light / dark', action: 'theme', onClick: () => this.toggleTheme() });
+      const root = doc.documentElement, flag = (name, on) => { if (on) { root.setAttribute(name, name === 'dir' ? 'rtl' : 'high'); } else { root.removeAttribute(name); } };
+      this.contrastBtn = this.E.inputs_core.button(doc, { label: 'High contrast', action: 'contrast', pressed: root.getAttribute('data-gx-contrast') === 'high',
+        onClick: () => { const on = root.getAttribute('data-gx-contrast') !== 'high'; flag('data-gx-contrast', on); this.contrastBtn.setAttribute('aria-pressed', String(on)); this.render(); } });
+      this.dirBtn = this.E.inputs_core.button(doc, { label: 'Right to left', action: 'dir', pressed: root.getAttribute('dir') === 'rtl',
+        onClick: () => { const on = root.getAttribute('dir') !== 'rtl'; flag('dir', on); this.dirBtn.setAttribute('aria-pressed', String(on)); this.render(); } });
       const top = h(doc, 'header', { cls: 'gx-top' }, [h(doc, 'span', { cls: 'gx-brand', text: 'DRISHTI' }), h(doc, 'span', { cls: 'gx-top-title', text: 'Elements · the gallery' }),
         h(doc, 'span', { cls: 'gx-train', text: 'release train ' + this.cat.elements }),
-        this.modeGroup, h(doc, 'span', { cls: 'gx-sp' }), this.themeBtn]);
+        this.modeGroup, h(doc, 'span', { cls: 'gx-sp' }), this.themeBtn, this.contrastBtn, this.dirBtn]);
       this.search = h(doc, 'input', { cls: 'gx-search', attrs: { type: 'search', placeholder: 'Search components…', 'aria-label': 'Search components' },
         on: { input: (e) => { this.q = e.target.value.trim().toLowerCase(); this.renderNav(); } } });
       this.navList = h(doc, 'div', { cls: 'gx-nav-list' });
@@ -171,7 +178,7 @@
       this.el.setAttribute('data-mode', this.mode);
       this.modes.setValue(this.mode);
       this.renderNav();
-      if (this.mode === 'playground') { this.renderPlayground(); } else { this.renderDocs(); }
+      if (this.mode === 'home') { this.renderHome(); } else if (this.mode === 'playground') { this.renderPlayground(); } else { this.renderDocs(); }
       this.writeAddress();
     }
 
@@ -221,6 +228,14 @@
       const p = this.h(doc, 'p', { cls: 'gx-prose' });
       this.code.codeSpans(text).forEach((s) => p.appendChild(s.code ? this.h(doc, 'code', { text: s.text }) : doc.createTextNode(s.text)));
       return p;
+    }
+
+    /* ---- the landing page (drishti_gallery-home.js) ---- */
+    renderHome() {
+      this.side.textContent = '';
+      this.side.hidden = true;
+      this.evlog = null;
+      GAL.renderHome(this, this.main);
     }
 
     /* ---- A: the playground ---- */
@@ -425,7 +440,8 @@
         const card = h(doc, 'article', { cls: 'gx-example', attrs: { 'aria-label': ex.title, id: 'gx-ex-' + i } }, [
           h(doc, 'header', { cls: 'gx-ex-head' }, [h(doc, 'h2', { text: ex.title }), h(doc, 'span', { cls: 'gx-sp' }),
             btn(doc, { label: 'Copy link', action: 'copy-link', title: 'Copy the address of this example', onClick: () => this.copy(this.exampleLink(d, i)) }),
-            btn(doc, { label: 'Open in playground', action: 'open-playground', onClick: () => { this.exAt = { id: d.id, ex: i }; this.docTab = 'page'; this.render(); } })]),
+            btn(doc, { label: 'Open in playground', action: 'open-playground', onClick: () => { this.exAt = { id: d.id, ex: i }; delete this.values[d.id]; this.mode = 'playground'; this.render(); } }),
+            btn(doc, { label: 'Edit the code', action: 'edit-code', title: 'The example as a page you can edit, run in a sandbox', onClick: () => { this.exAt = { id: d.id, ex: i }; delete this.values[d.id]; this.docTab = 'page'; this.render(); } })]),
           ex.words ? this.prose(ex.words) : null, stage, this.codeBlock(d, {}, i),
           h(doc, 'footer', { cls: 'gx-ex-foot', text: 'runs in the browser · ' + BADGES[l.server][1] + ' · example ' + ex.id })]);
         panel.appendChild(card);
@@ -525,6 +541,6 @@
    * @returns {Gallery}
    */
   GAL.start = function (el, o) {
-    return new Gallery(el, Object.assign({ mode: 'playground', catalogue: GAL.catalogue, demos: GAL.demos, elements: NS.elements, data: GAL.data, code: GAL.code }, o));
+    return new Gallery(el, Object.assign({ mode: 'home', catalogue: GAL.catalogue, demos: GAL.demos, elements: NS.elements, data: GAL.data, code: GAL.code }, o));
   };
 }(typeof window !== 'undefined' ? window : globalThis));
