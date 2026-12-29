@@ -10,5 +10,6 @@ A sample second language for the libraries: Hindi for every fixed label said thr
 Drishti.elements.locale_hi.use('hi');   // before the components are made
 ```
 
-Not covered, and shown in English: sentences the grid composes from values (counts, sort and filter announcements, some error messages),
-and text a host passes in.
+The sentences the grid builds from values (counts, sort and filter announcements, error sentences) are entries of the grid's word table with
+places (`{n}`, `{name}`), so Hindi orders the words its own way. Not covered, and shown as given: text a host passes in, and the reasons a
+server sends.

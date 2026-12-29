@@ -61,14 +61,14 @@ export function openSetFilter(v, col, anchor) {
   let members = [], shown = [], kept = new Set(), top = 0, active = 0, built = null;
   const q = { text: '' };
   const make = () => {
-    const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: tg('Search…'), 'aria-label': tg('Search ') + col.header, autocomplete: 'off' } });
+    const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: tg('Search…'), 'aria-label': tg('Search {name}', { name: col.header }), autocomplete: 'off' } });
     const all = h(doc, 'input', { cls: 'dg-sf-all', attrs: { type: 'checkbox', id: 'dg-sf-all-' + col.id } });
     const allLabel = h(doc, 'label', { cls: 'dg-sf-allrow', attrs: { for: 'dg-sf-all-' + col.id } }, [all, h(doc, 'span', { cls: 'dg-sf-alltext', text: tg('(Select all)') })]);
     const spacer = h(doc, 'div', { cls: 'dg-sf-spacer' });
     const rows = h(doc, 'div', { cls: 'dg-sf-rows' });
-    const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': col.header + ' members', tabindex: '0' } }, [spacer, rows]);
+    const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': tg('{name} members', { name: col.header }), tabindex: '0' } }, [spacer, rows]);
     const note = h(doc, 'div', { cls: 'dg-sf-note', attrs: { role: 'status' } });
-    const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': tg('Filter ') + col.header } }, [search, allLabel, list, note]);
+    const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': tg('Filter {name}', { name: col.header }) } }, [search, allLabel, list, note]);
     const apply = () => {
       const fm = Object.assign({}, m.filterModel), f = setFilterOf(kept, members);
       if (f) { fm[col.id] = f; } else { delete fm[col.id]; }
@@ -131,7 +131,7 @@ export function openSetFilter(v, col, anchor) {
     if (now !== members && (now.length !== members.length || !members.length)) { built.set(now); }
     return built.root;
   };
-  const menu = v.menu.open([{ heading: tg('Show ') + col.header }, { panel: panel }], { anchor: anchor, label: tg('Filter ') + col.header, theme: v.host, run: () => {} });
+  const menu = v.menu.open([{ heading: tg('Show {name}', { name: col.header }) }, { panel: panel }], { anchor: anchor, label: tg('Filter {name}', { name: col.header }), theme: v.host, run: () => {} });
   if (built) { built.search.focus(); }
   return menu;
 }

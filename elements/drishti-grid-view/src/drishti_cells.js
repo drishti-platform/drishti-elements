@@ -46,7 +46,7 @@ const svgEl = (doc, name, attrs, title) => {
  */
 function drawSpark(doc, nums, o, lim, fmt) {
   const w = 280, ht = 90, pad = 8, n = nums.length, kind = o.kind || 'line';
-  const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + w + ' ' + ht, class: 'dg-cell-spark dg-cell-spark-' + kind, role: 'img', 'aria-label': tg('trend of ') + n + ' points, last ' + fmt(nums[n - 1]) });
+  const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + w + ' ' + ht, class: 'dg-cell-spark dg-cell-spark-' + kind, role: 'img', 'aria-label': tg('trend of {n} points, last {last}', { n, last: fmt(nums[n - 1]) }) });
   const lo0 = Math.min.apply(null, nums), hi0 = Math.max.apply(null, nums);
   const zeroBased = kind === 'column' || kind === 'winloss' || kind === 'area';
   const all = nums.concat(typeof lim === 'number' ? [lim] : [], zeroBased ? [0] : []);

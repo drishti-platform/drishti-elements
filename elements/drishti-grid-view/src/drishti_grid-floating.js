@@ -96,7 +96,7 @@ export function floatingRow(body, disp, centerShown, lead, trail, hrh) {
       el.appendChild(b);
     }
     if (col.rowNumber || col.filterable === false) { return el; }
-    const input = h(doc, 'input', { cls: 'dg-finput', attrs: { type: 'text', 'aria-label': tg('Filter ') + col.header, autocomplete: 'off', spellcheck: 'false',
+    const input = h(doc, 'input', { cls: 'dg-finput', attrs: { type: 'text', 'aria-label': tg('Filter {name}', { name: col.header }), autocomplete: 'off', spellcheck: 'false',
       placeholder: col.type === 'number' || col.type === 'date' ? '> < = ..' : '' }, data: { col: col.id } });
     input.value = own ? text[col.id] : set && text[col.id] === undefined ? '' : text[col.id] || '';
     if (set && !own) { el.title = filterWords({ [col.id]: set }, (id) => (m.columns.get(id) || {}).header || id); input.placeholder = '●'; }

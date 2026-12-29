@@ -35,7 +35,7 @@ run against these libraries. It is not a VPAT. It says what the automated tests 
 | Principle | Position |
 |---|---|
 | Perceivable | Text alternatives, roles and contrast as far as axe decides them. Charts, maps and graphs offer their figures as tables; this is not tested for every kind. |
-| Operable | Keyboard paths tested for the grid, a form, a dialog and the controls of drishti-inputs-more. Other components have their keys documented in the gallery but no scripted pass. Target size, dragging alternatives and focus not obscured (2.4.11, 2.5.7, 2.5.8) are not tested. |
+| Operable | Keyboard paths scripted for the grid, a form, a dialog and the controls of drishti-inputs-more (results below). Other components have their keys documented in the gallery but no scripted pass. Target size, dragging alternatives and focus not obscured (2.4.11, 2.5.7, 2.5.8) are not tested. |
 | Understandable | Errors are named and tied to fields in forms. Labels can be said in another language; the page's `lang` attribute is the host's to set. |
 | Robust | Name, role and value checked by axe and the semantics tests, not with assistive technology. |
 
@@ -48,13 +48,13 @@ run against these libraries. It is not a VPAT. It says what the automated tests 
 
 ## Results
 
-As last run:
+Browsers: [POLICY.md](POLICY.md#browsers).
 
 - **Chromium:** the keyboard and screen-reader semantics, right-to-left, more-contrast and axe tests pass; axe has no open finding. The code
   editor's scroll box is excluded from the run (it is scrolled with the text cursor).
-- **Firefox:** the same tests pass. Open: the playground's error message does not yet name the line (the code still runs and the error is
-  shown). Not run on Firefox: one touch-screen test of the tree grid, which needs a browser feature only Chromium offers (emulating a touch
-  screen on a live page); the test is marked with that reason.
-- **WebKit:** not run.
+- **Firefox:** the same tests pass, but for one touch-screen test of the tree grid, which needs a browser feature only Chromium offers (emulating
+  a touch screen on a live page) and is marked with that reason. In Firefox the playground's error message does not name the line; the code
+  runs and the error is shown.
+- **WebKit:** not tested.
 - **drishti-inputs-more** (number input, slider, masked input, tags input, accordion, wizard): its keyboard tests and its gallery pages under axe
-  are written and not yet run on any engine.
+  exist; no result is recorded for them on any engine.

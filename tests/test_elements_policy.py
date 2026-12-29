@@ -34,8 +34,19 @@ def test_a_library_says_its_stability_tier(library):
 def test_the_policy_says_the_tiers_the_promise_and_the_browsers():
     text = " ".join((ROOT / "docs" / "POLICY.md").read_text(encoding="utf-8").split())
     for words in [*(f"`{t}`" for t in manifest_reader.STABILITY), "At most one major release a year", "two minor releases",
-                  "gets fixes for 12 months", "tested on Chromium", "Firefox and Safari are tested from 5.1"]:
+                  "gets fixes for 12 months", "The browser tests run on Chromium (Chrome and Edge) and on Firefox", "Safari (WebKit) is not tested"]:
         assert words in text, words
+
+
+def test_the_browsers_are_stated_once_without_a_version_promise():
+    """One statement (POLICY.md, Browsers); the README, the design and the accessibility page link to it and promise no release."""
+    policy = (ROOT / "docs" / "POLICY.md").read_text(encoding="utf-8")
+    browsers = policy.split("## Browsers")[1].split("\n## ")[0]
+    assert "tested from" not in browsers and "ACCESSIBILITY.md#results" in browsers
+    for rel, link in (("README.md", "docs/POLICY.md#browsers"), ("docs/DESIGN.md", "POLICY.md#browsers"), ("docs/ACCESSIBILITY.md", "POLICY.md#browsers")):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert link in text, rel
+        assert "tested from 5." not in text and "not yet all green" not in text and "As last run" not in text, rel
 
 
 def test_the_security_page_reports_privately_to_a_role_and_says_how_engines_are_updated():

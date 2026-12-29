@@ -99,6 +99,11 @@ One release carries the legal and contract work, the proof, the kits, the compon
 
 ### Components
 
+- **One browser statement.** Which browsers Elements is written for and tested on is said once, in POLICY.md (Browsers), with no release
+  promised; the README, the design and the accessibility page link to it. The web components page says which input elements are form-associated.
+- **The grid's sentences read in the reader's language.** Counts, sort and filter announcements and error sentences the grid builds from values
+  are entries of its word table with places (`tg(text, vars)`, `view.say(text, vars)`), and drishti-locale-hi has their Hindi (machine-prepared,
+  not reviewed by a native speaker). A label such as "Filter {name}" is one entry, so a language orders the words its own way.
 - **A number input with a stepper.** `<drishti-number>` (`NumberInput`): Up and Down move a step, Page Up and Page Down a big step, Home and
   End go to the bounds; a figure typed as 1.5m, 300k or (2,000) is read, kept within its bounds and on its step, and shown grouped with its
   prefix or suffix. A screen reader hears it as a spin button with its value.

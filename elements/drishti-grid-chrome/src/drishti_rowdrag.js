@@ -32,7 +32,7 @@ export function attach(view) {
   const m = view.model, doc = view.doc, win = doc.defaultView, sc = view.body.scroller, rm = m.rowModel;
   const o = view.o.rowDrag === true ? {} : view.o.rowDrag || {};
   const group = o.group || 'default', multi = o.multi !== false, copy = o.mode === 'copy', managed = o.managed !== false, parentField = view.o.parentIdField || null;
-  const say = (w) => view.say(w), idOf = (row, i) => rm.getRowId(row, i);
+  const say = (w, vars) => view.say(w, vars), idOf = (row, i) => rm.getRowId(row, i);
   let drag = null, layers = null;
   view.host.classList.add('dg-rowdrag');
 
@@ -63,7 +63,7 @@ export function attach(view) {
     }
     if (!changed) { return false; }
     rm.setRows(rows);
-    say(ids.length === 1 ? 'Row moved' : ids.length + ' rows moved');
+    say(ids.length === 1 ? 'Row moved' : '{n} rows moved', { n: ids.length });
     view.emitView('rowsMoved', { ids: ids.slice(), target: target, where: where });
     return true;
   };
@@ -157,7 +157,7 @@ export function attach(view) {
     if (t.kind === 'zone') {
       if (typeof o.onDrop === 'function') { o.onDrop({ rows: rows, ids: ids, zone: t.el, view: view }); }
       view.emitView('rowsDropped', { ids: ids, from: null, target: null, zone: true });
-      say(ids.length === 1 ? 'Row dropped' : ids.length + ' rows dropped');
+      say(ids.length === 1 ? 'Row dropped' : '{n} rows dropped', { n: ids.length });
       return;
     }
     if (t.kind === 'none') { return; }
@@ -171,7 +171,7 @@ export function attach(view) {
     }
     const n = t.dst.accept(rows.map((r) => Object.assign({}, r)), target, where, view.uid);
     if (n && !copy && managed) { remove(ids); }
-    if (n) { say(n === 1 ? 'Row ' + (copy ? 'copied' : 'moved') + ' to the other grid' : n + ' rows ' + (copy ? 'copied' : 'moved') + ' to the other grid'); }
+    if (n) { say(n === 1 ? (copy ? 'Row copied to the other grid' : 'Row moved to the other grid') : (copy ? '{n} rows copied to the other grid' : '{n} rows moved to the other grid'), { n }); }
   };
 
   sc.addEventListener('pointerdown', (e) => {
@@ -214,7 +214,7 @@ export function attach(view) {
     const picked = new Set(ids);
     let r = f.row + (up ? -1 : 1), n = m.rowAt(r);
     while (n && n.row && picked.has(String(n.id))) { r += up ? -1 : 1; n = m.rowAt(r); }
-    if (!n || !n.row) { say('The row is at the ' + (up ? 'top' : 'bottom')); return; }
+    if (!n || !n.row) { say(up ? 'The row is at the top' : 'The row is at the bottom'); return; }
     if (moveWithin(ids, String(n.id), up ? 'before' : 'after')) {
       const i = rm.indexOfId ? rm.indexOfId(id) : -1;
       if (i >= 0) { m.navigator.setFocus(i, f.col); view.afterFocus(true); }

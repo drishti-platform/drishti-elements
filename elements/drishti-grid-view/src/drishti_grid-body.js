@@ -519,8 +519,8 @@ export class GridBody extends GridPointer {
         if (note) { cell.appendChild(h(doc, 'span', { cls: 'dg-hnote', text: '●', attrs: { title: note, 'aria-label': note } })); }
         if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
         const rank = !m.pivotMode && m.sortModel.length > 1 ? m.sortModel.findIndex((x) => x.colId === col.id) + 1 : 0;      // E18: a sort of several columns numbers them
-        if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: tg('Sort order ') + rank } })); }
-        cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Column menu: ') + s.label }, data: { c: String(s.start) } }));
+        if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: tg('Sort order {n}', { n: rank }) } })); }
+        cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Column menu: {name}', { name: s.label }) }, data: { c: String(s.start) } }));
         const rz = h(doc, 'div', { cls: 'dg-resize', attrs: { role: 'presentation', title: tg('Drag to resize; double-click to fit') }, data: { c: String(s.start) } });
         rz.addEventListener('pointerdown', (e) => this.resizeStart(e, d));
         cell.appendChild(rz);
@@ -802,7 +802,7 @@ export class GridBody extends GridPointer {
     } else { cell.appendChild(h(doc, 'span', { cls: 'dg-text', text: text })); }
     if (blank) {
       const dim = x.entry.path && x.entry.path.length ? x.entry.path[x.entry.path.length - 1][0] : 'this level';
-      cell.appendChild(h(doc, 'span', { cls: 'dg-blank-q', text: '?', attrs: { role: 'note', title: tg('(Blank): the rows with no ') + dim + ' value are kept here, so every total above stays complete' } }));
+      cell.appendChild(h(doc, 'span', { cls: 'dg-blank-q', text: '?', attrs: { role: 'note', title: tg('(Blank): the rows with no {name} value are kept here, so every total above stays complete', { name: dim }) } }));
     }
     if (deco && deco.after !== undefined && deco.after !== null && deco.after !== '') {
       cell.appendChild(typeof deco.after === 'object' && deco.after.nodeType ? deco.after : h(doc, 'span', { cls: 'dg-after', text: String(deco.after) }));
