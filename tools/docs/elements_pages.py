@@ -35,7 +35,6 @@ ROOT = Path(__file__).resolve().parents[2]
 NOTES = ROOT / "tools" / "docs" / "notes"
 TOKENS_CSS = ROOT / "css" / "drishti_tokens.css"
 GALLERY = "../../gallery/drishti_gallery.html"
-FRAME = "../../gallery/drishti_example-frame.html"
 #: the code forms of an example, in tab order: (key, label, Markdown fence language)
 FRAMEWORKS = (("plain", "JavaScript", "js"), ("react", "React", "jsx"), ("vue", "Vue", "vue"), ("angular", "Angular", "ts"), ("svelte", "Svelte", "svelte"))
 REQUIRED_NOTE = ("When to use", "Accessibility")
@@ -74,18 +73,24 @@ def examples(demo_list: list[dict], tags: set[str], classes: dict[str, str] | No
             plain = code.get("plain") or ex.get("js") or ""
             comp = ex.get("component") or d.get("component") or _guess(plain, tags, classes or {})
             lib = comp.split("#")[0] if "#" in comp else (ex.get("library") or d["library"])
-            out.append({"id": ex.get("id") or f"{d['id']}-{i}", "demo": d["id"], "index": i, "library": lib, "component": comp,
+            eid = ex.get("id") or f"{d['id']}-{i}"
+            out.append({"id": eid, "demo": d["id"], "index": i, "library": lib, "component": comp,
                         "title": ex.get("title") or d["title"], "words": ex.get("words") or (d.get("summary", "") if i == 0 else ""),
-                        "code": {k: (plain if k == "plain" else code.get(k, "")) for k, _, _ in FRAMEWORKS},
-                        "coverage": ex.get("coverage") or {}, "height": int(ex.get("height") or d.get("height") or 320)})
+                        "code": {k: (plain if k == "plain" else code.get(k, "") or "") for k, _, _ in FRAMEWORKS},
+                        "sutra": code.get("sutra") or "", "error": ex.get("error") or "", "data": ex.get("data") or [],
+                        "coverage": ex.get("coverage") or {}, "height": int(ex.get("height") or d.get("height") or 360),
+                        "frame": ex.get("frame") or f"gallery/drishti_example-frame.html#{eid}",
+                        "playground": ex.get("playground") or f"gallery/drishti_gallery.html#mode=docs&c={d['id']}&tab=page&ex={i}",
+                        "gallery": ex.get("gallery") or f"gallery/drishti_gallery.html#mode=docs&c={d['id']}&tab=examples&ex={i}"})
     return out
 
 
-def gallery_link(ex: dict) -> str:
-    return f"{GALLERY}#mode=docs&c={ex['demo']}&tab=examples&ex={ex['index']}"
+def from_docs(path: str) -> str:
+    """A repository path as a link from a page one folder under docs/ (docs/components/x.md)."""
+    return "../../" + path
 
 
-def example_block(ex: dict, level: str = "") -> list[str]:
+def example_block(ex: dict, level: str = "", root: Path = ROOT) -> list[str]:
     """An example in a page: the directive with the plain code, then the links (the site draws the frame and the tabs in its place)."""
     out = []
     if level:
@@ -94,7 +99,8 @@ def example_block(ex: dict, level: str = "") -> list[str]:
             out += [md(ex["words"]), ""]
     fence = "````" if "```" in ex["code"]["plain"] else "```"
     out += [f"{fence}example {ex['id']}", ex["code"]["plain"].rstrip(), fence, "",
-            f"[Open in the gallery]({gallery_link(ex)}) · [Open on its own]({FRAME}#{ex['id']})", ""]
+            f"[Open in the gallery]({from_docs(ex['gallery'])}) · [Open in the playground]({from_docs(ex['playground'])})"
+            + (f" · [Open on its own]({from_docs(ex['frame'])})" if (root / ex["frame"].partition("#")[0]).is_file() else ""), ""]
     return out
 
 
@@ -212,11 +218,11 @@ def api_tables(e: dict) -> list[str]:
 
 
 def tokens_table(toks: list[str], known: dict[str, dict]) -> list[str]:
-    out = ["### Tokens", ""]
+    out = ["### Tokens it reads", ""]
     if not toks:
         return out + ["Its library's sheets read no theme token directly.", ""]
     out += ["The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](../TOKENS.md) has each theme's value).", "",
-            "| Token | Default theme | Meaning |", "|---|---|---|"]
+            "| Theme token | Default theme | Meaning |", "|---|---|---|"]
     out += [f"| `{t}` | {code(known.get(t, {}).get('value', ''))} | {md(known.get(t, {}).get('words', ''))} |" for t in toks]
     return out + [""]
 
@@ -240,7 +246,7 @@ def component_page(e: dict, ctx: dict) -> str:
     out = header(ctx["hdr"], f"the page of <{e['tag']}>") + [f"# `<{e['tag']}>`", "", md(lead) if "\n" not in lead else lead, "",
                                                              chips(lib, ctx["libs"].get(lib, {}), ctx["written"].get(lib, {}), ctx["size"](lib), e), ""]
     if mine:
-        out += example_block(mine[0])
+        out += example_block(mine[0], root=ctx["root"])
     else:
         out += ["No example shows this element yet: the [gallery](" + GALLERY + ") lists every example.", ""]
     when = section(n, "When to use")
@@ -248,7 +254,7 @@ def component_page(e: dict, ctx: dict) -> str:
     if len(mine) > 1:
         out += ["## Examples", ""]
         for x in mine[1:]:
-            out += example_block(x, "###")
+            out += example_block(x, "###", ctx["root"])
     out += api_tables(e)
     out += tokens_table(tokens_read(lib, ctx["root"]), ctx["tokens"])
     a11y = section(n, "Accessibility")
@@ -260,7 +266,7 @@ def component_page(e: dict, ctx: dict) -> str:
         if t.lower() not in [r.lower() for r in REQUIRED_NOTE]:
             out += [f"## {t}", "", body, ""]
     out += framework_table(e)
-    siblings = [t for t in ctx["libs"].get(lib, {}).get("elements", []) if t != e["tag"]]
+    siblings = [t for t in ctx["elements_of"].get(lib, []) if t != e["tag"]]
     out += ["## Related", ""]
     if siblings:
         out.append("- In the same library: " + ", ".join(f"[`<{t}>`]({t}.md)" for t in siblings) + ".")
@@ -280,15 +286,15 @@ def feature_page(lib: str, syms: list[dict], types: list[dict], mine: list[dict]
     if (ctx["written"].get(lib, {}).get("stability") == "preview") or lib.startswith("drishti-math"):
         out += ["> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.", ""]
     if mine:
-        out += example_block(mine[0])
+        out += example_block(mine[0], root=ctx["root"])
     when = section(n, "When to use")
     out += ["## When to use", "", when or f"See the [family guide](../guides/{ctx['family'](lib)}.md) for what the family is for.", ""]
     if len(mine) > 1:
         out += ["## Examples", ""]
         for x in mine[1:]:
-            out += example_block(x, "###")
-    if spec.get("elements"):
-        out += ["## Its elements", "", ", ".join(f"[`<{t}>`](../components/{t}.md)" for t in spec["elements"]), ""]
+            out += example_block(x, "###", ctx["root"])
+    if ctx["elements_of"].get(lib):
+        out += ["## Its elements", "", ", ".join(f"[`<{t}>`](../components/{t}.md)" for t in ctx["elements_of"][lib]), ""]
     out += ["## API", "", f"Every name below is on [the library's reference](../api/{lib}.md) with its parameters, types and words.", ""]
     if syms:
         out += ["| Name | Kind | What it is |", "|---|---|---|"]
@@ -346,7 +352,7 @@ def tokens_page(known: dict[str, dict], themes: list[str], readers: dict[str, li
         out.append(f"| `{t}` | {code(known[t]['value'])} | {md(known[t]['words'])} | {who} |")
     out += ["", "## Every theme", ""]
     for th in themes:
-        out += [f"### {th}", "", "| Token | Value |", "|---|---|"]
+        out += [f"### {th}", "", "| Name | Value |", "|---|---|"]
         out += [f"| `{t}` | {code(v['themes'][th])} |" for t, v in sorted(known.items()) if th in v["themes"]]
         out.append("")
     return "\n".join(out).rstrip() + "\n"
@@ -364,10 +370,10 @@ def index_page(title: str, intro: str, rows: list[tuple[str, str, str, str]], hd
     return "\n".join(out).rstrip() + "\n"
 
 
-def feature_libraries(libs: dict, exs: list[dict]) -> list[str]:
-    """The libraries that get a feature page: every library without an element of its own (not a legacy one), and every library with an
+def feature_libraries(libs: dict, exs: list[dict], with_elements: set[str]) -> list[str]:
+    """The libraries that get a feature page: every library that defines no custom element (not a legacy one), and every library with an
     example that no element page shows."""
-    out = {n for n, s in libs.items() if not s.get("elements") and not s.get("legacy")}
+    out = {n for n, s in libs.items() if n not in with_elements and not s.get("legacy")}
     out |= {x["library"] for x in exs if not x["component"] or "#" in x["component"] or not x["component"].startswith(("drishti-", "elements-"))}
     return sorted(n for n in out if n in libs)
 
@@ -380,11 +386,14 @@ def render(manifest: dict, written: dict, libs: list[tuple[str, dict, list[dict]
     exs = examples(demo_list, tags, {e["component_class"]: e["tag"] for e in els if e.get("component_class")})
     known, themes = tokens(root)
     ctx = {"root": root, "hdr": hdr, "libs": specs, "written": written, "examples": exs, "tokens": known, "size": size, "family": family_of}
+    ctx["elements_of"] = {}
+    for e in els:
+        ctx["elements_of"].setdefault(e["library"], []).append(e["tag"])
     files = {}
     for e in els:
         files[f"docs/components/{e['tag']}.md"] = component_page(e, ctx)
     on_component = {x["id"] for x in exs if x["component"] in tags}
-    feats = feature_libraries(specs, exs)
+    feats = feature_libraries(specs, exs, {e["library"] for e in els})
     by_lib = {n: (syms, types) for n, _, syms, types in libs}
     for lib in feats:
         mine = [x for x in exs if x["library"] == lib and x["id"] not in on_component]

@@ -38,7 +38,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=0)
 
 ## When to use
 
@@ -65,7 +65,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tree-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=1)
 
 ### The sunburst, sized by headcount
 
@@ -86,7 +86,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#tree-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=2)
 
 ### The icicle, sized by cost
 
@@ -108,7 +108,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#tree-3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=3)
 
 ### Terminal density, everything open
 
@@ -129,7 +129,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#tree-4)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=4)
 
 ### Sized by headcount
 
@@ -152,7 +152,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#sunburst-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=page&ex=0)
 
 ### Sized by cost
 
@@ -174,7 +174,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#sunburst-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=page&ex=1)
 
 ### Sized by headcount
 
@@ -197,7 +197,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#icicle-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=page&ex=0)
 
 ### Sized by cost
 
@@ -219,7 +219,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#icicle-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=page&ex=1)
 
 ### Re-parent in the org chart
 
@@ -244,7 +244,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-edit-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=page&ex=0)
 
 ### Re-parent in the tree grid
 
@@ -267,7 +267,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tree-edit-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=page&ex=1)
 
 ### The lineage
 
@@ -287,7 +287,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-lineage-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=page&ex=0)
 
 ### As a tree grid
 
@@ -305,7 +305,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tree-lineage-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=page&ex=1)
 
 ### A trace
 
@@ -329,7 +329,7 @@ const spans = new Spans(document.getElementById('spans'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#spans-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=page&ex=0)
 
 ### A Gantt chart: the dependencies drawn
 
@@ -351,7 +351,7 @@ const spans = new Spans(document.getElementById('spans'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#spans-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=page&ex=1)
 
 ### A timeline: parents ignored
 
@@ -373,7 +373,7 @@ const spans = new Spans(document.getElementById('spans'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#spans-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=page&ex=2)
 
 ### Terminal density, everything open
 
@@ -395,7 +395,7 @@ const spans = new Spans(document.getElementById('spans'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#spans-3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=page&ex=3)
 
 ### Steps
 
@@ -420,7 +420,7 @@ const sequence = new Sequence(document.getElementById('sequence'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=0)
 
 ### Proportional time
 
@@ -443,7 +443,7 @@ const sequence = new Sequence(document.getElementById('sequence'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=1)
 
 ### The workers folded into one lifeline
 
@@ -466,7 +466,7 @@ const sequence = new Sequence(document.getElementById('sequence'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=2)
 
 ### Terminal density
 
@@ -489,7 +489,7 @@ const sequence = new Sequence(document.getElementById('sequence'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=3)
 
 ## Its elements
 

@@ -29,7 +29,7 @@ const table = ColumnTable.fromRows(rows);   // or ColumnTable.fromFrame(frame) f
 grid.options = { columns, rowModel: 'columnar', table, idField: 'id' };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-rows-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=page&ex=0)
 
 ## When to use
 
@@ -47,7 +47,7 @@ const table = ColumnTable.fromRows(rows);   // or ColumnTable.fromFrame(frame) f
 grid.options = { columns, rowModel: 'columnar', table, idField: 'id' };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-rows-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=page&ex=1)
 
 ## API
 

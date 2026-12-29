@@ -42,7 +42,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#graph-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=0)
 
 ## When to use
 
@@ -73,7 +73,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#graph-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=1)
 
 ### Terminal with the GRAPH&gt; line
 
@@ -98,7 +98,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#graph-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=2)
 
 ### Layered (a DAG's layers, cycles broken)
 
@@ -123,7 +123,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#graph-3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=3)
 
 ### Radial around the busiest node
 
@@ -148,7 +148,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#graph-4)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=4)
 
 ### Grouped by team
 
@@ -173,7 +173,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=5) · [Open on its own](../../gallery/drishti_example-frame.html#graph-5)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=5)
 
 ### Folded into teams
 
@@ -199,7 +199,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=6) · [Open on its own](../../gallery/drishti_example-frame.html#graph-6)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=6) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=6)
 
 ### Coloured by error rate
 
@@ -225,7 +225,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=7) · [Open on its own](../../gallery/drishti_example-frame.html#graph-7)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=7) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=page&ex=7)
 
 ### The lineage
 
@@ -239,7 +239,7 @@ import { lineageOptions } from '/elements/drishti-graph-core/src/drishti_index.j
 const graph = new Graph(document.getElementById('graph'), lineageOptions(spec, {"mode":"inspector","density":"compact"}));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#graph-lineage-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=page&ex=0)
 
 ### Over its tables
 
@@ -251,7 +251,7 @@ import { lineageOptions } from '/elements/drishti-graph-core/src/drishti_index.j
 const graph = new Graph(document.getElementById('graph'), lineageOptions(spec, {"mode":"table","density":"compact"}));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#graph-lineage-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=page&ex=1)
 
 ### Edge words and a caption
 
@@ -284,7 +284,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#graph-review-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=page&ex=0)
 
 ### A diff against yesterday
 
@@ -315,7 +315,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#graph-review-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=page&ex=1)
 
 ### Over the linked tables
 
@@ -346,7 +346,7 @@ const graph = new Graph(document.getElementById('graph'), {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#graph-review-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=page&ex=2)
 
 ### Folded groups with the host's counts
 
@@ -380,7 +380,7 @@ graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: fals
 graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#graph-marks-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=page&ex=0)
 
 ### The toolbar over the canvas
 
@@ -412,7 +412,7 @@ graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: fals
 graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#graph-marks-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=page&ex=1)
 
 ### No toolbar: the host draws its own
 
@@ -444,7 +444,7 @@ graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: fals
 graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#graph-marks-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=page&ex=2)
 
 ## Its elements
 

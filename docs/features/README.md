@@ -17,7 +17,7 @@
 
 # Features
 
-One page for each of the 70 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
+One page for each of the 67 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
 
 
 ## Charts and maps
@@ -96,7 +96,6 @@ One page for each of the 70 libraries that a page uses through functions and cla
 |---|---|
 | [`drishti-designer-graph`](drishti-designer-graph.md) | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) |
 | [`drishti-designer-rules`](drishti-designer-rules.md) | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) |
-| [`drishti-designer`](drishti-designer.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
 
 ## The grid
 
@@ -134,7 +133,6 @@ One page for each of the 70 libraries that a page uses through functions and cla
 
 | Page | What it is |
 |---|---|
-| [`drishti-views-board`](drishti-views-board.md) | Board: cards in columns and lanes |
 | [`drishti-views-core`](drishti-views-core.md) | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds |
 | [`drishti-views-dense`](drishti-views-dense.md) | Dense screens: tiles, a line or chips |
 | [`drishti-views-kinds`](drishti-views-kinds.md) | The standard kinds: tables, charts, tabs, data kinds, page kinds |
@@ -143,4 +141,3 @@ One page for each of the 70 libraries that a page uses through functions and cla
 | [`drishti-views-pages`](drishti-views-pages.md) | Page kinds: group, prose, image, alert, row actions and the submit bar |
 | [`drishti-views-spec`](drishti-views-spec.md) | The contract of views: schema, validator and builders (no DOM) |
 | [`drishti-views-tabletools`](drishti-views-tabletools.md) | Table tools: the table as a tree, the column menu, the pivot |
-| [`drishti-views-threads`](drishti-views-threads.md) | Threads: a discussion over a dataset |

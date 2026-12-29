@@ -280,7 +280,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### terminal
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#e8a33a` |
 | `--d-accent-strong` | `#f2b453` |
@@ -328,7 +328,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### light
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#985b0a` |
 | `--d-accent-strong` | `#7c4805` |
@@ -365,7 +365,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### blue
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#006dae` |
 | `--d-accent-strong` | `#00609a` |
@@ -403,7 +403,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### green
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#006039` |
 | `--d-accent-strong` | `#004d2e` |
@@ -441,7 +441,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### wallstreet
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#ffd400` |
 | `--d-accent-strong` | `#ffe14d` |
@@ -470,7 +470,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### crimson
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#a51c30` |
 | `--d-accent-strong` | `#8a1626` |
@@ -508,7 +508,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### crimson-dark
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#de6b81` |
 | `--d-accent-strong` | `#e07a8e` |
@@ -541,7 +541,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### terminal-green
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#39e58c` |
 | `--d-accent-strong` | `#6ef0a8` |
@@ -571,7 +571,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### terminal-crimson
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#e9a1ad` |
 | `--d-accent-strong` | `#f2bcc4` |
@@ -604,7 +604,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### terminal-blue
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#3ab8ff` |
 | `--d-accent-strong` | `#74cdff` |
@@ -634,7 +634,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### simple
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#1f5fbf` |
 | `--d-accent-strong` | `#174a96` |
@@ -687,7 +687,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### simple-dark
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-accent` | `#6aa3f5` |
 | `--d-accent-strong` | `#8bb8f8` |
@@ -738,7 +738,7 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 
 ### default
 
-| Token | Value |
+| Name | Value |
 |---|---|
 | `--d-band-button-ink` | `var(--d-accent-strong)` |
 | `--d-band-edge` | `rgba(255, 255, 255, .7)` |

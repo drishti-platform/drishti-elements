@@ -25,7 +25,7 @@ library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [sta
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#filter-bar-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=page&ex=0)
 
 ## When to use
 
@@ -47,7 +47,7 @@ const panel = new AP.ApprovalPanel(host, {
 panel.on('decided', (d) => next());
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#approval-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=page&ex=0)
 
 ### A reason is required
 
@@ -61,7 +61,7 @@ const panel = new AP.ApprovalPanel(host, {
 panel.on('decided', (d) => next());
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#approval-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=page&ex=1)
 
 ### Past its deadline
 
@@ -75,7 +75,7 @@ const panel = new AP.ApprovalPanel(host, {
 panel.on('decided', (d) => next());
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#approval-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=page&ex=2)
 
 ### The request changed under the person
 
@@ -89,7 +89,7 @@ const panel = new AP.ApprovalPanel(host, {
 panel.on('decided', (d) => next());
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#approval-3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=page&ex=3)
 
 ## Its elements
 

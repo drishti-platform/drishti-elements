@@ -30,7 +30,7 @@ core.load('drishti-maps').then(async (P) => {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#geo-helper-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=page&ex=0)
 
 ## When to use
 
@@ -49,7 +49,7 @@ core.load('drishti-maps').then(async (P) => {
 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#geo-helper-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=page&ex=1)
 
 ## API
 

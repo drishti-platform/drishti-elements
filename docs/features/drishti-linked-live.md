@@ -32,7 +32,7 @@ const adapter = new LiveDeltaAdapter({ frame, coordinator: co, clock, entry: 'tr
 clock.pause(true);   // 'N updates waiting' until clock.pause(false)
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-live-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=page&ex=0)
 
 ## When to use
 
@@ -51,7 +51,7 @@ const adapter = new LiveDeltaAdapter({ frame, coordinator: co, clock, entry: 'tr
 clock.pause(true);   // 'N updates waiting' until clock.pause(false)
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#linked-live-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=page&ex=1)
 
 ## API
 

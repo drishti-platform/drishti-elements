@@ -28,7 +28,7 @@ import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
 const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks' });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#nav-list-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=0)
 
 ## When to use
 
@@ -45,7 +45,7 @@ import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
 const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks', expanded: true });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#nav-list-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=page&ex=1)
 
 ## API
 
@@ -102,11 +102,11 @@ Each bubbles and carries its data in `detail`.
 
 None: the element draws its content from its properties and is styled by the theme tokens below and its library's documented classes.
 
-### Tokens
+### Tokens it reads
 
 The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](../TOKENS.md) has each theme's value).
 
-| Token | Default theme | Meaning |
+| Theme token | Default theme | Meaning |
 |---|---|---|
 | `--d-accent` | `#e8a33a` | amber: brand, commands, emphasis |
 | `--d-accent-tint` | `rgba(232, 163, 58, .14)` | --acc2 #e8f0fc as a tint (hover rows, chips, the note band) |

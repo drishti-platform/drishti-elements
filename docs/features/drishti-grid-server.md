@@ -31,7 +31,7 @@ model.setSelected('T-1003', false);
 model.selectionState().label;   // 'all except 1'
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#server-blocks-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=page&ex=0)
 
 ## When to use
 
@@ -51,7 +51,7 @@ model.setSelected('T-1003', false);
 model.selectionState().label;   // 'all except 1'
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#server-blocks-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=page&ex=1)
 
 ## API
 

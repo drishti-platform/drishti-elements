@@ -31,7 +31,7 @@ const painter = linkedPainter({ coordinator: co, brush: true, ask });
 // a panel that can be brushed says so in its Sutra: interact: { as: filter, brush: x, by: week }
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-brush-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=page&ex=0)
 
 ## When to use
 
@@ -49,7 +49,7 @@ const painter = linkedPainter({ coordinator: co, brush: true, ask });
 // a panel that can be brushed says so in its Sutra: interact: { as: filter, brush: x, by: week }
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#linked-brush-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=page&ex=1)
 
 ## API
 

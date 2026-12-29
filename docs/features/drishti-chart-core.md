@@ -25,7 +25,7 @@ library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stabl
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=0)
 
 ## When to use
 
@@ -39,7 +39,7 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=1)
 
 ### Bars with an upper bound (one-sided)
 
@@ -47,7 +47,7 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#chart-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=2)
 
 ### A heatmap, diverging
 
@@ -55,7 +55,7 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#chart-3)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=3)
 
 ### Sankey
 
@@ -63,7 +63,7 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#chart-4)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=4)
 
 ### The studio
 
@@ -71,7 +71,7 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=5) · [Open on its own](../../gallery/drishti_example-frame.html#chart-5)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=5)
 
 ### The world, ranking
 
@@ -81,7 +81,7 @@ The world to every country's first-level regions (Natural Earth, vendored, loade
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=0)
 
 ### The United States over its table
 
@@ -89,7 +89,7 @@ The world to every country's first-level regions (Natural Earth, vendored, loade
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#map-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=1)
 
 ### Canada: provinces and territories
 
@@ -97,7 +97,7 @@ The world to every country's first-level regions (Natural Earth, vendored, loade
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#map-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=2)
 
 ### Trades: a grid and a scatter
 
@@ -107,7 +107,7 @@ A grid and a chart that share a selection through drishti-core's bus: click mark
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked&tab=page&ex=0)
 
 ### A new day each tick
 
@@ -117,7 +117,7 @@ apply({add, update, remove}) by row id, append and replace, drawn once per throt
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-live-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=page&ex=0)
 
 ### A desk moved each tick
 
@@ -125,7 +125,7 @@ apply({add, update, remove}) by row id, append and replace, drawn once per throt
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-live-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=page&ex=1)
 
 ### Limit breaches
 
@@ -135,7 +135,7 @@ A figure per business date on a month grid, a day with no row hollow (a non-busi
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=calendar&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#calendar-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=calendar&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=calendar&tab=page&ex=0)
 
 ### A bar with a colour condition
 
@@ -145,7 +145,7 @@ fromVegaLite(vl, {rows}) gives a drishti-chart spec, with what it could not tran
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=vega-lite&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#vega-lite-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=vega-lite&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=vega-lite&tab=page&ex=0)
 
 ### Limit used by desk and day, with tracks
 
@@ -155,7 +155,7 @@ Strips of cells aligned to a heatmap's columns (above) or rows (at the right): a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-tracks-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=0)
 
 ### Limit status by desk and day (category cells)
 
@@ -163,7 +163,7 @@ Strips of cells aligned to a heatmap's columns (above) or rows (at the right): a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-tracks-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=1)
 
 ### A wide matrix with its overview strip
 
@@ -171,7 +171,7 @@ Strips of cells aligned to a heatmap's columns (above) or rows (at the right): a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#chart-tracks-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=2)
 
 ### Limit breaches: desks by day (the matrix kind)
 
@@ -181,7 +181,7 @@ Category cells in the server's order of rows and columns, every column kept, tra
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-matrix&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-matrix-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-matrix&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-matrix&tab=page&ex=0)
 
 ### FX moves through the day, by session (the segmented scatter)
 
@@ -191,7 +191,7 @@ The segmented kind: a value axis made of named segments with alternating bands a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-segments-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=page&ex=0)
 
 ### Clients over a score surface
 
@@ -199,7 +199,7 @@ The segmented kind: a value axis made of named segments with alternating bands a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-segments-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=page&ex=1)
 
 ### Clients: drag a rectangle to pick a group
 
@@ -209,7 +209,7 @@ brush: 'rect' on a scatter: a drag draws a rectangle, the points inside are sele
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-brush&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-brush-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-brush&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-brush&tab=page&ex=0)
 
 ### Six steps of a search over a surface (frames)
 
@@ -219,7 +219,7 @@ frames: {field} steps one field of the rows with a slider and Play (no Play when
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-frames&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-frames-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-frames&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-frames&tab=page&ex=0)
 
 ### Events along a year, coloured by their effect
 
@@ -229,7 +229,7 @@ A stem and a head at each position of one long axis; the head's colour a categor
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-lollipop&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-lollipop-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-lollipop&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-lollipop&tab=page&ex=0)
 
 ### A path through space, coloured by load
 
@@ -239,7 +239,7 @@ Points in three dimensions joined in order, coloured by a figure, turned by a dr
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-trace3d-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=page&ex=0)
 
 ### The same path, its table where WebGL is off
 
@@ -247,7 +247,7 @@ Points in three dimensions joined in order, coloured by a figure, turned by a dr
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-trace3d-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=page&ex=1)
 
 ### Within the limit
 
@@ -260,7 +260,7 @@ host.appendChild(Drishti.elements.chart_core.bullet(document, {
 }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=0)
 
 ### Over the limit
 
@@ -271,7 +271,7 @@ host.appendChild(Drishti.elements.chart_core.bullet(document, {
 }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=1)
 
 ### Vertical
 
@@ -282,7 +282,7 @@ host.appendChild(Drishti.elements.chart_core.bullet(document, {
 }));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=2)
 
 ### Diverging about 0
 
@@ -294,7 +294,7 @@ scale.colour(70);
 host.appendChild(scale.legend(document));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#colour-scale-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=0)
 
 ### Sequential
 
@@ -304,7 +304,7 @@ scale.colour(70);
 host.appendChild(scale.legend(document));
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#colour-scale-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=1)
 
 ### VaR by desk
 
@@ -314,7 +314,7 @@ One chart per member of a field on one shared y scale, with the crosshair linked
 Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day' }, y: { field: 'var' }, data: { rows } }, 'desk', { columns: 2 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#small-multiples-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=page&ex=0)
 
 ## Its elements
 

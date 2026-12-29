@@ -33,7 +33,7 @@ doc.on('ops', (e) => patchTheText(e.ops));   // setKey, insertItem, removeItem .
 new GraphCanvas(el, { doc, selection: new Selection(), hub: new DragHub() });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#designer-graph-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=page&ex=0)
 
 ## When to use
 

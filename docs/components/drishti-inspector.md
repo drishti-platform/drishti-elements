@@ -65,11 +65,11 @@ None.
 
 None: the element draws its content from its properties and is styled by the theme tokens below and its library's documented classes.
 
-### Tokens
+### Tokens it reads
 
 The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](../TOKENS.md) has each theme's value).
 
-| Token | Default theme | Meaning |
+| Theme token | Default theme | Meaning |
 |---|---|---|
 | `--d-accent` | `#e8a33a` | amber: brand, commands, emphasis |
 | `--d-accent-strong` | `#f2b453` | hover / pressed; DERIVED |
@@ -118,6 +118,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 
 ## Related
 
+- In the same library: [`<drishti-designer-shell>`](drishti-designer-shell.md), [`<drishti-layout-canvas>`](drishti-layout-canvas.md), [`<drishti-outline>`](drishti-outline.md), [`<drishti-palette>`](drishti-palette.md), [`<drishti-yaml-pane>`](drishti-yaml-pane.md).
 - [The library's reference](../api/drishti-designer.md): every public name, its types and words.
 - [The family guide](../guides/designer.md) and [its tutorial](../tutorials/designer.md).
 - [The web components' contract](../WEB_COMPONENTS.md): attributes, properties, events and forms for every element.

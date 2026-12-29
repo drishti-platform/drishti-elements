@@ -201,7 +201,10 @@ def anchors(root: Path = ROOT) -> dict[str, dict]:
                     detail, words = _braced(rest)
                     d["fires"][name] = {"detail": detail, "words": words}
                 else:
-                    d[kind][name] = _braced(rest)[1] if rest.startswith("{") else rest
+                    typ, words = _braced(rest)
+                    d[kind][name] = words
+                    if typ:
+                        d.setdefault(kind + "_type", {})[name] = typ
     return out
 
 
@@ -259,7 +262,9 @@ def enrich(els: list[dict], raws: dict[str, dict], input_attrs: list[str], root:
         for name, when in [(n, "watched") for n in e["observed"]] + [(n, "read") for n in e["read"]]:
             o = by_name.get(kits.camel(name))
             words = a["attr"].get(name) or (o["words"] if o else "") or (OPTIONS_JSON_WORDS if name == "options-json" else "")
-            attrs.append({"name": name, "when": when, "type": "JSON" if name == "options-json" else (o["type"] if o else "string"),
+            given = a.get("attr_type", {}).get(name, "")
+            attrs.append({"name": name, "when": when, "type": "JSON" if name == "options-json" else (given or (o["type"] if o else "string")),
+                          "typed": bool(given or o or name == "options-json"),
                           "default": o["default"] if o else "", "words": words, "option": o["name"] if o else "",
                           "ignored": bool(is_input and name in input_attrs and name != "options-json" and not o and not a["attr"].get(name))})
         fields = {}

@@ -31,7 +31,7 @@ const keys = sortKeyOf(table.vector('mtm'), (a, b) => a - b);
 const order = sortIndex(kept.slice(), [keys], [-1]);   // the rows, largest first; the data is not moved
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-data-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=page&ex=0)
 
 ## When to use
 
@@ -51,7 +51,7 @@ const keys = sortKeyOf(table.vector('mtm'), (a, b) => a - b);
 const order = sortIndex(kept.slice(), [keys], [-1]);   // the rows, largest first; the data is not moved
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-data-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=page&ex=1)
 
 ### 20,000 rows from a memory source
 
@@ -65,7 +65,7 @@ const datasource = memorySource(rows, { delay: 30 });   // or restSource(url), s
 new Grid(document.getElementById('grid'), { columns, datasource, getRowId, blockSize: 100 });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#data-source-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=page&ex=0)
 
 ### A JSON answer as a frame and a grid
 
@@ -78,7 +78,7 @@ const frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   /
 const { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#frames-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=page&ex=0)
 
 ## API
 

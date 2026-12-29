@@ -29,7 +29,7 @@ import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
 const painter = linkedPainter({ coordinator: co, strip: { host: document.getElementById('chips') }, labels: (field) => labelOf(field), ask });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-chips-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=page&ex=0)
 
 ## When to use
 
@@ -45,7 +45,7 @@ import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
 const painter = linkedPainter({ coordinator: co, strip: { host: document.getElementById('chips') }, labels: (field) => labelOf(field), ask });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#linked-chips-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=page&ex=1)
 
 ## API
 

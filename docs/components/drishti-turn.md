@@ -72,11 +72,11 @@ Each bubbles and carries its data in `detail`.
 
 None: the element draws its content from its properties and is styled by the theme tokens below and its library's documented classes.
 
-### Tokens
+### Tokens it reads
 
 The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](../TOKENS.md) has each theme's value).
 
-| Token | Default theme | Meaning |
+| Theme token | Default theme | Meaning |
 |---|---|---|
 | `--d-accent` | `#e8a33a` | amber: brand, commands, emphasis |
 | `--d-bad` | `#ff7a7a` | --q |

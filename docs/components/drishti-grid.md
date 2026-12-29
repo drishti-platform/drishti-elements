@@ -43,7 +43,7 @@ const graph = new Graph(document.getElementById('graph'), {
 linkGrid(grid, { channel: 'gallery-graph' });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#graph-linked-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=page&ex=0)
 
 ## When to use
 
@@ -68,7 +68,7 @@ grid.grid.model.setRowGroups(['desk', 'book']);
 grid.grid.model.rowModel.expandToLevel(2);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-groups-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=page&ex=0)
 
 ### Without them
 
@@ -85,7 +85,7 @@ grid.grid.model.setRowGroups(['desk', 'book']);
 grid.grid.model.rowModel.expandToLevel(2);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-groups-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=page&ex=1)
 
 ### With the handle
 
@@ -102,7 +102,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-fill-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=page&ex=0)
 
 ### Without it
 
@@ -117,7 +117,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-fill-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-fill&tab=page&ex=1)
 
 ### Plain
 
@@ -134,7 +134,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-clipboard-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=page&ex=0)
 
 ### A masked column
 
@@ -149,7 +149,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-clipboard-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-clipboard&tab=page&ex=1)
 
 ### The Export menu
 
@@ -168,7 +168,7 @@ const bytes = await grid.grid.model.exportWorkbook({ header: true, totals: true 
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-export&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-export-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-export&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-export&tab=page&ex=0)
 
 ### With the group well
 
@@ -187,7 +187,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-headings-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=page&ex=0)
 
 ### Without it
 
@@ -204,7 +204,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-headings-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=page&ex=1)
 
 ### With the side panel
 
@@ -226,7 +226,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-chrome-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=page&ex=0)
 
 ### Without it
 
@@ -246,7 +246,7 @@ grid.options = {
 };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-chrome-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=page&ex=1)
 
 ## API
 
@@ -355,11 +355,11 @@ Each bubbles and carries its data in `detail`.
 
 None: the element draws its content from its properties and is styled by the theme tokens below and its library's documented classes.
 
-### Tokens
+### Tokens it reads
 
 The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](../TOKENS.md) has each theme's value).
 
-| Token | Default theme | Meaning |
+| Theme token | Default theme | Meaning |
 |---|---|---|
 | `--d-accent` | `#e8a33a` | amber: brand, commands, emphasis |
 | `--d-accent-strong` | `#f2b453` | hover / pressed; DERIVED |

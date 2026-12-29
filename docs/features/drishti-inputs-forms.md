@@ -33,7 +33,7 @@ const answer = await Drishti.elements.inputs_forms.guardedAction({
 if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#guarded-action-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=0)
 
 ## When to use
 
@@ -55,7 +55,7 @@ const answer = await Drishti.elements.inputs_forms.guardedAction({
 if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#guarded-action-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=1)
 
 ### An expired preview
 
@@ -71,7 +71,7 @@ const answer = await Drishti.elements.inputs_forms.guardedAction({
 if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#guarded-action-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=2)
 
 ## Its elements
 

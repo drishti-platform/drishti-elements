@@ -30,7 +30,7 @@ grid.options = { rows, columns: [
 ] };
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-cells-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=page&ex=0)
 
 ## When to use
 
@@ -50,7 +50,7 @@ const link = G.shareLink(location.href, grid.grid.getState());
 const view = G.readSharedView(location.href);
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-rules-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=page&ex=0)
 
 ### Trades, wells layout
 
@@ -60,7 +60,7 @@ Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=page&ex=0)
 
 ### The terminal layout (VaR screens)
 
@@ -68,7 +68,7 @@ Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=page&ex=1)
 
 ### The side panel
 
@@ -76,7 +76,7 @@ Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export a
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#grid-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=page&ex=2)
 
 ### Rows in the page
 
@@ -86,7 +86,7 @@ The rows of one grid held by a row model picked by name (the option rowModel; th
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#row-models-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=page&ex=0)
 
 ### Rows asked of a datasource in blocks
 
@@ -94,7 +94,7 @@ The rows of one grid held by a row model picked by name (the option rowModel; th
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#row-models-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=page&ex=1)
 
 ### Wells (the default)
 
@@ -104,7 +104,7 @@ The grid as a pivot: wells, member and value filters, top N, collapsible column 
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#pivot-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=page&ex=0)
 
 ### Terminal, as VaR screens open
 
@@ -112,7 +112,7 @@ The grid as a pivot: wells, member and value filters, top N, collapsible column 
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#pivot-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=page&ex=1)
 
 ### Side panel, desk × region
 
@@ -120,7 +120,7 @@ The grid as a pivot: wells, member and value filters, top N, collapsible column 
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#pivot-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=page&ex=2)
 
 ### Nine pivots
 
@@ -130,7 +130,7 @@ The three layouts (wells, panel, terminal) in the three densities (comfortable, 
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#layouts-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=page&ex=0)
 
 ### Nine flat grids
 
@@ -138,7 +138,7 @@ The three layouts (wells, panel, terminal) in the three densities (comfortable, 
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#layouts-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=page&ex=1)
 
 ### 100,000 rows, a block at a time
 
@@ -148,7 +148,7 @@ Rows asked a block at a time with sort, filter and groups (a datasource), virtua
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#server-rows-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=page&ex=0)
 
 ### A slow server: the placeholders
 
@@ -156,7 +156,7 @@ Rows asked a block at a time with sort, filter and groups (a datasource), virtua
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#server-rows-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=page&ex=1)
 
 ### Bank, desks, books and trades
 
@@ -166,7 +166,7 @@ A tree the server answers a level at a time: a node's children asked when it ope
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#server-tree-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=page&ex=0)
 
 ### A slow server: each level's placeholders
 
@@ -174,7 +174,7 @@ A tree the server answers a level at a time: a node's children asked when it ope
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#server-tree-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=page&ex=1)
 
 ### A manual feed
 
@@ -184,7 +184,7 @@ Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds 
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#live-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=page&ex=0)
 
 ### Trader and MTM editable
 
@@ -194,7 +194,7 @@ Editable columns: a value set by row id becomes a transaction and a cellValueCha
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#editing-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=page&ex=0)
 
 ### Export a pivot
 
@@ -204,7 +204,7 @@ CSV and a real .xlsx (values, outline levels, number formats) written in the bro
 
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#export-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=page&ex=0)
 
 ## Its elements
 

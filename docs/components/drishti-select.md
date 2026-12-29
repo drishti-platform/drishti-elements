@@ -28,7 +28,7 @@ import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
 const select = new Select(document.getElementById('select'), { options, value: 'USD', label: 'Reporting currency', search: 'auto' });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#select-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=0)
 
 ## When to use
 
@@ -45,7 +45,7 @@ import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
 const select = new Select(document.getElementById('select'), { options, value: '1d', label: 'Horizon', search: 'auto' });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#select-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=1)
 
 ### Nothing picked yet
 
@@ -56,7 +56,7 @@ import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
 const select = new Select(document.getElementById('select'), { options, label: 'Reporting currency', placeholder: 'Pick a currency', search: 'auto' });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#select-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=2)
 
 ## API
 
@@ -120,11 +120,11 @@ Each bubbles and carries its data in `detail`.
 
 None: the element draws its content from its properties and is styled by the theme tokens below and its library's documented classes.
 
-### Tokens
+### Tokens it reads
 
 The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](../TOKENS.md) has each theme's value).
 
-| Token | Default theme | Meaning |
+| Theme token | Default theme | Meaning |
 |---|---|---|
 | `--d-accent` | `#e8a33a` | amber: brand, commands, emphasis |
 | `--d-accent-tint` | `rgba(232, 163, 58, .14)` | --acc2 #e8f0fc as a tint (hover rows, chips, the note band) |

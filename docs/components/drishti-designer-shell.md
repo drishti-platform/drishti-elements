@@ -30,7 +30,7 @@ new LayoutCanvas(shell.visual, { model, selection });
 new YamlPane(shell.yamlBody, { selection });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#designer-kit-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=page&ex=0)
 
 ## When to use
 
@@ -49,7 +49,7 @@ new LayoutCanvas(shell.visual, { model, selection });
 new YamlPane(shell.yamlBody, { selection });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#designer-kit-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=page&ex=1)
 
 ### Terminal
 
@@ -62,7 +62,7 @@ new LayoutCanvas(shell.visual, { model, selection });
 new YamlPane(shell.yamlBody, { selection });
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#designer-kit-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=page&ex=2)
 
 ## API
 
@@ -111,11 +111,11 @@ None.
 
 None: the element draws its content from its properties and is styled by the theme tokens below and its library's documented classes.
 
-### Tokens
+### Tokens it reads
 
 The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](../TOKENS.md) has each theme's value).
 
-| Token | Default theme | Meaning |
+| Theme token | Default theme | Meaning |
 |---|---|---|
 | `--d-accent` | `#e8a33a` | amber: brand, commands, emphasis |
 | `--d-accent-strong` | `#f2b453` | hover / pressed; DERIVED |
@@ -164,6 +164,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 
 ## Related
 
+- In the same library: [`<drishti-inspector>`](drishti-inspector.md), [`<drishti-layout-canvas>`](drishti-layout-canvas.md), [`<drishti-outline>`](drishti-outline.md), [`<drishti-palette>`](drishti-palette.md), [`<drishti-yaml-pane>`](drishti-yaml-pane.md).
 - [The library's reference](../api/drishti-designer.md): every public name, its types and words.
 - [The family guide](../guides/designer.md) and [its tutorial](../tutorials/designer.md).
 - [The web components' contract](../WEB_COMPONENTS.md): attributes, properties, events and forms for every element.
