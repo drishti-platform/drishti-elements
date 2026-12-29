@@ -721,7 +721,7 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `sections` | `AccordionSection[]` |  |
+| `sections` | `AccordionSection[]` | the sections in the order they are drawn, each with an id, a heading and its content |
 | `[value]` | `string[]` | the ids of the sections open at the start |
 | `[single=false]` | `boolean` | one section open at a time |
 | `[collapsible=true]` | `boolean` | with single: the open section may be closed, leaving none open |
@@ -740,8 +740,8 @@ Returns `void`.
 | `[placeholder]` | `string` | default: the mask with _ for each slot |
 | `[help]` | `string` | what the field is for, said after its name; the shape is said after it |
 | `[required=false]` | `boolean` | an empty field is not valid |
-| `[disabled=false]` | `boolean` |  |
-| `[readOnly=false]` | `boolean` |  |
+| `[disabled=false]` | `boolean` | the field is off and left out of the tab order |
+| `[readOnly=false]` | `boolean` | shown and focusable, not edited |
 
 ### `NumberInputOptions` : `Object`
 
@@ -758,10 +758,10 @@ Returns `void`.
 | `[prefix]` | `string` | before the digits ("$") |
 | `[suffix]` | `string` | after the digits (" bp", "%") |
 | `[locale]` | `string` | a BCP 47 locale for the decimal and group marks of what is typed and shown |
-| `[placeholder]` | `string` |  |
+| `[placeholder]` | `string` | the words shown while the field is empty |
 | `[help]` | `string` | what the field is for, said after its name (aria-description) |
 | `[required=false]` | `boolean` | an empty field is not valid |
-| `[disabled=false]` | `boolean` |  |
+| `[disabled=false]` | `boolean` | the field and its buttons are off |
 | `[readOnly=false]` | `boolean` | shown, focusable, not changed |
 | `[buttons=true]` | `boolean` | the minus and plus buttons |
 
@@ -770,9 +770,9 @@ Returns `void`.
 | Name | Type | Meaning |
 |---|---|---|
 | `[label]` | `string` | what the value is ("Confidence level"); a range's thumbs are named "&lt;label&gt;, low" and "&lt;label&gt;, high" |
-| `[min=0]` | `number` |  |
-| `[max=100]` | `number` |  |
-| `[step=1]` | `number` |  |
+| `[min=0]` | `number` | the value at the start of the track |
+| `[max=100]` | `number` | the value at the end of the track |
+| `[step=1]` | `number` | one press of an arrow key; a dragged value is put on the step |
 | `[bigStep]` | `number` | one press of Page Up or Page Down (default a tenth of the track, on the step) |
 | `[range=false]` | `boolean` | two thumbs: the value is [low, high] |
 | `[value]` | `(number\|number[])` | the starting value (a range: [low, high]; default min, or [min, max]) |
@@ -783,7 +783,7 @@ Returns `void`.
 | `[ticks]` | `Array&lt;(number\|{value: number, label: string})&gt;` | marks under the track with their words |
 | `[showValue=true]` | `boolean` | the value written beside the label |
 | `[help]` | `string` | what the slider is for, said after its name (aria-description) |
-| `[disabled=false]` | `boolean` |  |
+| `[disabled=false]` | `boolean` | the thumbs are off and left out of the tab order |
 | `[readOnly=false]` | `boolean` | shown and focusable, not moved |
 
 ### `TagsInputOptions` : `Object`
@@ -799,10 +799,10 @@ Returns `void`.
 | `[check]` | `function(string): ?string` | a reason in words to refuse a tag, or nothing to accept it |
 | `[pattern]` | `string` | a regular expression every tag must match (a check of its own, said as "Not allowed: &lt;tag&gt;") |
 | `[separators]` | `string[]` | what ends a tag as it is typed or pasted (default comma, semicolon and a new line) |
-| `[placeholder]` | `string` |  |
+| `[placeholder]` | `string` | the words shown in the empty text field |
 | `[help]` | `string` | what the tags are for, said after the field's name |
 | `[required=false]` | `boolean` | no tags is not valid |
-| `[disabled=false]` | `boolean` |  |
+| `[disabled=false]` | `boolean` | the field and the tags' remove buttons are off |
 | `[readOnly=false]` | `boolean` | the tags are shown, none added or removed |
 
 ### `WizardStep` : `Object`
@@ -820,7 +820,7 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `steps` | `WizardStep[]` |  |
+| `steps` | `WizardStep[]` | the steps in order, each with an id, a label, its content and an optional check |
 | `[value]` | `string` | the step to start on |
 | `[linear=true]` | `boolean` | a later step opens only when the steps before it are done |
 | `[label]` | `string` | what the wizard does, for a screen reader ("New trade") |

@@ -157,9 +157,9 @@ The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#sel
 | `label` | `string` |  | the control's accessible name |
 | `placeholder` | `string` |  | the words while nothing is picked (and nothing is picked at first) |
 | `search` | `(boolean\|string)` | `'auto'` | the search field in the open list: true, false, or auto (more than searchMin options) |
-| `searchMin` | `number` | `8` |  |
+| `searchMin` | `number` | `8` | the number of options above which search=auto shows the search field |
 | `name` | `string` |  | a hidden input of this name carries the value in a plain form |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the control cannot be opened or changed |
 | `renderOption` | `function(Object, HTMLElement): void` |  | draws an option's content |
 | `native` | `boolean` | `false` | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |
 

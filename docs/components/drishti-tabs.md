@@ -135,9 +135,9 @@ The `options` property takes [`TabsOptions`](../api/drishti-inputs-core.md#tabso
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `tabs` | `TabDef[]` |  |  |
+| `tabs` | `TabDef[]` |  | the tabs in order, each with an id, a label and its content |
 | `value` | `string` |  | the open tab's id (default the first enabled one) |
-| `orientation` | `('horizontal'\|'vertical')` | `'horizontal'` |  |
+| `orientation` | `('horizontal'\|'vertical')` | `'horizontal'` | tabs in a row (horizontal) or in a column (vertical), which also picks the arrow keys that move |
 | `manual` | `boolean` | `false` | arrows only move the focus; Enter or Space opens |
 | `label` | `string` |  | names the tablist |
 

@@ -115,7 +115,7 @@ The `options` property takes [`NavListOptions`](../api/drishti-inputs-core.md#na
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `items` | `NavItem[]` |  |  |
+| `items` | `NavItem[]` |  | the entries of the list, each with an id, a label and optional detail, group and children |
 | `value` | `string` |  | the picked item's id |
 | `search` | `boolean` | `true` | show the search field |
 | `placeholder` | `string` |  | the search field's words |

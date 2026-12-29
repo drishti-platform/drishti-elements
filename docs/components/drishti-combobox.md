@@ -98,13 +98,13 @@ The `options` property takes [`ComboboxOptions`](../api/drishti-inputs-core.md#c
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `source` | `(Array\|function(string, AbortSignal): Promise<Array>)` |  | the options, or a server search: (text, signal) to options |
-| `value` | `{value: *, label: string}` |  |  |
-| `debounceMs` | `number` | `200` |  |
-| `minChars` | `number` | `1` |  |
+| `value` | `{value: *, label: string}` |  | the option picked at the start, as {value, label} |
+| `debounceMs` | `number` | `200` | how long typing must pause before a server search is asked, in milliseconds |
+| `minChars` | `number` | `1` | the fewest characters typed before the search is asked |
 | `cacheSize` | `number` | `50` | recent answers kept by query (0: every search asks again) |
 | `allowFree` | `boolean` | `false` | typed text that is not an option is a value of its own |
-| `label` | `string` |  |  |
-| `placeholder` | `string` |  |  |
+| `label` | `string` |  | the field's accessible name |
+| `placeholder` | `string` |  | the words shown while the field is empty |
 | `renderOption` | `function(Object, HTMLElement): void` |  | draws an option's content |
 | `input` | `HTMLInputElement` |  | a field of the page to use (wrapped in place) instead of a new one |
 | `suggest` | `boolean` | `false` | suggestions only: the field's text is the page's; Enter and Escape with the list closed are not taken |

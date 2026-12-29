@@ -313,7 +313,7 @@ A field the bar may filter.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `fields` | `FilterField[]` |  |
+| `fields` | `FilterField[]` | the fields that can be filtered, each with its id, label and type |
 | `[model]` | `Object` | the filters at the start |
 | `[bus]` | `Object` | the drishti-core EventBus it emits on (default: the page's shared bus) |
 | `[coordinator]` | `Object` | a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus) |
@@ -321,7 +321,7 @@ A field the bar may filter.
 | `[quick=true]` | `boolean` | the quick-search field |
 | `[asOf]` | `string` | the business date date presets count from |
 | `[calendar]` | `string` | the business calendar of date fields |
-| `[label='Filters']` | `string` |  |
+| `[label='Filters']` | `string` | the bar's accessible name |
 
 ### `QueryField` : `Object`
 

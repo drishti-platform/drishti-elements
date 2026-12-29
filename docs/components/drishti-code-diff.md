@@ -60,8 +60,8 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 | Property | Type | Access | Description |
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
-| `options` | `unknown` | read and write | Every option at once; setting it draws the element again. |
-| `value` | `unknown` | read and write | The text of the newer side. |
+| `options` | `Record<string, unknown>` | read and write | Every option at once; setting it draws the element again. |
+| `value` | `string` | read and write | The text of the newer side. |
 
 ### Events
 

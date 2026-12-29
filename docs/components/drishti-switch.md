@@ -115,7 +115,7 @@ The `options` property takes [`SwitchOptions`](../api/drishti-inputs-core.md#swi
 | `label` | `string` |  | the words beside the track |
 | `help` | `string` |  | what the switch does, on its ? (title and aria-description) |
 | `value` | `boolean` | `false` | on or off |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the switch cannot be turned |
 
 ### Events
 

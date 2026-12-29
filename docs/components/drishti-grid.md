@@ -1083,7 +1083,7 @@ The `options` property takes [`GridViewOptions`](../api/drishti-grid-view.md#gri
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `layout` | `('wells'\|'panel'\|'terminal')` | `'wells'` | the arrangement (VaR screens: terminal) |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | row height and spacing: comfortable, compact or terminal |
 | `title` | `string` |  | the toolbar's title |
 | `subtitle` | `string` |  | words after it (the source, the date) |
 | `label` | `string` |  | the grid's name for a screen reader (default: the title) |

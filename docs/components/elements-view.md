@@ -751,6 +751,45 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#view-overview)
 
+### The ViewModel from an address
+
+src fetches the JSON from your server; here it is a file beside the gallery.
+
+```example view-src
+<elements-view src="drishti_view-sample.json" complete label="Depot stock"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#view-src)
+
+### A screen with a live stream
+
+live names the events address; frames change only the figures they carry. The stand-in events here send one a second.
+
+```example view-live-stream
+<elements-view live="/api/events" label="Live orders" density="compact"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.ordersView: a screen of one region as a ViewModel (your server answers it)
+//   data.viewEvents: a stand-in for your page's drishti-events: it sends a changed figure every second (your Events, or give live the address alone)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { live: { events: data.viewEvents } },
+    viewModel: data.ordersView
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#view-live-stream)
+
 ### A screen of one region
 
 A panel can be ready, empty, refused or failed, and says which.
@@ -959,6 +998,30 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#view-fields-var)
 
+### Choices restored from the address
+
+controls takes the query text a reader saved, so the parameter bar opens with those choices.
+
+```example view-fields-restored
+<elements-view complete label="Choices restored"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bind: a stand-in for your server: answers the view built for the choices
+//   data.varView: the same screen with VaR by region
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { host: { bind: data.bind } },
+    viewModel: data.varView,
+    controls: 'ctl.measure=VaR&ctl.axis=region'
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#view-fields-restored)
+
 ## API
 
 ### Attributes
@@ -983,7 +1046,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 |---|---|---|---|
 | `controls` | `string \| null` | read and write | The control values the reader has set since the paint, as query text. |
 | `options` | `PaintOptions` | read and write | The options of the painter (`PaintOptions`); attributes override them. |
-| `viewModel` | `unknown` | read and write | The ViewModel as an object; setting it paints. |
+| `viewModel` | `Record<string, unknown>` | read and write | The ViewModel as an object; setting it paints. |
 
 ### Options
 

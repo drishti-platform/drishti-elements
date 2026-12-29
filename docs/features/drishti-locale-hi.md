@@ -23,6 +23,37 @@ library [`drishti-locale-hi`](../api/drishti-locale-hi.md) · stability [preview
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
+```example locale-hi-words
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-locale-hi').then(() => {
+  const host = document.getElementById('example');
+  const options = { labels: ['Search', 'Close', 'Clear', 'Back', 'Next', 'Pause', 'Command line'] };
+  const create = function (box, data, options) {
+    const L = Drishti.elements.locale_hi, K = Drishti.elements.kernel;
+    const before = K.language();
+    const english = options.labels.map((label) => { L.use('en'); return K.tx(label); });
+    const hindi = options.labels.map((label) => { L.use('hi'); return K.tx(label); });
+    L.use(before);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'Fixed labels of the libraries';
+    english.forEach((text, i) => {
+      const tr = table.appendChild(document.createElement('tr'));
+      tr.appendChild(document.createElement('th')).textContent = text;
+      const td = tr.appendChild(document.createElement('td'));
+      td.lang = 'hi'; td.textContent = hindi[i];
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=locale-hi&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=locale-hi&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#locale-hi-words)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.

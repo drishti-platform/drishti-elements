@@ -1591,7 +1591,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | Name | Type | Meaning |
 |---|---|---|
 | `[layout='wells']` | `('wells'\|'panel'\|'terminal')` | the arrangement (VaR screens: terminal) |
-| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` | row height and spacing: comfortable, compact or terminal |
 | `[title]` | `string` | the toolbar's title |
 | `[subtitle]` | `string` | words after it (the source, the date) |
 | `[label]` | `string` | the grid's name for a screen reader (default: the title) |

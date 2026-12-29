@@ -68,7 +68,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example multiselect-every-field
-<drishti-multiselect label="Desks" placeholder="All desks"></drishti-multiselect>
+<drishti-multiselect label="Desks" placeholder="All desks" max="3"></drishti-multiselect>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
@@ -117,13 +117,13 @@ The `options` property takes [`MultiSelectOptions`](../api/drishti-inputs-core.m
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `options` | `Array<(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})>` |  |  |
+| `options` | `Array<(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})>` |  | the choices: plain values or {value, label, detail, group, disabled} |
 | `value` | `Array<*>` |  | the picked values |
 | `maxChips` | `number` | `3` | chips shown before "+N" |
 | `max` | `number` |  | the most that may be picked |
 | `selectAll` | `boolean` | `true` | the Select all and Clear buttons |
-| `label` | `string` |  |  |
-| `placeholder` | `string` | `'Any'` |  |
+| `label` | `string` |  | the field's accessible name |
+| `placeholder` | `string` | `'Any'` | the words shown while nothing is picked |
 
 ### Events
 
