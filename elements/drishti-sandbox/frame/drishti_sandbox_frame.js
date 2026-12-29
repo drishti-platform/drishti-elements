@@ -522,6 +522,7 @@
     timer = win.setInterval(function () {
       if (ended || !worker) { return; }
       var now = perf.now();
+      if (now - T0 > 1000) { revoke(); }
       if (now - lastBeat > beatMs - 500) { fault('REN-408', 'the worker missed its heartbeat'); return; }
       if (!started && now - T0 > startMs) { fault('REN-409', 'the worker sent no ready in time'); return; }
       if (now - lastBeat <= 1000 && now - lastHostBeat >= 450) { lastHostBeat = now; toHost({ t: 'beat' }); }   // only while the worker beats
@@ -537,6 +538,7 @@
         policy = win.trustedTypes.createPolicy('drishti-boot', { createScriptURL: function (u) { if (u !== made) { throw new TypeError('only the bundle'); } return u; } });
       } catch (e) { fault('REN-461', 'the start policy could not be made'); return null; }
     }
+    function revoke() { if (made) { win.URL.revokeObjectURL(made); made = null; } }   // once the worker has spoken (or a second has passed)
     function boot(hash) {
       if (ended) { return; }
       toHost({ t: 'hello', contract: CONTRACT, mid: String(CONFIG.mid), hash: hash });
@@ -544,9 +546,8 @@
       try {
         made = win.URL.createObjectURL(new win.Blob([text], { type: 'text/javascript' }));
         worker = new win.Worker(policy ? policy.createScriptURL(made) : made, { name: 'drishti-sandbox' });
-      } catch (e) { fault('REN-461', 'the browser refused to start the worker'); return; }
-      finally { if (made) { win.URL.revokeObjectURL(made); } }
-      worker.onmessage = onWorker;
+      } catch (e) { revoke(); fault('REN-461', 'the browser refused to start the worker'); return; }
+      worker.onmessage = function (ev) { revoke(); onWorker(ev); };
       worker.onmessageerror = function () { fault('REN-400', 'a message that could not be read'); };
     }
     var subtle = win.crypto && win.crypto.subtle;

@@ -43,8 +43,8 @@ function boot(o) {
   const log = [], toHost = [], listeners = [], intervals = [], rafs = [];
   let clock = 1000, worker = null;
   class FakeWorker {
-    constructor(url, opts) { if (o.workerThrows) { throw new Error('refused'); } this.url = url; this.opts = opts; this.got = []; this.terminated = false; worker = this; log.push('worker-start'); }
-    postMessage(m, transfer) { this.got.push(m); this.transfer = transfer; }
+    constructor(url, opts) { if (o.workerThrows) { throw new Error('refused'); } this.url = url; this.opts = opts; this.got = []; this.transfers = []; this.terminated = false; worker = this; log.push('worker-start'); }
+    postMessage(m, transfer) { this.got.push(m); this.transfers.push(transfer); }
     terminate() { this.terminated = true; log.push('terminate'); }
   }
   const parent = { postMessage(m, origin) { toHost.push({ m: m, origin: origin }); log.push('host:' + m.t); } };
@@ -75,9 +75,10 @@ async function started(o) { const t = boot(o); await settle(); return t; }
 
 test('hello comes first, before the worker starts; the blob address is revoked; every post goes to the host origin only (I5)', async () => {
   const t = await started();
-  assert.deepEqual(t.log.slice(0, 3), ['host:hello', 'worker-start', 'revoke']);
+  assert.deepEqual(t.log.slice(0, 2), ['host:hello', 'worker-start']);
   assert.deepEqual(t.toHost[0].m, { t: 'hello', contract: '1.0', mid: MID, hash: 'match' });
   t.fromWorker({ t: 'ready' });
+  assert.equal(t.log.filter((x) => x === 'revoke').length, 1, 'the blob address is revoked once the worker has spoken');
   t.fromWorker({ t: 'beat' });
   t.tick(600);
   assert.ok(t.toHost.length >= 3);
@@ -217,9 +218,10 @@ test('measure answers the box of an attached element, else null; a canvas is han
   t.fromWorker({ t: 'measure', req: 2, id: 3 });
   const m = t.worker.got.filter((x) => x.t === 'measured');
   assert.deepEqual(m, [{ t: 'measured', req: 1, box: { x: 10, y: 20, w: 30, h: 40 } }, { t: 'measured', req: 2, box: null }]);
-  const c = t.worker.got.find((x) => x.t === 'canvas');
-  assert.equal(c.id, 2);
-  assert.deepEqual(t.worker.transfer.length, 1);
+  const i = t.worker.got.findIndex((x) => x.t === 'canvas');
+  assert.equal(t.worker.got[i].id, 2);
+  assert.equal(t.worker.transfers[i].length, 1);
+  assert.equal(t.worker.transfers[i][0], t.worker.got[i].canvas);
 });
 
 test('harness messages exist only in harness mode', async () => {
