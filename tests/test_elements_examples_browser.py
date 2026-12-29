@@ -45,7 +45,7 @@ async def draw(browsers, eid, query="", width=1100, height=800):
         assert state["problems"] == [], (eid, query, state["problems"])
         fired = []
         for ev in state["events"] or []:
-            n = await pg.evaluate("""(ev) => { const s = window.__example, el = s.mounted.element; s.firing = true;
+            n = await pg.evaluate("""(ev) => { const s = window.__example, el = s.mounted.element; s.firing = true; s.calls[ev.key] = 0;
                 el.dispatchEvent(new CustomEvent(ev.event, { detail: {}, bubbles: true })); s.firing = false; return s.calls[ev.key]; }""", ev)
             fired.append((ev["event"], n))
         assert all(n == 1 for _, n in fired), (eid, fired)

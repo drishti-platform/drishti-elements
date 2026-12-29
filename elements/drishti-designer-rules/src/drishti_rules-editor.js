@@ -65,7 +65,7 @@ export class RulesEditor {
   /** @private */
   el(tag, p, kids) { return h(this.doc, tag, p, kids); }
   /** @private a plain button (type button) */
-  button(p) { return buttonEl(this.doc, p); }
+  button(p, kids) { const b = buttonEl(this.doc, p); if (kids) { b.append(...kids); } return b; }
   get short() { return this.o.control === 'conditional'; }
   get ro() { return !!this.o.readOnly; }
   get env() { return { measures: this.o.measures, fields: this.o.fields, bad: this.o.bad, good: this.o.good }; }

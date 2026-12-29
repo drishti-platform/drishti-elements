@@ -153,8 +153,10 @@
       after: (el, data) => {
         const grid = el.parentNode.appendChild(document.createElement('drishti-grid'));
         grid.setAttribute('density', 'compact');
-        grid.options = { columns: [{ field: 'ID', header: 'Trade' }, { field: 'DESK', header: 'Desk' }, { field: 'MTM', header: 'MTM', type: 'number', format: 'compact' }], rows: data.book.slice(), getRowId: (r) => r.ID, rowSelection: 'multiple', title: 'Trades' };
-        Drishti.elements.chart_core.linkGrid(grid.grid, { channel: 'gallery-trades' });
+        Drishti.elements.load('drishti-grid-view').then(() => {
+          grid.options = { columns: [{ field: 'ID', header: 'Trade' }, { field: 'DESK', header: 'Desk' }, { field: 'MTM', header: 'MTM', type: 'number', format: 'compact' }], rows: data.book.slice(), getRowId: (r) => r.ID, rowSelection: 'multiple', title: 'Trades' };
+          Drishti.elements.chart_core.linkGrid(grid.grid, { channel: 'gallery-trades' });
+        });
       } })
   ], { about: 'drishti_link.js', events: [] }));
 

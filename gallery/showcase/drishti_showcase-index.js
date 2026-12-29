@@ -20,7 +20,9 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   GAL.showcases = [
-    { id: 'desk', title: 'A desk at a glance', summary: 'Pick a desk: its trades in the grid and their VaR by book follow, over one set of synthetic trades.' }
+    { id: 'desk', title: 'A desk at a glance', summary: 'Pick a desk: its trades in the grid and their VaR by book follow, over one set of synthetic trades.' },
+    { id: 'risk', title: 'A daily risk overview', summary: 'One screen of market risk: the key figures, VaR against its limit, desks, sensitivities and positions.' },
+    { id: 'what-if', title: 'What-if: resize the books', summary: 'Scale three books and read the value at risk of the result. The maths figures are a preview.' }
   ];
   const specs = (GAL.showcaseSpecs = GAL.showcaseSpecs || {});
 
