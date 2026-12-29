@@ -40,7 +40,7 @@
   dataset('trade-id', { as: 'getRowId', words: 'a stable row id: edits, live updates and selection follow it',
     make: () => (row) => row.id });
 
-  const COLUMNS = [{ field: 'id', header: 'Trade', width: 100, pinned: 'left' }, { field: 'desk', header: 'Desk', width: 90 }, { field: 'counterparty', header: 'Counterparty', width: 160 },
+  const COLUMNS = [{ field: 'id', header: 'Trade', width: 130, pinned: 'left' }, { field: 'desk', header: 'Desk', width: 90 }, { field: 'counterparty', header: 'Counterparty', width: 160 },
     { field: 'currency', header: 'Ccy', width: 70 }, { field: 'notional', header: 'Notional', type: 'number', format: 'amount0', width: 140 },
     { field: 'rate', header: 'Rate %', type: 'number', format: { decimals: 3 }, width: 90 }, { field: 'mtm', header: 'MTM', type: 'number', format: 'amount0', width: 120 }];
 
@@ -110,9 +110,9 @@
   });
 
   demos.push({
-    id: 'grid-words', library: 'drishti-grid-words', title: 'Another language, right to left', summary: 'Every label of the grid goes through the word table: French and Arabic samples, and a pseudo language that shows what was missed.',
+    id: 'grid-words', library: 'drishti-grid-words', title: 'Another language, right to left', summary: 'Every label of the grid goes through the word table: sample French and Arabic tables to start from, and a pseudo language that shows which words a table still lacks.',
     about: 'drishti_locales.js', types: [],
-    examples: [{ id: 'grid-words-french', title: 'The grid in French', words: 'use() sets the language of the whole page; set it back with use(\'en\').', height: 420,
+    examples: [{ id: 'grid-words-french', title: 'The grid with the sample French table', words: 'use() sets the language of the whole page; set it back with use(\'en\').', height: 420,
       data: ['swap-trades', 'trade-id'], component: 'drishti-grid-view#Grid',
       create: function (host, data) {
         let grid = null, gone = false;
@@ -120,7 +120,7 @@
           if (gone) { return; }
           Drishti.elements.grid_words.use('fr');
           grid = new Drishti.elements.grid_view.Grid(host, { rows: data.trades, getRowId: data.getRowId, sidePanel: true,
-            columns: [{ field: 'id', header: 'Opération' }, { field: 'desk', header: 'Bureau' }, { field: 'notional', header: 'Nominal', type: 'number', format: 'amount0' }] });
+            columns: [{ field: 'id', header: 'Opération', width: 130 }, { field: 'desk', header: 'Bureau' }, { field: 'notional', header: 'Nominal', type: 'number', format: 'amount0' }] });
         });
         return { destroy: function () { gone = true; if (grid) { grid.destroy(); } Drishti.elements.grid_words.use('en'); } };
       } }]
@@ -152,9 +152,11 @@
     examples: [{ id: 'grid-live-static', title: 'The same screen over a fixed set of rows', words: 'With rows and no api the component shows the set without a feed: useful while the server side is being built.', height: 460,
       data: ['swap-trades'], component: 'drishti-grid-live#LiveSetGrid',
       create: function (host, data) {
-        return new Drishti.elements.grid_live.LiveSetGrid(host, { rows: data.trades.slice(0, 120), keyField: 'id',
+        const live = new Drishti.elements.grid_live.LiveSetGrid(host, { rows: data.trades.slice(0, 120), keyField: 'id',
           spec: { title: 'Swaps', columns: [{ field: 'id', label: 'Trade' }, { field: 'desk', label: 'Desk' }, { field: 'counterparty', label: 'Counterparty' },
             { field: 'notional', label: 'Notional', type: 'number' }, { field: 'mtm', label: 'MTM', type: 'number' }] } });
+        live.start();
+        return live;
       } }]
   });
 })(typeof window !== 'undefined' ? window : globalThis);
