@@ -31,10 +31,10 @@
  * @property {('text'|'number'|'date'|'set'|'blank'|'list')} type
  * @property {string} [op] list: has, anyOf, allOf (a list attribute, as Rachana's has / any_of / all_of); text: contains, notContains, equals, notEquals, startsWith, endsWith; number and date: equals, notEquals, lt,
  *   lte, gt, gte, between; blank: blank, notBlank
- * @property {*} [value]
- * @property {*} [valueTo] the upper end of between (inclusive)
- * @property {Array<*>} [values] set: the members kept; list: the values asked for (op has: one; anyOf, allOf: several)
- * @property {Array<*>} [excluded] set: the members left out
+ * @property {(string|number|boolean|null)} [value]
+ * @property {(string|number|boolean|null)} [valueTo] the upper end of between (inclusive)
+ * @property {Array<(string|number|boolean|null)>} [values] set: the members kept; list: the values asked for (op has: one; anyOf, allOf: several)
+ * @property {Array<(string|number|boolean|null)>} [excluded] set: the members left out
  * @property {boolean} [caseSensitive] text: compare as typed (default: case ignored)
  * @property {boolean} [ignoreAccents] text: compare without accents (é as e; default: accents count)
  * @property {('and'|'or')} [join] compound: how the conditions combine (default and)

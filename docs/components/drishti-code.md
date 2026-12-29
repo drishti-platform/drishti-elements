@@ -19,7 +19,7 @@
 
 A code editor with completion and checks.
 
-library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,615 bytes · not form-associated · light DOM
+library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,751 bytes · not form-associated · light DOM
 
 ```example code-editor
 <drishti-code></drishti-code>
@@ -188,12 +188,12 @@ The `options` property takes [`CodeEditorOptions`](../api/drishti-inputs-code.md
 | `catalogue` | `import('./drishti_code-text.js').CatalogueEntry[]` |  | the functions completion offers |
 | `complete` | `function({word: string, line: string, ch: number, mode: string}): (Promise<Array>\|Array)` |  | the completion hook (the server's catalogue); answers CatalogueEntry objects |
 | `lint` | `function(string): (Promise<LintProblem[]>\|LintProblem[])` |  | the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems) |
-| `jsonSchema` | `Object` |  | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
+| `jsonSchema` | `import('./drishti_code-json.js').EditorSchema` |  | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
 | `lintDelay` | `number` | `400` | ms after typing stops |
 | `label` | `string` |  | the editor's accessible name, read by a screen reader |
 | `indentUnit` | `number` | `2` | spaces an indent is (Python: 4) |
 | `keys` | `Object<string, function(): *>` |  | the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close); Tab and Shift-Tab indent and dedent a selection |
-| `CodeMirror` | `Object` |  | a CodeMirror to use (default: the vendored one) |
+| `CodeMirror` | `function(HTMLElement, Object): Object` |  | a CodeMirror to use (default: the vendored one) |
 | `completeAfter` | `function(string): boolean` |  | also opens the completions when the text before the cursor passes this test (a YAML key's "kind: ", a path's "$.") |
 | `lineWrapping` | `boolean` | `false` | long lines wrap inside the editor instead of scrolling sideways |
 | `tabLeaves` | `boolean` | `false` | Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting |
@@ -206,9 +206,9 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:change` | `{ value: string, origin: string }` | The text changed. |
-| `drishti:completed` | `{ entry: Object }` | A completion was taken. |
+| `drishti:completed` | `{ entry: import('./drishti_code-text.js').CatalogueEntry }` | A completion was taken. |
 | `drishti:cursor` | `{ line: number, ch: number }` | The cursor moved. |
-| `drishti:lint` | `{ problems: Object[] }` | The checks ran. |
+| `drishti:lint` | `{ problems: import('./drishti_code-editor.js').LintProblem[] }` | The checks ran. |
 | `drishti:ready` | `null` | The editor is on the page. |
 
 ### Methods

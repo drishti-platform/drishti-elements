@@ -1382,7 +1382,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 | Property | Type | Access | Description |
 |---|---|---|---|
 | `options` | `ChartOptions` | read and write | How the chart lives in the page (`ChartOptions`); setting it draws the chart again. |
-| `spec` | `Record<string, unknown>` | read and write | What to draw: the kind, the data and the fields. Setting it draws, or redraws, the chart. |
+| `spec` | `ChartSpec` | read and write | What to draw: the kind, the data and the fields. Setting it draws, or redraws, the chart. |
 
 ### Options
 
@@ -1398,7 +1398,7 @@ The `options` property takes [`ChartOptions`](../api/drishti-chart-core.md#chart
 | `echarts` | `Object` |  | the engine (default window.echarts) |
 | `mapsBase` | `string` |  | the folder of the map shapes (default: vendor/echarts/maps/ beside the elements folder the core bundle was loaded from; else required) |
 | `placeData` | `function(string): Promise<Object[]>` |  | a map's rows of a level (a country's ISO alpha-3) when it is drilled |
-| `samples` | `Object<string, Object>` |  | the studio's spec of each kind |
+| `samples` | `Object<string, import('./drishti_chart-spec.js').ChartSpec>` |  | the studio's spec of each kind |
 | `mapMode` | `('ranking'\|'table')` | `'ranking'` | a map's mode (A or B) |
 | `download` | `function(string, (string\|Blob), string): void` |  | where exports go (default: a download) |
 | `height` | `number` |  | the drawing's height in pixels (default 300; a map 440) |

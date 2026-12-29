@@ -19,13 +19,14 @@
    default), primary, link (reads as a link), bare (no look of its own: the page's classes give it one). button(doc, o) makes the element
    in one call (the component is on el.component); a Button on a <button> element draws on that element. A ButtonGroup is a labelled row of
    buttons: mode "single" keeps exactly one pressed (a segmented control), "none" leaves the buttons alone. */
+import { attrAllowed } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from './drishti_inputs-dom.js';
 
 /**
  * @typedef {Object} ButtonOptions
  * @property {string} [label] the words
  * @property {string} [action] the action's name (data-action)
- * @property {string} [variant='plain'] plain, primary, link or bare
+ * @property {('plain'|'primary'|'link'|'bare')} [variant='plain'] plain, primary, link or bare
  * @property {boolean} [pressed] a toggle's state (aria-pressed); absent: not a toggle
  * @property {boolean} [toggle=false] a click flips pressed (otherwise the caller sets it)
  * @property {string} [role] the button's role (tab, menuitem ...)
@@ -34,8 +35,9 @@ import { InputBase } from './drishti_inputs-dom.js';
  * @property {string} [title] the tooltip
  * @property {boolean} [disabled=false] the button cannot be pressed and is left out of the tab order
  * @property {string} [cls] extra classes
- * @property {Object<string,string>} [data] data-* attributes (without the prefix)
- * @property {Object<string,string>} [attrs] other attributes (aria-controls, tabindex ...); null or undefined values are left out
+ * @property {Object<string,string>} [data] data-* attributes (without the prefix; letters, digits and - only, else left out)
+ * @property {Object<string,string>} [attrs] other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is
+ *   any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list)
  * @property {function(Event): void} [onClick] a click listener
  */
 
@@ -59,8 +61,9 @@ export class Button extends InputBase {
     const variant = VARIANTS.includes(o.variant) ? o.variant : 'plain';
     this.button.classList.add('di-btn-' + variant);
     String(o.cls || '').split(/\s+/).filter(Boolean).forEach((c) => this.button.classList.add(c));
-    Object.keys(o.data || {}).forEach((k) => this.button.setAttribute('data-' + k, String(o.data[k])));
-    Object.keys(o.attrs || {}).forEach((k) => { if (o.attrs[k] !== null && o.attrs[k] !== undefined) { this.button.setAttribute(k, String(o.attrs[k])); } });
+    // the kernel's one attribute check: on* handlers, style, src and names outside the allow-list are refused (left out)
+    Object.keys(o.data || {}).forEach((k) => { if (attrAllowed('data-' + k)) { this.button.setAttribute('data-' + k, String(o.data[k])); } });
+    Object.keys(o.attrs || {}).forEach((k) => { if (o.attrs[k] !== null && o.attrs[k] !== undefined && attrAllowed(k)) { this.button.setAttribute(k, String(o.attrs[k])); } });
     if (o.action) { this.button.setAttribute('data-action', o.action); }
     if (o.role) { this.button.setAttribute('role', o.role); }
     if (o.title) { this.button.setAttribute('title', o.title); }
@@ -144,7 +147,7 @@ export function button(doc, options) {
  * @typedef {Object} ButtonGroupOptions
  * @property {string} [label] the group's name (aria-label)
  * @property {ButtonOptions[]} buttons each with a value (data-value) in data or action
- * @property {string} [mode='none'] single: exactly one button is pressed and a click moves it; none: the buttons are left alone
+ * @property {('none'|'single')} [mode='none'] single: exactly one button is pressed and a click moves it; none: the buttons are left alone
  * @property {string} [value] the pressed button's value in mode single (the value of a button is its data.value, else its action)
  * @property {string} [cls] extra classes on the group
  */
@@ -201,6 +204,7 @@ export class ButtonGroup extends InputBase {
 /**
  * A button with a variant, an optional toggle and an action name.
  * @element drishti-button
+ * @bind pressed change pressed
  * @fires drishti:click {{ event: Event }} Pressed; detail.event is the browser's event.
  * @fires drishti:change {{ pressed: boolean }} A toggle button flipped; detail.pressed is the new state.
  * @attr disabled Present: the button cannot be pressed.

@@ -261,6 +261,7 @@ export class TagsInput extends InputBase {
 /**
  * Free words kept as a list of tags.
  * @element drishti-tags
+ * @bind value change value
  * @fires drishti:change {{ value: string[], added: string[], removed: string[] }} Tags were added or removed; detail.value is the list as it now stands.
  * @fires drishti:invalid {{ text: string, reason: string }} A tag was refused (a duplicate, past the most, or not matching); detail.reason says why.
  * @prop disabled Turns the field and the remove buttons off and on; reads true while they are off.

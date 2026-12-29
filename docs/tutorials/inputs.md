@@ -217,7 +217,7 @@ All the attributes this element reads, and a handler for each event (see the con
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-switch');
   Drishti.elements.kits.bindElement(el, {
-    value: 'true',
+    value: true,
     disabled: false,
     onChange: function (detail) { console.log('live', detail.value); }
   });
@@ -1889,6 +1889,26 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
       original: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n  - chart: $pnl\n',
       value: 'kind: view\ntitle: Desk risk and limits\npanels:\n  - grid: $positions\n  - chart: $pnl\n  - grid: $limits\n'
     }
+  });
+});
+</script>
+```
+
+### One changed setting, unified
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=1).
+
+The two sides in one column: the removed line above the added one. The language is an attribute, the older text an option and the newer text the element's value.
+
+```js
+<drishti-code-diff mode="yaml"></drishti-code-diff>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code-diff');
+  Drishti.elements.kits.bindElement(el, {
+    options: { layout: 'unified', labels: ['Approved', 'Asked'], original: 'limit: 20000000' },
+    value: 'limit: 25000000'
   });
 });
 </script>

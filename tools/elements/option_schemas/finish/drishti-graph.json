@@ -1,0 +1,34 @@
+{
+ "$comment": "<drishti-graph>: the layout worker's address is the host's.",
+ "options": {
+  "layoutWorker": {
+   "schema": {
+    "anyOf": [
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "threshold": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     }
+    ],
+    "x-code-dropped": [
+     "$.url (the worker's address: the host's)",
+     "$.Worker"
+    ]
+   }
+  }
+ },
+ "events": {
+  "ready": {
+   "graph": {
+    "x-code": "the plain JavaScript Graph (a live object: never read as event.graph)"
+   }
+  }
+ }
+}

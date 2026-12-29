@@ -1,0 +1,8 @@
+{
+ "$comment": "<drishti-threads>: its messages are rows of the panel's data.",
+ "options": {
+  "messages": {
+   "class": "data"
+  }
+ }
+}

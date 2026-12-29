@@ -694,6 +694,8 @@
         this.host.appendChild(table);
       }
       setTexts(original, value) { this.o.original = original; this.o.value = value; this.render(); }
+      getValue() { return this.o.value; }
+      setValue(value) { this.setTexts(this.o.original, String(value == null ? '' : value)); }
       stats() { return diffStats(this.ops); }
     }
     provide('inputs.widget', 'CodeEditor', CodeEditor);

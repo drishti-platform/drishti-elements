@@ -93,13 +93,13 @@ export function ensureCodeMirror(given) {
  * @property {function({word: string, line: string, ch: number, mode: string}): (Promise<Array>|Array)} [complete] the completion hook
  *   (the server's catalogue); answers CatalogueEntry objects
  * @property {function(string): (Promise<LintProblem[]>|LintProblem[])} [lint] the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems)
- * @property {Object} [jsonSchema] a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched
+ * @property {import('./drishti_code-json.js').EditorSchema} [jsonSchema] a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched
  * @property {number} [lintDelay=400] ms after typing stops
  * @property {string} [label] the editor's accessible name, read by a screen reader
  * @property {number} [indentUnit=2] spaces an indent is (Python: 4)
  * @property {Object<string, function(): *>} [keys] the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close);
  *   Tab and Shift-Tab indent and dedent a selection
- * @property {Object} [CodeMirror] a CodeMirror to use (default: the vendored one)
+ * @property {function(HTMLElement, Object): Object} [CodeMirror] a CodeMirror to use (default: the vendored one)
  * @property {function(string): boolean} [completeAfter] also opens the completions when the text before the cursor passes this test
  *   (a YAML key's "kind: ", a path's "$.")
  * @property {boolean} [lineWrapping=false] long lines wrap inside the editor instead of scrolling sideways
@@ -425,13 +425,22 @@ export class CodeEditor extends InputBase {
 }
 
 /**
+ * The options of a CodeDiff.
+ * @typedef {Object} CodeDiffOptions
+ * @property {string} original the older text
+ * @property {string} value the newer text
+ * @property {string} [mode] the language that highlights both (as a CodeEditor's mode)
+ * @property {('side'|'unified')} [layout='side'] side: the two texts in two columns; unified: one column, removed lines above added ones
+ * @property {string[]} [labels] the two sides' names (default Before, After)
+ */
+
+/**
  * A diff of two texts, side by side or unified, highlighted by the language; no CodeMirror needed. Events: none (read-only).
  */
 export class CodeDiff extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {{original: string, value: string, mode: string, layout: ('side'|'unified'), labels: string[]}} o labels: the two sides'
-   *   names (default Before, After)
+   * @param {CodeDiffOptions} o
    */
   constructor(host, o) {
     super(host, o, 'di-diff-view');
@@ -471,6 +480,19 @@ export class CodeDiff extends InputBase {
   setTexts(original, value) { this.o.original = original; this.o.value = value; this.render(); }
 
   /**
+   * The newer text (what the element's value reads).
+   * @returns {string}
+   */
+  getValue() { return this.o.value; }
+
+  /**
+   * Shows another newer text against the same older one (what setting the element's value does).
+   * @param {string} value
+   * @returns {void}
+   */
+  setValue(value) { this.setTexts(this.o.original, String(value == null ? '' : value)); }
+
+  /**
    * How many lines were added, removed and kept.
    * @returns {{added: number, removed: number, same: number}}
    */
@@ -483,11 +505,12 @@ provide('inputs.widget', 'CodeEditor', CodeEditor);
 /**
  * A code editor with completion and checks.
  * @element drishti-code
+ * @bind value change value
  * @fires drishti:ready {null} The editor is on the page.
  * @fires drishti:change {{ value: string, origin: string }} The text changed.
  * @fires drishti:cursor {{ line: number, ch: number }} The cursor moved.
- * @fires drishti:completed {{ entry: Object }} A completion was taken.
- * @fires drishti:lint {{ problems: Object[] }} The checks ran.
+ * @fires drishti:completed {{ entry: import('./drishti_code-text.js').CatalogueEntry }} A completion was taken.
+ * @fires drishti:lint {{ problems: import('./drishti_code-editor.js').LintProblem[] }} The checks ran.
  * @attr label The editor's name, read aloud.
  * @attr value The text when the element joins the page.
  * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).

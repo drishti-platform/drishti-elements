@@ -74,20 +74,20 @@ export function defineShell(win) {
 /**
  * The page chrome of an application: navigation, command line, as-of control, notices and the main region.
  * @element elements-shell
- * @fires drishti:ready {{ shell: object }} After the element has drawn; `detail.shell` is the plain JavaScript Shell.
+ * @fires drishti:ready {{ shell: import('./drishti_shell-view.js').Shell }} After the element has drawn; `detail.shell` is the plain JavaScript Shell.
  * @fires drishti:shell-link {{ href: string }} When a link in the chrome is followed.
  * @fires drishti:shell-route {{ route: object }} When a route link or button is picked.
  * @fires drishti:shell-command {{ text: string }} When a command is submitted in the command line.
  * @fires drishti:shell-asof {{ date: string, knownAt: string }} When the as-of date is changed.
  * @fires drishti:shell-fill {{ command: string }} When a command is about to be put in the command line.
  * @fires drishti:shell-theme {{ theme: string }} When a theme is picked.
- * @fires drishti:shell-find {object} When the find button is pressed.
+ * @fires drishti:shell-find {{}} When the find button is pressed.
  * @fires drishti:shell-live {{ on: boolean }} When live updating is switched.
  * @fires drishti:shell-packs {{ names: string[] }} When packs are chosen.
  * @fires drishti:shell-server {{ id: string }} When a server is picked.
  * @fires drishti:shell-tool {{ name: string }} When a tool button is pressed.
- * @fires drishti:shell-sign-out {object} When sign out is picked.
- * @fires drishti:shell-keys {object} When the keyboard help is asked for.
+ * @fires drishti:shell-sign-out {{}} When sign out is picked.
+ * @fires drishti:shell-keys {{}} When the keyboard help is asked for.
  * @fires drishti:shell-action {{ id: string, label: string, effects: object[] }} When a page action is pressed.
  * @fires drishti:shell-dismiss {{ id: string }} When a notice is dismissed.
  * @fires drishti:shell-menu {{ id: string, open: boolean }} When a menu opens or closes.

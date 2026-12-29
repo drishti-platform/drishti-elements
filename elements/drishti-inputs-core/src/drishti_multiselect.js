@@ -22,8 +22,8 @@ import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } fro
 
 /**
  * @typedef {Object} MultiSelectOptions
- * @property {Array<(string|number|{value: *, label: string, detail: string, group: string, disabled: boolean})>} options the choices: plain values or {value, label, detail, group, disabled}
- * @property {Array<*>} [value] the picked values
+ * @property {Array<(string|number|import('./drishti_inputs-dom.js').ChoiceOption)>} options the choices: plain values or {value, label, detail, group, disabled}
+ * @property {(Array<(string|number|boolean)>|'')} [value] the picked values
  * @property {number} [maxChips=3] chips shown before "+N"
  * @property {number} [max] the most that may be picked
  * @property {boolean} [selectAll=true] the Select all and Clear buttons
@@ -199,7 +199,8 @@ export class MultiSelect extends InputBase {
 /**
  * Several choices from a list, shown as chips.
  * @element drishti-multiselect
- * @fires drishti:change {{ value: string[], added: string[], removed: string[] }} The set of picked values changed.
+ * @bind value change value
+ * @fires drishti:change {{ value: Array<(string|number|boolean)>, added: Array<(string|number|boolean)>, removed: Array<(string|number|boolean)> }} The set of picked values changed.
  * @fires drishti:open {null} The list opened.
  * @fires drishti:close {null} The list closed.
  * @fires drishti:invalid {{ reason: string }} A pick was refused (the `max` was reached).

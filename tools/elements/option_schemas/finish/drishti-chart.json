@@ -1,0 +1,64 @@
+{
+ "$comment": "<drishti-chart>: the spec's shape is the ChartSpec typedef of drishti_chart-spec.js (with ChartAxis and ChartSeries); this file only bounds an opacity and marks the host's and the page's options. Keys only a domain library's registered kind reads are not in ChartSpec: a Sutra cannot write them at level 1.11, a page's script still can.",
+ "options": {
+  "spec": {
+   "class": "value",
+   "required": true
+  },
+  "echarts": {
+   "class": "code-only"
+  },
+  "link": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "channel": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false,
+    "x-code-dropped": [
+     "$.bus",
+     "$.coordinator"
+    ]
+   }
+  },
+  "samples": {
+   "schema": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "ChartSpec"
+    }
+   }
+  },
+  "mapsBase": {
+   "host": true
+  }
+ },
+ "events": {
+  "ready": {
+   "chart": {
+    "x-code": "the plain JavaScript Chart (a live object: never read as event.chart)"
+   }
+  }
+ },
+ "def_patch": {
+  "ChartSpec": {
+   "opacity": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   }
+  },
+  "ChartSeries": {
+   "opacity": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   }
+  }
+ }
+}

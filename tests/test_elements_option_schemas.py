@@ -1,0 +1,303 @@
+# Drishti Elements
+#
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+# All rights reserved.
+#
+# PROPRIETARY.
+#
+# This file is the proprietary property of Ashutosh Sinha.
+# Copying, use, modification or distribution of this file, via any medium,
+# is not permitted except with the express prior written permission of the
+# copyright holder.
+#
+# See the LICENSE file in the root of this repository.
+"""The option schemas and kind manifests of the custom elements (tools/elements/option_schemas): current with the code, the same bytes
+on a second run, typed (at least 85 % of each element's options, the rest flagged and never offered as an option), and complete: a
+stable element that has neither a schema nor a place in the pending list fails, so a new stable element cannot ship without one."""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "elements" / "option_schemas"))
+import option_schemas as OS  # noqa: E402
+
+TYPED_FLOOR = 0.85          # the least share of an element's options typed
+
+
+@pytest.fixture(scope="module")
+def built():
+    return OS.build()
+
+
+@pytest.mark.static
+def test_files_are_what_the_code_says(built):
+    files, _ = built
+    stale = [str(p.relative_to(ROOT)) for p, b in files.items() if not p.is_file() or p.read_bytes() != b]
+    assert not stale, "run python3 tools/elements/option_schemas/option_schemas.py --write: " + ", ".join(stale)
+    have = {p for p in (ROOT / "elements").glob(f"*/{OS.SCHEMA_FILE}")}
+    assert not (have - set(files)), "a schema file no element of rules.json makes: " + ", ".join(str(p) for p in sorted(have - set(files)))
+
+
+@pytest.mark.static
+def test_a_second_run_gives_the_same_bytes(built):
+    again, _ = OS.build()
+    assert {str(k): v for k, v in again.items()} == {str(k): v for k, v in built[0].items()}
+
+
+@pytest.mark.static
+def test_every_stable_element_has_a_schema_or_is_pending():
+    rules = OS.RULES
+    stable = sorted(e["tag"] for e in OS.CE.elements(words=False) if OS.stability_of(e["library"]) == "stable")
+    listed = set(rules["elements"]) | set(rules.get("pending", []))
+    missing = [t for t in stable if t not in listed]
+    assert not missing, ("a stable element without an option schema: " + ", ".join(missing)
+                         + " (write its schema: add it to rules.json elements and run option_schemas.py --write)")
+    assert not set(rules["elements"]) & set(rules.get("pending", [])), "an element both done and pending"
+    gone = [t for t in rules.get("pending", []) if t not in stable]
+    assert not gone, "pending lists an element that is not stable (or gone): " + ", ".join(gone)
+
+
+@pytest.mark.static
+def test_the_generator_alone_types_85_percent_of_each_element_or_says_why():
+    _, alone = OS.build(finish=False)
+    m = OS.measure(alone)
+    named = OS.RULES.get("below_floor", {})
+    low = {t: f"{v['share']:.1%}" for t, v in m["elements"].items() if v["share"] < TYPED_FLOOR and t not in named}
+    assert not low, f"below {TYPED_FLOOR:.0%} from the generator alone (write the shapes as JSDoc typedefs at the source): {low}"
+    stale = [t for t in named if t in m["elements"] and m["elements"][t]["share"] >= TYPED_FLOOR]
+    assert not stale, "below_floor names an element that is above the floor now: take it out of rules.json: " + ", ".join(stale)
+
+
+@pytest.mark.static
+def test_the_finish_files_stay_under_their_ceiling():
+    ceiling = OS.RULES.get("finish_ceiling", {})
+    over = {t: (OS.finish_overrides(t), ceiling.get(t, 0)) for t in OS.RULES["elements"] if OS.finish_overrides(t) > ceiling.get(t, 0)}
+    assert not over, f"a finish file writes more shapes than its ceiling (write them as JSDoc typedefs at the source): {over}"
+
+
+@pytest.mark.static
+def test_every_event_detail_of_an_offered_kind_is_typed():
+    kinds = json.loads(OS.KINDS_FILE.read_text(encoding="utf-8"))["kinds"]
+    bad = {f"{k['kind']}.{e}": d["untyped"] for k in kinds if k["genui"] == "offered" for e, d in k["eventDetail"].items() if d.get("untyped")}
+    assert not bad, f"event details left open (a @fires record type at the source, or a loose mark): {bad}"
+    for k in kinds:
+        for src in [OS.RULES.get("event_sources", {}).get(k["tag"])] if k["tag"] in OS.RULES.get("event_sources", {}) else []:
+            text = (ROOT / src["file"]).read_text(encoding="utf-8")
+            names = re.findall(r"'([A-Za-z]+)'", re.search(src["const"] + r" = Object\.freeze\(\[([^\]]*)\]", text).group(1))
+            missing = [n for n in (re.sub(r"[A-Z]", lambda c: "-" + c.group(0).lower(), x) for x in names) if n not in k["events"]]
+            assert not missing, f"{k['kind']} sends events its manifest does not offer: {missing}"
+
+
+@pytest.mark.static
+def test_the_cases_file_names_real_kinds_and_frozen_codes():
+    doc = json.loads((ROOT / "tests" / "elements" / "option_schema_cases.json").read_text(encoding="utf-8"))
+    kinds = {k["kind"] for k in json.loads(OS.KINDS_FILE.read_text(encoding="utf-8"))["kinds"]}
+    assert doc["schemaSubset"] == OS.SCHEMA_SUBSET
+    assert doc["codes"] == ["unknown", "code-only", "untyped", "data", "required", "type", "value", "range", "pattern", "deep", "code"]
+    for c in doc["cases"]:
+        assert c["kind"] in kinds, c["name"]
+        assert all(e.split(" ")[0] in doc["codes"] for e in c["expect"]), c["name"]
+
+
+@pytest.mark.static
+def test_the_written_schemas_keep_to_subset_1(built):
+    files, _ = built
+    for p, b in files.items():
+        if p != OS.KINDS_FILE:
+            OS.check_subset(json.loads(b), str(p.relative_to(ROOT)))
+
+
+@pytest.mark.static
+def test_typed_share_and_classes(built):
+    _, reports = built
+    m = OS.measure(reports)
+    low = {t: f"{v['share']:.0%}" for t, v in m["elements"].items() if v["share"] < TYPED_FLOOR}
+    assert not low, f"elements below {TYPED_FLOOR:.0%} typed: {low}"
+    for tag, rep in reports.items():
+        for name, r in rep.items():
+            assert r["class"] in OS.CLASSES, f"{tag}.{name}: class {r['class']}"
+
+
+@pytest.mark.static
+def test_manifests_follow_the_offer_rule():
+    kinds = json.loads(OS.KINDS_FILE.read_text(encoding="utf-8"))["kinds"]
+    assert [k["kind"] for k in kinds] == sorted(k["kind"] for k in kinds)
+    for k in kinds:
+        assert k["genui"] in ("offered", "not-offered")
+        if k["genui"] == "offered":
+            assert k["stability"] == "stable", k["kind"]
+            assert k["tag"] not in OS.RULES["never_offered"], k["kind"]
+            for name, o in k["options"].items():
+                assert not (o.get("required") and (o["class"] == "code-only" or o.get("untyped"))), f"{k['kind']}.{name}"
+        else:
+            assert k.get("genuiWhy"), k["kind"] + ": a kind not offered says why"
+        for name, o in k["options"].items():
+            assert (o["type"] == "code") == (o["class"] == "code-only"), f"{k['kind']}.{name}"
+
+
+@pytest.mark.static
+def test_finish_files_name_real_elements():
+    for f in sorted(OS.FINISH.glob("*.json")):
+        json.loads(f.read_text(encoding="utf-8"))
+        if f.stem.startswith("_"):
+            continue
+        assert f.stem in OS.RULES["elements"], f"{f.name}: no element of rules.json has this finish file"
+
+
+def _kinds() -> dict:
+    return {k["kind"]: k for k in json.loads(OS.KINDS_FILE.read_text(encoding="utf-8"))["kinds"]}
+
+
+def _schema(kind: dict) -> dict:
+    return json.loads((OS.KINDS_FILE.parent / kind["schema"].split("#")[0]).read_text(encoding="utf-8"))
+
+
+@pytest.mark.static
+def test_every_kind_never_offered_names_what_to_write_instead():
+    """Gate GA B1: el.view, el.shell and el.inert carry `use`, so a hand-written Sutra that places one is refused with the Core way."""
+    kinds = _kinds()
+    for tag in OS.RULES["never_offered"]:
+        k = next(v for v in kinds.values() if v["tag"] == tag)
+        assert k["genui"] == "not-offered" and k.get("use"), tag
+
+
+@pytest.mark.static
+def test_the_inputs_bind_their_value():
+    """Gate GA B3 and B4: number, slider, switch and button give their value through a typed change and @bind; date-range and filter-bar
+    bind the whole detail (`.`)."""
+    kinds = _kinds()
+    want = {"el.number": ("value", "value"), "el.slider": ("value", "value"), "el.switch": ("value", "value"), "el.button": ("pressed", "pressed"),
+            "el.date-range": ("value", "."), "el.filter-bar": ("value", ".")}
+    for kind, (prop, detail) in want.items():
+        k = kinds[kind]
+        assert k["bind"].get(prop) == {"event": "change", "detail": detail}, kind
+        d = k["eventDetail"]["change"]["detail"]
+        assert d != {"type": "null"} and not k["eventDetail"]["change"].get("untyped"), kind
+        if detail != ".":
+            assert detail in d["properties"], kind
+
+
+@pytest.mark.static
+def test_date_values_are_iso_dates():
+    """Gate GA B3: the value of el.date and the ends of el.date-range carry the yyyy-mm-dd pattern, so they fit a `date` state."""
+    kinds = _kinds()
+    pat = re.compile(json.loads((OS.FINISH / "_common.json").read_text(encoding="utf-8"))["defs"]["IsoDate"]["pattern"])
+    assert pat.match("2026-11-06") and not pat.match("6 Nov 2026") and not pat.match("2026-13-01")
+    date = kinds["el.date"]
+    doc = _schema(date)
+    assert doc["$defs"]["drishti-date"]["properties"]["value"]["$ref"] == "#/$defs/IsoDate"
+    assert doc["$defs"]["DateChange"]["properties"]["value"]["anyOf"][0] == {"$ref": "#/$defs/IsoDate"}
+    rng = kinds["el.date-range"]["eventDetail"]["change"]["detail"]
+    assert rng["anyOf"][0]["properties"] == {"from": {"$ref": "#/$defs/IsoDate"}, "to": {"$ref": "#/$defs/IsoDate"}}
+    assert doc["$defs"]["IsoDate"]["pattern"] == pat.pattern
+
+
+@pytest.mark.static
+def test_grid_editing_is_code_only_until_a_typed_edit_event():
+    """Gate GA B5: `editing` and a column's `editable` and `editor` are a page's script; a Sutra cannot turn cell editing on."""
+    grid = _kinds()["el.grid"]
+    assert grid["options"]["editing"]["class"] == "code-only"
+    col = _schema(grid)["$defs"]["ColumnDef"]["properties"]
+    assert "x-code" in col["editable"] and "x-code" in col["editor"]
+
+
+@pytest.mark.static
+def test_a_form_fields_options_are_the_union_of_its_widgets_options():
+    """b5 of the P0-B read: FieldSchema.options is typed by widget (the input elements' option typedefs and the form's own), not loose."""
+    form = _kinds()["el.form"]
+    doc = _schema(form)
+    opts = doc["$defs"]["FieldSchema"]["properties"]["options"]
+    names = [a["$ref"].split("/")[-1] for a in opts["anyOf"]]
+    assert {"ComboboxOptions", "TreePickerOptions", "DatePickerOptions", "CodeEditorOptions", "ColumnMapOptions", "FormulaFieldOptions",
+            "TextareaFieldOptions"} <= set(names)
+    assert not OS.loose(opts, doc["$defs"]), "the widget options reach no loose place"
+    for n in names:
+        assert doc["$defs"][n].get("additionalProperties") is False, n
+    assert "options" not in OS.load_finish("drishti-form").get("def_patch", {}).get("FieldSchema", {})
+
+
+@pytest.mark.static
+def test_a_named_type_property_that_is_only_a_code_mark_is_not_a_shape(tmp_path, monkeypatch):
+    monkeypatch.setattr(OS, "FINISH", tmp_path)
+    (tmp_path / "x.json").write_text(json.dumps({"def_patch": {"T": {"a": {"x-code": "why"}, "b": {"type": "string"}}},
+                                                 "options": {"o": {"class": "code-only"}, "p": {"schema": {"type": "string"}}}}), encoding="utf-8")
+    assert OS.finish_overrides("x") == 2
+
+
+@pytest.mark.static
+def test_no_expression_option_is_loose():
+    """Gate GA B6 (first half): an option a Rachana expression may fill is a scalar with a schema, never a loose place."""
+    bad = [f"{k['kind']}.{n}" for k in _kinds().values() for n, o in k["options"].items() if o["class"] == "expression" and o.get("loose")]
+    assert not bad, bad
+
+
+SINK = re.compile(r"\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment|\bsrcdoc\b|markupNodes\(")
+
+
+@pytest.mark.static
+def test_no_option_text_reaches_html_and_the_markdown_and_attribute_places_are_listed():
+    """Gate GA B6 (second half) and b7: in the libraries of the kinds, nothing writes HTML from text (no innerHTML, outerHTML,
+    insertAdjacentHTML, document.write, DOMParser, srcdoc); every basic-markup drawing (markupNodes, DOM nodes) and every option that
+    names attributes of the page is on the `sinks` list of rules.json, which containment gate GC reads. A listed option is a real one."""
+    kinds = _kinds()
+    sinks = OS.RULES["sinks"]
+    assert sinks["innerHTML"] == {}, "an option whose text reaches innerHTML is code-only, never listed as allowed"
+    libs = sorted({k["library"] for k in kinds.values()})
+    html, markup = [], set()
+    for lib in libs:
+        for f in sorted((ROOT / "elements" / lib / "src").glob("*.js")):
+            for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                s = line.strip()
+                if s.startswith(("*", "//", "/*")) or not SINK.search(line):
+                    continue
+                if "markupNodes(" in line:
+                    if not s.startswith("export function"):
+                        markup.add(f.name)
+                else:
+                    html.append(f"{f.relative_to(ROOT)}:{i}")
+    assert not html, f"text written as HTML in an element library: {html}"
+    assert markup <= {"drishti_views-inert.js", "drishti_views-words.js"}, f"a new basic-markup drawing: list it under sinks.markdown: {markup}"
+    by_tag = {k["tag"]: k for k in kinds.values()}
+    for place in list(sinks["markdown"]) + list(sinks["attributes"]):
+        tag, opt = place.rsplit(".", 1)
+        assert opt in by_tag[tag]["options"], place
+    for k in kinds.values():
+        for n, o in k["options"].items():
+            if n in ("attrs", "data") and o["class"] != "data" and o["class"] != "code-only":
+                assert f"{k['tag']}.{n}" in sinks["attributes"], f"{k['tag']}.{n} names attributes: list it under sinks.attributes"
+
+
+#: setAttribute with a name that is not a literal, where the names are the library's own (a fixed list or SVG drawing attributes), never an
+#: option's or a page's: file name -> why. Any other such call must go through the kernel's attrAllowed on the same line.
+FIXED_ATTR_NAMES = {
+    "drishti_chart-scale.js": "['x', 'y'] of the scale bar",
+    "drishti_cells.js": "a sparkline's own SVG attributes",
+    "drishti_grid-body.js": "ROW_ATTRS and CELL_ATTRS, the grid's fixed lists",
+    "drishti_grid-dom.js": "data-density and data-layout copied from the grid's root",
+    "drishti_grid-editors.js": "the editor's ARIA attributes passed to a host editor's element",
+    "drishti_combobox.js": "the combobox ARIA attributes of a page's own input",
+    "drishti_tags-input.js": "the combobox ARIA attributes of its input",
+    "drishti_select.js": "selectEl's attributes, named by the page's script that calls it",
+    "drishti_tree-draw.js": "the tree's own SVG attributes",
+}
+
+
+@pytest.mark.static
+def test_no_element_sets_an_attribute_named_from_outside_without_attr_allowed():
+    """el.button attrs and data and a form field's hook: an attribute whose name comes from an option goes through the kernel's attrAllowed
+    (on* handlers, style, src refused), the one shared check; a name that is not a literal is either checked there or in FIXED_ATTR_NAMES."""
+    libs = sorted({k["library"] for k in _kinds().values()})
+    dynamic = re.compile(r"setAttribute\(\s*(?!['\"`])[^,]+,")
+    bad = []
+    for lib in libs:
+        for f in sorted((ROOT / "elements" / lib / "src").glob("*.js")):
+            for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if dynamic.search(line) and "attrAllowed" not in line and f.name not in FIXED_ATTR_NAMES:
+                    bad.append(f"{f.relative_to(ROOT)}:{i}")
+    assert not bad, f"an attribute named from outside the library without attrAllowed: {bad}"
+    button = _kinds()["el.button"]["options"]
+    assert button["attrs"]["class"] == "code-only", "el.button attrs: a page's script only"

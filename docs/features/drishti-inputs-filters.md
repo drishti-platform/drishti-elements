@@ -180,7 +180,7 @@ Every name below is on [the library's reference](../api/drishti-inputs-filters.m
 
 ### Types
 
-[`FilterField`](../api/drishti-inputs-filters.md#filterfield), [`FilterBarOptions`](../api/drishti-inputs-filters.md#filterbaroptions), [`QueryField`](../api/drishti-inputs-filters.md#queryfield), [`QueryCondition`](../api/drishti-inputs-filters.md#querycondition), [`QueryBuilderOptions`](../api/drishti-inputs-filters.md#querybuilderoptions), [`WhatIfOptions`](../api/drishti-inputs-filters.md#whatifoptions)
+[`FilterField`](../api/drishti-inputs-filters.md#filterfield), [`FilterBarValue`](../api/drishti-inputs-filters.md#filterbarvalue), [`FilterBarOptions`](../api/drishti-inputs-filters.md#filterbaroptions), [`QueryField`](../api/drishti-inputs-filters.md#queryfield), [`QueryCondition`](../api/drishti-inputs-filters.md#querycondition), [`QueryBuilderOptions`](../api/drishti-inputs-filters.md#querybuilderoptions), [`WhatIfOptions`](../api/drishti-inputs-filters.md#whatifoptions)
 
 ## Related
 

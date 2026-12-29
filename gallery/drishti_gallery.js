@@ -154,9 +154,11 @@
         buttons: MODES.map((m) => ({ label: MODE_LABELS[m], variant: 'bare', cls: 'gx-seg-btn', data: { mode: m, value: m } })) });
       this.modes.on('change', (e) => this.setMode(e.value));
       this.themeBtn = this.E.inputs_core.button(doc, { label: 'Light / dark', action: 'theme', onClick: () => this.toggleTheme() });
-      const root = doc.documentElement, flag = (name, on) => { if (on) { root.setAttribute(name, name === 'dir' ? 'rtl' : 'high'); } else { root.removeAttribute(name); } };
-      this.contrastBtn = this.E.inputs_core.button(doc, { label: 'High contrast', action: 'contrast', pressed: root.getAttribute('data-gx-contrast') === 'high',
-        onClick: () => { const on = root.getAttribute('data-gx-contrast') !== 'high'; flag('data-gx-contrast', on); this.contrastBtn.setAttribute('aria-pressed', String(on)); this.render(); } });
+      const root = doc.documentElement, flag = (name, on) => { if (on) { root.setAttribute(name, 'rtl'); } else { root.removeAttribute(name); } };
+      const C = this.E.kernel, isContrast = () => C.currentTheme(doc) === 'contrast';
+      // high contrast is the kernel's theme "contrast"; off again, the theme before it comes back
+      this.contrastBtn = this.E.inputs_core.button(doc, { label: 'High contrast', action: 'contrast', pressed: isContrast(),
+        onClick: () => { const on = !isContrast(); if (on) { this.beforeContrast = C.currentTheme(doc); } C.setTheme(on ? 'contrast' : (this.beforeContrast && this.beforeContrast !== 'contrast' ? this.beforeContrast : 'terminal'), { persist: false }); this.contrastBtn.setAttribute('aria-pressed', String(on)); this.render(); } });
       this.dirBtn = this.E.inputs_core.button(doc, { label: 'Right to left', action: 'dir', pressed: root.getAttribute('dir') === 'rtl',
         onClick: () => { const on = root.getAttribute('dir') !== 'rtl'; flag('dir', on); this.dirBtn.setAttribute('aria-pressed', String(on)); this.render(); } });
       const top = h(doc, 'header', { cls: 'gx-top' }, [h(doc, 'span', { cls: 'gx-brand', text: 'DRISHTI' }), h(doc, 'span', { cls: 'gx-top-title', text: 'Elements · the gallery' }),
@@ -184,7 +186,7 @@
 
     setMode(mode) { if (MODES.indexOf(mode) >= 0 && mode !== this.mode) { this.mode = mode; this.render(); } }
     select(id) { if (id !== this.id) { this.id = id; this.events = []; this.render(); } }
-    toggleTheme() { const C = this.E.kernel; C.setTheme(C.scheme(C.currentTheme(this.doc)) === 'light' ? 'terminal' : 'light', { persist: false }); }
+    toggleTheme() { const C = this.E.kernel; C.setTheme(C.scheme(C.currentTheme(this.doc)) === 'light' ? 'terminal' : 'light', { persist: false }); this.contrastBtn.setAttribute('aria-pressed', 'false'); }
 
     /** Sets an option (or an example control) of the current component; the component and its code follow. */
     setOption(name, value) {

@@ -24,6 +24,20 @@ import { parseTime, parseDateTime } from '../../drishti-inputs-dates/src/drishti
 import { identityMap, mapProblems } from './drishti_column-map-rules.js';
 
 /**
+ * The options of a formula field (widget: 'formula'): a one-line code editor in the field.
+ * @typedef {Object} FormulaFieldOptions
+ * @property {('rachana'|'yaml'|'json'|'python'|'javascript'|'html'|'text')} [mode='rachana'] the language
+ * @property {function({word: string, line: string, ch: number, mode: string}): (Promise<Array>|Array)} [complete] the completion hook
+ *   (a page's script)
+ */
+
+/**
+ * The options of a textarea field (widget: 'textarea', or format: 'textarea').
+ * @typedef {Object} TextareaFieldOptions
+ * @property {number} [rows=3] the lines shown
+ */
+
+/**
  * A field of a form schema.
  * @typedef {Object} FieldSchema
  * @property {('string'|'number'|'integer'|'money'|'boolean'|'date'|'time'|'datetime'|'daterange'|'array'|'object'|'columnmap')} type money: a number
@@ -52,7 +66,12 @@ import { identityMap, mapProblems } from './drishti_column-map-rules.js';
  * @property {string[]} [required] object: the keys that must have a value
  * @property {string[]} [order] object: the order of its fields (default: as written)
  * @property {string} [widget] how it is drawn: text, textarea, select, radio, checkbox, switch, multiselect, combobox, tree, date, daterange, code, formula (one line, options.mode and options.complete), columnmap. An enum with up to three values is radios and with more a select; widget: 'select' (or 'radio') forces the one you want whatever the count
- * @property {Object} [options] the widget's options (a combobox's source, a tree's nodes, a code editor's mode; a columnmap's targets, columns and unique)
+ * @property {(import('../../drishti-inputs-core/src/drishti_combobox.js').ComboboxOptions|import('../../drishti-inputs-core/src/drishti_tree-picker.js').TreePickerOptions|import('../../drishti-inputs-core/src/drishti_multiselect.js').MultiSelectOptions|import('../../drishti-inputs-dates/src/drishti_date-picker.js').DatePickerOptions|import('../../drishti-inputs-dates/src/drishti_time-picker.js').TimePickerOptions|import('../../drishti-inputs-dates/src/drishti_time-picker.js').DateTimePickerOptions|import('../../drishti-inputs-dates/src/drishti_date-range.js').DateRangeOptions|import('../../drishti-inputs-code/src/drishti_code-editor.js').CodeEditorOptions|import('./drishti_column-map.js').ColumnMapOptions|FormulaFieldOptions|TextareaFieldOptions)} [options]
+ *   the widget's own options, by widget: combobox ComboboxOptions (its source), tree TreePickerOptions (its nodes), multiselect
+ *   MultiSelectOptions, date DatePickerOptions, time TimePickerOptions, datetime DateTimePickerOptions, daterange DateRangeOptions, code
+ *   CodeEditorOptions, columnmap ColumnMapOptions (targets, columns, unique), formula FormulaFieldOptions, textarea TextareaFieldOptions.
+ *   What the form sets itself (the value, the label, disabled, readOnly) wins over the same key here. A page's own widget (defineWidget,
+ *   options.widgets) reads its options by code: a Sutra writes none for it
  * @property {boolean} [readOnly]
  * @property {string} [placeholder]
  * @property {string} [currency] money: its currency code (USD), or the key of the field that holds it (a sibling, or "/path")
@@ -61,7 +80,8 @@ import { identityMap, mapProblems } from './drishti_column-map-rules.js';
  * @property {string} [name] the name a surrounding server form submits the value under (hidden inputs; a native control carries it)
  * @property {*} [nameValue] boolean with a name: what is submitted when it is on (default "true")
  * @property {(string|Object<string, string>)} [hook] data attributes on the field's control: "format-title" is data-format-title="";
- *   an object sets each attribute as given (the hooks tutorials and tests find a field by)
+ *   an object sets each attribute the kernel's attrAllowed accepts (never an on* handler or a style; the hooks tutorials and tests find a
+ *   field by)
  * @property {string} [step] the step (of the form's steps) the field belongs to
  * @property {string} [dependsOn] enum lists: the field whose chosen values narrow the values offered (see parents)
  * @property {Object<string, string[]>} [parents] enum lists: for each value, the values of dependsOn it goes with

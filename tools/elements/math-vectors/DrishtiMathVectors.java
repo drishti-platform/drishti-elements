@@ -22,6 +22,8 @@
  *   java -cp <math-core.jar> tools/elements/math-vectors/DrishtiMathVectors.java <out dir> <tables dir> "<twin version and commit>"
  *
  * <tables dir> is Drishti Math's java/math-core/src/test/resources/tables. Then run manifest.py beside this file (the SHA-256 guard).
+ * additions.json holds the functions the server is gaining (M-1): written in the shared format, the server's tests read it as their
+ * acceptance vectors; once the server has them, its twin computes that file here like the others.
  */
 import com.ash.drishtiplatform.math.core.*;
 import com.ash.drishtiplatform.math.interp.*;
@@ -131,6 +133,7 @@ public class DrishtiMathVectors {
         reference(tables).write(out);
         special(tables).write(out);
         twinless().write(out);
+        additions().write(out);
     }
 
     static VFile stats() {
@@ -381,30 +384,46 @@ public class DrishtiMathVectors {
         Map<String, Object> m = new LinkedHashMap<>(); m.put("edges", edges); m.put("counts", counts); m.put("outside", (double) out); return m;
     }
 
-    static VFile twinless() {
-        VFile f = new VFile("twinless.json", "NO SERVER TWIN: exact BigDecimal references written in the generator (returns, cumulative figures, drawdown, resampling, histogram)", 1e-12, 0);
+    /** The server additions (M-1): no server twin yet; the server's own tests compare against this file, then the twin computes it here. */
+    static VFile additions() {
+        VFile f = new VFile("additions.json", "SERVER ADDITIONS, NO SERVER TWIN YET: exact BigDecimal references written in the generator (returns, cumulative figures, drawdown, resampling, histogram); the server's maths compares against this file, and computes it once it has the functions", 1e-12, 0);
         double[] p = data(21, 25, 100, 3), r = data(22, 25, 0.001, 0.02), pnl = data(23, 25, 0, 5), empty = {};
         f.add("simpleReturns", "simpleReturns", a(p), () -> bdReturns(p, false));
         f.add("logReturns", "logReturns", a(p), () -> bdReturns(p, true));
         f.add("simpleReturns of one price", "simpleReturns", a(new double[] {5}), () -> new double[0]);
+        f.add("logReturns of one price", "logReturns", a(new double[] {5}), () -> new double[0]);
         f.add("simpleReturns of a zero price refused", "simpleReturns", a(new double[] {5, 0, 2}), () -> THROWS);
+        f.add("simpleReturns of an infinite price refused", "simpleReturns", a(new double[] {5, Double.POSITIVE_INFINITY}), () -> THROWS);
         f.add("logReturns of a negative price refused", "logReturns", a(new double[] {5, -1}), () -> THROWS);
         f.add("cumulativeSum", "cumulativeSum", a(pnl), () -> bdCumsum(pnl));
         f.add("cumulativeSum of no values", "cumulativeSum", a(empty), () -> new double[0]);
         f.add("cumulativeReturns", "cumulativeReturns", a(r), () -> bdCumret(r));
+        f.add("cumulativeReturns through -100% stays at -100%", "cumulativeReturns", a(new double[] {0.1, -1, 0.5}), () -> bdCumret(new double[] {0.1, -1, 0.5}));
         f.add("cumulativeReturns below -100% refused", "cumulativeReturns", a(new double[] {0.1, -1.5}), () -> THROWS);
         f.add("drawdown relative", "drawdown", a(p, false), () -> bdDrawdown(p, false));
         double[] cum = bdCumsum(pnl);
         f.add("drawdown absolute", "drawdown", a(cum, true), () -> bdDrawdown(cum, true));
         f.add("drawdown of a rising series", "drawdown", a(new double[] {1, 2, 3}, false), () -> bdDrawdown(new double[] {1, 2, 3}, false));
+        f.add("drawdown absolute of no values", "drawdown", a(empty, true), () -> bdDrawdown(empty, true));
         f.add("drawdown relative of a negative value refused", "drawdown", a(new double[] {1, -2}, false), () -> THROWS);
         double[] t = {0, 1, 2, 4, 7}, y = {10, 12, 11, 15, 9}, at = {-1, 0, 0.5, 2, 3, 6.5, 7, 8};
         f.add("resample LINEAR", "resample", a(t, y, at, "LINEAR"), () -> bdResample(t, y, at, false));
         f.add("resample PREVIOUS", "resample", a(t, y, at, "PREVIOUS"), () -> bdResample(t, y, at, true));
+        double[] one = {5}, oneY = {1}, around = {4, 5, 6};
+        f.add("resample LINEAR of one observation", "resample", a(one, oneY, around, "LINEAR"), () -> bdResample(one, oneY, around, false));
+        f.add("resample of no observations", "resample", a(empty, empty, around, "PREVIOUS"), () -> bdResample(empty, empty, around, true));
         f.add("resample unsorted times refused", "resample", a(new double[] {0, 2, 1}, new double[] {1, 2, 3}, at, "LINEAR"), () -> THROWS);
         f.add("histogram own range", "histogram", a(pnl, 6, Double.NaN, Double.NaN), () -> bdHistogram(pnl, 6, Double.NaN, Double.NaN));
         f.add("histogram given range", "histogram", a(pnl, 4, -5.0, 5.0), () -> bdHistogram(pnl, 4, -5, 5));
         f.add("histogram of one repeated value", "histogram", a(new double[] {2, 2, 2}, 2, Double.NaN, Double.NaN), () -> bdHistogram(new double[] {2, 2, 2}, 2, Double.NaN, Double.NaN));
+        f.add("histogram: hi falls in the last bin", "histogram", a(new double[] {0, 4, 8}, 2, 0.0, 8.0), () -> bdHistogram(new double[] {0, 4, 8}, 2, 0, 8));
+        f.add("histogram with NaN refused", "histogram", a(new double[] {1, Double.NaN}, 2, Double.NaN, Double.NaN), () -> THROWS);
+        return f;
+    }
+
+    static VFile twinless() {
+        VFile f = new VFile("twinless.json", "NO SERVER TWIN: exact references written in the generator (the array helpers)", 1e-12, 0);
+        double[] empty = {};
         double[] mixed = {3, -0.0, 0.0, Double.NaN, -2};
         f.add("f64 of a list", "f64", a(mixed), () -> mixed);
         f.add("hasNaN", "hasNaN", a(mixed), () -> true);
@@ -412,7 +431,6 @@ public class DrishtiMathVectors {
         double[][] m2 = {{1, 2, 3}, {4, 5, 6}};
         f.add("asMatrix of rows", "asMatrix", a((Object) m2), () -> m2);
         f.add("asMatrix of ragged rows refused", "asMatrix", a((Object) new Object[] {new double[] {1, 2}, new double[] {3}}), () -> THROWS);
-        f.add("histogram with NaN refused", "histogram", a(new double[] {1, Double.NaN}, 2, Double.NaN, Double.NaN), () -> THROWS);
         return f;
     }
 }

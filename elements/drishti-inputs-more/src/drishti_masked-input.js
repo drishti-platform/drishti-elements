@@ -190,6 +190,7 @@ export class MaskedInput extends InputBase {
 /**
  * A text field with a fixed shape, such as an account code or a phone number.
  * @element drishti-masked
+ * @bind value change value
  * @fires drishti:input {{ value: string, raw: string, complete: boolean }} Each keystroke or paste; detail.raw holds the characters without the fixed marks and detail.complete says whether every slot is filled.
  * @fires drishti:change {{ value: string, raw: string, complete: boolean }} The reader left the field, or pressed Enter, with a different value.
  * @fires drishti:invalid {{ text: string, reason: string }} The value is missing though required, or is incomplete; detail.reason says why in words.

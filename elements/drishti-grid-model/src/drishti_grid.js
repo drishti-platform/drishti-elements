@@ -45,7 +45,7 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {('comfortable'|'compact'|'terminal')} [density='compact']
  * @property {number} [rowHeight] a row height of any size, 16 to 160 px, in place of the density's
  * @property {Object<string, (string|number)>} [theme] this grid's theme parameters (spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground, accent): each sets one CSS custom property on this grid only; changed with setTheme, no reload
- * @property {Array<{when: (Function|Object|Array), class: string}>} [rowRules] classes a leaf row takes when its rule holds, in order: `when` is
+ * @property {Array<{when: (Function|import('./drishti_grid-look.js').DataRule), class: string}>} [rowRules] classes a leaf row takes when its rule holds, in order: `when` is
  *   a function of the row and its place, or a data rule ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellRules
  *   does the same for its cells
  * @property {function({view: Object}, AbortSignal, Object[]): Promise<Object>} [serverPivot] asks a server pivot (the body of the host's pivot query; the third argument: the rows in the page, for an inline pivot); needed for a pivot of server-side rows, for the non-additive

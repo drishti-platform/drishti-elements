@@ -1,0 +1,14 @@
+{
+ "$comment": "<elements-view>: the ViewModel and the host's sources are objects a page's script supplies (a live bus, the libraries, the ViewModel itself): a Sutra never sets them.",
+ "options": {
+  "libraries": {
+   "class": "code-only"
+  },
+  "asOf": {
+   "class": "code-only"
+  },
+  "viewModel": {
+   "class": "code-only"
+  }
+ }
+}

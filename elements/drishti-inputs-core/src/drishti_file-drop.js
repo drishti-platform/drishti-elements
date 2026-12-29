@@ -272,7 +272,7 @@ export class FileDrop extends InputBase {
 /**
  * A place to drop or pick files, with progress while they upload.
  * @element drishti-file-drop
- * @fires drishti:pick {{ file: File, files?: Object[] }} Files were accepted.
+ * @fires drishti:pick {{ file: File, files?: Array<{file: File, path: string}> }} Files were accepted.
  * @fires drishti:refused {{ name: string, reason: string }} A file was not accepted.
  * @fires drishti:progress {{ loaded: number, total: number, percent: number }} The upload moved on.
  * @fires drishti:file {{ path: string, status: number, body: Object | null }} One file of several finished.

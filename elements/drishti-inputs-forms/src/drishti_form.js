@@ -516,6 +516,7 @@ function CSS_ESCAPE(s) { return String(s).replace(/([^\w-])/g, '\\$1'); }
 /**
  * A form drawn from a schema, with checks, steps and proposals.
  * @element drishti-form
+ * @bind value drishti:change values
  * @fires drishti:change {{ path: string, value: Object, values: Object }} A field changed.
  * @fires drishti:step {{ index: number, id: string }} Another step is shown.
  * @fires drishti:invalid {{ errors: Object<string, string> }} Sending found problems (yours or the server's).

@@ -60,7 +60,7 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {string} [group] a heading above several columns
  * @property {('open'|'closed')} [showWhen] for a column under a group heading: 'open' draws it only while the group is open, 'closed' only while
  *   the group is closed (a summary column); without it the column is always drawn. A group holding such a column has an open and close toggle
- * @property {(number|Function|{when: (Object|Array|Function), span: number})} [colSpan] the columns a cell takes (itself and those after it in its pane, left or
+ * @property {(number|Function|{when: (import('./drishti_grid-look.js').DataRule|Function), span: number})} [colSpan] the columns a cell takes (itself and those after it in its pane, left or
  *   centre; the ones it covers are not drawn): a number, a function of the record and its place, or data {when: rule, span: n}
  * @property {boolean} [movable=true] false: its heading cannot be dragged (headingDrag)
  * @property {boolean} [fixedPlace=false] the column keeps its place: its heading cannot be dragged, pinned or unpinned, and no other heading
@@ -69,7 +69,7 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {(string|function(*, Object): ?string)} [tooltip] the words a cell shows on hover or focus (a function of the value and the row), as a tooltip
  * @property {string} [tooltipField] a field of the row whose value is the cell's tooltip
  * @property {string} [headerTooltip] the words the heading shows on hover
- * @property {(number|Function|{when: (Object|Array|Function), span: number})} [rowSpan] the rows a cell takes (itself and those after it in the same column; the cells it covers are hidden): a number, a function of the record and its place, or data {when: rule, span: n}; the rows keep one height (the lazy part drishti-grid-tools)
+ * @property {(number|Function|{when: (import('./drishti_grid-look.js').DataRule|Function), span: number})} [rowSpan] the rows a cell takes (itself and those after it in the same column; the cells it covers are hidden): a number, a function of the record and its place, or data {when: rule, span: n}; the rows keep one height (the lazy part drishti-grid-tools)
  * @property {string} [description] words for the field list
  * @property {('field'|'measure')} [role] the field pickers' group: a field to group or filter by, or a measure (default: a column with a
  *   server measure that cannot group rows is a measure)
@@ -81,7 +81,7 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {string} [unit] money, rate, pct, count: a rate or a percentage is never summed
  * @property {(string|function(*, Object): (string|string[]))} [cellClass] classes on a row's cell (letters, digits, - and _ only; others are
  *   dropped): a name, or a function of the value and the row
- * @property {Array<{when: (Function|Object|Array), class: string}>} [cellRules] classes a cell takes when its rule holds, in order: `when` is a
+ * @property {Array<{when: (Function|import('./drishti_grid-look.js').DataRule), class: string}>} [cellRules] classes a cell takes when its rule holds, in order: `when` is a
  *   function of the value and the row, or a data rule ({op, value}; {field, op, value} tests another field of the row; a list means all of them,
  *   {any: [...]} one of them, {not: rule} the opposite); `class` is the class name
  * @property {(Object|function(*, Object): Object)} [cellStyle] a row's cell's style, limited to colour, background, font weight and style,

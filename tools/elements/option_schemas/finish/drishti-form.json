@@ -1,0 +1,110 @@
+{
+ "$comment": "<drishti-form>: what FieldSchema and FourEyes leave open, from drishti_schema.js (conditionHolds, the widgets) and drishti_form.js.",
+ "def_patch": {
+  "FieldSchema": {
+   "default": {
+    "x-jsdoc": "JsonValue"
+   },
+   "enum": {
+    "type": "array",
+    "items": {
+     "x-jsdoc": "Scalar"
+    }
+   },
+   "when": {
+    "x-jsdoc": "Condition"
+   },
+   "nameValue": {
+    "x-jsdoc": "Scalar"
+   }
+  },
+  "FourEyes": {
+   "approvers": {
+    "type": "array",
+    "description": "who may approve (the list; a server search is a page's script)",
+    "items": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "value": {
+         "x-jsdoc": "Scalar"
+        },
+        "label": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        },
+        "group": {
+         "type": "string"
+        },
+        "disabled": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     ]
+    }
+   }
+  }
+ },
+ "options": {
+  "value": {
+   "schema": {
+    "type": "object",
+    "description": "the form's value: one entry per field of the schema",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   }
+  }
+ },
+ "events": {
+  "change": {
+   "value": {
+    "x-jsdoc": "JsonValue"
+   },
+   "values": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   }
+  },
+  "cancel": {
+   "values": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   }
+  },
+  "submitted": {
+   "values": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   },
+   "result": {
+    "x-jsdoc": "JsonValue"
+   }
+  },
+  "proposed": {
+   "proposal": {
+    "x-jsdoc": "JsonValue"
+   },
+   "result": {
+    "x-jsdoc": "JsonValue"
+   }
+  }
+ }
+}

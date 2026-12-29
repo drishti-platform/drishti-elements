@@ -19,7 +19,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,523 bytes
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,622 bytes
 
 ```example guard-reason
 <div id="example" style="height: 560px"></div>
@@ -136,7 +136,7 @@ Every name below is on [the library's reference](../api/drishti-inputs-forms.md)
 
 ### Types
 
-[`LocalColumn`](../api/drishti-inputs-forms.md#localcolumn), [`ColumnMapOptions`](../api/drishti-inputs-forms.md#columnmapoptions), [`WidgetContext`](../api/drishti-inputs-forms.md#widgetcontext), [`WidgetFactory`](../api/drishti-inputs-forms.md#widgetfactory), [`FourEyes`](../api/drishti-inputs-forms.md#foureyes), [`FormOptions`](../api/drishti-inputs-forms.md#formoptions), [`PreviewItem`](../api/drishti-inputs-forms.md#previewitem), [`GuardedActionOptions`](../api/drishti-inputs-forms.md#guardedactionoptions), [`GuardedAnswer`](../api/drishti-inputs-forms.md#guardedanswer), [`UpgradeDateOptions`](../api/drishti-inputs-forms.md#upgradedateoptions), [`UpgradeChecksOptions`](../api/drishti-inputs-forms.md#upgradechecksoptions), [`FieldSchema`](../api/drishti-inputs-forms.md#fieldschema)
+[`LocalColumn`](../api/drishti-inputs-forms.md#localcolumn), [`ColumnMapOptions`](../api/drishti-inputs-forms.md#columnmapoptions), [`WidgetContext`](../api/drishti-inputs-forms.md#widgetcontext), [`WidgetFactory`](../api/drishti-inputs-forms.md#widgetfactory), [`FourEyes`](../api/drishti-inputs-forms.md#foureyes), [`FormOptions`](../api/drishti-inputs-forms.md#formoptions), [`PreviewItem`](../api/drishti-inputs-forms.md#previewitem), [`GuardedActionOptions`](../api/drishti-inputs-forms.md#guardedactionoptions), [`GuardedAnswer`](../api/drishti-inputs-forms.md#guardedanswer), [`UpgradeDateOptions`](../api/drishti-inputs-forms.md#upgradedateoptions), [`UpgradeChecksOptions`](../api/drishti-inputs-forms.md#upgradechecksoptions), [`FormulaFieldOptions`](../api/drishti-inputs-forms.md#formulafieldoptions), [`TextareaFieldOptions`](../api/drishti-inputs-forms.md#textareafieldoptions), [`FieldSchema`](../api/drishti-inputs-forms.md#fieldschema)
 
 ## Related
 

@@ -188,9 +188,15 @@ export class CalendarView {
 }
 
 /**
+ * What a date field sends when its date changes.
+ * @typedef {Object} DateChange
+ * @property {?import('./drishti_calendar.js').IsoDate} value the date chosen, or null when it was cleared
+ */
+
+/**
  * @typedef {Object} DatePickerOptions
- * @property {string} [value] the date (ISO)
- * @property {(string|Object)} [calendar='weekends'] the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar
+ * @property {import('./drishti_calendar.js').IsoDate} [value] the date
+ * @property {(string|import('./drishti_calendar.js').HolidayCalendar)} [calendar='weekends'] the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar
  * @property {string} [asOf] the business date T (default today rolled back to a business day)
  * @property {boolean} [businessOnly=true] only business days may be picked
  * @property {string} [min] the earliest date that may be picked or typed (ISO)
@@ -351,7 +357,8 @@ provide('inputs.widget', 'DatePicker', DatePicker);
 /**
  * A date typed or picked from a calendar.
  * @element drishti-date
- * @fires drishti:change {{ value: string | null }} A date was chosen or cleared (yyyy-mm-dd).
+ * @bind value change value
+ * @fires drishti:change {DateChange} A date was chosen or cleared (yyyy-mm-dd).
  * @fires drishti:invalid {{ text: string, reason: string }} What was typed is not an allowed date.
  * @fires drishti:open {null} The calendar opened.
  * @fires drishti:close {null} The calendar closed.

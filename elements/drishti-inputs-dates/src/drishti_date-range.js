@@ -26,15 +26,20 @@ import { InputBase, Popover } from '../../drishti-inputs-core/src/drishti_index.
 
 /**
  * @typedef {Object} DateRange
- * @property {?string} from ISO
- * @property {?string} to ISO
- * @property {?string} preset the preset's id when the range is one (it moves with the business date)
+ * @property {?import('./drishti_calendar.js').IsoDate} [from]
+ * @property {?import('./drishti_calendar.js').IsoDate} [to]
+ * @property {?string} [preset] the preset's id when the range is one (it moves with the business date)
+ */
+
+/**
+ * What a date range field sends when its range changes: both ends, or null when it was cleared.
+ * @typedef {?{from: import('./drishti_calendar.js').IsoDate, to: import('./drishti_calendar.js').IsoDate}} DateRangeChange
  */
 
 /**
  * @typedef {Object} DateRangeOptions
- * @property {DateRange} [value] the range at the start, as {from, to} in ISO dates
- * @property {(string|Object)} [calendar='weekends'] the business calendar that marks non-working days: a name such as weekends or US, or a calendar object
+ * @property {(DateRange|string)} [value] the range at the start, as {from, to} in ISO dates, or a preset's id
+ * @property {(string|import('./drishti_calendar.js').HolidayCalendar)} [calendar='weekends'] the business calendar that marks non-working days: a name such as weekends or US, or a calendar object
  * @property {string} [asOf] the business date the presets count from
  * @property {(boolean|Array<(string|{id: string, label: string, from: string, to: string})>)} [presets=true] true: every preset; or the
  *   ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished
@@ -257,7 +262,8 @@ export class DateRangePicker extends InputBase {
 /**
  * A from and to date, with presets.
  * @element drishti-date-range
- * @fires drishti:change {{ from: string, to: string } | null} A range was chosen or cleared.
+ * @bind value drishti:change .
+ * @fires drishti:change {DateRangeChange} A range was chosen or cleared.
  * @fires drishti:invalid {{ reason: string }} The range is not allowed.
  * @fires drishti:open {null} The calendars opened.
  * @fires drishti:close {null} The calendars closed.

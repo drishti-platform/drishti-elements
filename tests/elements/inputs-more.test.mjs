@@ -295,3 +295,60 @@ test('a mixed mask: a character removed in the middle moves the rest up, and one
   assert.equal(m.getRaw(), 'a');
   assert.equal(M.applyMask('AA-999999', 'a123456').text, 'a');
 });
+
+test('the number input and the slider send change with the value their manifests bind (el.number, el.slider: @bind value change value)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const kinds = JSON.parse(readFileSync(new URL('../../elements/drishti_kinds.json', import.meta.url), 'utf8')).kinds;
+  const kind = (k) => kinds.find((x) => x.kind === k);
+  for (const k of ['el.number', 'el.slider']) {
+    assert.deepEqual(kind(k).bind, { value: { event: 'change', detail: 'value' } }, k);
+    assert.deepEqual(Object.keys(kind(k).eventDetail.change.detail.properties), ['value'], k);
+  }
+  const a = page();
+  const n = new M.NumberInput(a.host, { label: 'Limit', value: 5, step: 1 });
+  a.host.querySelector('.di-number-field').dispatch('keydown', { key: 'ArrowUp' });
+  const f = a.host.querySelector('.di-number-field'); f.value = ''; f.dispatch('keydown', { key: 'Enter' });
+  assert.deepEqual(said(a.host, 'drishti:change'), [{ value: 6 }, { value: n.getValue() }]);
+  assert.equal(n.getValue(), null);                                         // an emptied field sends null: the manifest's number | null
+  const b = page();
+  const s = new M.Slider(b.host, { label: 'Level', min: 0, max: 10, value: 4 });
+  b.host.querySelector('.di-slider-thumb').dispatch('keydown', { key: 'ArrowRight' });
+  assert.deepEqual(said(b.host, 'drishti:change'), [{ value: 5 }]);
+  const c = page();
+  const r = new M.Slider(c.host, { label: 'Tenor', min: 0, max: 30, value: [2, 10] });
+  c.host.querySelectorAll('.di-slider-thumb')[1].dispatch('keydown', { key: 'ArrowRight' });
+  assert.deepEqual(said(c.host, 'drishti:change'), [{ value: [2, 11] }]);
+  assert.deepEqual(r.getValue(), [2, 11]);
+});
+
+test('a button\'s attrs and data and a form field\'s hook pass the kernel\'s attrAllowed: on* handlers and style are refused', async () => {
+  const { Button } = await import('../../elements/drishti-inputs-core/src/drishti_index.js');
+  const { applyHook } = await import('../../elements/drishti-inputs-forms/src/drishti_index.js');
+  const { host } = page();
+  const b = new Button(host, { label: 'Go', attrs: { onclick: 'steal()', style: 'color:red', 'aria-controls': 'p1', tabindex: '0', OnMouseOver: 'x()' },
+    data: { ok: '1', 'bad key': '2', 'x"onclick': '3' } });
+  const el = b.button;
+  assert.equal(el.getAttribute('onclick'), null);
+  assert.equal(el.getAttribute('style'), null);
+  assert.equal(el.getAttribute('OnMouseOver') || el.getAttribute('onmouseover'), null);
+  assert.equal(el.getAttribute('aria-controls'), 'p1');
+  assert.equal(el.getAttribute('tabindex'), '0');
+  assert.equal(el.getAttribute('data-ok'), '1');
+  assert.equal(el.getAttribute('data-bad key'), null);
+  const f = page().doc.createElement('input');
+  applyHook(f, { onfocus: 'x()', style: 'display:none', 'data-field': 'limit', 'aria-label': 'Limit' });
+  assert.equal(f.getAttribute('onfocus'), null);
+  assert.equal(f.getAttribute('style'), null);
+  assert.equal(f.getAttribute('data-field'), 'limit');
+  assert.equal(f.getAttribute('aria-label'), 'Limit');
+  // what the console writes stays: {'aria-label': name} (drishti_forms.js), data-* names with hyphens (admin_forms collab_toggle), class
+  const g = page().doc.createElement('input');
+  applyHook(g, { 'aria-label': 'Desk', 'aria-describedby': 'h1', 'data-acol-hidden-only': '', class: 'acol-check wide' });
+  assert.equal(g.getAttribute('aria-label'), 'Desk');
+  assert.equal(g.getAttribute('aria-describedby'), 'h1');
+  assert.equal(g.getAttribute('data-acol-hidden-only'), '');
+  assert.ok(g.classList.contains('acol-check') && g.classList.contains('wide'));
+  const s = page().doc.createElement('input');
+  applyHook(s, 'acol-active-holds');
+  assert.equal(s.getAttribute('data-acol-active-holds'), '');
+});

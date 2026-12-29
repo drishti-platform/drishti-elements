@@ -93,6 +93,7 @@ export class Switch extends InputBase {
 /**
  * An on and off setting that takes effect at once.
  * @element drishti-switch
+ * @bind value change value
  * @fires drishti:change {{ value: boolean }} The reader turned the switch; detail.value is the new state.
  * @attr disabled Present: the switch cannot be turned.
  * @prop disabled Turns the control off and on; reads true while it is off.

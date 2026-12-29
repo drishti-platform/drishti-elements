@@ -18,7 +18,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 93,523 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 93,622 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -777,6 +777,23 @@ The answer: ok with what was chosen, or not ok with why.
 | `[maxChips]` | `number` |  |
 | `[placeholder]` | `string` |  |
 
+### `FormulaFieldOptions` : `Object`
+
+The options of a formula field (widget: 'formula'): a one-line code editor in the field.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[mode='rachana']` | `('rachana'\|'yaml'\|'json'\|'python'\|'javascript'\|'html'\|'text')` | the language |
+| `[complete]` | `function({word: string, line: string, ch: number, mode: string}): (Promise&lt;Array&gt;\|Array)` | the completion hook (a page's script) |
+
+### `TextareaFieldOptions` : `Object`
+
+The options of a textarea field (widget: 'textarea', or format: 'textarea').
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[rows=3]` | `number` | the lines shown |
+
 ### `FieldSchema` : `Object`
 
 A field of a form schema.
@@ -808,7 +825,7 @@ A field of a form schema.
 | `[required]` | `string[]` | object: the keys that must have a value |
 | `[order]` | `string[]` | object: the order of its fields (default: as written) |
 | `[widget]` | `string` | how it is drawn: text, textarea, select, radio, checkbox, switch, multiselect, combobox, tree, date, daterange, code, formula (one line, options.mode and options.complete), columnmap. An enum with up to three values is radios and with more a select; widget: 'select' (or 'radio') forces the one you want whatever the count |
-| `[options]` | `Object` | the widget's options (a combobox's source, a tree's nodes, a code editor's mode; a columnmap's targets, columns and unique) |
+| `[options]` | `(import('../../drishti-inputs-core/src/drishti_combobox.js').ComboboxOptions\|import('../../drishti-inputs-core/src/drishti_tree-picker.js').TreePickerOptions\|import('../../drishti-inputs-core/src/drishti_multiselect.js').MultiSelectOptions\|import('../../drishti-inputs-dates/src/drishti_date-picker.js').DatePickerOptions\|import('../../drishti-inputs-dates/src/drishti_time-picker.js').TimePickerOptions\|import('../../drishti-inputs-dates/src/drishti_time-picker.js').DateTimePickerOptions\|import('../../drishti-inputs-dates/src/drishti_date-range.js').DateRangeOptions\|import('../../drishti-inputs-code/src/drishti_code-editor.js').CodeEditorOptions\|import('./drishti_column-map.js').ColumnMapOptions\|FormulaFieldOptions\|TextareaFieldOptions)` | the widget's own options, by widget: combobox ComboboxOptions (its source), tree TreePickerOptions (its nodes), multiselect MultiSelectOptions, date DatePickerOptions, time TimePickerOptions, datetime DateTimePickerOptions, daterange DateRangeOptions, code CodeEditorOptions, columnmap ColumnMapOptions (targets, columns, unique), formula FormulaFieldOptions, textarea TextareaFieldOptions. What the form sets itself (the value, the label, disabled, readOnly) wins over the same key here. A page's own widget (defineWidget, options.widgets) reads its options by code: a Sutra writes none for it |
 | `[readOnly]` | `boolean` |  |
 | `[placeholder]` | `string` |  |
 | `[currency]` | `string` | money: its currency code (USD), or the key of the field that holds it (a sibling, or "/path") |
@@ -816,7 +833,7 @@ A field of a form schema.
 | `[stepMinutes]` | `number` | time, datetime: the minutes between the times offered (default 15) |
 | `[name]` | `string` | the name a surrounding server form submits the value under (hidden inputs; a native control carries it) |
 | `[nameValue]` | `*` | boolean with a name: what is submitted when it is on (default "true") |
-| `[hook]` | `(string\|Object&lt;string, string&gt;)` | data attributes on the field's control: "format-title" is data-format-title=""; an object sets each attribute as given (the hooks tutorials and tests find a field by) |
+| `[hook]` | `(string\|Object&lt;string, string&gt;)` | data attributes on the field's control: "format-title" is data-format-title=""; an object sets each attribute the kernel's attrAllowed accepts (never an on* handler or a style; the hooks tutorials and tests find a field by) |
 | `[step]` | `string` | the step (of the form's steps) the field belongs to |
 | `[dependsOn]` | `string` | enum lists: the field whose chosen values narrow the values offered (see parents) |
 | `[parents]` | `Object&lt;string, string[]&gt;` | enum lists: for each value, the values of dependsOn it goes with |

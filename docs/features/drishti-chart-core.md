@@ -209,7 +209,7 @@ Every name below is on [the library's reference](../api/drishti-chart-core.md) w
 
 ### Types
 
-[`ChartFrames`](../api/drishti-chart-core.md#chartframes), [`ChartInterval`](../api/drishti-chart-core.md#chartinterval), [`FacetOptions`](../api/drishti-chart-core.md#facetoptions), [`ChartOptionsLike`](../api/drishti-chart-core.md#chartoptionslike), [`ScaleOptions`](../api/drishti-chart-core.md#scaleoptions), [`KindDef`](../api/drishti-chart-core.md#kinddef), [`BuiltChart`](../api/drishti-chart-core.md#builtchart), [`ChartTheme`](../api/drishti-chart-core.md#charttheme), [`HeatTrack`](../api/drishti-chart-core.md#heattrack), [`ChartOptions`](../api/drishti-chart-core.md#chartoptions)
+[`ChartFrames`](../api/drishti-chart-core.md#chartframes), [`ChartInterval`](../api/drishti-chart-core.md#chartinterval), [`FacetOptions`](../api/drishti-chart-core.md#facetoptions), [`ChartOptionsLike`](../api/drishti-chart-core.md#chartoptionslike), [`ScaleOptions`](../api/drishti-chart-core.md#scaleoptions), [`KindDef`](../api/drishti-chart-core.md#kinddef), [`BuiltChart`](../api/drishti-chart-core.md#builtchart), [`ChartAxis`](../api/drishti-chart-core.md#chartaxis), [`ChartSeries`](../api/drishti-chart-core.md#chartseries), [`ChartSpec`](../api/drishti-chart-core.md#chartspec), [`ChartTheme`](../api/drishti-chart-core.md#charttheme), [`HeatTrack`](../api/drishti-chart-core.md#heattrack), [`ChartOptions`](../api/drishti-chart-core.md#chartoptions)
 
 ## Related
 

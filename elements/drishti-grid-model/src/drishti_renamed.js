@@ -54,8 +54,8 @@ const COLUMN = byKind(['column']), OPTIONS = byKind(['grid', 'view']), EVENTS = 
 
 /**
  * A class rule map ({className: rule}) as the list form [{when: rule, class: className}].
- * @param {Object<string, (Function|Object|Array)>} map
- * @returns {Array<{when: (Function|Object|Array), class: string}>}
+ * @param {Object<string, (Function|import('./drishti_grid-look.js').DataRule)>} map
+ * @returns {Array<{when: (Function|import('./drishti_grid-look.js').DataRule), class: string}>}
  */
 export function rulesFromMap(map) { return map && typeof map === 'object' && !Array.isArray(map) ? Object.keys(map).map((k) => ({ when: map[k], class: k })) : map; }
 

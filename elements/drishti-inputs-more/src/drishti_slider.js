@@ -246,6 +246,7 @@ export class Slider extends InputBase {
 /**
  * One value or a range picked on a track.
  * @element drishti-slider
+ * @bind value change value
  * @fires drishti:input {{ value: number | number[] }} The thumb is moving under a pointer; detail.value is [low, high] for a range.
  * @fires drishti:change {{ value: number | number[] }} The value came to rest: a key was pressed or the pointer let go.
  * @prop disabled Turns the slider off and on; reads true while it is off.

@@ -1,0 +1,683 @@
+{
+ "$comment": "<drishti-grid>: what the JSDoc of GridViewOptions, GridOptions and ColumnDef leaves open, said from the code that reads it (drishti-grid-model, drishti-grid-view, drishti-values).",
+ "def_patch": {
+  "ColumnDef": {
+   "format": {
+    "x-jsdoc": "Format"
+   },
+   "colSpan": {
+    "anyOf": [
+     {
+      "type": "integer",
+      "minimum": 1
+     },
+     {
+      "type": "object",
+      "properties": {
+       "when": {
+        "x-jsdoc": "DataRule"
+       },
+       "span": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "required": [
+       "when",
+       "span"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   },
+   "rowSpan": {
+    "anyOf": [
+     {
+      "type": "integer",
+      "minimum": 1
+     },
+     {
+      "type": "object",
+      "properties": {
+       "when": {
+        "x-jsdoc": "DataRule"
+       },
+       "span": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "required": [
+       "when",
+       "span"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   },
+   "cellRules": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "when": {
+       "x-jsdoc": "DataRule"
+      },
+      "class": {
+       "type": "string",
+       "pattern": "^[A-Za-z_][\\w-]*$"
+      }
+     },
+     "required": [
+      "when",
+      "class"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "cellStyle": {
+    "type": "object",
+    "description": "the cell's style, the safe properties only (colour, background, font weight and style, alignment, decoration); a value holds no parentheses, so no url() and no expression",
+    "properties": {
+     "color": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "background-color": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "font-weight": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "font-style": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "text-align": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "text-decoration": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "backgroundColor": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "fontWeight": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "fontStyle": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "textAlign": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "textDecoration": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     }
+    },
+    "additionalProperties": false
+   },
+   "link": {
+    "type": "string",
+    "x-host": true,
+    "description": "an address with {FIELD} replaced by the row's value: the host's, never a Sutra's (a generated address would carry row values away)"
+   },
+   "cellClass": {
+    "type": "string",
+    "pattern": "^[A-Za-z_][\\w-]*( [A-Za-z_][\\w-]*)*$",
+    "description": "classes on a row's cell: names of letters, digits, - and _, separated by one space (the grid drops any other; a Sutra's is refused)"
+   },
+   "editable": {
+    "x-code": "cell editing waits for a typed edit event of the grid: a page's script turns it on, never a Sutra"
+   },
+   "editor": {
+    "x-code": "cell editing waits for a typed edit event of the grid: a page's script chooses the editor, never a Sutra"
+   }
+  }
+ },
+ "options": {
+  "rowRules": {
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "when": {
+       "x-jsdoc": "DataRule"
+      },
+      "class": {
+       "type": "string",
+       "pattern": "^[A-Za-z_][\\w-]*$"
+      }
+     },
+     "required": [
+      "when",
+      "class"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "rowHeightRules": {
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "when": {
+       "x-jsdoc": "DataRule"
+      },
+      "height": {
+       "type": "number",
+       "minimum": 16,
+       "maximum": 160
+      }
+     },
+     "required": [
+      "when",
+      "height"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "fullWidthRow": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "when": {
+      "x-jsdoc": "DataRule"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "when",
+     "text"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "editing": {
+   "class": "code-only"
+  },
+  "detail": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "grid": {
+      "type": "object",
+      "properties": {
+       "columns": {
+        "type": "array",
+        "items": {
+         "x-jsdoc": "ColumnDef"
+        }
+       },
+       "field": {
+        "type": "string",
+        "default": "children"
+       },
+       "maxHeight": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false,
+      "x-code-dropped": [
+       "$.rows",
+       "$.options"
+      ]
+     },
+     "height": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "const": "auto"
+       }
+      ]
+     },
+     "maxHeight": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false,
+    "x-code-dropped": [
+     "$.render",
+     "$.load",
+     "$.isMaster"
+    ]
+   }
+  },
+  "pivot": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "values": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "colId": {
+         "type": "string"
+        },
+        "agg": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "colId"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "filters": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "colId": {
+         "type": "string"
+        },
+        "filter": {
+         "anyOf": [
+          {
+           "x-jsdoc": "import('../../drishti-values/src/drishti_filters.js').ColumnFilter"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "required": [
+        "colId"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "pivotOptions": {
+   "schema": {
+    "type": "object",
+    "description": "the pivot view's other parts at the start (PivotView of drishti-grid-model, and grandTotalAt / columnTotals of the view)",
+    "properties": {
+     "sort": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "by": {
+         "type": "string"
+        },
+        "desc": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "by"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "top": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "by": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "subtotals": {
+      "enum": [
+       "below",
+       "above"
+      ]
+     },
+     "valueFilters": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "dim": {
+         "type": "string"
+        },
+        "by": {
+         "type": "string"
+        },
+        "op": {
+         "type": "string"
+        },
+        "value": {
+         "x-jsdoc": "Scalar"
+        },
+        "valueTo": {
+         "x-jsdoc": "Scalar"
+        }
+       },
+       "required": [
+        "dim",
+        "op"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "expandTo": {
+      "type": "object",
+      "properties": {
+       "rows": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "columns": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "additionalProperties": false
+     },
+     "grandTotalAt": {
+      "enum": [
+       "top",
+       "bottom",
+       "none"
+      ]
+     },
+     "columnTotals": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "grandTotal": {
+   "class": "data"
+  },
+  "alignWith": {
+   "class": "code-only"
+  },
+  "sidePanel": {
+   "schema": {
+    "anyOf": [
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "panes": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "columns",
+          "filters"
+         ]
+        }
+       },
+       "open": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    ],
+    "x-code-dropped": [
+     "$.panes[] a host pane {id, label, render}"
+    ]
+   }
+  },
+  "statusItems": {
+   "schema": {
+    "type": "array",
+    "items": {
+     "enum": [
+      "rows",
+      "selected",
+      "filtered"
+     ]
+    },
+    "x-code-dropped": [
+     "$[] a host item {id, align, text(ctx)}"
+    ]
+   }
+  },
+  "menuItems": {
+   "class": "code-only"
+  },
+  "overlay": {
+   "schema": {
+    "anyOf": [
+     {
+      "enum": [
+       "loading",
+       "error"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    ],
+    "x-code-dropped": [
+     "$.render"
+    ]
+   }
+  },
+  "rowDrag": {
+   "schema": {
+    "anyOf": [
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "group": {
+        "type": "string"
+       },
+       "multi": {
+        "type": "boolean",
+        "default": true
+       },
+       "mode": {
+        "enum": [
+         "move",
+         "copy"
+        ]
+       },
+       "managed": {
+        "type": "boolean",
+        "default": true
+       },
+       "accept": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     }
+    ],
+    "x-code-dropped": [
+     "$.dropZone (an element or a selector of the page)",
+     "$.onDrop",
+     "$.canDrop"
+    ]
+   }
+  },
+  "charts": {
+   "schema": {
+    "anyOf": [
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "open": {
+        "enum": [
+         "range",
+         "pivot"
+        ]
+       },
+       "dock": {
+        "enum": [
+         "right",
+         "bottom"
+        ]
+       },
+       "crossFilter": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     }
+    ],
+    "x-code-dropped": [
+     "$.choice (the host's chart choice object)"
+    ]
+   }
+  },
+  "headingLines": {
+   "schema": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 4
+   }
+  },
+  "pagination": {
+   "schema": {
+    "anyOf": [
+     {
+      "type": "boolean"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "pageSize": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 100
+       },
+       "sizes": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        }
+       },
+       "page": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  "clipboard": {
+   "class": "code-only"
+  }
+ },
+ "events": {
+  "drill-through": {
+   "context": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   }
+  },
+  "view-saved": {
+   "state": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   }
+  },
+  "explain-shown": {
+   "context": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   },
+   "result": {
+    "x-jsdoc": "JsonValue"
+   }
+  },
+  "chart-requested": {
+   "table": {
+    "type": "object",
+    "properties": {
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "x-jsdoc": "JsonValue"
+       }
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "rows-dropped": {
+   "from": {
+    "x-code": "the grid the rows came from"
+   }
+  }
+ }
+}

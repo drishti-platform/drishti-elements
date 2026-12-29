@@ -1462,6 +1462,125 @@ What a kind builds.
 | `[badge]` | `Object` | a status the card shows beside its title ({tone, text}: the backtest's zone) |
 | `[notes]` | `string[]` | words about what the kind did not draw, and why (a bound on a stacked series) |
 
+### `ChartAxis` : `(string\|{field: string, type: ('value'\|'category'\|'time'\|'log'\|'temporal'\|'quantitative'\|'nominal'\|'ordinal'), title: string, format: (string\|import('../../drishti-values/src/drishti_index.js').NumberOptions), domain: Array&lt;(number\|string\|null)&gt;, labels: boolean, order: string[], scale: string, min: number, max: number, tones: Object&lt;string, string&gt;, legend: Array&lt;{name: string, value: (string\|number\|boolean\|null)}&gt;})`
+
+An axis or a channel of a spec (x, y, value, size, colour, category, z, axes): a field's name, or the field with how it is drawn.
+
+### `ChartSeries` : `Object`
+
+One series of a spec: a field drawn as a line, bars or points, or a constant (a limit line).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[field]` | `string` | the field drawn |
+| `[name]` | `string` | its name in the legend (default: the field) |
+| `[value]` | `number` | a constant series (a limit line) |
+| `[type]` | `string` | the drawing when it differs from the kind's (line, bar) |
+| `[style]` | `('solid'\|'dashed'\|'dotted')` |  |
+| `[tone]` | `string` | good, warn, bad, link or a theme tone |
+| `[negate]` | `boolean` | drawn below zero (a VaR against P&L) |
+| `[stack]` | `(boolean\|string)` | stacked with the others (a name: its own stack) |
+| `[axis]` | `('left'\|'right')` | the value axis it reads (right: a second axis, titled by y2) |
+| `[area]` | `boolean` | filled below |
+| `[smooth]` | `boolean` |  |
+| `[opacity]` | `number` | 0 to 1 |
+| `[width]` | `number` | the line's width in pixels |
+| `[interval]` | `{low: string, high: string, label: string}` | the fields of the series' own bounds (one-sided, never summed) |
+
+### `ChartSpec` : `Object`
+
+What a chart draws: one engine-neutral spec. The keys every kind reads, then the keys of the chart libraries' own kinds (a domain library's registered kind reads keys of its own, not listed here). checkSpec says what is wrong with one.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `kind` | `('line'\|'area'\|'bar'\|'scatter'\|'bubble'\|'histogram'\|'waterfall'\|'boxplot'\|'heatmap'\|'candlestick'\|'pie'\|'donut'\|'gauge'\|'treemap'\|'sankey'\|'radar'\|'violin'\|'ridgeline'\|'curve'\|'density'\|'lollipop'\|'trace3d'\|'segmented'\|'matrix'\|'map'\|'calendar'\|'layer')` | the kind (BUILT_IN: the kinds of drishti-chart-core, drishti-chart-kinds and drishti-chart-maps) |
+| `[title]` | `string` |  |
+| `[subtitle]` | `string` |  |
+| `[asOf]` | `string` | the data's date, for the status line |
+| `[data]` | `(Object[]\|{rows: Object[], values: Object[], columns: string[], source: string})` | the rows, or {source}: the address of a server answer |
+| `[id]` | `string` | the field that names a row (selection, live updates, Explain) |
+| `[x]` | `ChartAxis` |  |
+| `[y]` | `ChartAxis` |  |
+| `[y2]` | `ChartAxis` | the second value axis (a series with axis right) |
+| `[value]` | `ChartAxis` |  |
+| `[size]` | `ChartAxis` |  |
+| `[colour]` | `ChartAxis` |  |
+| `[category]` | `ChartAxis` |  |
+| `[z]` | `ChartAxis` | 3D trace: the third axis |
+| `[axes]` | `ChartAxis` | radar: the field naming each spoke |
+| `[series]` | `(string\|{by: string}\|ChartSeries[])` | the series: a list, or one per member of a field (by) |
+| `[stack]` | `(boolean\|'percent')` | stacked; percent: stacked to 100 % |
+| `[orient]` | `('vertical'\|'horizontal')` |  |
+| `[horizontal]` | `boolean` | bars across (the same as orient horizontal) |
+| `[sort]` | `(string\|boolean)` | the categories' order: asc, desc, by value (value-desc); false: as given |
+| `[marks]` | `Array&lt;{when: string, field: string, as: string, tone: string, name: string}&gt;` | points that match a condition over the row's fields |
+| `[colourWhen]` | `Array&lt;{when: string, tone: string}&gt;` | bars or points coloured by a condition |
+| `[annotations]` | `Array&lt;{type: ('line'\|'band'\|'point'\|'text'), axis: ('x'\|'y'), value: (string\|number\|boolean\|null), from: (string\|number\|boolean\|null), to: (string\|number\|boolean\|null), text: string, label: string, tone: string}&gt;` |  |
+| `[legend]` | `('bottom'\|'top'\|'right'\|'none'\|false)` |  |
+| `[zoom]` | `(boolean\|{window: Array&lt;(number\|string)&gt;})` | zoom, and the window shown at the start ([start, end]) |
+| `[onClick]` | `('explain'\|'select'\|'none')` |  |
+| `[export]` | `Array&lt;('png'\|'svg'\|'csv'\|'spec')&gt;` |  |
+| `[a11y]` | `{table: boolean}` | the data table beside the drawing |
+| `[tracks]` | `Array&lt;{axis: ('x'\|'y'), title: string, field: string, values: Object&lt;string, (string\|number\|boolean\|null)&gt;, tones: ?Object&lt;string, string&gt;}&gt;` | heatmap: strips of cells along an axis |
+| `[trackSize]` | `number` | heatmap: a track's height in pixels |
+| `[brush]` | `('rect'\|{type: 'rect'})` | a rectangle that selects points (a scatter) |
+| `[frames]` | `{field: string, play: boolean, interval: number, mode: ('only'\|'upto'), label: string}` | steps a field of the rows with a slider and Play |
+| `[format]` | `(string\|import('../../drishti-values/src/drishti_index.js').NumberOptions)` | the values' format |
+| `[tooltipFormat]` | `(string\|import('../../drishti-values/src/drishti_index.js').NumberOptions)` |  |
+| `[labels]` | `boolean` | a label on each bar or point |
+| `[scale]` | `{type: ('sequential'\|'diverging'\|'quantile'), mid: number, classes: number}` | the colour scale (heatmap, calendar, map) |
+| `[live]` | `{throttleMs: number}` | live updates: at most one draw per window |
+| `[opacity]` | `number` | the marks' opacity, 0 to 1 |
+| `[smooth]` | `boolean` | lines drawn smooth |
+| `[step]` | `(boolean\|string)` | a step line (true: middle; start or end) |
+| `[markers]` | `boolean` | points on a line (default: up to 60 points) |
+| `[symbol]` | `('circle'\|'rect'\|'tick-v'\|'tick-h')` | a scatter's point |
+| `[tone]` | `string` | the marks' tone |
+| `[bins]` | `(number\|'auto')` | histogram: how many bins |
+| `[binned]` | `{edges: number[], counts: number[]}` | histogram: the server's bins, drawn as they are |
+| `[extent]` | `number[]` | histogram: the range binned |
+| `[tail]` | `{below: (number\|string), above: (number\|string), tone: string}` | histogram: the tail beyond a value marked |
+| `[totals]` | `(string[]\|{field: string})` | waterfall: the total bars (first, last, or a field that marks them) |
+| `[up]` | `string` | waterfall: the tone of a rise (default good) |
+| `[down]` | `string` | waterfall: the tone of a fall (default bad) |
+| `[total]` | `string` | waterfall: the tone of a total (default link) |
+| `[boxes]` | `{low: string, q1: string, median: string, q3: string, high: string, n: string}` | boxplot: the fields of the server's figures |
+| `[open]` | `string` | candlestick: the field of the open |
+| `[close]` | `string` | candlestick: the field of the close |
+| `[low]` | `string` | candlestick: the field of the low |
+| `[high]` | `string` | candlestick: the field of the high |
+| `[donut]` | `boolean` | pie: with a hole |
+| `[top]` | `number` | pie: the slices kept, the rest in Others (default 12) |
+| `[min]` | `number` | gauge: the dial's start |
+| `[max]` | `number` | gauge: the dial's end; radar: the spokes' end |
+| `[bands]` | `Array&lt;{name: string, from: number, to: number, tone: string}&gt;` | gauge: stretches of the dial; lollipop: stretches of the axis |
+| `[levels]` | `string[]` | treemap: the fields, outermost first |
+| `[source]` | `string` | sankey: the field of a flow's start |
+| `[target]` | `string` | sankey: the field of a flow's end |
+| `[points]` | `number` | violin, ridgeline: the points of each curve (default 48) |
+| `[overlap]` | `number` | ridgeline: how far the curves overlap (default 1.6 rows) |
+| `[shape]` | `('square'\|'hex')` | density: the bins' shape |
+| `[cell]` | `{x: number, y: number}` | density: the bin size |
+| `[length]` | `number` | lollipop: the axis's end |
+| `[gap]` | `number` | heatmap, matrix: the gap between cells in pixels |
+| `[order]` | `string` | 3D trace: the field the points are joined by |
+| `[turn]` | `boolean` | 3D trace: turned by a drag |
+| `[fallback]` | `('flat'\|'table')` | 3D trace: what is drawn where three dimensions cannot be |
+| `[selected]` | `string[]` | 3D trace: the ids drawn larger |
+| `[gl]` | `boolean` | 3D trace: force the drawing on or off |
+| `[segments]` | `(Array&lt;{name: string, from: number, to: number}&gt;\|{values: string[], tones: Object&lt;string, string&gt;})` | segmented: the named parts of the axis |
+| `[thresholds]` | `Array&lt;{value: number, label: string, tone: string}&gt;` | segmented: lines across the value axis |
+| `[labelTop]` | `{field: string, n: number}` | segmented: the top n points labelled by a field |
+| `[surface]` | `{cell: number[], field: string}` | segmented: a surface of values under the points |
+| `[place]` | `string` | map: the field holding the place's code |
+| `[level]` | `string` | map: the level drawn (world, or a country's ISO alpha-3) |
+| `[drill]` | `string` | map: what a double-click opens (regions) |
+| `[metrics]` | `Array&lt;{field: string, title: string, format: (string\|import('../../drishti-values/src/drishti_index.js').NumberOptions)}&gt;` | map: the figures a reader can switch between |
+| `[bubbles]` | `(string\|{field: string, lon: string, lat: string, label: string, title: string})` | map: bubbles sized by a field (at a place, or at lon and lat) |
+| `[flows]` | `{from: string, to: string, value: string, title: string, rows: Object[]}` | map: lines between two places sized by a figure |
+| `[disclaimer]` | `(boolean\|string)` | map: the words on borders (true: the standard words) |
+| `[layers]` | `ChartSpec[]` | layer: specs drawn over one another |
+
 ### `ChartTheme` : `Object`
 
 The chart's theme: a VisualTheme (drishti-core) with the chart's sizes.
@@ -1509,7 +1628,7 @@ The options of a chart (the spec says what to draw; these say how it lives in it
 | `[echarts]` | `Object` | the engine (default window.echarts) |
 | `[mapsBase]` | `string` | the folder of the map shapes (default: vendor/echarts/maps/ beside the elements folder the core bundle was loaded from; else required) |
 | `[placeData]` | `function(string): Promise&lt;Object[]&gt;` | a map's rows of a level (a country's ISO alpha-3) when it is drilled |
-| `[samples]` | `Object&lt;string, Object&gt;` | the studio's spec of each kind |
+| `[samples]` | `Object&lt;string, import('./drishti_chart-spec.js').ChartSpec&gt;` | the studio's spec of each kind |
 | `[mapMode='ranking']` | `('ranking'\|'table')` | a map's mode (A or B) |
 | `[download]` | `function(string, (string\|Blob), string): void` | where exports go (default: a download) |
 | `[height]` | `number` | the drawing's height in pixels (default 300; a map 440) |

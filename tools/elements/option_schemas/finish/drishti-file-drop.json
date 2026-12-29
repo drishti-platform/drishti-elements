@@ -1,0 +1,8 @@
+{
+ "$comment": "<drishti-file-drop>: value is always null (the files come with the pick event).",
+ "options": {
+  "value": {
+   "class": "code-only"
+  }
+ }
+}

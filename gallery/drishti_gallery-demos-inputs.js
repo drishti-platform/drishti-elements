@@ -918,6 +918,16 @@
             }
           }
         }
+      },
+      {
+        id: 'code-diff-unified',
+        title: 'One changed setting, unified',
+        words: 'The two sides in one column: the removed line above the added one. The language is an attribute, the older text an option and the newer text the element\'s value.',
+        element: {
+          tag: 'drishti-code-diff',
+          attrs: { mode: 'yaml' },
+          props: { options: { layout: 'unified', labels: ['Approved', 'Asked'], original: 'limit: 20000000' }, value: 'limit: 25000000' }
+        }
       }
     ]
   });

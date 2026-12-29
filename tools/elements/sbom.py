@@ -170,6 +170,9 @@ def own_components(train: "dist.Train", files: dict[str, bytes], libs: list[str]
         if at in files:
             c["hashes"] = [{"alg": "SHA-256", "content": sha256(files[at])}, {"alg": "SHA-384", "content": sha384(files[at])}]
         c["properties"] = [prop("bundle", at), prop("stability", (train.written.get(n) or {}).get("stability", "stable"))]
+        schema = f"elements/{n}/{dist.OPTION_SCHEMA}"
+        if schema in files:                                             # the option schema of its elements, with its hash
+            c["properties"] += [prop("optionSchema", schema), prop("optionSchemaSha256", sha256(files[schema]))]
         out.append(c)
     return out
 
@@ -199,7 +202,9 @@ def document(train: "dist.Train", files: dict[str, bytes], root: Path | None = N
             "tools": {"components": [{"type": "application", "name": "tools/elements/sbom.py", "version": train.version}]},
             "component": {"type": "library", "bom-ref": "drishti-elements", "name": "drishti-elements", "version": train.version,
                           "licenses": [{"license": {"name": OWN_LICENCE}}]},
-            "properties": [prop("form", form), prop("notices", dist.NOTICES), prop("inventory", "vendor/VENDOR.md")],
+            "properties": [prop("form", form), prop("notices", dist.NOTICES), prop("inventory", "vendor/VENDOR.md")]
+                          + ([prop("kinds", "elements/drishti_kinds.json"), prop("kindsSha256", sha256(files["elements/drishti_kinds.json"]))]
+                             if "elements/drishti_kinds.json" in files else []),
         },
         "components": own_components(train, files, libs) + vendored,
         "dependencies": dependencies(train, vendored, libs),

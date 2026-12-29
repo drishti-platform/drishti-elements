@@ -48,7 +48,7 @@ HTML_ELEMENT_METHODS = {"focus", "blur", "click"}     # already on HTMLElement: 
 #: the typedef of each element's options property, in the element's library (or "<library>:<Typedef>" in another one)
 OPTIONS = {
     "drishti-board": "BoardOptions", "drishti-button": "ButtonOptions", "drishti-button-group": "ButtonGroupOptions", "drishti-chart": "ChartOptions",   # keys: custom element tags
-    "drishti-code": "CodeEditorOptions", "drishti-column-map": "ColumnMapOptions", "drishti-combobox": "ComboboxOptions", "drishti-date": "DatePickerOptions",
+    "drishti-code": "CodeEditorOptions", "drishti-code-diff": "CodeDiffOptions", "drishti-column-map": "ColumnMapOptions", "drishti-combobox": "ComboboxOptions", "drishti-date": "DatePickerOptions",
     "drishti-date-range": "DateRangeOptions", "drishti-datetime": "DateTimePickerOptions", "drishti-designer-shell": "ShellOptions",
     "drishti-file-drop": "FileDropOptions", "drishti-filter-bar": "FilterBarOptions", "drishti-form": "FormOptions", "drishti-graph": "GraphOptions",   # keys: custom element tags
     "drishti-grid": "GridViewOptions", "drishti-inspector": "InspectorOptions", "drishti-layout-canvas": "LayoutCanvasOptions",   # keys: custom element tags
@@ -62,9 +62,9 @@ OPTIONS = {
 }
 #: a property typed otherwise: a typedef of the element's library (a bare name) or a TypeScript type of plain words
 PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("drishti-graph", "data"): "GraphData",   # keys: custom element tags
-                  ("drishti-chart", "spec"): "Record<string, unknown>", ("elements-view", "controls"): "string | null",   # keys: custom element tags
+                  ("drishti-chart", "spec"): "ChartSpec", ("elements-view", "controls"): "string | null",   # keys: custom element tags
                   ("drishti-button", "value"): "boolean", ("drishti-code-diff", "value"): "string", ("drishti-code-diff", "options"): "Record<string, unknown>",   # keys: custom element tags
-                  ("drishti-file-drop", "value"): "null", ("drishti-filter-bar", "value"): "Record<string, unknown>", ("drishti-split", "value"): "number[]",   # keys: custom element tags
+                  ("drishti-file-drop", "value"): "null", ("drishti-filter-bar", "value"): "FilterBarValue", ("drishti-split", "value"): "number[]",   # keys: custom element tags
                   ("drishti-palette", "options"): "Record<string, unknown>", ("elements-view", "viewModel"): "Record<string, unknown>"}   # keys: custom element tags
 #: the properties left unknown, each because its library has no typedef for it (none today)
 UNTYPED: dict = {}

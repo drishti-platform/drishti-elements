@@ -199,6 +199,7 @@
   })();
   /* ---- src/drishti_button.js ---- */
   __m["src/drishti_button.js"] = (function () {
+    var attrAllowed = __lib("drishti-kernel").attrAllowed;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
     const VARIANTS = ['plain', 'primary', 'link', 'bare'];
     class Button extends InputBase {
@@ -212,8 +213,8 @@
         const variant = VARIANTS.includes(o.variant) ? o.variant : 'plain';
         this.button.classList.add('di-btn-' + variant);
         String(o.cls || '').split(/\s+/).filter(Boolean).forEach((c) => this.button.classList.add(c));
-        Object.keys(o.data || {}).forEach((k) => this.button.setAttribute('data-' + k, String(o.data[k])));
-        Object.keys(o.attrs || {}).forEach((k) => { if (o.attrs[k] !== null && o.attrs[k] !== undefined) { this.button.setAttribute(k, String(o.attrs[k])); } });
+        Object.keys(o.data || {}).forEach((k) => { if (attrAllowed('data-' + k)) { this.button.setAttribute('data-' + k, String(o.data[k])); } });
+        Object.keys(o.attrs || {}).forEach((k) => { if (o.attrs[k] !== null && o.attrs[k] !== undefined && attrAllowed(k)) { this.button.setAttribute(k, String(o.attrs[k])); } });
         if (o.action) { this.button.setAttribute('data-action', o.action); }
         if (o.role) { this.button.setAttribute('role', o.role); }
         if (o.title) { this.button.setAttribute('title', o.title); }

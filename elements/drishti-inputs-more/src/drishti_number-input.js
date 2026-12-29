@@ -240,6 +240,7 @@ export class NumberInput extends InputBase {
 /**
  * A number typed or stepped, kept within its bounds and on its step.
  * @element drishti-number
+ * @bind value change value
  * @fires drishti:change {{ value: number | null }} The number changed by typing, a key or a button; null when the field was emptied.
  * @fires drishti:invalid {{ text: string, reason: string }} What was typed is not a number, is out of bounds, or is missing though required.
  * @prop disabled Turns the field and its buttons off and on; reads true while they are off.

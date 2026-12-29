@@ -288,6 +288,7 @@ export function nelderMead(f, start, options) {
  * The composite Simpson rule on n equal intervals (n even, at least 2): (h / 3) (f0 + 4 f1 + 2 f2 + ... + 4 f(n-1) + fn). The error is
  * -(b - a) h^4 f''''(xi) / 180, so cubics are exact. a > b gives the negative of the integral over [b, a]; a = b gives 0. Finite bounds
  * only; a NaN from f gives NaN. No server twin.
+ * @example simpson((x) => x * x * x, 0, 2, 2)   // → 4 (a cubic is exact)
  * @param {function(number): number} f
  * @param {number} a
  * @param {number} b
@@ -348,6 +349,7 @@ function total(parts, key) {
  * false). Either bound may be infinite: [a, inf) is mapped by x = a + t / (1 - t), (-inf, b] by x = b - (1 - t) / t, (-inf, inf) by
  * x = t / (1 - t^2). The rule never evaluates an end point, so an integrable end-point singularity is handled by the bisection. A NaN
  * from f gives value NaN and converged false. a > b gives the negative of the integral over [b, a]. Deterministic. No server twin.
+ * @example integrate((x) => Math.exp(-x * x), -Infinity, Infinity, { tolerance: 1e-12, relTolerance: 1e-12, maxIntervals: 200 })   // → {value: 1.7724538509055159, converged: true} (√π; error, evaluations and intervals also)
  * @param {function(number): number} f
  * @param {number} a
  * @param {number} b

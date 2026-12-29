@@ -1,0 +1,119 @@
+{
+ "$comment": "The rules of the option schemas (option_schemas.py). elements: the elements with a schema; pending: the stable elements whose schema is still to be written (may only shrink: the guard fails on a stable element in neither list). data_names: option names that are rows. never_offered, use (the Core construct to write instead), held (waiting for a gate): kinds not offered, and why. alt and alt_required: the text alternative, and the kinds that paint no text of their own. units: measured parts of an element. below_floor: an element whose generator-alone share is under 85 %, with the reason. finish_ceiling: the hand-written shapes of each finish file (may only fall). event_sources: where an element's dispatched event names are listed. sinks (the b7 list, read by containment gate GC): where an option's text could become markup: innerHTML (must stay empty: such an option is code-only), markdown (drawn as DOM nodes by markupNodes, never as HTML), attributes (an option whose keys name attributes of the page).",
+ "elements": [
+  "drishti-accordion",
+  "drishti-board",
+  "drishti-button",
+  "drishti-button-group",
+  "drishti-chart",
+  "drishti-code",
+  "drishti-code-diff",
+  "drishti-column-map",
+  "drishti-combobox",
+  "drishti-date",
+  "drishti-date-range",
+  "drishti-datetime",
+  "drishti-file-drop",
+  "drishti-filter-bar",
+  "drishti-form",
+  "drishti-graph",
+  "drishti-grid",
+  "drishti-inert",
+  "drishti-masked",
+  "drishti-multiselect",
+  "drishti-nav-list",
+  "drishti-number",
+  "drishti-select",
+  "drishti-sequence",
+  "drishti-slider",
+  "drishti-spans",
+  "drishti-split",
+  "drishti-switch",
+  "drishti-tabs",
+  "drishti-tags",
+  "drishti-threads",
+  "drishti-time",
+  "drishti-tree",
+  "drishti-tree-picker",
+  "drishti-wizard",
+  "elements-shell",
+  "elements-view"
+ ],
+ "pending": [],
+ "data_names": [
+  "rows",
+  "data",
+  "source"
+ ],
+ "not_data_names": [],
+ "never_offered": {
+  "elements-view": "it paints a ViewModel itself: a Sutra inside a Sutra is a fragment or a page, not a kind",
+  "elements-shell": "the page's own frame: an application's shell is the host's, never a panel",
+  "drishti-inert": "a wrapper that switches a part of the page off: the painter's own business"
+ },
+ "alt": {
+  "drishti-button": "A button",
+  "drishti-button-group": "A group of buttons",
+  "drishti-switch": "An on-off switch",
+  "drishti-slider": "A slider",
+  "drishti-number": "A number field",
+  "elements-shell": "An application frame",
+  "elements-view": "A page view",
+  "drishti-inert": "An inactive section",
+  "drishti-grid": "A table of figures",
+  "drishti-chart": "A chart",
+  "drishti-graph": "A network of nodes and links",
+  "drishti-form": "A form"
+ },
+ "units": {
+  "pivot": {
+   "element": "drishti-grid",
+   "options": "(?i)pivot|grand|showAs|hierarch|valueFuncs|serverFuncs|customFunctions|columnGroupTotals|pinTotals|formulaEditor|valueOptions"
+  }
+ },
+ "alt_required": [
+  "drishti-chart",
+  "drishti-graph"
+ ],
+ "use": {
+  "drishti-tabs": "layout.tabs on the screen, or a tabs panel (each, tabTitle, panels): Core lays panels out in tabs",
+  "drishti-split": "layout.split on the screen: Core splits the screen into resizable areas",
+  "drishti-accordion": "layout.sections with collapsible on a panel: Core folds sections of the screen",
+  "drishti-wizard": "form: with steps: a Core form takes its fields in steps, with rules and drafts",
+  "drishti-tree": "a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
+  "drishti-board": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes",
+  "elements-view": "a fragment or a page: a Sutra inside a Sutra is a fragment (fragments:) or a page of the application, never a panel",
+  "elements-shell": "the application's shell: the host draws the frame of the page; a Sutra writes its pages, never the shell",
+  "drishti-inert": "when / requires on the panel: Core shows, hides and switches off a part of the screen by a rule or a permission"
+ },
+ "held": {
+  "drishti-file-drop": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA"
+ },
+ "below_floor": {
+  "drishti-file-drop": "value is always null and has no typedef: 5 of 6 options from the generator alone (finish classes it code-only)",
+  "elements-view": "never offered (the page's own view); the generator alone reads 84 %: libraries, asOf and viewModel are the host's live objects, classed code-only in finish/elements-view.json (decided, not typed)"
+ },
+ "event_sources": {
+  "drishti-grid": {
+   "file": "elements/drishti-grid-view/src/drishti_grid-ui.js",
+   "const": "VIEW_EVENTS"
+  }
+ },
+ "finish_ceiling": {
+  "drishti-chart": 5,
+  "drishti-form": 13,
+  "drishti-graph": 2,
+  "drishti-grid": 26
+ },
+ "sinks": {
+  "innerHTML": {},
+  "markdown": {
+   "drishti-inert.text": "markupNodes(doc, text, {inert: true}) in drishti_views-inert.js: headings, lists, code, emphasis as DOM nodes; links are not followed; never offered",
+   "drishti-threads.messages": "the bodies are rows of the data entry, drawn inert (markup basic or plain); a Sutra never writes them"
+  },
+  "attributes": {
+   "drishti-button.attrs": "code-only (a page's script); each name goes through the kernel's attrAllowed: on* handlers, style, src, srcdoc, formaction and names outside the allow-list are left out",
+   "drishti-button.data": "data-<key> through attrAllowed: keys of letters, digits and - only, else left out; the value is text"
+  }
+ }
+}

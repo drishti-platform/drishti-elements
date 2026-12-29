@@ -18,7 +18,7 @@
 
 The code editor over the vendored CodeMirror (modes, completion, lint, diff) and a page's code areas made editors
 
-Bundle `elements/drishti-inputs-code/drishti_inputs_code.js`, global `Drishti.elements.inputs_code`, declarations `elements/drishti-inputs-code/drishti-inputs-code.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 52,615 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-code/drishti_inputs_code.js`, global `Drishti.elements.inputs_code`, declarations `elements/drishti-inputs-code/drishti-inputs-code.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 52,751 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -438,7 +438,7 @@ A diff of two texts, side by side or unified, highlighted by the language; no Co
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `o` | `{original: string, value: string, mode: string, layout: ('side'\|'unified'), labels: string[]}` | labels: the two sides' names (default Before, After) |
+| `o` | `CodeDiffOptions` |  |
 
 #### `CodeDiff.render()`
 
@@ -453,6 +453,22 @@ Shows two other texts.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `original` | `string` |  |
+| `value` | `string` |  |
+
+Returns `void`.
+
+#### `CodeDiff.getValue()`
+
+The newer text (what the element's value reads).
+
+Returns `string`.
+
+#### `CodeDiff.setValue(value)`
+
+Shows another newer text against the same older one (what setting the element's value does).
+
+| Parameter | Type | Meaning |
+|---|---|---|
 | `value` | `string` |  |
 
 Returns `void`.
@@ -530,16 +546,46 @@ A lint problem.
 | `[catalogue]` | `import('./drishti_code-text.js').CatalogueEntry[]` | the functions completion offers |
 | `[complete]` | `function({word: string, line: string, ch: number, mode: string}): (Promise&lt;Array&gt;\|Array)` | the completion hook (the server's catalogue); answers CatalogueEntry objects |
 | `[lint]` | `function(string): (Promise&lt;LintProblem[]&gt;\|LintProblem[])` | the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems) |
-| `[jsonSchema]` | `Object` | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
+| `[jsonSchema]` | `import('./drishti_code-json.js').EditorSchema` | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
 | `[lintDelay=400]` | `number` | ms after typing stops |
 | `[label]` | `string` | the editor's accessible name, read by a screen reader |
 | `[indentUnit=2]` | `number` | spaces an indent is (Python: 4) |
 | `[keys]` | `Object&lt;string, function(): *&gt;` | the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close); Tab and Shift-Tab indent and dedent a selection |
-| `[CodeMirror]` | `Object` | a CodeMirror to use (default: the vendored one) |
+| `[CodeMirror]` | `function(HTMLElement, Object): Object` | a CodeMirror to use (default: the vendored one) |
 | `[completeAfter]` | `function(string): boolean` | also opens the completions when the text before the cursor passes this test (a YAML key's "kind: ", a path's "$.") |
 | `[lineWrapping=false]` | `boolean` | long lines wrap inside the editor instead of scrolling sideways |
 | `[tabLeaves=false]` | `boolean` | Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting |
 | `[singleLine=false]` | `boolean` | one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps |
+
+### `CodeDiffOptions` : `Object`
+
+The options of a CodeDiff.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `original` | `string` | the older text |
+| `value` | `string` | the newer text |
+| `[mode]` | `string` | the language that highlights both (as a CodeEditor's mode) |
+| `[layout='side']` | `('side'\|'unified')` | side: the two texts in two columns; unified: one column, removed lines above added ones |
+| `[labels]` | `string[]` | the two sides' names (default Before, After) |
+
+### `EditorSchema` : `Object`
+
+The part of a JSON Schema the editor reads for mode json.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[type]` | `(string\|string[])` |  |
+| `[properties]` | `Object&lt;string, EditorSchema&gt;` |  |
+| `[required]` | `string[]` |  |
+| `[enum]` | `Array&lt;(string\|number\|boolean\|null)&gt;` |  |
+| `[items]` | `EditorSchema` |  |
+| `[additionalProperties]` | `(boolean\|EditorSchema)` |  |
+| `[description]` | `string` |  |
+| `[title]` | `string` |  |
+| `[$schema]` | `string` |  |
+| `[$ref]` | `string` | a local reference (#/$defs/name) |
+| `[$defs]` | `Object&lt;string, EditorSchema&gt;` |  |
 
 ### `CatalogueEntry` : `Object`
 
