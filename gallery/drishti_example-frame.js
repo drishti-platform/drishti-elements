@@ -24,7 +24,8 @@
   const p = new URLSearchParams(location.search);
   const id = decodeURIComponent(location.hash.slice(1));
   const state = (window.__example = { id: id, status: 'loading', error: null, problems: null, calls: {}, logs: [], errors: [], firing: false, fired: [] });
-  window.addEventListener('error', (e) => { state.errors.push(String(e.message || e)); });
+  /* the browser's ResizeObserver loop notice is not an error of the page (a box resized while observed is drawn on the next frame) */
+  window.addEventListener('error', (e) => { const m = String(e.message || e); if (!/^ResizeObserver loop/.test(m)) { state.errors.push(m); } });
   window.addEventListener('unhandledrejection', (e) => { state.errors.push(String(e.reason && e.reason.message || e.reason)); });
   const theme = p.get('theme');
   if (theme === 'contrast') { document.documentElement.setAttribute('data-gx-contrast', 'high'); core.setTheme('simple-dark', { persist: false }); } else if (theme) { try { core.setTheme(theme, { persist: false }); } catch (e) { /* an unknown theme: the page's own */ } }

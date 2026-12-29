@@ -25,7 +25,8 @@
   const p = new URLSearchParams(location.search);
   const id = decodeURIComponent(location.hash.slice(1));
   const state = (window.__showcase = { id: id, status: 'loading', problems: null, errors: [] });
-  window.addEventListener('error', (e) => { state.errors.push(String(e.message || e)); });
+  /* the browser's ResizeObserver loop notice is not an error of the page (a box resized while observed is drawn on the next frame) */
+  window.addEventListener('error', (e) => { const m = String(e.message || e); if (!/^ResizeObserver loop/.test(m)) { state.errors.push(m); } });
   const html = doc.documentElement;
   if (p.get('theme') === 'contrast') { html.setAttribute('data-gx-contrast', 'high'); } else if (p.get('theme')) { try { core.setTheme(p.get('theme'), { persist: false }); } catch (e) { /* the page's own */ } }
   if (p.get('dir') === 'rtl') { html.setAttribute('dir', 'rtl'); }

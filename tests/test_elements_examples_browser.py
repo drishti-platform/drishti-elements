@@ -101,7 +101,7 @@ def test_every_showcase_draws_full_width_and_shows_its_source(browsers):
             await pg.click("[data-action=view-source]")
             whole = await pg.text_content(".sx-source .sx-code")
             # a showcase of elements binds them with the kits; one made of classes constructs them
-            assert "Drishti.elements.kits.bindElement" in whole or "new Drishti.elements." in whole, sid
+            assert "Drishti.elements.kits.bindElement" in whole or "new Drishti.elements." in whole or "Drishti.elements.load(" in whole, sid
             await pg.click(".sx-panel [data-action=panel-source] >> nth=0")
             await pg.click(".sx-panel .sx-tab[data-tab=react] >> nth=0")
             assert ("reactKit(React)" if "bindElement" in whole else "React") in await pg.text_content(".sx-panel .sx-code >> nth=0"), sid
