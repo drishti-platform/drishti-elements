@@ -206,7 +206,7 @@ export class LiveEdit {
     if (out.kind === 'queued' || out.kind === 'held' || out.kind === 'applied') {
       this.pending.mark(rowId, { id: change.id, state: out.kind, message: out.message, columns: field });
       this.mark(rowId, cols, out.kind, out.message || out.kind);
-      this.say(this.describe(row, j.set) + ': ' + (out.kind === 'held' ? 'held' + (out.message ? ', ' + out.message : '') : out.kind === 'queued' ? 'queued' + (out.message ? ', ' + out.message : '') : 'applied, waiting for the table'));
+      { const what = this.describe(row, j.set), why = out.message; this.say(out.kind === 'held' ? tg(why ? '{what}: held, {why}' : '{what}: held', { what, why }) : out.kind === 'queued' ? tg(why ? '{what}: queued, {why}' : '{what}: queued', { what, why }) : tg('{what}: applied, waiting for the table', { what })); }
       return;
     }
     clear();
@@ -224,7 +224,7 @@ export class LiveEdit {
       this.afterChange();
       return;
     }
-    if (out.kind === 'gone') { this.say(this.describe(row, j.set) + ': the row is gone'); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
+    if (out.kind === 'gone') { this.say(tg('{what}: the row is gone', { what: this.describe(row, j.set) })); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
     this.failed.push({ j: j, reason: reason });                                  // the network: the same change id goes again
     this.fail(out.message + ' ', rowId, true);
   }
@@ -265,8 +265,8 @@ export class LiveEdit {
     this.alert.setAttribute('data-kind', retry ? 'failed' : 'refused');
     this.alert.append(message);
     if (retry) { this.alert.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Try again'), attrs: { type: 'button' }, data: { act: 'retry' }, on: { click: () => this.retry() } })); }
-    this.say('Not saved: ' + message);
-    announce(tg('Not saved: ') + message);
+    this.say(tg('Not saved: {why}', { why: message }));
+    announce(tg('Not saved: {why}', { why: message }));
   }
 
   /** @private sends the changes that failed on the network again: the same change ids */
@@ -390,7 +390,7 @@ class EditPanel {
     const fh = h(d, 'div', { cls: 'dg-le-form' });
     this.host.append(fh, this.note);
     this.form = new Form(fh, { schema: { type: 'object', properties: props, required: required, order: Object.keys(props) }, value: value, submitLabel: 'Save', doneText: '', resetButton: false,
-      cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: tg('Edit ') + this.rowId, onSubmit: (v) => this.save(v) });
+      cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: tg('Edit {name}', { name: this.rowId }), onSubmit: (v) => this.save(v) });
   }
 
   /** @private Save: one change of what differs, rules checked, then sent */
@@ -408,10 +408,10 @@ class EditPanel {
     Object.keys(set).forEach((k) => { cols[k] = c.colId(k); });
     this.say('Sending…');
     return c.send({ rowId: this.rowId, set: set, cols: cols }, reason).then((out) => {
-      if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(changedWords(out.current) + ': edit again on the new version'); }
+      if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(tg('{what}: edit again on the new version', { what: changedWords(out.current) })); }
       if (out.kind === 'invalid') { this.invalid(out); throw new Error(out.message); }
       if (['forbidden', 'unsupported', 'refused', 'failed'].indexOf(out.kind) >= 0) { throw new Error(out.message); }
-      this.say(out.kind === 'held' ? 'Held' + (out.message ? ': ' + out.message : '') : out.kind === 'queued' ? 'Queued' + (out.message ? ': ' + out.message : '') : 'Applied, waiting for the table');
+      this.say(out.kind === 'held' ? (out.message ? tg('Held: {why}', { why: out.message }) : tg('Held')) : out.kind === 'queued' ? (out.message ? tg('Queued: {why}', { why: out.message }) : tg('Queued')) : tg('Applied, waiting for the table'));
       return out;
     });
   }
@@ -439,7 +439,7 @@ class EditPanel {
     if (v === this.version) { return; }
     const d = this.doc;
     this.banner.hidden = false;
-    this.banner.textContent = tg('Changed since you opened it: now version ') + v + '. ';
+    this.banner.textContent = tg('Changed since you opened it: now version {n}. ', { n: v });
     this.banner.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Reload'), attrs: { type: 'button' }, data: { act: 'reload' }, on: { click: () => { this.opened = Object.assign({}, row); this.version = v; this.draw(); } } }));
   }
 

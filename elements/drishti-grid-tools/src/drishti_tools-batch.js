@@ -55,11 +55,11 @@ export function attachBatch(v) {
     save() {
       const ps = ed.batchProblems();
       showProblems(ps);
-      if (ps.length) { v.say(ps.length + (ps.length === 1 ? ' change is' : ' changes are') + ' not valid: nothing was saved'); return Promise.resolve(null); }
-      return ed.commitBatch().then((tx) => { v.say('Saved ' + tx.edits.length + (tx.edits.length === 1 ? ' change' : ' changes')); refresh(); return tx; },
+      if (ps.length) { v.say(ps.length === 1 ? '{n} change is not valid: nothing was saved' : '{n} changes are not valid: nothing was saved', { n: ps.length }); return Promise.resolve(null); }
+      return ed.commitBatch().then((tx) => { v.say(tx.edits.length === 1 ? 'Saved {n} change' : 'Saved {n} changes', { n: tx.edits.length }); refresh(); return tx; },
         (e) => { v.say(e.message); refresh(); return null; });
     },
-    discard() { const n = ed.discardBatch(); showProblems([]); v.say('Discarded ' + n + (n === 1 ? ' change' : ' changes')); refresh(); return n; }
+    discard() { const n = ed.discardBatch(); showProblems([]); v.say(n === 1 ? 'Discarded {n} change' : 'Discarded {n} changes', { n }); refresh(); return n; }
   };
   save.addEventListener('click', () => { api.save(); });
   drop.addEventListener('click', () => { api.discard(); });

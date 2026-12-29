@@ -123,7 +123,7 @@ What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
-The current and previous major versions of Chrome, Edge, Firefox and Safari. No build step and no framework are needed. The browser tests run on Chromium; they can be run on Firefox (`tools/run_tests.py --engines firefox`), where they are not yet all green; Safari (WebKit) is not yet tested.
+No build step and no framework are needed. Which browsers Elements is written for and tested on is stated in [docs/POLICY.md](docs/POLICY.md#browsers).
 What may change
 in which release, deprecation and support are in [docs/POLICY.md](docs/POLICY.md); security reports go as [SECURITY.md](SECURITY.md) says.
 

@@ -70,8 +70,10 @@ export function words(key, fallback, vars) {
 export function tx(text, vars) { return words('ui:' + text, text, vars); }
 
 /**
- * A fixed label of the grid in the current language: the key is "grid:" + the English text, which is also the fallback.
- * @param {string} text the English text, for example "Select all rows"
+ * A fixed label or a composed sentence of the grid in the current language: the key is "grid:" + the English text, which is also the fallback;
+ * {name} places filled from `vars` (a sentence built from values is one entry with places, never English pieces joined).
+ * @param {string} text the English text, for example "Select all rows" or "Saved {n} changes"
+ * @param {Object<string, *>} [vars]
  * @returns {string}
  */
-export function tg(text) { return words('grid:' + text, text); }
+export function tg(text, vars) { return words('grid:' + text, text, vars); }

@@ -66,7 +66,7 @@ export class ViewPicker {
   button() {
     const cur = this.hook().current ? this.hook().current() : null;
     return h(this.doc, 'button', { cls: 'dg-viewbtn' + (cur && cur.dirty ? ' dg-dirty' : ''), attrs: { type: 'button', 'aria-haspopup': 'dialog',
-      'aria-label': tg('View: ') + (cur ? cur.name : 'none') + (cur && cur.dirty ? ' (changed)' : '') + '. Shift+V', title: tg('Views (Shift+V)') }, data: { act: 'views' } },
+      'aria-label': !cur ? tg('View: none. Shift+V') : cur.dirty ? tg('View: {name} (changed). Shift+V', { name: cur.name }) : tg('View: {name}. Shift+V', { name: cur.name }), title: tg('Views (Shift+V)') }, data: { act: 'views' } },
     [h(this.doc, 'span', { cls: 'dg-zl', text: tg('View') }), h(this.doc, 'b', { text: cur ? cur.name : 'Choose…' }), cur && cur.dirty ? h(this.doc, 'span', { cls: 'dg-dot', text: '●', attrs: { 'aria-hidden': 'true' } }) : null,
       h(this.doc, 'span', { cls: 'dg-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
   }
@@ -99,7 +99,7 @@ export class ViewPicker {
     const box = h(doc, 'div', { cls: 'dg-vp' }, [
       h(doc, 'div', { cls: 'dg-vp-head' }, [h(doc, 'b', { text: tg('Views') }), h(doc, 'span', { cls: 'dg-vp-detail', text: hk.title || 'the layouts for this pivot' })]),
       search, list.el,
-      cur && cur.dirty && hk.revert ? h(doc, 'button', { cls: 'di-btn dg-vp-revert', text: tg('Revert to ') + cur.name, attrs: { type: 'button' }, data: { act: 'revert' } }) : null,
+      cur && cur.dirty && hk.revert ? h(doc, 'button', { cls: 'di-btn dg-vp-revert', text: tg('Revert to {name}', { name: cur.name }), attrs: { type: 'button' }, data: { act: 'revert' } }) : null,
       h(doc, 'div', { cls: 'dg-vp-save' }, [h(doc, 'span', { text: tg('Save view as…') }), name, seg, who,
         h(doc, 'button', { cls: 'di-btn dg-vp-save-btn', attrs: { type: 'button', 'aria-keyshortcuts': 'Control+S' }, data: { act: 'save' } }, ['Save ', h(doc, 'kbd', { text: 'Ctrl+S' })])]),
       h(doc, 'div', { cls: 'dg-vp-foot', text: tg('1–9 a ready-made view · Enter open · Esc close') })]);
@@ -155,9 +155,9 @@ export class ViewPicker {
     if (!name) { this.name.focus(); this.v.say('Name the view first'); return; }
     Promise.resolve(this.hook().save(name, this.scope, (this.who.value || '').trim())).then((saved) => {
       this.close();
-      this.v.say('Saved ' + (saved && saved.name ? saved.name : name) + (this.scope === 'shared' ? ', shared' : ''));
+      this.v.say(this.scope === 'shared' ? 'Saved {name}, shared' : 'Saved {name}', { name: saved && saved.name ? saved.name : name });
       this.v.renderChrome();
-    }).catch((err) => this.v.say('Not saved: ' + (err && err.message ? err.message : err)));
+    }).catch((err) => this.v.say('Not saved: {why}', { why: err && err.message ? err.message : err }));
   }
 
   /**

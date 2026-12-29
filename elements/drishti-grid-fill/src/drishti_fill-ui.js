@@ -57,7 +57,7 @@ export function attach(view) {
     view.say(fillWords(res, verb));
     view.emitView('filled', { filled: res.filled, skipped: res.skipped, problems: res.problems.length });
     return res;
-  }, (e) => { view.say('Not filled: ' + e.message); return null; });
+  }, (e) => { view.say('Not filled: {why}', { why: e.message }); return null; });
   const place = () => {
     raf = 0;
     const g = rangeOf(m), cell = g && !m.pivotMode ? view.cellEl(g.r2, g.c2) : null;
@@ -108,7 +108,7 @@ export function attach(view) {
     e.stopPropagation();
     if (!g || m.pivotMode) { return; }
     const down = k === 'd' || k === 'D';
-    if (down ? g.r2 === g.r1 : g.c2 === g.c1) { view.say('Select a range of two or more ' + (down ? 'rows' : 'columns') + ' to fill'); return; }
+    if (down ? g.r2 === g.r1 : g.c2 === g.c1) { view.say(down ? 'Select a range of two or more rows to fill' : 'Select a range of two or more columns to fill'); return; }
     run(fillCopy(m, g, down ? 'down' : 'right'), down ? 'Filled down' : 'Filled right', null);
   }, true); }
   later();

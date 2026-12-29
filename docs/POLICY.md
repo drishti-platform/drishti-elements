@@ -74,7 +74,7 @@ A security problem that cannot be fixed without a breaking change is the one exc
 
 ## Browsers
 
-Elements is tested on Chromium (current Chrome and Edge). Firefox and Safari are tested from 5.1.
+Elements is written for the current and previous major versions of Chrome, Edge, Firefox and Safari, desktop and mobile. The browser tests run on Chromium (Chrome and Edge) and on Firefox (`tools/run_tests.py --engines firefox`); Safari (WebKit) is not tested. What each run covers is in [ACCESSIBILITY.md](ACCESSIBILITY.md#results).
 
 ## Earlier spellings
 

@@ -340,7 +340,7 @@ export function columnMenuItems(c) {
   items.push({ id: 'clear-filter', label: 'Clear filters' }, { sep: true });
   if (c.aggs && c.aggs.length && !c.rowHeader) {
     items.push({ heading: c.additive === false ? 'Aggregation · computed by the server' : 'Aggregation' });
-    if (c.additive === false) { items.push({ id: 'agg:server', label: c.agg || 'the server\'s measure', checked: true, disabled: true, why: c.header + ' is not additive: every total is the server\'s figure for its group' }); }
+    if (c.additive === false) { items.push({ id: 'agg:server', label: c.agg || 'the server\'s measure', checked: true, disabled: true, why: tg('{name} is not additive: every total is the server\'s figure for its group', { name: c.header }) }); }
     else { c.aggs.forEach((a) => items.push({ id: 'agg:' + a.name, label: a.label, checked: c.agg === a.name })); }
     items.push({ sep: true });
   }
@@ -372,7 +372,7 @@ export function cellMenuItems(c) {
   return [
     { id: 'explain', label: 'Explain this figure', key: 'E', icon: '?', disabled: !c.explain, why: c.explain ? null : 'this grid has no Explain hook' },
     { sep: true },
-    { id: 'copy', label: tg('Copy ') + cells, key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
+    { id: 'copy', label: tg('Copy {n}', { n: cells }), key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
     { id: 'export-csv', label: 'Export CSV (as shown)', icon: '⤓' }, { id: 'export-xlsx', label: 'Export Excel (values and outline)', key: 'F8' }, { id: 'export-report', label: 'Export Excel (styled workbook)' }, { id: 'export-pdf', label: 'Export PDF (as shown)' }, { id: 'print', label: 'Print' },
     { sep: true },
     { id: 'chart', label: 'Chart this range', key: 'F7', icon: '▤' },

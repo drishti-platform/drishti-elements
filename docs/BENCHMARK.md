@@ -21,7 +21,7 @@ The one benchmark document of Drishti Elements: the method, the machine and ever
 
 **Method.** `tools/bench/gen_rows.mjs` writes the same seeded rows for every run (20 columns: 4 low-cardinality text, 2 ids, 3 dates, 10 numbers of which two hold nulls, 1 boolean; 100,000 and 1,000,000 rows as an Arrow file, 100,000 also as JSON). The page `elements/drishti-grid-view/drishti_bench.html` builds a grid through the public `Grid` API only and `tools/bench/grid_bench.py` drives it with Playwright and the pinned Chromium, one page at a time. First paint is the median of three fresh pages; every other step runs five times and reports the median, in milliseconds and as a ratio to a calibration loop run in the same page (a fixed amount of plain arithmetic, about 40 ms on the machine below), so a slower machine moves the milliseconds and not the ratios. A step is the call to the rows redrawn, two animation frames after the work, so a figure under 70 ms is one or two frames. Scroll is scripted: 24 rows a frame for 2.5 s down, then 2.5 s across; "fast" is 150 rows a frame; frame times come from `requestAnimationFrame`. Memory is Chromium's JS heap after a forced collection; the Arrow bytes (136 MB at 1,000,000 rows) live outside the JS heap and are not in that figure. The grid is given row views over the Arrow columns, as `arrowSource` gives them (`rows=views`).
 
-**Machine.** 24 CPUs, 61 GB, Chromium 156.0.8078.4, run alone on the machine (no drill, one run at a time through `heavy.sh`).
+**Machine.** 24 CPUs, 61 GB, Chromium 156.0.8078.4, run alone on the machine, one run at a time.
 
 **Scope.** Elements' own figures only: no other product is measured or named.
 
@@ -75,7 +75,7 @@ The one benchmark document of Drishti Elements: the method, the machine and ever
 | JS heap at rest, after a collection | 184.8 MB |
 | DOM nodes after a scroll | 2495 |
 
-**Reading the baseline.** At 100,000 rows the grid holds 60 frames a second at a steady scroll, and sorts and filters in about 0.1 s (a two-word quick filter takes 0.4 s). At 1,000,000 rows it sorts in under a second and filters a number or a text in about 0.2 s, but a set filter (1.6 s), a two-word quick filter (3.1 s), grouping three levels (5.6 s) and a pivot (2.7 s) are the figures the track sets out to lower (E04 to E11). The body is cleared and drawn again on every paint, which shows as 5% of frames over budget at a steady scroll and 32% at 100,000 rows on a fast fling (E03).
+**Reading the baseline.** At 100,000 rows the grid holds 60 frames a second at a steady scroll, and sorts and filters in about 0.1 s (a two-word quick filter takes 0.4 s). At 1,000,000 rows it sorts in under a second and filters a number or a text in about 0.2 s, but a set filter (1.6 s), a two-word quick filter (3.1 s), grouping three levels (5.6 s) and a pivot (2.7 s) are the slowest steps. The body is cleared and drawn again on every paint, which shows as 5% of frames over budget at a steady scroll and 32% at 100,000 rows on a fast fling.
 
 The raw results (every repeat, the memory after every step) are kept with the data in a results folder beside the data; none is committed. Run it again with:
 
@@ -86,11 +86,11 @@ python3 tools/bench/grid_bench.py --sizes 100000,1000000 --out <results>.json [-
 
 (`DRISHTI_BENCH_DATA` names the data folder; a 1,000,000-row run holds over 1 GB in the page: run it on its own, not beside other heavy work.)
 
-### After E03 (the recycled body) and E04 (the columnar row model)
+### The recycled body and the columnar row model
 
-Three runs of the same runner on the same machine within half an hour (`--rows views` on the sync-1 tree, `--rows views` with the E03 body, `--rows columnar` on the current tree), three repeats each, while other lanes held the machine at a load average of 14 to 16 on 24 CPUs. Times and frame shares are therefore **not** comparable with the baseline above (run alone), and the scroll rows below are not conclusive; the memory and the algorithmic rows (filters, set filter, grouping) are.
+Three runs of the same runner on the same machine within half an hour (`--rows views` on the earlier tree, `--rows views` with the recycled body, `--rows columnar` with the columnar row model), three repeats each, while other work held the machine at a load average of 14 to 16 on 24 CPUs. Times and frame shares are therefore **not** comparable with the baseline above (run alone), and the scroll rows below are not conclusive; the memory and the algorithmic rows (filters, set filter, grouping) are.
 
-| Measure, 1,000,000 rows | sync 1 (views) | E03 body (views) | E04 columnar |
+| Measure, 1,000,000 rows | Earlier tree (views) | Recycled body (views) | Columnar |
 |---|---|---|---|
 | JS heap at rest | 184.8 MB | 184.8 MB | **32.2 MB** (the Arrow file is 136 MB) |
 | Construct to first row drawn | 1,015 ms | 753 ms | 182 ms |
@@ -103,11 +103,11 @@ Three runs of the same runner on the same machine within half an hour (`--rows v
 | Scroll down, p95 frame (share over 16.7 ms) | 50 ms (57%) | 66.6 ms (78%) | 66.7 ms (91%) |
 | DOM nodes after a scroll | 1137 | 1137 | 1079 |
 
-At 100,000 rows the columnar heap is 6.0 MB against 21.5 MB. Open items the runs show: the E03 body is not faster on the fast fling (every row of every frame is new there, so patching a cell costs about what making one does; the gain is in a steady scroll, where the rows still in view are kept); a columnar sort of a number column is slower than the client model's on the page's thread (the comparator reads typed keys, but the kernel sort is E05's work, in a worker); the frame's encoding adds to the decode.
+At 100,000 rows the columnar heap is 6.0 MB against 21.5 MB. What the runs show: the recycled body is not faster on the fast fling (every row of every frame is new there, so patching a cell costs about what making one does; the gain is in a steady scroll, where the rows still in view are kept); a columnar sort of a number column is slower than the client model's on the page's thread (the comparator reads typed keys, the sort in a worker is described below); the frame's encoding adds to the decode.
 
 ### Repeatability (100,000 rows, two runs of Elements 3.6.0)
 
-Each step's ratio uses a calibration measured around that step. The machine is shared with other builders (load average about 10 on 24 CPUs during these runs), so heavy steps vary: the median disagreement between the two runs is 12% and the worst 57%; the acceptance bar of 10% on every ratio is **not met** on a shared machine, and the milliseconds of steps of one or two frames (a filter, an expand) agree to a frame. Milestone comparisons are made between runs on a quiet machine, on the medians in the raw files, and read together with this spread.
+Each step's ratio uses a calibration measured around that step. The machine is shared with other work (load average about 10 on 24 CPUs during these runs), so heavy steps vary: the median disagreement between the two runs is 12% and the worst 57%; the acceptance bar of 10% on every ratio is **not met** on a shared machine, and the milliseconds of steps of one or two frames (a filter, an expand) agree to a frame. Milestone comparisons are made between runs on a quiet machine, on the medians in the raw files, and read together with this spread.
 
 | Step | ms (run 1 / run 2) | Ratio (run 1 / run 2) | Disagreement |
 |---|---|---|---|
@@ -123,7 +123,7 @@ Each step's ratio uses a calibration measured around that step. The machine is s
 | expandAll | 64 / 72 | 2.44 / 2.2 | 10% |
 | pivot | 663 / 796 | 22.56 / 30.39 | 35% |
 
-### After E05, E06 and E08 (the worker, the stream, the pager)
+### The data worker, the stream and the pager
 
 What the tests (not the runner) show on the benchmark page's synthetic data, which any machine can make (`?synthetic=1`, 20 columns from typed arrays):
 

@@ -101,7 +101,7 @@ export class RecordPanel {
     this.body = h(d, 'div', { cls: 'dg-live-tabbody', attrs: { role: 'tabpanel' } });
     this.host.append(
       h(d, 'header', { cls: 'dg-live-phead' }, [
-        h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: tg('Row ') + this.id, cls: 'dg-live-pkey' })]
+        h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: tg('Row {name}', { name: this.id }), cls: 'dg-live-pkey' })]
           : [h(d, 'span', { text: this.id, cls: 'dg-live-pkey' }), ' ', h(d, 'span', { text: 'v' + this.row[ROW_VERSION], cls: 'dg-live-pver', data: { version: this.row[ROW_VERSION] } })]),
         h(d, 'button', { cls: 'dg-live-close', text: '×', attrs: { type: 'button', 'aria-label': tg('Close the panel') }, on: { click: () => this.o.onClose() } })]),
       this.links(), tabs, this.banner, this.body);
@@ -133,7 +133,7 @@ export class RecordPanel {
     this.status = h(d, 'p', { cls: 'dg-live-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     this.body.append(host, this.status, h(d, 'p', { cls: 'dg-live-note', text: this.approvalNote() }));
     const s = editSchema(spec, this.opened);
-    this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: tg('Edit ') + this.id,
+    this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: tg('Edit {name}', { name: this.id }),
       onSubmit: (values) => this.submit(values) });
   }
 
@@ -174,7 +174,7 @@ export class RecordPanel {
     if (reason) { body.reason = reason; }
     return this.api.edit(body).then((res) => {
       const ch = (res.changes || [])[0] || {};
-      this.say('Submitted: ' + stateWords(ch.state, ch.needed), 'ok');
+      this.say(tg('Submitted: {state}', { state: stateWords(ch.state, ch.needed) }), 'ok');
       this.o.onSaved(res);
       return res;
     }, (e) => {
@@ -195,7 +195,7 @@ export class RecordPanel {
     this.api.history(this.spec.kind, this.id).then((r) => {
       list.textContent = '';
       const rows = r.changes || [];
-      if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('No change made here yet. The record is at version ') + this.row[ROW_VERSION] + '.' })); return; }
+      if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('No change made here yet. The record is at version {n}.', { n: this.row[ROW_VERSION] }) })); return; }
       rows.forEach((c) => list.append(h(d, 'p', { cls: 'dg-live-hrow', data: { state: c.state } }, [
         h(d, 'b', { text: String(c.at || '').replace('T', ' ').slice(0, 19) }), ' ', String(c.by || ''), ' · ', itemsText(c),
         c.reason ? h(d, 'span', { cls: 'dg-live-reason', text: ' · “' + c.reason + '”' }) : null,
@@ -226,7 +226,7 @@ export class RecordPanel {
       this.rawVersion = r.version;
       this.rawTree.textContent = '';
       this.rawTree.append(this.node(this.doc, r.doc, '', 0));
-      this.rawMeta.textContent = tg('version ') + r.version + ' · seq ' + r.seq + ' · ' + Object.keys(r.doc || {}).length + ' fields';
+      this.rawMeta.textContent = tg('version {version} · seq {seq} · {n} fields', { version: r.version, seq: r.seq, n: Object.keys(r.doc || {}).length });
       this.rawMeta.setAttribute('data-raw-version', r.version);
       this.noteChange();
     }, (e) => { this.rawTree.textContent = ''; this.rawTree.append(h(this.doc, 'p', { cls: 'dg-live-note', text: e.message })); });

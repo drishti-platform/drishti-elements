@@ -15,7 +15,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tx, words, setLanguage } from '../../elements/drishti-kernel/src/drishti_index.js';
+import { tx, tg, words, setLanguage } from '../../elements/drishti-kernel/src/drishti_index.js';
 import { use, HI_UI, HI_GRID } from '../../elements/drishti-locale-hi/src/drishti_index.js';
 
 test('with no language set a label reads as its English text, places filled', () => {
@@ -37,3 +37,16 @@ test('Hindi says the libraries\' and the grid\'s labels, keeps their places, and
   assert.equal(use('en'), 'en');
   assert.equal(tx('Cancel'), 'Cancel');
 });
+
+test('a sentence the grid composes from values is one entry with places: Hindi orders the words, English is unchanged', () => {
+  setLanguage('en');
+  assert.equal(tg('Saved {n} changes', { n: 3 }), 'Saved 3 changes');
+  assert.equal(tg('Sorted by {columns}', { columns: tg('{name} descending', { name: 'PV' }) }), 'Sorted by PV descending');
+  use('hi');
+  assert.equal(tg('Saved {n} changes', { n: 3 }), HI_GRID['grid:Saved {n} changes'].replace('{n}', '3'));
+  const sorted = tg('Sorted by {columns}', { columns: tg('{name} descending', { name: 'PV' }) });
+  assert.ok(sorted.includes('PV') && !/Sorted|descending/.test(sorted), sorted);
+  assert.ok(!/Not saved/.test(tg('Not saved: {why}', { why: 'x' })));
+  use('en');
+});
+
