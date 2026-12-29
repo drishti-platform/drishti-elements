@@ -39,7 +39,7 @@ set) are libraries that load when a page asks for them.
 | Family | What it holds |
 |---|---|
 | Foundation | the **kernel** (base path, element maker, events, theme tokens, dialogs and toasts, the Trusted Types policy for every HTML sink, the loader and the registry; it imports nothing), `values` (formats, parsing, the filter model, aggregation, restricted values, states, the as-of value), `visual` (tone and ramp colours, sparkline, Explain's drawing, the figure tile, the bullet bar), `keys`, `resize`, `app` (the shell, command line and palette, dock, as-of control, API client, route state, tour) and `icons` |
-| Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval` |
+| Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval`, `-more` (number input, slider, masked text, tags input, accordion, wizard) |
 | Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets; the option `rowModel` picks the store, columnar by default for rows in the page, see USING "Where a grid's rows live"), `grid-live` (live sets) |
 | Chart and maps | `chart-core`, `-kinds`, `-panels` (the painter's charts), `-vega`, `-report`, `maps` (projections, regions, the shape loader) and `chart-maps` |
 | Tree, graph | `tree-core`, `-grid`, `-spans`, `-sequence`, `-decomposition`; `graph-core`, `graph-table` |
@@ -215,6 +215,16 @@ the cursor's path (the schema's `description` as the detail, those already prese
 test, a missing field name or a field that is not in the form is listed at the top of the form by field and reason, and the field stays shown, never silently
 hidden. A field whose value is restricted is drawn as the one restricted chip (`maskChip`, with its words), never an input; it is left out of `getValue()`, of
 `changes()` and of validation, and `change()` refuses it.
+
+**More controls and form association** (drishti-inputs-more). The number input, the slider, the masked input and the tags input are
+form-associated elements: a surrounding `<form>` submits each under its `name` (the number as plain digits, a range as `low,high`, the masked
+text or its characters alone, one entry per tag), a reset puts back the value the element started with, a disabled fieldset turns it off, and
+`checkValidity()` asks the component (`formValue()` and `validity()`, kept in step on every change by the one element class of the inputs
+libraries). Each follows its WAI-ARIA pattern: spin button, slider and multi-thumb slider, text box with a described shape, a list of tags
+with remove buttons and a combobox for suggestions, accordion, and a wizard whose steps are an ordered list with `aria-current="step"`. Their
+rules (a number on its step without binary drift, a mask over typed text with the caret kept, tags by the rules, a wizard's open steps) live
+in `drishti_more-model.js` and are tested without a page. A number typed is read by `parseNumberText` and written by `formatNumber`
+(drishti-values), the one home of both.
 
 **Inert content and the past view** (drishti-views-core). The inert renderer (`<drishti-inert>`, `inertContent`, `markupNodes(doc, text, {inert:
 true})`) is the one drawing for words from an untrusted source: nodes only, a link as words and a target in text, an image a placeholder,

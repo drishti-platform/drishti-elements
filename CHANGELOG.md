@@ -17,6 +17,26 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 5.3.0 (unreleased)
+
+- **A number input with a stepper.** `<drishti-number>` (`NumberInput`): Up and Down move a step, Page Up and Page Down a big step, Home and
+  End go to the bounds; a figure typed as 1.5m, 300k or (2,000) is read, kept within its bounds and on its step, and shown grouped with its
+  prefix or suffix. A screen reader hears it as a spin button with its value.
+- **A slider for one value or a range.** `<drishti-slider>` (`Slider`): keys, a press or a drag on the track, ticks with their words; the two
+  thumbs of a range never cross, and a right-to-left page mirrors it.
+- **A text input with a mask.** `<drishti-masked>` (`MaskedInput`) keeps a fixed shape such as an account code or a phone number: the marks
+  are put in as a person types or pastes, the caret stays in place, and an incomplete value is named in words.
+- **A tags input.** `<drishti-tags>` (`TagsInput`): Enter or a comma adds a tag, a paste of several adds each, duplicates and tags past the
+  most allowed are refused in words, suggestions open as a list, and every tag can be reached and removed by keyboard.
+- **An accordion.** `<drishti-accordion>` (`Accordion`): sections under headings of the page's level, several open or one at a time, panels
+  made the first time they open.
+- **A wizard.** `<drishti-wizard>` (`Wizard`): steps in order, each checked before Next (the check may answer later), done steps gone back to,
+  the focus on each new step's heading, Finish only when every required step is done.
+- **The value controls work inside a plain HTML form.** The number input, slider, masked input and tags input are submitted, reset,
+  disabled by a fieldset and checked for validity by a surrounding `<form>` like its own fields.
+- The six are the new library `drishti-inputs-more` (a preview), with gallery examples, Hindi words for their labels (machine-prepared) and
+  keyboard tests.
+
 ## 5.1.0 (unreleased)
 
 - **Fixes found on Firefox.** A code editor waits for its style sheet, so a line number is no longer measured as wide as the page; the

@@ -36,8 +36,8 @@ FAMILIES = {
                    "Every page uses it: the kernel loads first and then each library a page asks for. Use it directly for formats, the theme and its tokens, dialogs, "
                    "drawers and toasts, the keys, the icon set, the application shell with its command line and palette, and the module switcher."),
     "inputs": ("Inputs", ("Inputs",), "drishti-inputs-core",
-               "Use it for anything a person types, picks or approves: buttons, selects, date and range pickers with holiday calendars, forms with four eyes, "
-               "filters and the query builder, the code editor and the approval panel."),
+               "Use it for anything a person types, picks or approves: buttons, selects, date and range pickers with holiday calendars, number inputs, sliders, "
+               "masked text and tags, forms with four eyes, filters and the query builder, the code editor, the approval panel, accordions and wizards."),
     "grid": ("The grid", ("Grid", "Tables"), "drishti-grid-view",
              "Use it for rows and columns: virtual scrolling, pivot, tree data, editing with undo, live sets, server-side and columnar row models and sticky group rows. "
              "A page's own tables can be sorted and filtered without a grid (drishti-tables)."),

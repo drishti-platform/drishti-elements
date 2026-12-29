@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="../drishti-inputs-filters/drishti_inputs-filters-query.css">
 <link rel="stylesheet" href="../drishti-inputs-core/drishti_inputs-core-layout.css">
 <link rel="stylesheet" href="../drishti-inputs-forms/drishti_inputs-forms-map.css">
+<link rel="stylesheet" href="../drishti-inputs-more/drishti_inputs-more.css">
 <link rel="stylesheet" href="drishti_harness.css">
 </head>
 <body>
@@ -99,6 +100,22 @@
     <h3>A form with a column mapping and a forced select</h3>
     <div id="hx-colform"></div>
   </section>
+  <section class="hx-card" aria-labelledby="hx-h-more">
+    <h2 id="hx-h-more">More controls: number, slider, masked text, tags, accordion, wizard</h2>
+    <form id="hx-more-form" class="hx-row">
+      <div class="hx-l"><span>Notional</span><drishti-number id="hx-number" name="notional" label="Notional" min="0" step="100000" value="2500000"></drishti-number></div>
+      <div class="hx-l"><span>Confidence</span><span id="hx-slider"></span></div>
+      <div class="hx-l"><span>Tenor range</span><span id="hx-range2"></span></div>
+      <div class="hx-l"><span>Account</span><drishti-masked id="hx-masked" name="account" label="Account" mask="AA-999999" required></drishti-masked></div>
+      <div class="hx-l"><span>Desks</span><span id="hx-tags-box"></span></div>
+      <button type="submit" id="hx-more-submit">Submit</button>
+      <button type="reset" id="hx-more-reset">Reset</button>
+    </form>
+    <h3>Accordion</h3>
+    <div id="hx-accordion"></div>
+    <h3>Wizard</h3>
+    <div id="hx-wizard"></div>
+  </section>
   <section class="hx-card" aria-labelledby="hx-h-data">
     <h2 id="hx-h-data">Live and Arrow</h2>
     <div class="hx-row"><span id="hx-live-state" class="hx-pill">idle</span><span id="hx-live-stats" class="hx-log"></span></div>
@@ -128,6 +145,7 @@
 <script src="../drishti-grid-window/drishti_grid_window.js"></script>
 <script src="../drishti-inputs-code/drishti_inputs_code.js"></script>
 <script src="../drishti-inputs-forms/drishti_inputs_forms.js"></script>
+<script src="../drishti-inputs-more/drishti_inputs_more.js"></script>
 <script src="../drishti-grid-view/drishti_grid_view.js"></script>
 <script src="../drishti-grid-live/drishti_grid_live.js"></script>
 <script src="../drishti-data-core/drishti_data_core.js"></script>
