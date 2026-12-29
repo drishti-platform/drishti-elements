@@ -11,8 +11,9 @@
     "elements/drishti-linked/drishti_linked.css"
   ],
   "budget": {
-    "js": 70000
+    "js": 70000, "min": 45000
   },
+  "stability": "preview",
   "entry": "src/drishti_index.js",
   "indexOrder": 4,
   "since": "4.0.0"

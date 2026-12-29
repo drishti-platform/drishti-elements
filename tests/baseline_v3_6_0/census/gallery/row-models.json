@@ -152,7 +152,7 @@
   }
  },
  "gallery:row-models:docs:api": {
-  "box": "40e396d7618c30d32334f20cc26614bb2be464f2df226d5c716fd592ce81b0bd",
+  "box": "d5acc24e6a441bf963fdbfd8784cb92b2b2779a3b4dc3de57f23a765e0417400",
   "classes": {
    "di": 1,
    "di-btn-bare": 118,
@@ -199,14 +199,14 @@
    "gx-type": 7,
    "gx-ver": 26
   },
-  "dom": "46ec1899016d676e72d945a7154dcbd5ba92b46e01050d06cd9a60d545e85db2",
-  "nodes": 1581,
-  "style": "c3c31ba1adbd30a5ef434dc41f5991be7ae5a247aa0c900fb6d2911973030f8d",
+  "dom": "827ba496f1099f7d3d916e5a997d73fef80ec7a8d858b7bcc315305bc338b711",
+  "nodes": 1574,
+  "style": "39cbc9a045b333d6b0ef5660eab96b065f185e9b66085af2e11a0f555a416031",
   "tags": {
    "aside": 1,
    "button": 119,
    "caption": 2,
-   "code": 326,
+   "code": 324,
    "details": 1,
    "div": 16,
    "h1": 1,
@@ -223,10 +223,10 @@
    "summary": 1,
    "table": 3,
    "tbody": 3,
-   "td": 502,
+   "td": 498,
    "th": 10,
    "thead": 3,
-   "tr": 153,
+   "tr": 152,
    "ul": 31
   }
  },
@@ -451,7 +451,7 @@
   }
  },
  "gallery:row-models:docs:page": {
-  "box": "13b45f7b593cfe90086651b6de36162f1a3e7d0df67ca2a13dcc818e9a2d1b1e",
+  "box": "771807741166ea54211d3b92595d85c6133a07ada9043911abc0763f7298c00e",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -597,9 +597,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "15aa26e3f2c52303f8d7e61635567e1ab5ffaca772557b61091b0e04d6072a39",
+  "dom": "7f421cff46c7c09a2662390ee15f219445d29d34d9a8799d80cdd4ff3ccfe81f",
   "nodes": 45453,
-  "style": "a6c283e84e38b61846b538ed294c578c0f364447e543c8f562d72a8d39ef1d78",
+  "style": "452308e6013f8e92fea105e3e32cd07f39b8707cbf35d23aa3a5d263045657c7",
   "tags": {
    "aside": 2,
    "button": 143,
@@ -715,7 +715,7 @@
   }
  },
  "gallery:row-models:playground": {
-  "box": "4b75f92b33368f852dd9da9c39dbbd6d48362a21c8cb64fb9b39a39138859e87",
+  "box": "bbadbb675cc9ab758e0a3f71d327c246d742ac1f826cb1ffb40d04284c8b61af",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -849,9 +849,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "20ff5939343d26d13402508a7da6402ee6cb5a12dade153e1fc037c289c069ad",
+  "dom": "f8f2a13629ee3aa8b6aad3321c70f84ce9481787c1b1e1dc3a7acbb21ec16096",
   "nodes": 1418,
-  "style": "ba9fca5bbb263c7bd5b8a847a27247e0cd23e79cff20e05a146d780c45720b7e",
+  "style": "5d09d572e43fb16c6bfaf30c860f9a488a476297b07b3a37d37607a25bad25e7",
   "tags": {
    "aside": 1,
    "b": 9,

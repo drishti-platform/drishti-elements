@@ -16,12 +16,13 @@
     "css/drishti_asof-strip.css"
   ],
   "budget": {
-    "js": 74000,
+    "js": 74000, "min": 51000,
     "css": {
       "drishti_command-palette.css": 5000,
       "drishti_dock.css": 5000
     }
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 0,
   "since": "3.7.0"

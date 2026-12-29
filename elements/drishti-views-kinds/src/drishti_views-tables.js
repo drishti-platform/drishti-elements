@@ -386,7 +386,7 @@ class TableView {
  * @param {Object} panel a PanelView of kind table
  * @param {Object} ctx the painter's context
  * @param {{ladder?: boolean, onDrill?: function(number): void}} [o]
- * @returns {{update(panel): void, dispose(): void}}
+ * @returns {{update: function(Object): void, dispose: function(): void}}
  */
 export function tableView(body, panel, ctx, o) { return new TableView(body, panel, ctx, o || {}); }
 

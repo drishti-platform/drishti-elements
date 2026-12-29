@@ -2,6 +2,7 @@
   "name": "drishti-views-board",
   "title": "A board of cards in columns and lanes",
   "summary": "Board: cards in columns and lanes",
+  "stability": "stable",
   "entry": "src/drishti_board.js",
   "requires": [
     "drishti-kernel",
@@ -14,7 +15,7 @@
   ],
   "autoInstall": false,
   "budget": {
-    "js": 28000
+    "js": 28000, "min": 19000
   },
   "indexOrder": 10,
   "provides": {

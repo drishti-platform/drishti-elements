@@ -254,7 +254,7 @@ export class ServerRowModel {
 
   /**
    * The keys of the node or group a loaded row opens, or null when it opens nothing (a leaf).
-   * @param {Level} lv the row's level
+   * @param {Object} lv the row's level
    * @param {Object} r the row
    * @returns {?string[]}
    */

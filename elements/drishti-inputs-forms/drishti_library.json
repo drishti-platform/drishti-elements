@@ -2,6 +2,7 @@
   "name": "drishti-inputs-forms",
   "title": "Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded",
   "summary": "Forms from a schema, the guarded action, column mapping, a page's own fields upgraded",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -21,7 +22,7 @@
     "drishti-form"
   ],
   "budget": {
-    "js": 96000
+    "js": 96000, "min": 61000
   },
   "indexOrder": 1,
   "since": "3.7.0"

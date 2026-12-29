@@ -22,7 +22,10 @@ The browser half (a static page drawing a grid and a chart from the packed files
 import base64
 import hashlib
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -52,9 +55,9 @@ def built(tmp_path_factory):
 
 # what only the release tree holds, and why: the ES modules and bundles (the pack is ONE bundled file), declarations and the per-library
 # and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
-DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|[^/]+\.d\.ts|[^/]+\.css)"
+DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|drishti_\w+\.min\.js(\.map)?|[^/]+\.d\.ts|[^/]+\.css)"
                        r"|elements/drishti_(?:elements|train)\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
-                       r"|LICENSE|README\.md|CHANGELOG\.md|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE|PATCHED\.md))$")
+                       r"|LICENSE|README\.md|CHANGELOG\.md|SECURITY\.md|docs/POLICY\.md|drishti-elements-[\w.+-]+\.tgz|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE|PATCHED\.md))$")
 
 
 def zip_files(path: Path) -> dict[str, bytes]:
@@ -371,7 +374,7 @@ def test_the_index_carries_each_librarys_hashes_layer_and_registry(built):
         own = {p: b for p, b in files.items() if p.startswith(f"elements/{lib}/")}
         assert e["files"] == len(own) and e["bytes"] == sum(map(len, own.values())) and e["digest"] == dist.library_digest(files, lib)["digest"], lib
         assert e["layer"] == layers[lib] and all(layers[r] < e["layer"] for r in e["requires"]), lib
-        assert e["stability"] == "stable" and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-chart-map": "4.0.2", "drishti-chart-map-zoom": "4.0.2", "drishti-grid-xlsx": "4.0.2", "drishti-linked": "4.0.0", "drishti-linked-brush": "4.0.0", "drishti-designer-graph": "4.0.0", "drishti-designer-rules": "4.0.0", "drishti-grid-fill": "4.0.0", "drishti-grid-formula": "4.0.0", "drishti-grid-words": "4.0.0", "drishti-tree-compare": "4.0.0", "drishti-events-agui": "4.0.0", "drishti-grid-clipboard": "4.0.0", "drishti-grid-export": "4.0.0", "drishti-linked-chips": "4.0.0", "drishti-linked-live": "4.0.0", "drishti-grid-groups": "4.0.0", "drishti-grid-headings": "4.0.0", "drishti-grid-chrome": "4.0.0", "drishti-grid-tools": "4.0.0", "drishti-grid-charts": "4.0.0", "drishti-grid-detail": "4.0.0"}.get(lib, "3.7.0")), lib
+        assert e["stability"] == dist.manifest_reader.raw_libraries(dist.ELEMENTS)[lib]["stability"] in dist.manifest_reader.STABILITY and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-chart-map": "4.0.2", "drishti-chart-map-zoom": "4.0.2", "drishti-grid-xlsx": "4.0.2", "drishti-linked": "4.0.0", "drishti-linked-brush": "4.0.0", "drishti-designer-graph": "4.0.0", "drishti-designer-rules": "4.0.0", "drishti-grid-fill": "4.0.0", "drishti-grid-formula": "4.0.0", "drishti-grid-words": "4.0.0", "drishti-tree-compare": "4.0.0", "drishti-events-agui": "4.0.0", "drishti-grid-clipboard": "4.0.0", "drishti-grid-export": "4.0.0", "drishti-linked-chips": "4.0.0", "drishti-linked-live": "4.0.0", "drishti-grid-groups": "4.0.0", "drishti-grid-headings": "4.0.0", "drishti-grid-chrome": "4.0.0", "drishti-grid-tools": "4.0.0", "drishti-grid-charts": "4.0.0", "drishti-grid-detail": "4.0.0"}.get(lib, "3.7.0")), lib
         for key in ("uses", "needs", "provides"):
             assert e[key] == (TRAIN.libs[lib].get(key) or ({} if key == "provides" else [])), (lib, key)
     assert man["libraries"]["drishti-tree-grid"]["provides"] == {"tree.layout": ["grid"]}
@@ -433,3 +436,157 @@ def test_the_release_carries_the_custom_elements_manifest_read_from_the_code(bui
     assert {a["name"] for a in compare["attributes"]} >= {"changes-only", "density"} and {"name": "drishti:ready"} in compare["events"]
     page = (dist.ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
     assert all(f"#### `<{t}>`" in page for t in tags)
+
+
+# -- the minified bundles (5.0.0) -------------------------------------------------------------------------------------------------------
+def test_every_bundle_has_a_minified_form_within_its_budget_and_a_map(built):
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    budgets = dist.manifest_reader.budgets(dist.ELEMENTS)["min"]
+    made = sorted(f"{p.parent.name}/{p.name}" for lib, spec in TRAIN.libs.items() for p in dist.builder.minified_sources(lib, spec, dist.ELEMENTS / lib))
+    assert made == sorted(budgets), "every bundle and part states a budget.min in its manifest, and only those"
+    for rel in made:
+        code, readable = files["elements/" + rel[:-3] + ".min.js"], files["elements/" + rel]
+        assert len(code) <= budgets[rel], f"{rel}: minified {len(code)} bytes, over its budget.min of {budgets[rel]}"
+        assert len(code) < len(readable), rel
+        source_map = json.loads(files["elements/" + rel[:-3] + ".min.js.map"])
+        assert source_map["version"] == 3 and source_map["sources"] == [rel.split("/")[1]] and source_map["mappings"], rel
+        assert code.rstrip().endswith(b"//# sourceMappingURL=" + rel.split("/")[1][:-3].encode() + b".min.js.map"), rel
+        assert b"PROPRIETARY" in code, rel
+
+
+def test_minifying_again_makes_the_same_bytes():
+    f = dist.ELEMENTS / "drishti-values" / "drishti_values.js"
+    first = dist.builder.minify(f)
+    dist.builder._minified.clear()
+    assert dist.builder.minify(f) == first
+
+
+def test_another_minifier_is_refused_in_words_when_it_does_not_run_and_marks_the_build_otherwise(monkeypatch):
+    monkeypatch.setattr(dist.builder, "_minified", {})
+    monkeypatch.delenv("DRISHTI_TERSER", raising=False)
+    assert not dist.builder.override() and dist.builder.terser_version() == "5.46.1"              # the vendored one
+    monkeypatch.setenv("DRISHTI_TERSER", "/nowhere/terser")
+    with pytest.raises(dist.DistError, match="does not run"):
+        dist.minified(TRAIN, "drishti-values")
+    with pytest.raises(dist.builder.BuildError, match="DRISHTI_TERSER"):
+        dist.builder.terser_version()
+
+
+def test_the_release_says_it_is_reproducible_and_carries_the_minifiers_licences(built):
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    man = json.loads(files["drishti-elements.json"])
+    assert man["minifier"] == "terser 5.46.1" and man["reproducible"] is True
+    notices = files["THIRD-PARTY-NOTICES.txt"].decode("utf-8")
+    assert "Text of tools/vendor/LICENSE" not in notices and "Text of tools/vendor/terser/LICENSE" in notices and "Text of tools/vendor/terser/jridgewell/LICENSE" in notices
+    assert "tools/vendor/terser/terser.cjs" in files and "tools/elements/minify.cjs" in files
+
+
+def test_a_minified_pack_loads_and_has_a_map(tmp_path):
+    rec = pack.pack(["grid-view"], tmp_path, minified=True)
+    js = (tmp_path / "drishti-elements.js").read_text(encoding="utf-8")
+    source_map = json.loads((tmp_path / "drishti-elements.js.map").read_text(encoding="utf-8"))
+    assert len(source_map["sections"]) == len(rec["libraries"]) and "drishti-elements.js.map" in rec["files"]
+    lines = js.split("\n")
+    for section, name in zip(source_map["sections"], rec["libraries"]):
+        assert lines[section["offset"]["line"] - 1].startswith(f"/* ---- {name} "), name     # each section starts where its library does
+    said = subprocess.run(["node", "-e", "require(process.argv[1]); console.log(typeof globalThis.Drishti.elements.libs['drishti-grid-view'].Grid)",
+                           str(tmp_path / "drishti-elements.js")], capture_output=True, text=True, check=True).stdout
+    assert said.strip() == "function"
+
+
+# -- the package and its declarations (5.0.0) -------------------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def installed(built, tmp_path_factory):
+    """The tarball of the zip installed by npm, offline, into an empty project."""
+    where = tmp_path_factory.mktemp("elements-app")
+    name = dist.package_name(TRAIN.version)
+    (where / name).write_bytes(zip_files(built / f"drishti-elements-{TRAIN.version}.zip")[name])
+    (where / "package.json").write_text('{"name": "app", "version": "1.0.0", "private": true}\n', encoding="utf-8")
+    env = {**os.environ, "npm_config_cache": str(where / "npm-cache")}
+    r = subprocess.run(["npm", "install", "--offline", "--no-audit", "--no-fund", f"./{name}"], cwd=where, capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return where
+
+
+def test_the_package_exports_every_library_and_every_target_exists(installed):
+    home = installed / "node_modules" / "@drishti" / "elements"
+    exports = json.loads((home / "package.json").read_text(encoding="utf-8"))["exports"]
+    for lib in ALL:
+        for key in (f"./{dist.short(lib)}", f"./{dist.short(lib)}/bundle", f"./{dist.short(lib)}/min"):
+            assert (home / exports[key]["default"]).is_file() and (home / exports[key]["types"]).is_file(), key
+
+
+def test_the_installed_package_imports_the_grid(installed):
+    (installed / "main.mjs").write_text("import { Grid } from '@drishti/elements/grid-view';\n"
+                                        "import { createRequire } from 'node:module';\n"
+                                        "const min = createRequire(import.meta.url)('@drishti/elements/kernel/min');\n"
+                                        "console.log(typeof Grid, typeof min.load);\n", encoding="utf-8")
+    r = subprocess.run(["node", "main.mjs"], cwd=installed, capture_output=True, text=True)
+    assert r.returncode == 0 and r.stdout.split() == ["function", "function"], r.stderr[-2000:]
+
+
+def test_the_package_is_reproducible(built):
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    name = dist.package_name(TRAIN.version)
+    body = {p: b for p, b in files.items() if p not in (name, "drishti-elements.json")}
+    assert dist.package_tarball(TRAIN, body) == files[name]
+
+
+def typescript() -> Path:
+    """The typescript package on this machine (nothing is fetched): DRISHTI_TYPESCRIPT, the system package, or the one an editor carries."""
+    tsc = shutil.which("tsc")
+    places = [os.environ.get("DRISHTI_TYPESCRIPT"), Path(tsc).resolve().parents[1] if tsc else None, "/usr/share/nodejs/typescript", "/usr/lib/node_modules/typescript",
+              "/usr/local/lib/node_modules/typescript", "/snap/code/current/usr/share/code/resources/app/extensions/node_modules/typescript"]
+    for p in places:
+        if p and (Path(p) / "lib" / "typescript.js").is_file():
+            return Path(p)
+    pytest.fail("the TypeScript compiler is not on this machine: install the system package 'node-typescript' or name its folder in DRISHTI_TYPESCRIPT")
+
+
+def compile_strict(files: list[Path]) -> None:
+    r = subprocess.run(["node", str(ROOT / "tests" / "support" / "drishti_dts-check.cjs"), str(typescript()), *map(str, files)], capture_output=True, text=True)
+    assert r.returncode == 0, (r.stdout + r.stderr)[-4000:]
+
+
+def consumer(short_name: str, declarations: str) -> str:
+    """A sample consumer of one library: it imports the library and names every value and type its declarations export."""
+    lines = [f"import * as lib from '@drishti/elements/{short_name}';", "export const surface: typeof lib = lib;"]
+    lines += [f"export const v{i}: typeof lib.{n} = lib.{n};" for i, n in enumerate(re.findall(r"^export declare (?:function|class|const) (\w+)", declarations, re.M))]
+    lines += [f"export type T{i} = lib.{n};" for i, n in enumerate(re.findall(r"^export (?:interface|type) (\w+)", declarations, re.M))]
+    return "\n".join(lines) + "\n"
+
+
+GRID_CONSUMER = """import { Grid, type GridViewOptions } from '@drishti/elements/grid-view';
+import { formatNumber } from '@drishti/elements/values';
+
+interface Trade { desk: string; pnl: number }
+const rows: Trade[] = [{ desk: 'Rates', pnl: 1250000 }, { desk: 'Credit', pnl: -340000 }];
+const options: GridViewOptions = {
+  columns: [{ field: 'desk', header: 'Desk' }, { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' }],
+  rows: rows,
+  getRowId: (r) => String(r.desk),
+};
+export const grid = new Grid(document.body, options);
+export const text: string = formatNumber(rows[0].pnl, { decimals: 0 });
+"""
+
+
+def test_the_declarations_compile_under_strict_in_a_consumer_of_every_library(installed):
+    home = installed / "node_modules" / "@drishti" / "elements"
+    samples = [installed / "use_grid_sample.ts"]
+    samples[0].write_text(GRID_CONSUMER, encoding="utf-8")
+    for lib in ALL:
+        s = dist.short(lib)
+        samples.append(installed / f"use_{s}.ts")
+        samples[-1].write_text(consumer(s, (home / f"elements/{lib}/drishti-{s}.d.ts").read_text(encoding="utf-8")), encoding="utf-8")
+    compile_strict(samples)
+
+
+@pytest.mark.parametrize("written", ["Nonsense", "{a: }", "function(string): Missing"])
+def test_a_type_that_cannot_be_read_fails_the_declarations(tmp_path, written):
+    src = tmp_path / "drishti-odd" / "src"
+    src.mkdir(parents=True)
+    (src / "drishti_index.js").write_text("export { f } from './drishti_odd.js';\n", encoding="utf-8")
+    (src / "drishti_odd.js").write_text(f"/**\n * Does.\n * @param {{{written}}} x the value\n */\nexport function f(x) {{ return x; }}\n", encoding="utf-8")
+    with pytest.raises(dist.dts.DtsError, match="cannot be written"):
+        dist.dts.declarations("drishti-odd", src / "drishti_index.js", lambda other: other)

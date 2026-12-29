@@ -2,6 +2,7 @@
   "name": "drishti-views-overlays",
   "title": "Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu",
   "summary": "Overlays: dialogs, drawers, the form answer, menus",
+  "stability": "stable",
   "entry": "src/drishti_overlays.js",
   "requires": [
     "drishti-kernel",
@@ -11,7 +12,7 @@
     "elements/drishti-views-overlays/drishti_views-overlays.css"
   ],
   "budget": {
-    "js": 39000
+    "js": 39000, "min": 25000
   },
   "indexOrder": 10,
   "provides": {

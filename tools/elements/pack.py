@@ -56,12 +56,13 @@ PRELUDE = ("(function (root) {\n"
 
 
 def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = True,
-         maps=False, train: dist.Train | None = None, data: bool = False, label: str | None = None, with_uses: bool = False) -> dict:
+         maps=False, train: dist.Train | None = None, data: bool = False, label: str | None = None, with_uses: bool = False, minified: bool = False) -> dict:
     """Writes the packed JavaScript and style sheet (and what they read at run time) into ``out``; returns the record of what is inside.
     With ``data`` the shared tables a server reads too (``data/formats.yaml``, ``data/world-regions.yaml``) ride along under ``data/``,
     listed with their hashes like every other file: one pinned folder holds both the painter and the tables its host formats with.
     ``maps``: False (none), True or ``all`` (every shape) or the asset groups to copy (``world,USA,CAN``: the world, and one country's first-level
-    regions by its three-letter code; ``dist.map_groups()`` lists them). ``with_uses``: also pack what the libraries may load at run time by name
+    regions by its three-letter code; ``dist.map_groups()`` lists them). ``minified``: the script holds the minified bundles (the engines stay
+    as vendored) with a source map beside it. ``with_uses``: also pack what the libraries may load at run time by name
     (their ``uses`` and the providers of the registry points they ``need``). ``label`` is the version the pack says of itself (headers and record) when a host pins an untagged build, e.g. ``3.3.2-dev+<commit>``:
     it must be the version of the folder the pack is vendored in; default the train's own."""
     train = train or dist.Train()
@@ -84,9 +85,21 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
                     js.append((dist.ROOT / s).read_text(encoding="utf-8").rstrip("\n") + "\n;\n")
         extra.update(dist.runtime_files(train, n, maps=groups))       # workers, parts, fixtures, assets: the manifest's one list, as dist ships them
     js[1] = js[1].replace("{engines}", ", ".join(engine_names) or "none needed")
+    sections: list[dict] = []                                    # minified: where each library's code starts, with its own source map
     for n in names:
         js.append(f"/* ---- {n} {version} ---- */\n")
-        js.append(body((dist.ELEMENTS / n / dist.bundle_name(n)).read_text(encoding="utf-8")))
+        readable = (dist.ELEMENTS / n / dist.bundle_name(n)).read_text(encoding="utf-8")
+        if not minified:
+            js.append(body(readable))
+            continue
+        made = dist.minified(train, n)
+        at = f"elements/{n}/{dist.builder.min_name(dist.bundle_name(n))}"
+        code = made[at].decode("utf-8").split("\n//# sourceMappingURL=")[0] + "\n"
+        source_map = json.loads(made[at + ".map"])
+        source_map["sourcesContent"] = [readable]                # the pack holds no readable bundle, so its map carries the text
+        sections.append({"offset": {"line": "".join(js).count("\n"), "column": 0}, "map": source_map})
+        js.append(code)
+        extra.update({p: b for p, b in made.items() if p != at and p != at + ".map"})     # its parts, for a page that loads them minified
     tokens = dist.theme_css(chosen, table) if chosen else (dist.ROOT / dist.TOKENS).read_text(encoding="utf-8")
     css_parts.append(f"/* {words}\n   Theme: " + (f"{chosen} only, on :root" if chosen else "every theme (data-theme on <html>; the default without one)")
                      + ". Override a token after this sheet: :root { --d-accent: #0a6; } */\n")
@@ -97,10 +110,14 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
             if c not in seen:
                 seen.add(c)
                 css_parts.append(f"/* ---- {c} ({n}) ---- */\n" + body((dist.ROOT / c).read_text(encoding="utf-8")))
+    if minified:
+        js.append(f"//# sourceMappingURL={JS_NAME}.map\n")
     files = {JS_NAME: "".join(js).encode("utf-8"), CSS_NAME: (dist.HEADER_CSS + "".join(css_parts)).encode("utf-8")}
     for c in [c for c in extra if c.endswith(".css") and c.startswith("elements/")]:
         extra.pop(c)                                             # folded into the sheet above
     files.update(extra)
+    if minified:
+        files[JS_NAME + ".map"] = (json.dumps({"version": 3, "file": JS_NAME, "sections": sections}, separators=(",", ":")) + "\n").encode("utf-8")
     if data:
         for t in DATA_FILES:
             files[t] = (dist.ROOT / t).read_bytes()
@@ -111,5 +128,7 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
     record = {"elements": version, "libraries": {n: version for n in names},
               "requested": libs, "maps": "none" if not groups else ("all" if groups is True else sorted(groups)), "theme": chosen or "all", "engines": engine_names,
               "files": dist.integrity(files)}
+    if minified:
+        record["minifier"], record["reproducible"] = f"terser {dist.builder.terser_version()}", not dist.builder.override()
     (out / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return record

@@ -26,7 +26,7 @@ export const DENSE_PART = 'dense';
  * @param {HTMLElement} body the frame's body
  * @param {Object} panel
  * @param {Object} ctx the painter's context (its place names the presentation)
- * @returns {PresentView} update(panel), dispose()
+ * @returns {{update: function(Object): void, dispose: function(): void}} update(panel), dispose()
  */
 export function present(body, panel, ctx) { return new PresentView(body, panel, ctx, ctx.place(panel.id).present); }
 

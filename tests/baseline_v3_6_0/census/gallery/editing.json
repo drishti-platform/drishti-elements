@@ -138,7 +138,7 @@
   }
  },
  "gallery:editing:docs:api": {
-  "box": "39aab53c760f3613a4924f330bd6c5340b705ddfb67443b230519aecf16017ce",
+  "box": "8fb0f37dcaa1b18c87e78ffc6c8a6c623530791e8c7ed8e30e8e4fa522de5c7e",
   "classes": {
    "di": 1,
    "di-btn-bare": 118,
@@ -186,14 +186,14 @@
    "gx-type": 48,
    "gx-ver": 26
   },
-  "dom": "1e2de5f36d8d7b29f75edd151d7649c0060804489766b8781eef6feb415d0518",
-  "nodes": 1924,
-  "style": "a82239258a6b8c9ae736742385f92928c78f2afe9618adfb8cff398f896614e0",
+  "dom": "4ba448edd1022432970df8d2b1cc4faeb44263626d7ff92057c0a64e11d02cf5",
+  "nodes": 1917,
+  "style": "86460cb546322012131ff264636c09fb09e9877ef17ba6d064ea89fa236b9309",
   "tags": {
    "aside": 1,
    "button": 119,
    "caption": 2,
-   "code": 430,
+   "code": 428,
    "details": 1,
    "div": 49,
    "h1": 1,
@@ -210,10 +210,10 @@
    "summary": 1,
    "table": 3,
    "tbody": 3,
-   "td": 502,
+   "td": 498,
    "th": 10,
    "thead": 3,
-   "tr": 153,
+   "tr": 152,
    "ul": 58
   }
  },
@@ -423,7 +423,7 @@
   }
  },
  "gallery:editing:docs:page": {
-  "box": "dd070721aab65bb5d74a42c39f927ece3fe321eac72dff63c2d13d06b4f89994",
+  "box": "6609095512c5802e4cd0903f31f0a456504574cddce53714057c2f52c1922790",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -569,9 +569,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "bb1f54377df7a46527b9e157461016477cb63f0b18ebcb3b87a1ed3b82afe379",
+  "dom": "5f390d728d7a1cda439d38a64acd004833e1e03df2e343c99664a86859f32730",
   "nodes": 6521,
-  "style": "78fab17ba0cf36a6639c147119e3d2ea2157122c425b7bc3fde39b659467ed5d",
+  "style": "a20d93b51a8a0539ce1d84d2083c79ceb415991839d931fee0d83849201cfea5",
   "tags": {
    "aside": 2,
    "button": 143,
@@ -671,7 +671,7 @@
   }
  },
  "gallery:editing:playground": {
-  "box": "f1cbfe8e806ccca3ec805f56b0fed9eda87b87b0156adce1ab76ecb9df4148c2",
+  "box": "b24183d702084500cf9d2f6252c6d340bf3ff24da0c1c016c6af59e1c947336f",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -794,9 +794,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "f33aca05676978ac64fd0e7f726c3570cc058a4f004367c411fac4b5639731c1",
+  "dom": "a18c6db78ac5997b4f965f76301dd2b1fdf3e850fc9461635beb6e2e63c617f8",
   "nodes": 1574,
-  "style": "85b4f3730d927accded92ce5dd42f007d40291c7fe73c055fd8f99a3005fc18b",
+  "style": "e1208232c9620c252294f562a459bbeb82e0ebd217b59f4677b26ede6aef5c0a",
   "tags": {
    "aside": 2,
    "b": 1,

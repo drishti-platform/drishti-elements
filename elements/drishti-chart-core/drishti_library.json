@@ -2,6 +2,7 @@
   "name": "drishti-chart-core",
   "title": "The chart's core: one engine-neutral spec over the vendored ECharts (the spec and its checks, the axis kinds, layers and the map kind, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates, and <drishti-chart>",
   "summary": "The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, <drishti-chart>",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -25,7 +26,7 @@
   ],
   "indexOrder": 6,
   "budget": {
-    "js": 150000
+    "js": 150000, "min": 98000
   },
   "since": "3.7.0"
 }
