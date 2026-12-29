@@ -44,7 +44,13 @@ published method, written independently: the **Equal Earth** projection's four p
 
 `tools/elements/dist.py` writes `THIRD-PARTY-NOTICES.txt` at the root of the release tree from the table above: each library's name, version and
 licence, then every licence, NOTICE and PATCHED.md text under `vendor/`. A folder under `vendor/` that no row names stops the distribution.
-A product that vendors the release tree ships the file with it. A changed vendored file carries a notice at its top that it was changed
+A product that vendors the release tree ships the file with it.
+
+Beside it, `tools/elements/sbom.py` writes `drishti-elements.cdx.json`, the software bill of materials (CycloneDX 1.5, JSON): one component
+per library (its bundle's SHA-256 and SHA-384, the libraries it requires and the vendored rows it loads) and one per row of the table above
+(version, licence, the npm package URL where the row names one, the path and a digest of it, whether the release ships it, and a pointer to
+`PATCHED.md` where it was changed). It reads this table with the same reader as the notices; `tests/test_elements_sbom.py` checks the two agree.
+`python3 tools/elements/sbom.py --out <file>` writes the bill of the repository as it stands, without a build. A changed vendored file carries a notice at its top that it was changed
 (`echarts/PATCHED.md`, `echarts-gl/PATCHED.md`).
 
 ## Licence policy
