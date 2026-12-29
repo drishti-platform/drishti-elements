@@ -18,6 +18,8 @@ generators:
     run: python3 tools/docs/elements_api.py --check
   - name: web-components
     run: python3 tools/elements/custom_elements.py --check
+  - name: docs-coverage
+    run: python3 tools/docs/elements_coverage.py --check
   - name: earlier-spellings
     run: python3 tools/elements/renamed.py --check
 commit:

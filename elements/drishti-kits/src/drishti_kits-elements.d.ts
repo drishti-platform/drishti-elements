@@ -37,7 +37,7 @@ import type { PageShellOptions } from '@drishti/elements/views-shell';
 import type { ThreadsOptions } from '@drishti/elements/views-threads';
 
 /** A kit handler: called with the event's detail and the event. */
-export type KitHandler = { bivarianceHack(detail: unknown, event: CustomEvent<unknown>): void }['bivarianceHack'];
+export type KitHandler<D = unknown> = { bivarianceHack(detail: D, event: CustomEvent<D>): void }['bivarianceHack'];
 
 /** <drishti-accordion> of drishti-inputs-more. */
 export interface DrishtiAccordionElement extends HTMLElement {

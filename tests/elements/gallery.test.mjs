@@ -114,7 +114,7 @@ test('the code is the mounted object: shared values by name, shorthand, both for
 
 test('every demo names what the catalogue holds: its library, typedefs, events and modules', () => {
   globalThis.Drishti = undefined;
-  ['drishti_gallery-demos.js', 'drishti_gallery-demos-chart.js', 'drishti_gallery-demos-inputs.js', 'drishti_gallery-demos-graph.js', 'drishti_gallery-demos-tree.js', 'drishti_gallery-demos-events.js'].forEach((f) => require(join(GALLERY, f)));
+  ['drishti_gallery-datasets.js', 'drishti_gallery-demos.js', 'drishti_gallery-demos-chart.js', 'drishti_gallery-demos-inputs.js', 'drishti_gallery-demos-graph.js', 'drishti_gallery-demos-tree.js', 'drishti_gallery-demos-events.js'].forEach((f) => require(join(GALLERY, f)));
   const demos = globalThis.Drishti.gallery.demos;
   const ids = demos.map((d) => d.id);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
@@ -123,16 +123,17 @@ test('every demo names what the catalogue holds: its library, typedefs, events a
   let shown = 0;
   demos.forEach((d) => {
     assert.ok(lib(d.library), d.id + ': ' + d.library);
-    assert.ok(d.title && d.summary && typeof d.mount === 'function', d.id);
-    assert.ok(['element', 'function'].includes(d.kind), d.id);
+    const described = d.examples && d.examples.length && d.examples.every((x) => x.element || x.component);   // examples-code.test.mjs checks those
+    assert.ok(d.title && d.summary && (described || typeof d.mount === 'function'), d.id);
+    assert.ok(described || ['element', 'function'].includes(d.kind), d.id);
     if (!lib(d.library)) { return; }
     shown++;
     const types = [].concat(...cat.libraries.map((l) => l.types.map((t) => t.name)));
     (d.types || []).forEach((t) => assert.ok(types.includes(t), d.id + ' names typedef ' + t));
     (d.events || []).forEach((c) => assert.ok(everyConstant.has(c), d.id + ' listens to ' + c));
     [d.about].concat(d.keys || []).filter(Boolean).forEach((m) => assert.ok(everyModule.has(m), d.id + ' names module ' + m));
-    (d.examples || []).forEach((ex) => assert.ok(ex.title && ex.values, d.id + ' example'));
-    if (d.kind === 'element') { assert.ok(typeof d.build === 'function', d.id + ' builds the object it mounts and prints'); }
+    (d.examples || []).forEach((ex) => assert.ok(ex.title && (described || ex.values), d.id + ' example'));
+    if (d.kind === 'element' && !described) { assert.ok(typeof d.build === 'function', d.id + ' builds the object it mounts and prints'); }
   });
   ['drishti-kernel', 'drishti-grid-view', 'drishti-chart-core', 'drishti-graph-core', 'drishti-tree-core', 'drishti-events-core'].forEach((l) => assert.ok(demos.some((d) => d.library === l), l + ' has demos'));
   // the Eventing section: the design's seven pages

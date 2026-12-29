@@ -51,6 +51,9 @@ PATHS = {
     'tests/elements/views-inert.test.mjs|drishti_live-edit.js': 1,
     'tests/elements/views-inert.test.mjs|drishti_views-cells.js': 1,
     'tests/elements/views-threads.test.mjs|drishti_threads-model.js': 1,
+    # the kits' own tests read the Angular kit's modules, which have no door in the library (an Angular application's build links them)
+    'tests/elements/kits-peers-angular-svelte.test.mjs|drishti_kits-angular.js': 1,
+    'tests/elements/kits.test.mjs|drishti_kits-directive.js': 1,
 }
 NAMES: dict = {}      # M13 declared every run-time library in `requires` or `uses` and asks the registry for parts and widgets: empty, and it stays so
 GLOBALS: dict = {}    # M13: no library takes an API from a global: empty, and it stays so

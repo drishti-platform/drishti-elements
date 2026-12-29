@@ -450,7 +450,7 @@ def test_the_release_carries_the_custom_elements_manifest_read_from_the_code(bui
         assert m["path"] in files, m["path"]
         assert {e["name"] for e in m["exports"]} == {d["tagName"] for d in m["declarations"]}
     compare = next(d for d in decls if d["tagName"] == "drishti-spans-compare")
-    assert {a["name"] for a in compare["attributes"]} >= {"changes-only", "density"} and {"name": "drishti:ready"} in compare["events"]
+    assert {a["name"] for a in compare["attributes"]} >= {"changes-only", "density"} and "drishti:ready" in {e["name"] for e in compare["events"]}
     page = (dist.ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
     assert all(f"#### `<{t}>`" in page for t in tags)
 

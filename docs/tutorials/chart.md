@@ -72,13 +72,131 @@ The world to every country's first-level regions (Natural Earth, vendored, loade
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=0).
 
+The world to every country's first-level regions (Natural Earth, vendored, loaded per country): a choropleth with quantile classes, bubbles, drill by double-click, the breadcrumb back, two modes.
+
+```js
+<drishti-chart density="compact" map-mode="ranking"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.world: exposure by country, ISO codes (your figures by place)
+//   data.markExplain: a stand-in for the server's Explain of a mark (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.placeData: a stand-in for your server's figures of a drilled-into country's regions, (level) => Promise of rows
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'map',
+      title: 'Exposure by country of risk',
+      data: { rows: data.world },
+      place: 'code',
+      id: 'code',
+      metrics: [
+        { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+        { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+        { field: 'cpty', title: 'Counterparties', format: 'integer' }
+      ],
+      scale: { type: 'quantile', classes: 5 },
+      drill: 'regions'
+    },
+    options: {
+      explain: data.markExplain,
+      download: data.download,
+      mapsBase: '/vendor/echarts/maps/',
+      height: 440,
+      placeData: data.placeData
+    }
+  });
+});
+</script>
+```
+
 ### The United States over its table
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1). It differs from the first by `level` = `"USA"`, `mapMode` = `"table"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1).
+
+```js
+<drishti-chart density="compact" map-mode="table"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.world: exposure by country, ISO codes (your figures by place)
+//   data.markExplain: a stand-in for the server's Explain of a mark (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.placeData: a stand-in for your server's figures of a drilled-into country's regions, (level) => Promise of rows
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'map',
+      title: 'Exposure by country of risk',
+      data: { rows: data.world },
+      place: 'code',
+      id: 'code',
+      metrics: [
+        { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+        { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+        { field: 'cpty', title: 'Counterparties', format: 'integer' }
+      ],
+      scale: { type: 'quantile', classes: 5 },
+      drill: 'regions',
+      level: 'USA'
+    },
+    options: {
+      explain: data.markExplain,
+      download: data.download,
+      mapsBase: '/vendor/echarts/maps/',
+      height: 440,
+      placeData: data.placeData
+    }
+  });
+});
+</script>
+```
 
 ### Canada: provinces and territories
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2). It differs from the first by `level` = `"CAN"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2).
+
+```js
+<drishti-chart density="compact" map-mode="ranking"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.world: exposure by country, ISO codes (your figures by place)
+//   data.markExplain: a stand-in for the server's Explain of a mark (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.placeData: a stand-in for your server's figures of a drilled-into country's regions, (level) => Promise of rows
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'map',
+      title: 'Exposure by country of risk',
+      data: { rows: data.world },
+      place: 'code',
+      id: 'code',
+      metrics: [
+        { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+        { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+        { field: 'cpty', title: 'Counterparties', format: 'integer' }
+      ],
+      scale: { type: 'quantile', classes: 5 },
+      drill: 'regions',
+      level: 'CAN'
+    },
+    options: {
+      explain: data.markExplain,
+      download: data.download,
+      mapsBase: '/vendor/echarts/maps/',
+      height: 440,
+      placeData: data.placeData
+    }
+  });
+});
+</script>
+```
 
 ## Step 3: Linked selection
 

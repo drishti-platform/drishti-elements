@@ -217,6 +217,33 @@ One release carries the legal and contract work, the proof, the kits, the compon
   you build, and `cli.py verify` (or `ssh-keygen -Y verify`) checks it with no network. Official release zips are verified with `SHA256SUMS.txt`
   ([docs/USING.md](docs/USING.md#checking-a-download-and-signing-your-own-builds)).
 
+### Docs and gallery
+
+- **Every gallery example shows its code in React, Vue, Angular and Svelte as well as plain JavaScript.** An example is written once, as a
+  descriptor (the element, its attributes, properties and handlers, or a class and its create), drawn by one mounter through the kits' binding
+  and printed in the five forms from that same descriptor, so the code shown is the code that runs. Each form has Copy, Open in playground
+  and Edit the code (docs/EXAMPLES.md).
+- **A landing page for the gallery.** A card per demo with its picture, grouped by family, filtered by family, library and what is new in this
+  release, with one search; showcases (whole applications made of the gallery's examples, each panel with its source) open full width.
+- **The gallery in high contrast, right to left and at phone width.** Buttons in the gallery's bar; the example frames and showcases take
+  `?theme=contrast` and `?dir=rtl`.
+- **An example alone in a frame** (`gallery/drishti_example-frame.html#<example id>`), for documentation pages: it draws one example with its own
+  libraries and reports when it is ready.
+- **A page for every component.** Each of the 39 custom elements has its own page (`docs/components/<tag>.md`): a live example with its code,
+  when to use it, every attribute, property, option, event and method with its type, default and words, the theme tokens it reads, accessibility,
+  and its component in the React, Vue, Angular and Svelte kits. Each library that is used through functions and classes has a feature page
+  (`docs/features/<library>.md`). All are generated from the code by `python3 tools/docs/elements_api.py`, so they never drift from it.
+- **Live examples in the docs, with the code in five forms.** A docs page shows an example running in place, with its code as plain JavaScript,
+  React, Vue, Angular and Svelte on tabs, a Copy button and links to the playground and the gallery; the framework you pick is kept in the address
+  (`?fw=react`) for every example of the page.
+- **Search from every page.** A search box in each page's header (press `/`) finds pages, components, attributes, properties, options, events,
+  methods, theme tokens and examples by name and lists them as you type; Enter opens every match. The index loads only when the box is first used.
+- **A reference of the theme tokens.** `docs/TOKENS.md` lists every token with its value in each theme and the libraries that read it.
+- **Typed event details in the kits.** Where a library describes an event's `detail`, the React, Svelte and Angular kits type the handler with it
+  (`onChange` of `<drishti-select>` gets the select's change); other handlers keep `unknown`.
+- **Documentation coverage is checked.** `python3 tools/docs/elements_coverage.py --check` lists every element field without words or a type,
+  every element or event no example shows and every library without a demo, against a baseline that only shrinks.
+
 ## 4.2.1 (2026-12-29)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the

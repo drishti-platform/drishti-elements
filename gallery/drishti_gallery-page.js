@@ -25,14 +25,8 @@
   const DATA_START = '// ---- data ----', DATA_END = '// ---- end of data ----';
   /* a page is written for the families whose class a page constructs (<drishti-chart> ...): the libraries a page of one needs, as one set (a
      chart's kinds are registered by the libraries beside the chart core) */
-  const FAMILIES = {
-    chart: ['drishti-chart-core', 'drishti-chart-kinds', 'drishti-chart-panels', 'drishti-chart-vega', 'drishti-maps', 'drishti-chart-maps'],
-    tree: ['drishti-tree-core', 'drishti-tree-grid', 'drishti-tree-spans', 'drishti-tree-decomposition'],
-    graph: ['drishti-graph-core', 'drishti-graph-table'],
-    grid: ['drishti-tables', 'drishti-grid-model', 'drishti-grid-window', 'drishti-grid-view', 'drishti-grid-live'],
-    inputs: ['drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-inputs-filters', 'drishti-inputs-more']
-  };
-  const familyOf = (lib) => { const m = /^drishti-(chart|tree|graph|grid|inputs)(?:-|$)/.exec(lib || ''); return m ? m[1] : null; };
+  const FAMILIES = GAL.mount.FAMILIES;     // one list: the mounter's (drishti_gallery-mount.js loads first)
+  const familyOf = GAL.mount.familyOf;
 
   /** A deep copy with the functions and DOM nodes left out, so it can be written as text. */
   function plain(x, drop) {
@@ -151,7 +145,7 @@
    */
   GAL.renderPage = function (g, d, panel) {
     const doc = g.doc, h = g.h, values = g.values[d.id] || g.initial(d);
-    const src = GAL.pageSource(d, values, g.makeContext());
+    const src = g.described(d) ? GAL.mount.pageSource(g.descriptorOf(d, values), g.G) : GAL.pageSource(d, values, g.makeContext());
     if (!src) { panel.appendChild(h(doc, 'p', { cls: 'gx-note', text: 'This component has no editable page yet: see Examples.' })); return; }
     const libs = [d.library].concat(src.uses || []);
     const original = { html: src.html, js: src.js };

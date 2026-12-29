@@ -28,9 +28,12 @@
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
-  const MODES = ['playground', 'docs'];
+  const MODES = ['home', 'playground', 'docs'];
+  const MODE_LABELS = { home: 'Home', playground: 'Playground', docs: 'Documentation' };
   const DOC_TABS = [['examples', 'Examples'], ['api', 'API'], ['a11y', 'Accessibility'], ['changelog', 'Changelog'], ['page', 'Playground page']];
   const BADGES = { none: ['ok', 'no server needed'], server: ['srv', 'needs a server'], licence: ['lic', 'needs a licensed module'] };
+  /* the code tabs of an example written as a descriptor: the five forms (and its Sutra text when it has one) */
+  const FORM_TABS = [['plain', 'JavaScript'], ['react', 'React'], ['vue', 'Vue'], ['angular', 'Angular'], ['svelte', 'Svelte']];
   const kebab = (n) => 'drishti:' + n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 
   class Gallery {
@@ -55,9 +58,10 @@
       this.memoStore = new Map();
       this.audits = {};
       const s = this.readAddress();
-      this.mode = MODES.indexOf(s.mode) >= 0 ? s.mode : (MODES.indexOf(o.mode) >= 0 ? o.mode : 'playground');
+      this.mode = MODES.indexOf(s.mode) >= 0 ? s.mode : s.c ? 'playground' : (MODES.indexOf(o.mode) >= 0 ? o.mode : 'home');
       this.id = this.demos.some((d) => d.id === s.c) ? s.c : (this.demo(o.start || 'grid') || this.demos[0]).id;
-      this.codeTab = 'element';
+      this.G = GAL.mount ? GAL.mount.context({ E: this.E, data: o.data, mapsBase: o.mapsBase }) : null;
+      this.codeTab = FORM_TABS.some((t) => t[0] === s.fw) ? s.fw : 'plain';
       this.docTab = DOC_TABS.some((t) => t[0] === s.tab) ? s.tab : 'examples';
       this.q = '';
       this.exAt = /^\d+$/.test(s.ex || '') ? { id: this.id, ex: Number(s.ex) } : null;       // a shared link names one example: the page opens on it
@@ -77,7 +81,26 @@
     options(d) { return this.code.optionsOf(this.cat, this.typeNames(d), d.types || []); }
     eventNames(d) { return [].concat(...(d.events || []).map((c) => this.constant(c)), d.domEvents || []); }
 
+    described(d) { return !!(GAL.mount && GAL.mount.isDescribed(d)); }
+
+    /** The example the playground draws: the one a shared link named, else the first. */
+    exampleIndex(d) { const i = this.exAt && this.exAt.id === d.id ? this.exAt.ex : 0; return d.examples && d.examples[i] ? i : 0; }
+
+    /** A described example with the panel's values put in (they start as the example's own). */
+    descriptorOf(d, v, i) { const x = d.examples[i === undefined ? this.exampleIndex(d) : i]; return GAL.mount.withValues(x, v, this.G, d.panel); }
+
+    /** The panel's starting values of a described demo: its first example's own plain values of the typed options and the tag's attributes. */
+    describedInitial(d) {
+      const x = d.examples[this.exampleIndex(d)], v = {}, plainValue = (y) => y === null || ['string', 'number', 'boolean'].indexOf(typeof y) >= 0;
+      if (x.component) { Object.keys(x.options || {}).forEach((k) => { if (plainValue(x.options[k])) { v[k] = x.options[k]; } }); return v; }
+      const o = (x.element.props || {})[d.panel || 'options'] || {};
+      Object.keys(x.element.attrs || {}).forEach((a) => { if (plainValue(x.element.attrs[a])) { v[a.replace(/-([a-z0-9])/g, (m, c) => c.toUpperCase())] = x.element.attrs[a]; } });
+      Object.keys(o).forEach((k) => { if (plainValue(o[k])) { v[k] = o[k]; } });
+      return v;
+    }
+
     initial(d) {
+      if (this.described(d)) { return this.describedInitial(d); }
       const v = {};
       (d.extra || []).forEach((x) => { const vals = this.extraValues(x) || []; v[x.name] = x.control.kind === 'switch' ? false : vals.length ? vals[0] : ''; });
       return Object.assign(v, d.values || {});
@@ -108,8 +131,11 @@
       const w = this.doc.defaultView, d = this.demo();
       const p = new URLSearchParams();
       p.set('mode', this.mode);
+      if (this.mode === 'home') { try { w.history.replaceState(null, '', '#' + p.toString()); } catch (e) { /* a file:// page */ } return; }
       p.set('c', this.id);
       if (this.mode === 'docs') { p.set('tab', this.docTab); }
+      if (this.codeTab !== 'plain' && d && this.described(d)) { p.set('fw', this.codeTab); }
+      if (this.exAt && d && this.exAt.id === d.id && this.exAt.ex) { p.set('ex', String(this.exAt.ex)); }
       if (d) {
         const init = this.initial(d), v = this.valuesOf(d), diff = {};
         Object.keys(v).forEach((k) => { if (v[k] !== init[k]) { diff[k] = v[k]; } });
@@ -125,12 +151,17 @@
       this.el.classList.add('gx');
       this.modeGroup = h(doc, 'span', { cls: 'gx-seg' });
       this.modes = new this.E.inputs_core.ButtonGroup(this.modeGroup, { label: 'Mode', mode: 'single', value: this.mode,
-        buttons: MODES.map((m) => ({ label: m === 'playground' ? 'Playground' : 'Documentation', variant: 'bare', cls: 'gx-seg-btn', data: { mode: m, value: m } })) });
+        buttons: MODES.map((m) => ({ label: MODE_LABELS[m], variant: 'bare', cls: 'gx-seg-btn', data: { mode: m, value: m } })) });
       this.modes.on('change', (e) => this.setMode(e.value));
       this.themeBtn = this.E.inputs_core.button(doc, { label: 'Light / dark', action: 'theme', onClick: () => this.toggleTheme() });
+      const root = doc.documentElement, flag = (name, on) => { if (on) { root.setAttribute(name, name === 'dir' ? 'rtl' : 'high'); } else { root.removeAttribute(name); } };
+      this.contrastBtn = this.E.inputs_core.button(doc, { label: 'High contrast', action: 'contrast', pressed: root.getAttribute('data-gx-contrast') === 'high',
+        onClick: () => { const on = root.getAttribute('data-gx-contrast') !== 'high'; flag('data-gx-contrast', on); this.contrastBtn.setAttribute('aria-pressed', String(on)); this.render(); } });
+      this.dirBtn = this.E.inputs_core.button(doc, { label: 'Right to left', action: 'dir', pressed: root.getAttribute('dir') === 'rtl',
+        onClick: () => { const on = root.getAttribute('dir') !== 'rtl'; flag('dir', on); this.dirBtn.setAttribute('aria-pressed', String(on)); this.render(); } });
       const top = h(doc, 'header', { cls: 'gx-top' }, [h(doc, 'span', { cls: 'gx-brand', text: 'DRISHTI' }), h(doc, 'span', { cls: 'gx-top-title', text: 'Elements · the gallery' }),
         h(doc, 'span', { cls: 'gx-train', text: 'release train ' + this.cat.elements }),
-        this.modeGroup, h(doc, 'span', { cls: 'gx-sp' }), this.themeBtn]);
+        this.modeGroup, h(doc, 'span', { cls: 'gx-sp' }), this.themeBtn, this.contrastBtn, this.dirBtn]);
       this.search = h(doc, 'input', { cls: 'gx-search', attrs: { type: 'search', placeholder: 'Search components…', 'aria-label': 'Search components' },
         on: { input: (e) => { this.q = e.target.value.trim().toLowerCase(); this.renderNav(); } } });
       this.navList = h(doc, 'div', { cls: 'gx-nav-list' });
@@ -147,7 +178,7 @@
       this.el.setAttribute('data-mode', this.mode);
       this.modes.setValue(this.mode);
       this.renderNav();
-      if (this.mode === 'playground') { this.renderPlayground(); } else { this.renderDocs(); }
+      if (this.mode === 'home') { this.renderHome(); } else if (this.mode === 'playground') { this.renderPlayground(); } else { this.renderDocs(); }
       this.writeAddress();
     }
 
@@ -199,6 +230,14 @@
       return p;
     }
 
+    /* ---- the landing page (drishti_gallery-home.js) ---- */
+    renderHome() {
+      this.side.textContent = '';
+      this.side.hidden = true;
+      this.evlog = null;
+      GAL.renderHome(this, this.main);
+    }
+
     /* ---- A: the playground ---- */
     renderPlayground() {
       const doc = this.doc, h = this.h, d = this.demo(), v = this.valuesOf(d);
@@ -220,11 +259,11 @@
       this.side.appendChild(this.docsLinks(d));
     }
 
-    mountDemo(d, values, host) {
+    mountDemo(d, values, host, i) {
       const t0 = Date.now();
       let m;
       try {
-        m = d.mount(host, values, this.ctx);
+        m = this.described(d) ? GAL.mount.example(host, this.descriptorOf(d, values, i), this.G) : d.mount(host, values, this.ctx);
       } catch (e) {
         host.appendChild(this.h(this.doc, 'p', { cls: 'gx-error', text: d.title + ' could not be drawn: ' + (e && e.message ? e.message : e) }));
         m = { target: host, element: host, ready: Promise.reject(e), destroy: () => {} };
@@ -263,12 +302,15 @@
       });
     }
 
-    codeTabs(d) {
-      const tabs = [['element', 'Web component'], ['js', 'JavaScript'], ['sutra', 'Sutra']];
-      return tabs;
+    codeTabs(d, i) {
+      if (this.described(d)) { const x = d.examples[i === undefined ? this.exampleIndex(d) : i]; return FORM_TABS.concat(x.sutra ? [['sutra', 'Sutra']] : []); }
+      return [['element', 'Web component'], ['js', 'JavaScript'], ['sutra', 'Sutra']];
     }
 
-    snippets(d, v) {
+    snippets(d, v, i) {
+      if (this.described(d)) {
+        try { return this.code.write(this.descriptorOf(d, v, i), this.G); } catch (e) { const t = '// the code could not be written: ' + e.message; return { plain: t, react: t, vue: t, angular: t, svelte: t }; }
+      }
       let c;
       if (d.code) { c = d.code(v, this.ctx); } else { c = this.code.elementCode(d.build(v, this.ctx)); }
       const out = { element: c.element || '// a function of ' + d.library + ': see the JavaScript tab', js: c.js || '' };
@@ -277,16 +319,18 @@
       return out;
     }
 
-    codeBlock(d, v) {
-      const doc = this.doc, h = this.h, tabs = this.codeTabs(d), code = this.snippets(d, v);
-      if (!tabs.some((t) => t[0] === this.codeTab)) { this.codeTab = 'element'; }
-      const pre = h(doc, 'pre', { cls: 'gx-code', attrs: { tabindex: '0', role: 'tabpanel', id: 'gx-code-panel', 'aria-label': 'Code' } });
+    codeBlock(d, v, i) {
+      const doc = this.doc, h = this.h, tabs = this.codeTabs(d, i), code = this.snippets(d, v, i);
+      const pid = 'gx-code-panel' + (i === undefined ? '' : '-' + i);
+      if (!tabs.some((t) => t[0] === this.codeTab)) { this.codeTab = tabs[0][0]; }
+      const pre = h(doc, 'pre', { cls: 'gx-code', attrs: { tabindex: '0', role: 'tabpanel', id: pid, 'aria-label': 'Code', 'data-form': '' } });
       const show = () => {
-        pre.textContent = code[this.codeTab];
+        pre.textContent = code[this.codeTab] || '';
+        pre.setAttribute('data-form', this.codeTab);
         list.querySelectorAll('[role="tab"]').forEach((b) => { const on = b.dataset.tab === this.codeTab; b.setAttribute('aria-selected', String(on)); b.setAttribute('tabindex', on ? '0' : '-1'); });
       };
-      const list = h(doc, 'div', { cls: 'gx-tabs', attrs: { role: 'tablist', 'aria-label': 'Code' } }, tabs.map((t) => this.E.inputs_core.button(doc, { label: t[1], variant: 'bare', cls: 'gx-tab', role: 'tab', data: { tab: t[0] }, attrs: { 'aria-controls': 'gx-code-panel' }, onClick: () => { this.codeTab = t[0]; show(); } })));
-      this.E.kernel.rovingTabindex(list, { selector: '[role="tab"]', onMove: (b) => { this.codeTab = b.dataset.tab; show(); } });
+      const list = h(doc, 'div', { cls: 'gx-tabs', attrs: { role: 'tablist', 'aria-label': 'Code' } }, tabs.map((t) => this.E.inputs_core.button(doc, { label: t[1], variant: 'bare', cls: 'gx-tab', role: 'tab', data: { tab: t[0] }, attrs: { 'aria-controls': pid }, onClick: () => { this.codeTab = t[0]; show(); this.writeAddress(); } })));
+      this.E.kernel.rovingTabindex(list, { selector: '[role="tab"]', onMove: (b) => { this.codeTab = b.dataset.tab; show(); this.writeAddress(); } });
       const copy = this.E.inputs_core.button(doc, { label: 'Copy', cls: 'gx-copy', action: 'copy', onClick: () => this.copy(code[this.codeTab]) });
       const box = h(doc, 'section', { cls: 'gx-codebox', attrs: { 'aria-label': 'Code' } }, [h(doc, 'div', { cls: 'gx-codehead' }, [list, copy]), pre]);
       show();
@@ -372,6 +416,7 @@
 
     renderExamples(d, panel) {
       const doc = this.doc, h = this.h, l = this.lib(d.library);
+      if (this.described(d)) { this.renderDescribedExamples(d, panel); return; }
       (d.examples || [{ title: d.title, values: {} }]).forEach((ex, i) => {
         const v = Object.assign(this.initial(d), ex.values);
         const stage = h(doc, 'div', { cls: 'gx-stage gx-stage-ex', attrs: { 'data-demo': d.id, 'data-example': String(i) } });
@@ -382,6 +427,25 @@
           h(doc, 'footer', { cls: 'gx-ex-foot', text: 'runs in the browser · ' + BADGES[l.server][1] })]);
         panel.appendChild(card);
         this.mountDemo(d, v, stage);
+        if (this.exAt && this.exAt.id === d.id && this.exAt.ex === i) { card.scrollIntoView({ block: 'start' }); }
+      });
+    }
+
+    /** The Examples tab of a described demo: each example live, its words, the five forms with Copy, a link, the playground and its frame page. */
+    renderDescribedExamples(d, panel) {
+      const doc = this.doc, h = this.h, l = this.lib(d.library), btn = this.E.inputs_core.button;
+      d.examples.forEach((ex, i) => {
+        const stage = h(doc, 'div', { cls: 'gx-stage gx-stage-ex', attrs: { 'data-demo': d.id, 'data-example': String(i), 'data-example-id': ex.id } });
+        if (ex.height) { stage.style.minHeight = ex.height + 'px'; }
+        const card = h(doc, 'article', { cls: 'gx-example', attrs: { 'aria-label': ex.title, id: 'gx-ex-' + i } }, [
+          h(doc, 'header', { cls: 'gx-ex-head' }, [h(doc, 'h2', { text: ex.title }), h(doc, 'span', { cls: 'gx-sp' }),
+            btn(doc, { label: 'Copy link', action: 'copy-link', title: 'Copy the address of this example', onClick: () => this.copy(this.exampleLink(d, i)) }),
+            btn(doc, { label: 'Open in playground', action: 'open-playground', onClick: () => { this.exAt = { id: d.id, ex: i }; delete this.values[d.id]; this.mode = 'playground'; this.render(); } }),
+            btn(doc, { label: 'Edit the code', action: 'edit-code', title: 'The example as a page you can edit, run in a sandbox', onClick: () => { this.exAt = { id: d.id, ex: i }; delete this.values[d.id]; this.docTab = 'page'; this.render(); } })]),
+          ex.words ? this.prose(ex.words) : null, stage, this.codeBlock(d, {}, i),
+          h(doc, 'footer', { cls: 'gx-ex-foot', text: 'runs in the browser · ' + BADGES[l.server][1] + ' · example ' + ex.id })]);
+        panel.appendChild(card);
+        this.mountDemo(d, {}, stage, i);
         if (this.exAt && this.exAt.id === d.id && this.exAt.ex === i) { card.scrollIntoView({ block: 'start' }); }
       });
     }
@@ -477,6 +541,6 @@
    * @returns {Gallery}
    */
   GAL.start = function (el, o) {
-    return new Gallery(el, Object.assign({ mode: 'playground', catalogue: GAL.catalogue, demos: GAL.demos, elements: NS.elements, data: GAL.data, code: GAL.code }, o));
+    return new Gallery(el, Object.assign({ mode: 'home', catalogue: GAL.catalogue, demos: GAL.demos, elements: NS.elements, data: GAL.data, code: GAL.code }, o));
   };
 }(typeof window !== 'undefined' ? window : globalThis));

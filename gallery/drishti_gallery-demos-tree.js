@@ -129,17 +129,69 @@
     }
   }));
 
-  demos.push(treeDemo({
-    id: 'tree-lineage', title: 'Tree: a lineage', summary: 'Sources, tables, models and reports drawn as an org chart; a node read from two parents is marked ⧉ and its second link is dashed.',
-    values: { mode: 'org', density: 'compact', title: 'Lineage', openDepth: -1 },
-    examples: [{ title: 'The lineage', values: {} }, { title: 'As a tree grid', values: { mode: 'grid' } }],
-    build: function (values, ctx) {
-      const rows = ctx.memo('tree-lineage', lineage), data = { rows: rows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] };
-      const o = Object.assign({ data: data, download: ctx.download }, typed(values, SCALARS.filter((n) => n !== 'mode' && n !== 'density')));
-      const names = new Map([[rows, 'rows'], [ctx.download, 'download']]);
-      return { tag: 'drishti-tree', ctor: 'Tree', library: 'drishti-tree-core', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']), names: names, given: Array.from(new Set(names.values())) };
-    }
-  }));
+  GAL.dataset('tree-lineage-rows', { as: 'treeLineageRows', words: 'the example data, rows, synthetic (your own)', make: (G) => ([
+      { id: 'LAKE', label: 'Lake', kind: 'lake' },
+      { id: 'S1', parent: 'LAKE', label: 'Orders feed', kind: 'source', rows: 120000 },
+      { id: 'S2', parent: 'LAKE', label: 'Reference data', kind: 'source', rows: 40000 },
+      { id: 'T1', parent: 'S1', label: 'orders', kind: 'table', rows: 118000 },
+      { id: 'T2', parent: 'S2', label: 'customers', kind: 'table', rows: 38000, also: ['S1'] },
+      { id: 'M1', parent: 'T1', label: 'Sales model', kind: 'model', rows: 9000 },
+      { id: 'M2', parent: 'T2', label: 'Customer model', kind: 'model', rows: 2000 },
+      { id: 'R1', parent: 'M1', label: 'Daily sales', kind: 'report', rows: 300 },
+      { id: 'R2', parent: 'M2', label: 'Churn report', kind: 'report', rows: 120 }
+    ]) });
+  demos.push({
+    id: 'tree-lineage',
+    library: 'drishti-tree-core',
+    title: 'Tree: a lineage',
+    summary: 'Sources, tables, models and reports drawn as an org chart; a node read from two parents is marked ⧉ and its second link is dashed.',
+    about: 'drishti_tree-view.js',
+    keys: ['drishti_tree-io.js'],
+    types: ['TreeOptions'],
+    events: ['TREE_EVENTS'],
+    examples: [
+      {
+        id: 'tree-lineage',
+        title: 'The lineage',
+        words: 'Sources, tables, models and reports drawn as an org chart; a node read from two parents is marked ⧉ and its second link is dashed.',
+        element: {
+          tag: 'drishti-tree',
+          attrs: { mode: 'org', density: 'compact' },
+          props: {
+            options: {
+              data: {
+                rows: { $data: 'tree-lineage-rows' },
+                measures: [{ field: 'rows', label: 'Rows', format: 'integer' }]
+              },
+              download: { $data: 'download' },
+              title: 'Lineage',
+              openDepth: -1
+            }
+          }
+        }
+      },
+      {
+        id: 'tree-lineage-as-a-tree-grid',
+        title: 'As a tree grid',
+        words: '',
+        element: {
+          tag: 'drishti-tree',
+          attrs: { mode: 'grid', density: 'compact' },
+          props: {
+            options: {
+              data: {
+                rows: { $data: 'tree-lineage-rows' },
+                measures: [{ field: 'rows', label: 'Rows', format: 'integer' }]
+              },
+              download: { $data: 'download' },
+              title: 'Lineage',
+              openDepth: -1
+            }
+          }
+        }
+      }
+    ]
+  });
   /** A synthetic load run as a trace: a job, its steps and calls, one still running, markers on the way; figures with a non-additive p99. */
   function loadRun(ctx) {
     return ctx.memo('spans-run', () => {
