@@ -126,51 +126,117 @@ Moments, an empirical quantile under a named rule and the quantile of a normal f
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=0).
 
-```js
-const M = Drishti.elements.math;
-const s = M.summary(pnl);                         // every argument named: no defaults
-const q = M.quantile(pnl, 0.01, 'R7');
-const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(0.01);
-cell.textContent = q.toFixed(2);
-M.markPreview(cell);                               // the word Preview: an official figure is the server's
+Every argument is named: the probability, and the quantile rule (Hyndman and Fan, as on the server). Shift adds to each value, scale multiplies it.
 
-// large arrays off the page's thread (worker-src 'self'):
-const runner = new M.MathRunner();
-const qs = await runner.run('quantiles', [pnl, [0.01, 0.05], 'R7']);
+```js
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pnl: 250 made-up daily P&L values in thousands: a slow wave, a little skew, two bad days (your scenario or daily P&L vector)
+Drishti.elements.load('drishti-math').then(() => {
+  const host = document.getElementById('example');
+  const options = { shift: 0, scale: 1, p: 0.01, rule: 'R7' };
+  const create = function (box, data, options) {
+    const M = Drishti.elements.math;
+    const x = Float64Array.from(data.pnl, (v) => v * options.scale + options.shift);
+    const s = M.summary(x), q = M.quantile(x, options.p, options.rule);
+    const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(options.p);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'A made-up daily P&L sample of ' + s.count + ' days (thousands)';
+    [['Mean', s.mean], ['Standard deviation (ddof 1)', Math.sqrt(s.sampleVariance)], ['Skewness (SAMPLE)', s.sampleSkewness], ['Excess kurtosis (SAMPLE)', s.sampleExcessKurtosis],
+      ['Quantile ' + options.p + ' (' + options.rule + ')', q], ['Quantile ' + options.p + ' of a normal fit', fit]].forEach(function (row) {
+      const tr = table.appendChild(document.createElement('tr'));
+      const th = tr.appendChild(document.createElement('th'));
+      th.scope = 'row'; th.textContent = row[0];
+      const td = tr.appendChild(document.createElement('td'));
+      td.appendChild(document.createElement('span')).textContent = row[1].toFixed(2);
+      M.markPreview(td);                                  // the word Preview: an official figure is the server's
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-### Twice the size, R1 (the k-th worst value)
+### Twice the size, the k-th worst value
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=1). It differs from the first by `scale` = `"2"`, `rule` = `"R1"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=1).
+
+Rule R1 takes an observed value rather than interpolating between two.
 
 ```js
-const M = Drishti.elements.math;
-const s = M.summary(pnl);                         // every argument named: no defaults
-const q = M.quantile(pnl, 0.01, 'R7');
-const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(0.01);
-cell.textContent = q.toFixed(2);
-M.markPreview(cell);                               // the word Preview: an official figure is the server's
-
-// large arrays off the page's thread (worker-src 'self'):
-const runner = new M.MathRunner();
-const qs = await runner.run('quantiles', [pnl, [0.01, 0.05], 'R7']);
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pnl: 250 made-up daily P&L values in thousands: a slow wave, a little skew, two bad days (your scenario or daily P&L vector)
+Drishti.elements.load('drishti-math').then(() => {
+  const host = document.getElementById('example');
+  const options = { shift: 0, scale: 2, p: 0.01, rule: 'R1' };
+  const create = function (box, data, options) {
+    const M = Drishti.elements.math;
+    const x = Float64Array.from(data.pnl, (v) => v * options.scale + options.shift);
+    const s = M.summary(x), q = M.quantile(x, options.p, options.rule);
+    const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(options.p);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'A made-up daily P&L sample of ' + s.count + ' days (thousands)';
+    [['Mean', s.mean], ['Standard deviation (ddof 1)', Math.sqrt(s.sampleVariance)], ['Skewness (SAMPLE)', s.sampleSkewness], ['Excess kurtosis (SAMPLE)', s.sampleExcessKurtosis],
+      ['Quantile ' + options.p + ' (' + options.rule + ')', q], ['Quantile ' + options.p + ' of a normal fit', fit]].forEach(function (row) {
+      const tr = table.appendChild(document.createElement('tr'));
+      const th = tr.appendChild(document.createElement('th'));
+      th.scope = 'row'; th.textContent = row[0];
+      const td = tr.appendChild(document.createElement('td'));
+      td.appendChild(document.createElement('span')).textContent = row[1].toFixed(2);
+      M.markPreview(td);                                  // the word Preview: an official figure is the server's
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-### Shifted up by 20, 5%
+### Shifted up by 20, at 5 percent
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=2). It differs from the first by `shift` = `20`, `p` = `"0.05"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=2).
+
+The same sample, shifted, with the lower 5 percent quantile.
 
 ```js
-const M = Drishti.elements.math;
-const s = M.summary(pnl);                         // every argument named: no defaults
-const q = M.quantile(pnl, 0.01, 'R7');
-const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(0.01);
-cell.textContent = q.toFixed(2);
-M.markPreview(cell);                               // the word Preview: an official figure is the server's
-
-// large arrays off the page's thread (worker-src 'self'):
-const runner = new M.MathRunner();
-const qs = await runner.run('quantiles', [pnl, [0.01, 0.05], 'R7']);
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pnl: 250 made-up daily P&L values in thousands: a slow wave, a little skew, two bad days (your scenario or daily P&L vector)
+Drishti.elements.load('drishti-math').then(() => {
+  const host = document.getElementById('example');
+  const options = { shift: 20, scale: 1, p: 0.05, rule: 'R7' };
+  const create = function (box, data, options) {
+    const M = Drishti.elements.math;
+    const x = Float64Array.from(data.pnl, (v) => v * options.scale + options.shift);
+    const s = M.summary(x), q = M.quantile(x, options.p, options.rule);
+    const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(options.p);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'A made-up daily P&L sample of ' + s.count + ' days (thousands)';
+    [['Mean', s.mean], ['Standard deviation (ddof 1)', Math.sqrt(s.sampleVariance)], ['Skewness (SAMPLE)', s.sampleSkewness], ['Excess kurtosis (SAMPLE)', s.sampleExcessKurtosis],
+      ['Quantile ' + options.p + ' (' + options.rule + ')', q], ['Quantile ' + options.p + ' of a normal fit', fit]].forEach(function (row) {
+      const tr = table.appendChild(document.createElement('tr'));
+      const th = tr.appendChild(document.createElement('th'));
+      th.scope = 'row'; th.textContent = row[0];
+      const td = tr.appendChild(document.createElement('td'));
+      td.appendChild(document.createElement('span')).textContent = row[1].toFixed(2);
+      M.markPreview(td);                                  // the word Preview: an official figure is the server's
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
 ## Where to go on

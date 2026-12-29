@@ -208,7 +208,7 @@
         this.button = host.tagName === 'BUTTON' ? host : this.el('button');
         if (this.button === host) { host.classList.remove('di'); }       // a <button> is its own control: the page's classes (not the field's font) style it
         this.button.setAttribute('type', 'button');
-        if (this.button !== host) { host.appendChild(this.button); }
+        if (this.button !== host) { this.button.classList.add('di-button'); host.appendChild(this.button); }   // the variants' look (.di-button.di-btn-*) is the button's, also inside a holder (<drishti-button>)
         const variant = VARIANTS.includes(o.variant) ? o.variant : 'plain';
         this.button.classList.add('di-btn-' + variant);
         String(o.cls || '').split(/\s+/).filter(Boolean).forEach((c) => this.button.classList.add(c));
@@ -1800,6 +1800,7 @@
           connectedCallback() { if (!this.component && (this.attributes.length > 1 || this.hasAttribute('options-json') || flag.always)) { this.make(fromAttributes(this)); } }
           make(o) {
             if (this.component) { this.component.destroy(); }
+            if (this.internals) { o = Object.assign({}, o); delete o.name; }   // the element itself is the form's field (ElementInternals): no second field of the name (the Select's hidden input)
             this.component = new Cls(this, flag.native && this.hasAttribute('native') ? Object.assign({ native: true }, o) : o);   // <drishti-select native>: a pick fires change as a native select's did
             if (this.internals) { this.initial = this.component.getValue(); ['change', 'input', 'invalid'].forEach((n) => this.component.on(n, () => this.toForm())); this.toForm(); }
           }

@@ -54,8 +54,6 @@ const EXAMPLES = [].concat(...DEMOS.map((d) => d.examples.map((x) => ({ demo: d,
 
 /* The demos still written the older way (build and mount; some with a hand-written code field). Shrinks to none: C and D convert theirs. */
 const LEGACY = [
-  // merged at integration (drishti-inputs-more, drishti-math), written the older way before the descriptors: converted by the docs work
-  'number-input', 'slider', 'masked-input', 'tags-input', 'accordion', 'wizard', 'math-what-if'
 ];
 
 test('the older demos are a shrinking list: none added, each converted one taken off', () => {

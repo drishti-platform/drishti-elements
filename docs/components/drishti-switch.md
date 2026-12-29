@@ -19,7 +19,7 @@
 
 An on and off setting that takes effect at once.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · form-associated · light DOM
 
 ```example switch-live
 <drishti-switch label="Live prices" help="Update the table as quotes arrive"></drishti-switch>
@@ -115,7 +115,7 @@ The `options` property takes [`SwitchOptions`](../api/drishti-inputs-core.md#swi
 | `label` | `string` |  | the words beside the track |
 | `help` | `string` |  | what the switch does, on its ? (title and aria-description) |
 | `value` | `boolean` | `false` | on or off |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the switch cannot be turned |
 
 ### Events
 

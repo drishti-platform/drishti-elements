@@ -23,7 +23,7 @@ import subprocess
 
 import pytest
 
-from test_elements_gallery_browser import ORIGIN, STATIC, router
+from test_elements_gallery_browser import ORIGIN, SHARDS, STATIC, part, router
 
 pytestmark = pytest.mark.spread
 
@@ -58,22 +58,24 @@ async def draw(browsers, eid, query="", width=1100, height=800):
         assert not [f for f in fetched if f.endswith(" 404")], (eid, [f for f in fetched if f.endswith(" 404")])
 
 
-def test_every_example_draws_alone_in_its_frame(browsers):
+@pytest.mark.parametrize("k", range(SHARDS))
+def test_every_example_draws_alone_in_its_frame(browsers, k):
     found = examples()
     assert len(found) >= (1 if os.environ.get("DRISHTI_EXAMPLES") else 40)
 
-    async def body():
-        for _, eid, _first in found:
+    async def body():                                                    # in SHARDS parts, as the gallery's walks (each example in one part)
+        for _, eid, _first in part(found, k):
             print("example", eid, flush=True)
             await draw(browsers, eid)
     browsers.run(body(), timeout=900)
 
 
-def test_the_first_example_of_every_demo_at_phone_width_right_to_left_and_in_high_contrast(browsers):
+@pytest.mark.parametrize("k", range(SHARDS))
+def test_the_first_example_of_every_demo_at_phone_width_right_to_left_and_in_high_contrast(browsers, k):
     found = [x for x in examples() if x[2]]
 
     async def body():
-        for _, eid, _first in found:
+        for _, eid, _first in part(found, k):
             await draw(browsers, eid, "?dir=rtl&theme=contrast", width=390, height=780)
             await draw(browsers, eid, "?theme=terminal")
     browsers.run(body(), timeout=900)

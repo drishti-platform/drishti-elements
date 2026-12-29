@@ -20,7 +20,7 @@ import pytest
 
 pytestmark = pytest.mark.spread
 
-from test_elements_gallery_browser import audited, frames, run  # noqa: E402 - the same static origin, strict CSP and router
+from test_elements_gallery_browser import SHARDS, audited, frames, part, run  # noqa: E402 - the same static origin, strict CSP and router
 
 MEDIAN_MS = 40        # a frame on a quiet machine is 16; headless on a busy one is 2 to 3 times that
 WORST_MS = 250        # the slowest of 30 frames
@@ -28,9 +28,10 @@ OVERRIDES = {"chart-map": {"worst": 600}, "map": {"worst": 600}, "graph": {"wors
 
 
 @pytest.mark.budget
-def test_every_gallery_page_stays_within_the_frame_budget(browsers):
+@pytest.mark.parametrize("k", range(SHARDS))
+def test_every_gallery_page_stays_within_the_frame_budget(browsers, k):
     async def body(pg):
-        demos = await pg.evaluate("() => window.__gallery.demos.map((d) => d.id)")
+        demos = part(await pg.evaluate("() => window.__gallery.demos.map((d) => d.id)"), k)
         slow = []
         for cid in demos:
             await pg.click(f".gx-nav-item[data-c='{cid}']")

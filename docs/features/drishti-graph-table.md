@@ -19,7 +19,7 @@
 
 The graph's tables, each a drishti-grid: the selection under the canvas, the Nodes, Edges and Path tabs of the table mode, and the adjacency table (the text alternative)
 
-library [`drishti-graph-table`](../api/drishti-graph-table.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 11,180 bytes
+library [`drishti-graph-table`](../api/drishti-graph-table.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 11,328 bytes
 
 ## When to use
 

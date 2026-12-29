@@ -17,43 +17,73 @@
 
 # `<drishti-number>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+A number typed or stepped, kept within its bounds and on its step.
 
-library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · form-associated · light DOM
+library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 58,131 bytes · form-associated · light DOM
 
-```example number-input-0
-import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const number = new NumberInput(document.getElementById('number'), { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' });
+```example number-input
+<drishti-number></drishti-number>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-number');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' },
+    onChange: function (detail) { console.log('notional', detail.value); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#number-input-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#number-input)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a figure a person types or nudges: a notional, a limit, a shock in basis points. It reads `1.5m`, `300k` and `(2,000)` as typed and keeps the value on
+its step and within its bounds. For a figure picked roughly by eye use a slider; for an identifier made of digits, such as an account number, use a masked input.
 
 ## Examples
 
-### A shock in basis points, −200 to +200
+### A shock in basis points
 
-```example number-input-1
-import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Bounds of minus to plus 200 with a suffix; a value outside them is refused with words under the field.
 
-const number = new NumberInput(document.getElementById('number'), { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, decimals: 0, suffix: ' bp' });
+```example number-input-shock
+<drishti-number></drishti-number>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-number');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, suffix: ' bp' }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#number-input-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#number-input-shock)
 
-### A rate with two decimals, required
+### Every attribute and event
 
-```example number-input-2
-import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+The simple settings as attributes, the value and the disabled state as properties, and a handler for each event (see the console).
 
-const number = new NumberInput(document.getElementById('number'), { label: 'Rate', value: 4.25, min: 0, max: 20, step: 0.05, decimals: 2, suffix: '%', required: true });
+```example number-input-every-field
+<drishti-number label="Rate" help="The fixed rate of the new trade" min="0" max="20" step="0.05" placeholder="0.00" required></drishti-number>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-number');
+  Drishti.elements.kits.bindElement(el, {
+    value: 4.25,
+    disabled: false,
+    onChange: function (detail) { console.log('rate', detail.value); },
+    onInvalid: function (detail) { console.log(detail.reason); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#number-input-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#number-input-every-field)
 
 ## API
 
@@ -61,13 +91,13 @@ const number = new NumberInput(document.getElementById('number'), { label: 'Rate
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | the field and its buttons are off |
 | `help` | `string` |  | once, when it joins the page | what the field is for, said after its name (aria-description) |
 | `label` | `string` |  | once, when it joins the page | what the number is, for a screen reader ("Notional") |
 | `max` | `number` |  | once, when it joins the page | the largest value |
 | `min` | `number` |  | once, when it joins the page | the smallest value |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `placeholder` | `string` |  | once, when it joins the page |  |
+| `placeholder` | `string` |  | once, when it joins the page | the words shown while the field is empty |
 | `required` | `boolean` | `false` | once, when it joins the page | an empty field is not valid |
 | `step` | `number` | `1` | once, when it joins the page | one press of Up or Down, or of a button; a typed value is put on the step (counted from min) |
 | `value` | `?number` |  | once, when it joins the page | the starting value; null or none leaves the field empty |
@@ -78,7 +108,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `mode`, `n
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the field and its buttons off and on; reads true while they are off. |
 | `options` | `NumberInputOptions` | read and write | Every option at once (`NumberInputOptions`); setting it draws the element again. |
 | `value` | `NumberInputOptions['value']` | read and write | the starting value; null or none leaves the field empty |
 
@@ -99,10 +129,10 @@ The `options` property takes [`NumberInputOptions`](../api/drishti-inputs-more.m
 | `prefix` | `string` |  | before the digits ("$") |
 | `suffix` | `string` |  | after the digits (" bp", "%") |
 | `locale` | `string` |  | a BCP 47 locale for the decimal and group marks of what is typed and shown |
-| `placeholder` | `string` |  |  |
+| `placeholder` | `string` |  | the words shown while the field is empty |
 | `help` | `string` |  | what the field is for, said after its name (aria-description) |
 | `required` | `boolean` | `false` | an empty field is not valid |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the field and its buttons are off |
 | `readOnly` | `boolean` | `false` | shown, focusable, not changed |
 | `buttons` | `boolean` | `true` | the minus and plus buttons |
 
@@ -112,8 +142,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: number \| null }` | The number changed by typing, a key or a button; null when the field was emptied. |
+| `drishti:invalid` | `{ text: string, reason: string }` | What was typed is not a number, is out of bounds, or is missing though required. |
 
 ### Methods
 
@@ -151,6 +181,10 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+The field has `role="spinbutton"` with its value, bounds and formatted value text. Up and Down move one step, Page Up and Page Down a big step (ten steps unless `bigStep`
+says otherwise), Home and End go to the bounds, and Escape undoes what has been typed. The minus and plus buttons are named and left out of the tab order. A value that cannot
+be read, or is out of bounds, marks the field invalid and says why in a polite live region tied to it.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

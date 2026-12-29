@@ -84,13 +84,10 @@
     id: 'elements-shell', library: 'drishti-views-shell', title: 'Application shell', about: 'drishti_shell-view.js', types: [], domEvents: ['drishti:ready', 'drishti:shell-command', 'drishti:shell-route'],
     summary: 'The frame of an application: navigation, command line, as-of date, notices and the main region, described by data.',
     examples: [{ id: 'shell-frame', title: 'A warehouse application', words: 'Every action is an event you can cancel; the application decides where to go.', height: 520,
-      element: { tag: 'elements-shell', attrs: { mode: 'full' }, on: { ready: function () { console.log('ready'); } }, props: {
+      element: { tag: 'elements-shell', attrs: { mode: 'full' }, on: { ready: function () { console.log('ready'); }, 'shell-command': function (detail) { console.log('command', detail.text); },
+        'shell-dismiss': function (detail) { console.log('dismissed', detail.id); } }, props: {
         model: { brand: { name: 'Northwind Logistics' }, user: { name: 'A. Novak' }, rail: { label: 'Sections', items: [{ id: 'stock', label: 'Stock', icon: 'box' }, { id: 'ship', label: 'Shipments', icon: 'truck' }] } },
-        page: { title: 'Stock', notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }] } } },
-      after: function (el) {
-        el.addEventListener('drishti:shell-command', function (e) { console.log('command', e.detail.text); });
-        el.addEventListener('drishti:shell-dismiss', function (e) { console.log('dismissed', e.detail.id); });
-      } }]
+        page: { title: 'Stock', notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }] } } } }]
   });
 
   demos.push({

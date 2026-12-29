@@ -48,7 +48,7 @@ Use it for a date and a time together, such as a cut-off. It names the time zone
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example datetime-every-field
-<drishti-datetime label="Valuation cut-off" calendar="US"></drishti-datetime>
+<drishti-datetime label="Valuation cut-off" calendar="US" min="2026-11-02T07:00" max="2026-11-27T18:00" step="30" required></drishti-datetime>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -76,7 +76,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | `max` | `string` |  | once, when it joins the page | "YYYY-MM-DDTHH:MM" |
 | `min` | `string` |  | once, when it joins the page | "YYYY-MM-DDTHH:MM" |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `required` | `boolean` | `false` | once, when it joins the page |  |
+| `required` | `boolean` | `false` | once, when it joins the page | an empty field is not valid |
 | `step` | `number` | `15` | once, when it joins the page | the time list's step in minutes |
 | `value` | `string` |  | once, when it joins the page | "YYYY-MM-DDTHH:MM" |
 
@@ -99,12 +99,12 @@ The `options` property takes [`DateTimePickerOptions`](../api/drishti-inputs-dat
 | `value` | `string` |  | "YYYY-MM-DDTHH:MM" |
 | `timeZone` | `string` |  | the zone the time is in, named beside it (America/New_York) |
 | `step` | `number` | `15` | the time list's step in minutes |
-| `calendar` | `(string\|Object)` |  |  |
-| `businessOnly` | `boolean` | `false` |  |
+| `calendar` | `(string\|Object)` |  | the business calendar that marks non-working days |
+| `businessOnly` | `boolean` | `false` | only business days of the calendar may be picked |
 | `min` | `string` |  | "YYYY-MM-DDTHH:MM" |
 | `max` | `string` |  | "YYYY-MM-DDTHH:MM" |
-| `required` | `boolean` | `false` |  |
-| `label` | `string` |  |  |
+| `required` | `boolean` | `false` | an empty field is not valid |
+| `label` | `string` |  | the field's accessible name, also named beside the time list |
 
 ### Events
 

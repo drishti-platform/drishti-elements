@@ -32,7 +32,7 @@ import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**
  * @typedef {Object} AccordionOptions
- * @property {AccordionSection[]} sections
+ * @property {AccordionSection[]} sections the sections in the order they are drawn, each with an id, a heading and its content
  * @property {string[]} [value] the ids of the sections open at the start
  * @property {boolean} [single=false] one section open at a time
  * @property {boolean} [collapsible=true] with single: the open section may be closed, leaving none open
@@ -168,3 +168,10 @@ export class Accordion extends InputBase {
    */
   focus() { const s = this.sections.find((x) => !x.def.disabled); if (s) { s.btn.focus(); } }
 }
+
+/**
+ * Sections under headings that open and close, several at once or one at a time.
+ * @element drishti-accordion
+ * @fires drishti:change {{ value: string[], id: string, open: boolean }} The reader opened or closed a section; detail.value is the open sections' ids, detail.id the one acted on.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ */

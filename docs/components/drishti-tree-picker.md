@@ -19,7 +19,7 @@
 
 Choices from a hierarchy, opened under a button.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · form-associated · light DOM
 
 ```example tree-picker
 <drishti-tree-picker></drishti-tree-picker>
@@ -103,10 +103,10 @@ The `options` property takes [`TreePickerOptions`](../api/drishti-inputs-core.md
 | `nodes` | `import('./drishti_tree.js').TreeNode[]` |  | the roots (with children, or hasChildren for the loader) |
 | `loadChildren` | `function(Object): Promise<Array>` |  | a node's children from the server, the first time it opens |
 | `search` | `function(string): Promise<Array<{node: Object, path: Object[]}>>` |  | search on the server (else the loaded levels) |
-| `multiple` | `boolean` | `true` |  |
+| `multiple` | `boolean` | `true` | several nodes may be ticked; false lets one be picked |
 | `value` | `string[]` |  | the checked ids (compact: a node stands for everything under it) |
 | `inline` | `boolean` | `false` | the tree in the page rather than in a panel |
-| `label` | `string` |  |  |
+| `label` | `string` |  | the field's accessible name |
 | `placeholder` | `string` | `'Everything'` | the words when nothing is checked |
 
 ### Events

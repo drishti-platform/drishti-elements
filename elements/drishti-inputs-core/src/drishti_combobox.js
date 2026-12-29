@@ -92,13 +92,13 @@ export class TypeAhead {
 /**
  * @typedef {Object} ComboboxOptions
  * @property {(Array|function(string, AbortSignal): Promise<Array>)} source the options, or a server search: (text, signal) to options
- * @property {{value: *, label: string}} [value]
- * @property {number} [debounceMs=200]
- * @property {number} [minChars=1]
+ * @property {{value: *, label: string}} [value] the option picked at the start, as {value, label}
+ * @property {number} [debounceMs=200] how long typing must pause before a server search is asked, in milliseconds
+ * @property {number} [minChars=1] the fewest characters typed before the search is asked
  * @property {number} [cacheSize=50] recent answers kept by query (0: every search asks again)
  * @property {boolean} [allowFree=false] typed text that is not an option is a value of its own
- * @property {string} [label]
- * @property {string} [placeholder]
+ * @property {string} [label] the field's accessible name
+ * @property {string} [placeholder] the words shown while the field is empty
  * @property {function(Object, HTMLElement): void} [renderOption] draws an option's content
  * @property {HTMLInputElement} [input] a field of the page to use (wrapped in place) instead of a new one
  * @property {boolean} [suggest=false] suggestions only: the field's text is the page's; Enter and Escape with the list closed are not taken

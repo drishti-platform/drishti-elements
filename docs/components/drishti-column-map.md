@@ -56,6 +56,8 @@ Use it when a reader brings a file with their own column names: each of your col
 
 ### Each column used once
 
+With unique, each of your columns can serve only one of the target columns.
+
 ```example column-map-each-column-used-once
 <drishti-column-map></drishti-column-map>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -149,7 +151,7 @@ The `options` property takes [`ColumnMapOptions`](../api/drishti-inputs-forms.md
 | `value` | `Object<string, string>` |  | the mapping to start from; local columns left out start on a column of their name when there is one |
 | `autoMatch` | `boolean` | `true` | start unmapped local columns on the column of the same name |
 | `unique` | `boolean` | `false` | a caller's column may be used for one local column only |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | every column select is turned off: the mapping is shown and cannot be changed |
 | `label` | `string` |  | names the table |
 | `emptyLabel` | `string` | `'(not mapped)'` | the select's words for no column |
 

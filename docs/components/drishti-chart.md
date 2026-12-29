@@ -19,7 +19,7 @@
 
 Draw a chart by describing it: a `spec` names the kind, the rows and the fields. Set the spec and the element draws; set it again and it redraws.
 
-library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 145,044 bytes · not form-associated · light DOM
+library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 145,114 bytes · not form-associated · light DOM
 
 ```example chart-bar
 <drishti-chart density="compact"></drishti-chart>
@@ -1149,6 +1149,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 ### The United States over its table
 
+level: 'USA' opens the map on the states; map-mode="table" lists the same rows in a table below the map.
+
 ```example map-the-united-states-over-its
 <drishti-chart density="compact" map-mode="table"></drishti-chart>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1191,6 +1193,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#map-the-united-states-over-its)
 
 ### Canada: provinces and territories
+
+level: 'CAN' opens on the provinces and territories; map-mode="ranking" ranks them beside the map.
 
 ```example map-canada-provinces-and-territories
 <drishti-chart density="compact" map-mode="ranking"></drishti-chart>

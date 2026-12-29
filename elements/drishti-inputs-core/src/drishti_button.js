@@ -32,7 +32,7 @@ import { InputBase } from './drishti_inputs-dom.js';
  * @property {boolean} [selected] aria-selected, for a tab
  * @property {boolean} [current] aria-current
  * @property {string} [title] the tooltip
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] the button cannot be pressed and is left out of the tab order
  * @property {string} [cls] extra classes
  * @property {Object<string,string>} [data] data-* attributes (without the prefix)
  * @property {Object<string,string>} [attrs] other attributes (aria-controls, tabindex ...); null or undefined values are left out
@@ -55,7 +55,7 @@ export class Button extends InputBase {
     this.button = host.tagName === 'BUTTON' ? host : this.el('button');
     if (this.button === host) { host.classList.remove('di'); }       // a <button> is its own control: the page's classes (not the field's font) style it
     this.button.setAttribute('type', 'button');
-    if (this.button !== host) { host.appendChild(this.button); }
+    if (this.button !== host) { this.button.classList.add('di-button'); host.appendChild(this.button); }   // the variants' look (.di-button.di-btn-*) is the button's, also inside a holder (<drishti-button>)
     const variant = VARIANTS.includes(o.variant) ? o.variant : 'plain';
     this.button.classList.add('di-btn-' + variant);
     String(o.cls || '').split(/\s+/).filter(Boolean).forEach((c) => this.button.classList.add(c));

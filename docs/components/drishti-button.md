@@ -19,7 +19,7 @@
 
 A button with a variant, an optional toggle and an action name.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · not form-associated · light DOM
 
 ```example button-primary
 <drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
@@ -103,7 +103,7 @@ Every input element also reads `as-of`, `calendar`, `help`, `mask`, `max`, `min`
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `ButtonOptions` | read and write | Every option at once (`ButtonOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write | The pressed state of a toggle button (false for other buttons); set it without an event. |
+| `value` | `boolean` | read and write | The pressed state of a toggle button (false for other buttons); set it without an event. |
 
 ### Options
 
@@ -120,7 +120,7 @@ The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#but
 | `selected` | `boolean` |  | aria-selected, for a tab |
 | `current` | `boolean` |  | aria-current |
 | `title` | `string` |  | the tooltip |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the button cannot be pressed and is left out of the tab order |
 | `cls` | `string` |  | extra classes |
 | `data` | `Object<string,string>` |  | data-* attributes (without the prefix) |
 | `attrs` | `Object<string,string>` |  | other attributes (aria-controls, tabindex ...); null or undefined values are left out |

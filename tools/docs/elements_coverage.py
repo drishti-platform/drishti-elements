@@ -115,7 +115,8 @@ def findings(els: list[dict], demo_list: list[dict], libraries: dict, root: Path
                 out.add(f"event-words {t}:{ev}")
             if not d["detail"]:
                 out.add(f"event-detail {t}:{ev}")
-            if ev not in heard:
+            family = ev.split("<")[0]                        # drishti:shell-<name> stands for every event of that prefix
+            if ev not in heard and not ("<" in ev and any(h.startswith(family) for h in heard)):
                 out.add(f"event-example {t}:{ev}")
         for r in (e.get("options") or {}).get("rows", []):
             if words_missing(r["words"]):

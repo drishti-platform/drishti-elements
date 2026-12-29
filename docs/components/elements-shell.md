@@ -40,10 +40,10 @@ Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
       title: 'Stock',
       notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }]
     },
-    onReady: function () { console.log('ready'); }
+    onReady: function () { console.log('ready'); },
+    onShellCommand: function (detail) { console.log('command', detail.text); },
+    onShellDismiss: function (detail) { console.log('dismissed', detail.id); }
   });
-  el.addEventListener('drishti:shell-command', function (e) { console.log('command', e.detail.text); });
-  el.addEventListener('drishti:shell-dismiss', function (e) { console.log('dismissed', e.detail.id); });
 });
 </script>
 ```
@@ -103,7 +103,7 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:ready` | `{ shell: object }` | After the element has drawn; `detail.shell` is the plain JavaScript Shell. |
-| `drishti:shell-<name>` |  |  |
+| `drishti:shell-<name>` | `object` | Every event of the Shell reaches the page under this family of names, shell-theme, shell-route and the others above; detail is that event's own. |
 
 ### Methods
 

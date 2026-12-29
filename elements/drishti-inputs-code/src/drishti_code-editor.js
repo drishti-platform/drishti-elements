@@ -82,10 +82,10 @@ export function ensureCodeMirror(given) {
 
 /**
  * @typedef {Object} CodeEditorOptions
- * @property {string} [value]
+ * @property {string} [value] the text when the editor is made
  * @property {('rachana'|'yaml'|'json'|'python'|'javascript'|'html'|'text')} [mode='rachana'] a built-in language, or the name of one the host added with registerMode
- * @property {boolean} [readOnly=false]
- * @property {boolean} [lineNumbers=true]
+ * @property {boolean} [readOnly=false] the text is shown and selectable but cannot be edited
+ * @property {boolean} [lineNumbers=true] a numbered gutter beside the text
  * @property {(number|'auto')} [height=200] px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight
  * @property {number} [minHeight] px, with height 'auto'
  * @property {number} [maxHeight] px, with height 'auto' (past it the editor scrolls)
@@ -95,14 +95,14 @@ export function ensureCodeMirror(given) {
  * @property {function(string): (Promise<LintProblem[]>|LintProblem[])} [lint] the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems)
  * @property {Object} [jsonSchema] a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched
  * @property {number} [lintDelay=400] ms after typing stops
- * @property {string} [label]
+ * @property {string} [label] the editor's accessible name, read by a screen reader
  * @property {number} [indentUnit=2] spaces an indent is (Python: 4)
  * @property {Object<string, function(): *>} [keys] the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close);
  *   Tab and Shift-Tab indent and dedent a selection
  * @property {Object} [CodeMirror] a CodeMirror to use (default: the vendored one)
  * @property {function(string): boolean} [completeAfter] also opens the completions when the text before the cursor passes this test
  *   (a YAML key's "kind: ", a path's "$.")
- * @property {boolean} [lineWrapping=false]
+ * @property {boolean} [lineWrapping=false] long lines wrap inside the editor instead of scrolling sideways
  * @property {boolean} [tabLeaves=false] Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting
  * @property {boolean} [singleLine=false] one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key
  *   still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps

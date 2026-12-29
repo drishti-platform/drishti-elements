@@ -19,7 +19,7 @@
 
 Tabs over panels of your own content.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · not form-associated · light DOM
 
 ```example tabs
 <drishti-tabs></drishti-tabs>
@@ -52,6 +52,8 @@ Use it to switch between a few views of the same subject. A panel given as a fun
 ## Examples
 
 ### Vertical, Enter or Space opens
+
+Tabs in a column: with manual the arrows only move the focus, and Enter or Space opens the tab.
 
 ```example tabs-vertical-enter-or-space-opens
 <drishti-tabs></drishti-tabs>
@@ -135,9 +137,9 @@ The `options` property takes [`TabsOptions`](../api/drishti-inputs-core.md#tabso
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `tabs` | `TabDef[]` |  |  |
+| `tabs` | `TabDef[]` |  | the tabs in order, each with an id, a label and its content |
 | `value` | `string` |  | the open tab's id (default the first enabled one) |
-| `orientation` | `('horizontal'\|'vertical')` | `'horizontal'` |  |
+| `orientation` | `('horizontal'\|'vertical')` | `'horizontal'` | tabs in a row (horizontal) or in a column (vertical), which also picks the arrow keys that move |
 | `manual` | `boolean` | `false` | arrows only move the focus; Enter or Space opens |
 | `label` | `string` |  | names the tablist |
 

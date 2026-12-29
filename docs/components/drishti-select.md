@@ -19,7 +19,7 @@
 
 One choice from a list, with a search box for long lists.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · form-associated · light DOM
 
 ```example select
 <drishti-select></drishti-select>
@@ -47,6 +47,8 @@ For several values use a multi-select; for a list that lives on a server use a c
 
 ### Horizon, three choices
 
+A short list: with search set to auto no search field is shown.
+
 ```example select-horizon-three-choices
 <drishti-select></drishti-select>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -72,6 +74,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#select-horizon-three-choices)
 
 ### Nothing picked yet
+
+A placeholder is shown and nothing is picked until the reader chooses.
 
 ```example select-nothing-picked-yet
 <drishti-select></drishti-select>
@@ -157,9 +161,9 @@ The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#sel
 | `label` | `string` |  | the control's accessible name |
 | `placeholder` | `string` |  | the words while nothing is picked (and nothing is picked at first) |
 | `search` | `(boolean\|string)` | `'auto'` | the search field in the open list: true, false, or auto (more than searchMin options) |
-| `searchMin` | `number` | `8` |  |
+| `searchMin` | `number` | `8` | the number of options above which search=auto shows the search field |
 | `name` | `string` |  | a hidden input of this name carries the value in a plain form |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the control cannot be opened or changed |
 | `renderOption` | `function(Object, HTMLElement): void` |  | draws an option's content |
 | `native` | `boolean` | `false` | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |
 

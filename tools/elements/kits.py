@@ -62,19 +62,12 @@ OPTIONS = {
 }
 #: a property typed otherwise: a typedef of the element's library (a bare name) or a TypeScript type of plain words
 PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("drishti-graph", "data"): "GraphData",   # keys: custom element tags
-                  ("drishti-chart", "spec"): "Record<string, unknown>", ("elements-view", "controls"): "string | null"}   # keys: custom element tags
-#: the properties left unknown, each because its library has no typedef for it
-UNTYPED = {
-    ("drishti-button", "value"): "ButtonOptions has no value (a toggle's state is its pressed option)",
-    ("drishti-code-diff", "options"): "drishti-inputs-code types the diff's options inline, with no typedef",
-    ("drishti-code-diff", "value"): "drishti-inputs-code types the diff's options inline, with no typedef",
-    ("drishti-file-drop", "value"): "FileDropOptions has no value (the files picked)",
-    ("drishti-filter-bar", "value"): "FilterBarOptions has no value (the filters set)",
-    ("drishti-palette", "options"): "drishti-designer types the palette's options inline, with no typedef",
-    ("drishti-split", "value"): "SplitPaneOptions has no value (the panes' sizes)",
-    ("elements-view", "viewModel"): "the ViewModel is a JSON document of drishti-views-spec's schema, with no typedef",
-}
-
+                  ("drishti-chart", "spec"): "Record<string, unknown>", ("elements-view", "controls"): "string | null",   # keys: custom element tags
+                  ("drishti-button", "value"): "boolean", ("drishti-code-diff", "value"): "string", ("drishti-code-diff", "options"): "Record<string, unknown>",   # keys: custom element tags
+                  ("drishti-file-drop", "value"): "null", ("drishti-filter-bar", "value"): "Record<string, unknown>", ("drishti-split", "value"): "number[]",   # keys: custom element tags
+                  ("drishti-palette", "options"): "Record<string, unknown>", ("elements-view", "viewModel"): "Record<string, unknown>"}   # keys: custom element tags
+#: the properties left unknown, each because its library has no typedef for it (none today)
+UNTYPED: dict = {}
 HEADER = """/*
  * Drishti Elements
  *

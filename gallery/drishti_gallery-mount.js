@@ -42,12 +42,12 @@
 
   /**
    * What the mounter and the writer read: the kit table, the samples (each made once) and the gallery's data and libraries.
-   * @param {{data?: Object, E?: Object, mapsBase?: string}} [o] mapsBase: the map shapes' folder (the drilled map's stand-in reads it)
+   * @param {{data?: Object, E?: Object, mapsBase?: string, download?: Function}} [o] mapsBase: the map shapes' folder (the drilled map's stand-in reads it); download: the page's own file hook (the 'download' sample)
    * @returns {{kits: Object[], datasets: Object, data: Object, E: Object, make: function(string): *}}
    */
   function context(o) {
     const E = (o && o.E) || NS.elements, made = new Map();
-    const G = { kits: (E.kits && E.kits.KIT_ELEMENTS) || [], datasets: GAL.datasets || {}, data: (o && o.data) || GAL.data, E: E, mapsBase: (o && o.mapsBase) || '', librariesFor: librariesFor };
+    const G = { kits: (E.kits && E.kits.KIT_ELEMENTS) || [], datasets: GAL.datasets || {}, data: (o && o.data) || GAL.data, E: E, mapsBase: (o && o.mapsBase) || '', download: (o && o.download) || null, librariesFor: librariesFor };
     G.make = (name) => {
       if (!made.has(name)) {
         const d = G.datasets[name];

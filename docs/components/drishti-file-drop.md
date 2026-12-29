@@ -19,7 +19,7 @@
 
 A place to drop or pick files, with progress while they upload.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · not form-associated · light DOM
 
 ```example file-drop
 <drishti-file-drop></drishti-file-drop>
@@ -86,7 +86,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `FileDropOptions` | read and write | Every option at once (`FileDropOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write | Always null: listen to the pick event for the files. |
+| `value` | `null` | read and write | Always null: listen to the pick event for the files. |
 
 ### Options
 
@@ -97,7 +97,7 @@ The `options` property takes [`FileDropOptions`](../api/drishti-inputs-core.md#f
 | `label` | `string` | `'Drop a file here'` | the words on the zone |
 | `hint` | `string` |  | the second line (default: the accepted types) |
 | `accept` | `string[]` |  | name endings taken ('.jsonl', '.tar.gz'); none: any file |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | nothing can be dropped or picked |
 | `multiple` | `boolean` | `false` | many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another |
 
 ### Events
