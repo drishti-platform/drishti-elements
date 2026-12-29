@@ -86,7 +86,8 @@
     examples: [{ id: 'report-sparkline', title: 'A sparkline', words: 'sparkline(el, categories, values, colour) draws a line with no axes; dispose removes it.', height: 160, component: 'drishti-chart-report#sparkline', options: {},
       create: function (host) {
         host.style.height = '80px';
-        return Drishti.elements.chart_report.sparkline(host, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], [41, 48, 45, 57, 61], '#4f7cff');
+        const line = Drishti.elements.chart_report.sparkline(host, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], [41, 48, 45, 57, 61], '#4f7cff');
+        return { destroy: function () { line.dispose(); } };
       } }]
   });
 

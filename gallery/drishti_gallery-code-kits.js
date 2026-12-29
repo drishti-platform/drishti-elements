@@ -123,7 +123,7 @@
     }
     S.push("  import { " + m.name + " } from '@drishti/elements/kits/svelte';");
     T.dataLines(m, '  // ').forEach((l) => S.push(l));
-    S.push('  let { data } = $props();');
+    if (!props(m).some((b) => b.name === 'data')) { S.push('  let { data } = $props();'); }           // a tag whose own property is called data keeps the one name
     props(m).forEach((b) => S.push('  const ' + b.name + ' = $derived(' + T.literal(b.value, N, '  ') + ');'));
     ons(m).forEach((b) => S.push('  const ' + b.name + ' = ' + T.fnText(b.value, '  ') + ';'));
     if (m.after) { S.push('  let el = $state(null);', '  const after = ' + T.fnText(m.after, '  ') + ';', '  $effect(() => { if (el) { after(el, data); } });'); }
