@@ -58,7 +58,11 @@
     ALL[tag][1].forEach((name) => { on[name] = function (detail) { console.log(detail); }; });
     /* value and disabled are properties of these elements; the rest are attributes */
     const attrs = Object.assign({}, found.example.element.attrs || {}), props = Object.assign({}, found.example.element.props || {});
-    Object.keys(ALL[tag][0]).forEach((name) => { if (name === 'value' || name === 'disabled') { props[name] = ALL[tag][0][name]; } else { attrs[name] = ALL[tag][0][name]; } });
+    /* a split needs its panes when it is made, and an element with attributes is made as it joins the page, before its options arrive:
+       so the split's settings go into its options, beside its panes */
+    const intoOptions = tag === 'drishti-split';
+    if (intoOptions) { props.options = Object.assign({}, props.options || {}); }
+    Object.keys(ALL[tag][0]).forEach((name) => { if (intoOptions) { props.options[name] = ALL[tag][0][name]; } else if (name === 'value' || name === 'disabled') { props[name] = ALL[tag][0][name]; } else { attrs[name] = ALL[tag][0][name]; } });
     const element = Object.assign({}, found.example.element, { attrs: attrs, props: props });
     if (ALL[tag][1].length) { element.on = Object.assign({}, element.on || {}, on); }
     const extra = { id: tag.replace('drishti-', '') + '-every-field', title: 'Every attribute and event', words: 'All the attributes this element reads, and a handler for each event (see the console).',
