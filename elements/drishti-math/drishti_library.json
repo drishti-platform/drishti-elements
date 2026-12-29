@@ -1,0 +1,18 @@
+{
+  "name": "drishti-math",
+  "title": "Maths in the browser for previews and presentation: statistics (compensated sums, moments, quantiles under the nine rules, tail measures of a P&L vector, covariance, regression, rolling and EWMA windows, histograms), distributions, time series (returns, drawdown, interpolation, resampling), and a worker runner for large arrays; the same names and definitions as the server's maths, checked against shared test vectors",
+  "summary": "Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner; figures are previews",
+  "stability": "preview",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "workers": [
+    "drishti_math-worker.js"
+  ],
+  "indexOrder": 1,
+  "budget": {
+    "js": 90000, "min": 45000
+  },
+  "since": "5.0.0"
+}
