@@ -23,12 +23,12 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('desk-limits', { as: 'limits', words: 'today\'s 99% VaR against its limit for eight desks (synthetic)',
+  dataset('desk-limits', { words: 'today\'s 99% VaR against its limit for eight desks (synthetic)',
     make: () => [['Government bonds', 4.1, 6], ['Interest rate swaps', 8.7, 10], ['Inflation', 1.9, 3], ['Investment grade credit', 5.6, 6],
       ['High yield credit', 4.4, 4], ['G10 spot FX', 2.2, 5], ['Emerging market forwards', 3.8, 4.5], ['Index options', 6.9, 7]]
       .map((r, i) => ({ id: 'D' + (i + 1), desk: r[0], var99: r[1] * 1e6, limit: r[2] * 1e6, change: Math.round((i % 3 - 1) * 210000) })) });
 
-  dataset('limit-table', { as: 'table', words: 'the document table a server sends: columns, numeric flags, rows with cells and a total (synthetic)',
+  dataset('limit-table', { words: 'the document table a server sends: columns, numeric flags, rows with cells and a total (synthetic)',
     make: () => ({ columns: ['Desk / book', 'VaR 99%', 'Limit', 'Used'], numeric: [false, true, true, true], expand: 1,
       total: { cells: [{ text: 'All desks' }, { text: '37.6m' }, { text: '45.5m' }, { text: '83%' }] },
       rows: [
@@ -65,7 +65,7 @@
         element: { tag: 'drishti-switch', attrs: { label: 'Live prices', help: 'Update the table as quotes arrive' },
           on: { change: function (detail) { console.log('live', detail.value); } } } },
       { id: 'switch-off', title: 'Disabled', words: 'A disabled switch keeps its value and cannot be turned.',
-        element: { tag: 'drishti-switch', attrs: { label: 'Include intraday positions', disabled: true } } }
+        element: { tag: 'drishti-switch', props: { options: { label: 'Include intraday positions', disabled: true } } } }
     ]
   });
 
@@ -88,7 +88,7 @@
     examples: [{ id: 'doc-table-limits', title: 'Desk limits, two levels', words: 'The rows and tones are the server\'s; a child row opens with its parent\'s button.', height: 420,
       data: ['limit-table'], component: 'drishti-tables#docTable',
       create: function (host, data) {
-        const table = Drishti.elements.tables.docTable(document, data.table);
+        const table = Drishti.elements.tables.docTable(document, data.limitTable);
         host.appendChild(table);
         Drishti.elements.tables.enhanceDocTables(host);
         return { destroy: function () { table.remove(); } };
@@ -192,7 +192,7 @@
       } }]
   });
 
-  dataset('limit-request', { as: 'request', words: 'a proposed limit change as your server would give it (synthetic)',
+  dataset('limit-request', { words: 'a proposed limit change as your server would give it (synthetic)',
     make: () => ({ subject: 'Raise the VaR limit of Interest rate swaps from 10.0m to 12.0m', hash: 'd41f0c9a',
       payload: { desk: 'Interest rate swaps', measure: 'VaR 99% 1-day', currentLimit: 10000000, proposedLimit: 12000000, validUntil: '2027-03-31' },
       risky: ['proposedLimit'], context: [{ label: 'Used today', text: '87%', tone: 'warn' }, { label: 'Proposed by', text: 'A. Rao' }],
@@ -205,7 +205,7 @@
       data: ['limit-request'], component: 'drishti-inputs-approval#ApprovalPanel',
       create: function (host, data) {
         return new Drishti.elements.inputs_approval.ApprovalPanel(host, {
-          request: data.request,
+          request: data.limitRequest,
           reason: 'required',
           decide: function (d) { console.log(d.decision, d.hash, d.reason); return Promise.resolve(); }
         });
@@ -220,7 +220,7 @@
       create: function (host, data) {
         const table = document.createElement('table');
         const format = Drishti.elements.values.formatNamed;
-        data.limits.forEach(function (row) {
+        data.deskLimits.forEach(function (row) {
           const tr = table.insertRow();
           tr.insertCell().textContent = row.desk;
           tr.insertCell().appendChild(Drishti.elements.visual.bullet(document, {

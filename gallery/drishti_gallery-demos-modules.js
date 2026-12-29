@@ -21,18 +21,18 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('person-modules', { as: 'modules', words: 'the modules your server says the person has, by family (invented)',
+  dataset('person-modules', { words: 'the modules your server says the person has, by family (invented)',
     make: () => [{ id: 'market-risk', title: 'Market risk', family: 'Risk', active: true }, { id: 'credit-risk', title: 'Credit risk', family: 'Risk', active: true },
       { id: 'liquidity', title: 'Liquidity', family: 'Risk', active: true }, { id: 'world-bank', title: 'World Bank', family: 'Public sector', active: true },
       { id: 'genomics', title: 'Genomics', family: 'Life sciences', active: false }] });
-  dataset('lenses', { as: 'lenses', words: 'the lenses the person can switch between', make: () => [{ id: 'risk', title: 'Risk', href: '#risk', current: true }, { id: 'world', title: 'World', href: '#world' }] });
+  dataset('lenses', { words: 'the lenses the person can switch between', make: () => [{ id: 'risk', title: 'Risk', href: '#risk', current: true }, { id: 'world', title: 'World', href: '#world' }] });
 
   demos.push({ id: 'module-switcher', library: 'drishti-modules', title: 'Module switcher', about: 'drishti_module-switcher.js', types: ['SwitcherOptions'], events: [], keys: [],
     summary: 'One control for the lenses and the person\'s modules by family: a trigger and a menu with a filter field that takes the typing, My modules at the end, and a note when the host cannot say which modules the person has.',
     examples: [
       { id: 'switcher-modules', title: 'Lenses and modules', words: 'Open the control and type to filter; onPick says what was chosen.', height: 420, data: ['lenses', 'person-modules'], component: 'drishti-modules#ModuleSwitcher',
         create: function (host, data) {
-          const sw = new Drishti.elements.modules.ModuleSwitcher(document, { current: { title: 'Risk' }, lenses: data.lenses, modules: data.modules,
+          const sw = new Drishti.elements.modules.ModuleSwitcher(document, { current: { title: 'Risk' }, lenses: data.lenses, modules: data.personModules,
             onPick: function (p) { console.log(p.kind, p.id); }, onMine: function () { console.log('mine'); } });
           host.appendChild(sw.element);
           return { destroy: function () { sw.destroy(); sw.element.remove(); } };

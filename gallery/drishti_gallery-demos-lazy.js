@@ -21,12 +21,12 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('lazy-trades', { as: 'rows', words: '24 invented trades (id, desk, qty, day, note) to select, drag and paste',
+  dataset('lazy-trades', { words: '24 invented trades (id, desk, qty, day, note) to select, drag and paste',
     make: () => Array.from({ length: 24 }, (x, i) => ({ id: 'T' + (i + 1), desk: ['Rates', 'FX', 'Credit'][i % 3], qty: (i + 1) * 10, day: '2026-01-' + String(i + 1).padStart(2, '0'), note: 'trade ' + (i + 1) })) });
-  dataset('lazy-columns', { as: 'columns', words: 'editable desk, quantity, day and note columns beside the trade id',
+  dataset('lazy-columns', { words: 'editable desk, quantity, day and note columns beside the trade id',
     make: () => [{ field: 'id', header: 'Trade', width: 90 }, { field: 'desk', header: 'Desk', editable: true, width: 100 }, { field: 'qty', header: 'Qty', type: 'number', editable: true, width: 90 },
       { field: 'day', header: 'Day', editable: true, width: 110 }, { field: 'note', header: 'Note', editable: true, width: 140 }] });
-  dataset('lazy-row-id', { as: 'getRowId', words: 'a stable row id (your key)', make: () => (row) => row.id });
+  dataset('lazy-row-id', { words: 'a stable row id (your key)', make: () => (row) => row.id });
 
   const lazyGrid = (options) => ({ tag: 'drishti-grid', props: { options: Object.assign({ columns: { $data: 'lazy-columns' }, rows: { $data: 'lazy-trades' }, getRowId: { $data: 'lazy-row-id' },
     layout: 'terminal', density: 'compact', checkboxes: false }, options) } });

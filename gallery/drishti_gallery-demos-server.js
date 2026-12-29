@@ -21,7 +21,7 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('server-rows', { as: 'rows', words: '240 invented trades standing for what your server holds',
+  dataset('server-rows', { words: '240 invented trades standing for what your server holds',
     make: () => Array.from({ length: 240 }, (x, i) => ({ id: 'T-' + (1000 + i), desk: ['Rates', 'FX', 'Credit', 'Equities'][i % 4], ccy: ['USD', 'EUR', 'GBP'][Math.floor(i / 4) % 3], qty: (i * 37) % 500 })) });
 
   demos.push({ id: 'server-blocks', library: 'drishti-grid-server', title: 'Server-side rows as blocks', about: 'drishti_server-blocks.js', types: [],
@@ -30,7 +30,7 @@
       data: ['server-rows'], component: 'drishti-grid-server#BlockServerRowModel',
       create: function (host, data) {
         const G = Drishti.elements.grid_model;
-        const model = new Drishti.elements.grid_server.BlockServerRowModel({ datasource: G.memoryDatasource(data.rows), blockSize: 50, fullBelow: 100 });
+        const model = new Drishti.elements.grid_server.BlockServerRowModel({ datasource: G.memoryDatasource(data.serverRows), blockSize: 50, fullBelow: 100 });
         const out = document.createElement('p');
         out.textContent = 'Loading...';
         host.appendChild(out);

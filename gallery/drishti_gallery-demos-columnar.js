@@ -21,7 +21,7 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('columnar-trades', { as: 'table', words: '100,000 invented trades held by column (your own ColumnTable or an Arrow frame)',
+  dataset('columnar-trades', { words: '100,000 invented trades held by column (your own ColumnTable or an Arrow frame)',
     make: (G) => {
       const D = G.E.data_core, n = 100000, desks = ['Rates', 'FX', 'Credit', 'Equities', 'Commodities'], ccys = ['USD', 'EUR', 'GBP', 'JPY', 'CHF'];
       let seed = 20261205;
@@ -37,7 +37,7 @@
       data: ['columnar-trades'], component: 'drishti-data-core#ColumnTable',
       create: function (host, data) {
         const D = Drishti.elements.data_core;
-        const table = data.table;
+        const table = data.columnarTrades;
         const kept = D.columnBits(table.vector('desk'), function (v) { return v === 'Rates'; }).toIndex();
         const keys = D.sortKeyOf(table.vector('mtm'), function (a, b) { return a - b; });
         const order = D.sortIndex(kept.slice(), [keys], [-1]);

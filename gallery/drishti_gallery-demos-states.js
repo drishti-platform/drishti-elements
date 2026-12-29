@@ -22,7 +22,7 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('desk-series', { as: 'rows', words: 'six desks with a VaR limit, 30 days of figures and a notional (invented, seeded)',
+  dataset('desk-series', { words: 'six desks with a VaR limit, 30 days of figures and a notional (invented, seeded)',
     make: () => {
       let seed = 3;
       const next = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -32,11 +32,11 @@
         return { id: desk, desk: desk, var99: var99, limit: limit, trend: trend, moves: trend.slice(1).map((v, k) => v - trend[k]), last: trend[29], notional: Math.round(200 + next() * 800) };
       });
     } });
-  dataset('desk-days', { as: 'rows', words: '30 days of a figure for four desks (your rows: desk, day, var)',
+  dataset('desk-days', { words: '30 days of a figure for four desks (your rows: desk, day, var)',
     make: () => ['Rates', 'Credit', 'FX', 'Equities'].flatMap((desk, i) => Array.from({ length: 30 }, (x, k) => ({ desk: desk, day: k + 1, var: Math.round(20 + i * 8 + 10 * Math.sin((k + i * 3) / 4)) }))) });
-  dataset('desk-regions', { as: 'rows', words: 'VaR and MTM of four desks in three regions (invented)',
+  dataset('desk-regions', { words: 'VaR and MTM of four desks in three regions (invented)',
     make: () => ['Rates', 'Credit', 'FX', 'Equities'].flatMap((desk, i) => ['EMEA', 'APAC', 'Americas'].map((region, k) => ({ desk: desk, region: region, var99: 20 + ((i * 13 + k * 7) % 41), mtm: ((i + 1) * (k + 2) * 37) % 300 - 120 }))) });
-  dataset('region-exposure', { as: 'placeData', words: 'a stand-in for your server: exposure by continent, sub-region or country for a drill level',
+  dataset('region-exposure', { words: 'a stand-in for your server: exposure by continent, sub-region or country for a drill level',
     make: (G) => function (level) {
       const R = G.E.maps.WORLD_REGIONS;
       const figure = (code) => { let h = 7; for (let i = 0; i < code.length; i++) { h = (h * 31 + code.charCodeAt(i)) % 997; } return 100 + h; };
@@ -47,7 +47,7 @@
       else if (level.indexOf('SR-') === 0) { rows = R.subregions[level].countries.map((code) => ({ code: code, ead: figure(code) * 3 })); }
       return Promise.resolve(rows);
     } });
-  dataset('command-list', { as: 'commands', words: 'the pages, commands and words your application registers', make: () => [
+  dataset('command-list', { words: 'the pages, commands and words your application registers', make: () => [
     { id: 'go.var', title: 'Go to the VaR page', group: 'Pages', words: ['risk', 'value at risk'], keys: ['G', 'V'] },
     { id: 'go.exposure', title: 'Go to the Exposure page', group: 'Pages' },
     { id: 'cmd.export', title: 'Export the grid as CSV', group: 'Commands', detail: 'The rows now shown', keys: ['Ctrl+E'] },
@@ -91,7 +91,7 @@
       create: function (host, data) {
         const app = Drishti.elements.app;
         const palette = new app.CommandPalette(document);
-        palette.register(data.commands.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
+        palette.register(data.commandList.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
         const off = app.bindPaletteKey(window, palette);
         const button = Drishti.elements.inputs_core.button(document, { label: 'Open the palette (Ctrl+K)', onClick: function () { palette.open(); } });
         host.appendChild(button);
@@ -117,7 +117,7 @@
     examples: [{ id: 'grid-cells-desks', title: 'Desks with their last 30 days', words: 'The renderers come from the grid library.', height: 380, data: ['desk-series'], component: 'drishti-grid-view#Grid',
       create: function (host, data) {
         const G = Drishti.elements.grid_view;
-        return new G.Grid(host, { rows: data.rows, getRowId: function (r) { return r.id; }, columns: [{ field: 'desk', header: 'Desk', width: 130 },
+        return new G.Grid(host, { rows: data.deskSeries, getRowId: function (r) { return r.id; }, columns: [{ field: 'desk', header: 'Desk', width: 130 },
           { field: 'var99', header: 'VaR 99% 1d', type: 'number', width: 100 },
           { field: 'var99', id: 'bullet', header: 'Against the limit', width: 180, cellRenderer: G.bulletCell({ limit: 'limit', showValue: false, bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 160, tone: 'bad' }] }) },
           { field: 'notional', header: 'Notional', type: 'number', width: 160, cellRenderer: G.barCell({ max: 1000 }) },
@@ -145,7 +145,7 @@
     summary: 'One chart per member of a field on one shared y scale, with the crosshair linked: point at a day in one panel and every panel shows it.',
     examples: [{ id: 'multiples-desks', title: 'VaR by desk', words: 'facets splits the rows by a field.', height: 520, data: ['desk-days'], component: 'drishti-chart-core#facets',
       create: function (host, data) {
-        const made = Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.rows } }, 'desk', { columns: 2 });
+        const made = Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.deskDays } }, 'desk', { columns: 2 });
         return { destroy: function () { made.destroy(); } };
       } }] });
 
@@ -158,7 +158,7 @@
         const box = document.createElement('div');
         box.style.height = '340px';
         host.appendChild(bar); host.appendChild(box);
-        const grid = new G.Grid(box, Object.assign({ rows: data.rows, getRowId: function (r) { return r.desk + r.region; },
+        const grid = new G.Grid(box, Object.assign({ rows: data.deskRegions, getRowId: function (r) { return r.desk + r.region; },
           columns: [{ field: 'desk', header: 'Desk' }, { field: 'region', header: 'Region' }, { field: 'var99', header: 'VaR 99% 1d', type: 'number' }, { field: 'mtm', header: 'MTM', type: 'number' }] }, G.heatPivotPreset(['var99', 'mtm'])));
         bar.appendChild(Drishti.elements.inputs_core.button(document, { label: 'Add a rule…', onClick: function () { G.openRuleBuilder(grid); } }));
         bar.appendChild(Drishti.elements.inputs_core.button(document, { label: 'Copy a link to this view', onClick: function () { console.log(G.shareLink(location.href, grid.getState())); } }));
@@ -218,7 +218,7 @@
           fields: [{ id: 'desk', label: 'Desk', type: 'enum', values: ['Rates', 'Credit', 'FX'] }, { id: 'var', label: 'VaR', type: 'number' }, { id: 'name', label: 'Name' }],
           value: [{ field: 'desk', op: 'in', value: ['Rates', 'FX'] }, { field: 'var', op: 'ge', value: 100 }] });
         q.on('change', function (d) { console.log(d.text); });
-        return q;
+        return { destroy: function () { q.destroy(); } };
       } }] });
 
   demos.push({ id: 'map-world-regions', library: 'drishti-maps', title: 'Map: world regions', about: 'drishti_chart-regions.js', types: [],
@@ -227,10 +227,10 @@
       create: function (host, data) {
         const el = document.createElement('drishti-chart');
         host.appendChild(el);
-        data.placeData('continents').then(function (rows) {
+        data.regionExposure('continents').then(function (rows) {
           el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rows }, place: 'code', id: 'code',
             metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
-          el.options = { mapsBase: Drishti.elements.kernel.url('vendor/echarts/maps/'), placeData: data.placeData, height: 440 };
+          el.options = { mapsBase: Drishti.elements.kernel.url('vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
         });
         return { destroy: function () { if (el.chart) { el.chart.destroy(); } el.remove(); } };
       } }] });

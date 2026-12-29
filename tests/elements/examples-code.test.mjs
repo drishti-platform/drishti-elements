@@ -54,16 +54,13 @@ const EXAMPLES = [].concat(...DEMOS.map((d) => d.examples.map((x) => ({ demo: d,
 
 /* The demos still written the older way (build and mount; some with a hand-written code field). Shrinks to none: C and D convert theirs. */
 const LEGACY = [
-  'a11y', 'agui-turn', 'api-client', 'app-shell', 'approval', 'as-of', 'board', 'bulk', 'bullet', 'calendar', 'chart', 'chart-brush', 'chart-frames',
-  'chart-live', 'chart-lollipop', 'chart-matrix', 'chart-segments', 'chart-trace3d', 'chart-tracks', 'colour-scale', 'columnar-data',
-  'columnar-rows', 'command-palette', 'connection', 'data-source', 'decomposition', 'designer-graph', 'designer-kit', 'dock', 'events',
+  'a11y', 'agui-turn', 'api-client', 'approval', 'board', 'bulk', 'calendar', 'chart', 'chart-brush', 'chart-frames', 'chart-live', 'chart-lollipop',
+  'chart-matrix', 'chart-segments', 'chart-trace3d', 'chart-tracks', 'connection', 'data-source', 'designer-graph', 'designer-kit', 'events',
   'events-chat', 'events-faults', 'events-inspector', 'events-live-state', 'events-offline', 'events-tabs', 'events-ticker', 'events-why', 'explain',
-  'export', 'field-parameters', 'figure', 'filter-bar', 'flow-canvas', 'formats', 'frames', 'geo-helper', 'graph', 'graph-lineage', 'graph-linked',
-  'graph-marks', 'graph-review', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
-  'grid-rules', 'guarded-action', 'historical', 'icicle', 'inert', 'layouts', 'linked', 'linked-brush', 'linked-chips', 'linked-live', 'linked-page',
-  'live', 'map-world-regions', 'module-switcher', 'overlays', 'query-builder', 'rdp-graph', 'rdp-source', 'restricted', 'run-compare',
-  'selection-chip', 'sequence', 'server-blocks', 'shell', 'small-multiples', 'spans', 'states', 'sunburst', 'theme', 'threads', 'tour', 'tree',
-  'tree-edit', 'vega-lite', 'view', 'view-datasets', 'view-maps', 'what-if'
+  'export', 'field-parameters', 'filter-bar', 'flow-canvas', 'formats', 'frames', 'geo-helper', 'graph', 'graph-lineage', 'graph-linked',
+  'graph-marks', 'graph-review', 'guarded-action', 'historical', 'icicle', 'inert', 'layouts', 'linked', 'linked-brush', 'linked-chips',
+  'linked-live', 'linked-page', 'live', 'overlays', 'rdp-graph', 'rdp-source', 'run-compare', 'sequence', 'shell', 'spans', 'sunburst', 'theme',
+  'threads', 'tour', 'tree', 'tree-edit', 'vega-lite', 'view', 'view-datasets', 'view-maps'
 ];
 
 test('the older demos are a shrinking list: none added, each converted one taken off', () => {

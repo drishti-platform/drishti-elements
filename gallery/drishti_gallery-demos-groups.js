@@ -21,7 +21,7 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('book-trades', { as: 'rows', words: '240 invented trades in three desks of four books',
+  dataset('book-trades', { words: '240 invented trades in three desks of four books',
     make: () => ['Rates', 'FX', 'Credit'].flatMap((desk, i) => Array.from({ length: 80 }, (x, t) => { const book = 1 + Math.floor(t / 20); return { id: desk + book + '-' + (1 + t % 20), desk: desk, book: desk + ' book ' + book, mtm: (i + 1) * 100 + book * 10 + (t % 20) }; })) });
 
   demos.push({ id: 'grid-groups', library: 'drishti-grid-groups', title: 'Sticky group rows and a pinned total', about: 'drishti_sticky.js', types: [],

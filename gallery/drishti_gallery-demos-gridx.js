@@ -23,7 +23,7 @@
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  dataset('swap-trades', { as: 'trades', words: '400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)',
+  dataset('swap-trades', { words: '400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)',
     make: () => {
       const desks = ['Rates', 'Credit', 'FX'], ccys = ['USD', 'EUR', 'GBP', 'JPY'];
       const parties = ['Northwind Bank', 'Harbour Capital', 'Cedar Partners', 'Fjord Holdings', 'Granite Bank', 'Lantern Capital'];
@@ -37,7 +37,7 @@
             { leg: 'Floating', frequency: '3M', dayCount: 'ACT/360', accrued: -Math.round(notional * rate / 210) }] };
       });
     } });
-  dataset('trade-id', { as: 'getRowId', words: 'a stable row id: edits, live updates and selection follow it',
+  dataset('trade-id', { words: 'a stable row id: edits, live updates and selection follow it',
     make: () => (row) => row.id });
 
   const COLUMNS = [{ field: 'id', header: 'Trade', width: 130, pinned: 'left' }, { field: 'desk', header: 'Desk', width: 90 }, { field: 'counterparty', header: 'Counterparty', width: 160 },
@@ -50,7 +50,7 @@
     examples: [{ id: 'grid-model-totals', title: 'MTM by desk, computed with no grid drawn', words: 'createGridModel holds the rows; the text below is its own CSV export of the grouped view.', height: 320,
       data: ['swap-trades', 'trade-id'], component: 'drishti-grid-model#GridModel',
       create: function (host, data) {
-        const model = Drishti.elements.grid_model.createGridModel({ rows: data.trades, getRowId: data.getRowId,
+        const model = Drishti.elements.grid_model.createGridModel({ rows: data.swapTrades, getRowId: data.tradeId,
           columns: [{ field: 'desk', header: 'Desk' }, { field: 'notional', header: 'Notional', type: 'number', agg: 'sum' }, { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }] });
         model.setRowGroups(['desk']);
         model.setFilterModel({ notional: { type: 'number', op: 'gte', value: 20000000 } });
@@ -119,7 +119,7 @@
         Drishti.elements.load('drishti-grid-words').then(function () {
           if (gone) { return; }
           Drishti.elements.grid_words.use('fr');
-          grid = new Drishti.elements.grid_view.Grid(host, { rows: data.trades, getRowId: data.getRowId, sidePanel: true,
+          grid = new Drishti.elements.grid_view.Grid(host, { rows: data.swapTrades, getRowId: data.tradeId, sidePanel: true,
             columns: [{ field: 'id', header: 'Opération', width: 130 }, { field: 'desk', header: 'Bureau' }, { field: 'notional', header: 'Nominal', type: 'number', format: 'amount0' }] });
         });
         return { destroy: function () { gone = true; if (grid) { grid.destroy(); } Drishti.elements.grid_words.use('en'); } };
@@ -137,7 +137,7 @@
         button.setAttribute('variant', 'primary');
         button.addEventListener('drishti:click', function () {
           const columns = [{ header: 'Trade', type: 'text' }, { header: 'Desk', type: 'text' }, { header: 'Notional', type: 'number', format: 'amount0' }];
-          const rows = data.trades.map(function (t) { return [t.id, t.desk, t.notional]; });
+          const rows = data.swapTrades.map(function (t) { return [t.id, t.desk, t.notional]; });
           const bytes = Drishti.elements.grid_xlsx.toXlsx({ columns: columns, rows: rows }, { sheetName: 'Trades' });
           Drishti.elements.values.download(document, 'trades.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         });
@@ -152,11 +152,11 @@
     examples: [{ id: 'grid-live-static', title: 'The same screen over a fixed set of rows', words: 'With rows and no api the component shows the set without a feed: useful while the server side is being built.', height: 460,
       data: ['swap-trades'], component: 'drishti-grid-live#LiveSetGrid',
       create: function (host, data) {
-        const live = new Drishti.elements.grid_live.LiveSetGrid(host, { rows: data.trades.slice(0, 120), keyField: 'id',
+        const live = new Drishti.elements.grid_live.LiveSetGrid(host, { rows: data.swapTrades.slice(0, 120), keyField: 'id',
           spec: { title: 'Swaps', columns: [{ field: 'id', label: 'Trade' }, { field: 'desk', label: 'Desk' }, { field: 'counterparty', label: 'Counterparty' },
             { field: 'notional', label: 'Notional', type: 'number' }, { field: 'mtm', label: 'MTM', type: 'number' }] } });
         live.start();
-        return live;
+        return { destroy: function () { live.destroy(); } };
       } }]
   });
 })(typeof window !== 'undefined' ? window : globalThis);
