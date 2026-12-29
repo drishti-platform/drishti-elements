@@ -45,8 +45,5 @@ roadmap.
 ## The product launch
 
 The launch work is in 5.0.0, not in a later release: the docs site with its search ([README](../README.md#documentation)), the software bill of
-materials in every release tree and pack, the task guide ([TASKS.md](TASKS.md)), and commercial and evaluation licences on request. Still to come:
-
-- **The product domain** for the docs site (`config/site.json`, empty until it is chosen).
-- **Earlier versions on the docs site**, once there is an earlier version to keep; 5.0.0 publishes one version and `versions.json`.
-- **A signed release zip** for buyers who ask for one.
+materials in every release tree and pack, the task guide ([TASKS.md](TASKS.md)), commercial and evaluation licences on request, the docs site's
+earlier versions ([USING.md](USING.md#the-docs-site)) and a signed release zip ([USING.md](USING.md#a-signed-release-zip)).

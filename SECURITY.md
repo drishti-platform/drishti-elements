@@ -44,6 +44,9 @@ version, licence, source and, where it was changed, the changes. Their security 
 Each release also carries `drishti-elements.cdx.json`, a software bill of materials (CycloneDX) of every library and vendored component with its
 version, licence and hashes, so a scanner can match them against published advisories.
 
+Each release zip is published with a detached SSH signature and the public key that made it; [docs/USING.md](docs/USING.md#a-signed-release-zip)
+shows how to check a download with OpenSSH alone before using it.
+
 Do not swap a file under `vendor/` in place: the release lists every file's SHA-384, and the libraries are tested with the versions listed.
 
 ## What Elements does in the page

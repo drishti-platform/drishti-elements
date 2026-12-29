@@ -171,13 +171,20 @@ One release carries the legal and contract work, the proof, the kits, the compon
 - **A docs site with every document and a search.** `tools/docs/render_site.py` turns every document of the repository (the guides, tutorials,
   reference pages, policy, security page and CHANGELOG) into pages with a contents bar and a search that runs in the page. Every asset is the
   site's own: no CDN, no web font, a strict Content-Security-Policy, and the build refuses a page that would load anything from another address.
-  The product domain is set in `config/site.json` (empty until it is chosen).
 - **A software bill of materials in every release.** `drishti-elements.cdx.json` (CycloneDX 1.5) sits beside `THIRD-PARTY-NOTICES.txt` in the
   release tree and in a pack: every library with its bundle's hashes and every vendored library with its version, licence and package address. It
   is generated from `vendor/VENDOR.md` by the same reader as the notices, and a test keeps the two in step.
 - **A task guide for building a data screen.** `docs/TASKS.md` shows, task by task, how to show rows, sort, group and total, pin and size columns,
   edit cells, filter, export, take live updates, follow a theme and work from the keyboard with Elements.
 - **Commercial and evaluation licences are available on request.** `LICENSE` stays the licence text of the repository.
+- **The docs site keeps earlier versions, with a version picker.** Each version has its folder (`/5.0/`, `/4.2/`) and `/latest/` is the newest;
+  `versions.json` lists them and every page has a picker. The releases kept are the tags in `earlier_versions` of `config/site.json`; each is read
+  from its tag and drawn the same way, and every page of an earlier version links to the latest.
+- **Each page of the docs site names its canonical address, and the site has a sitemap.** Both are under the site's GitHub Pages address, one
+  value in `config/site.json`, so a search engine lists the latest copy of each page.
+- **A signed release zip.** Each release zip is published with a detached SSH signature and its public key; `python3 tools/elements/cli.py verify`
+  (or `ssh-keygen -Y verify`) checks a download with no network. The publisher signs at publish with `cli.py sign`, with a key kept outside the
+  repository ([docs/USING.md](docs/USING.md#a-signed-release-zip)).
 
 ## 4.2.1 (unreleased)
 
