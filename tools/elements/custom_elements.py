@@ -140,9 +140,152 @@ def describe(raw: dict, input_attrs: list[str]) -> dict:
     }
 
 
-def elements(root: Path = ROOT) -> list[dict]:
+def elements(root: Path = ROOT, words: bool = True) -> list[dict]:
+    """Every custom element's contract; with ``words`` also its words, types and defaults (``enrich``)."""
     attrs = _input_attributes(root)
-    return sorted((describe(r, attrs) for r in probe(root)), key=lambda e: e["tag"])
+    raws = probe(root)
+    els = sorted((describe(r, attrs) for r in raws), key=lambda e: e["tag"])
+    if words:
+        enrich(els, {r["tag"]: r for r in raws}, attrs, root)
+    return els
+
+
+# -- the words: anchor blocks (@element), the options typedef, the class's own JSDoc ---------------------------------------------------
+ANCHOR = re.compile(r"/\*\*((?:(?!\*/).)*?@element\s+([a-z][a-z0-9]*-[a-z0-9-]+)(?:(?!\*/).)*?)\*/", re.S)
+OPTIONS_JSON_WORDS = "Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object)."
+#: words that say nothing about a field: the guard treats a field with only these as one without words
+STOCK = ("watched: a change draws the element again", "read when the element joins the page", "read and write", "read", "write")
+
+
+def _braced(text: str) -> tuple[str, str]:
+    """``{Type} rest`` -> (``Type``, ``rest``) with nested braces kept; text that does not start with ``{`` -> ("", text)."""
+    text = text.lstrip()
+    if not text.startswith("{"):
+        return "", text
+    depth = 0
+    for i, ch in enumerate(text):
+        depth += ch == "{"
+        depth -= ch == "}"
+        if depth == 0:
+            return text[1:i].strip(), text[i + 1:].strip()
+    return "", text
+
+
+def anchors(root: Path = ROOT) -> dict[str, dict]:
+    """tag -> the words of its ``@element`` JSDoc block(s) in any library's ``src``: ``lead`` (the words before the tags), ``fires``
+    (event -> {detail, words}), ``attr``, ``prop``, ``method`` (name -> words) and ``where`` (the files)."""
+    out: dict[str, dict] = {}
+    for f in sorted((root / "elements").glob("*/src/*.js")):
+        text = f.read_text(encoding="utf-8")
+        if "@element" not in text:
+            continue
+        for m in ANCHOR.finditer(text):
+            d = out.setdefault(m.group(2), {"lead": "", "fires": {}, "attr": {}, "prop": {}, "method": {}, "where": []})
+            d["where"].append(f.relative_to(root).as_posix())
+            lead, tags = [], []
+            for ln in (re.sub(r"^\s*\* ?", "", x) for x in m.group(1).strip().splitlines()):
+                if ln.lstrip().startswith("@"):
+                    tags.append(ln.strip())
+                elif tags:
+                    tags[-1] += " " + ln.strip()
+                else:
+                    lead.append(ln.strip())
+            if any(lead):
+                d["lead"] = " ".join(x for x in lead if x)
+            for t in tags:
+                k = re.match(r"@(fires|attr|prop|method)\s+(\S+)\s*(.*)", t, re.S)
+                if not k:
+                    continue
+                kind, name, rest = k.group(1), k.group(2), " ".join(k.group(3).split())
+                if kind == "fires":
+                    detail, words = _braced(rest)
+                    d["fires"][name] = {"detail": detail, "words": words}
+                else:
+                    d[kind][name] = _braced(rest)[1] if rest.startswith("{") else rest
+    return out
+
+
+def _api():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs"))
+    import elements_api                                                     # noqa: E402  the one JSDoc reader
+    return elements_api
+
+
+def options_of(tag: str, library: str, cache: dict) -> tuple[str, str, list[dict]]:
+    """The element's options typedef (kits.OPTIONS): (library, name, [{name, type, default, optional, words}]); ("", "", []) when it has none."""
+    opt = kits.OPTIONS.get(tag)
+    if not opt:
+        return "", "", []
+    lib, name = opt.split(":") if ":" in opt else (library, opt)
+    if lib not in cache:
+        cache[lib] = {t["name"]: t for t in _api().typedefs(ROOT / "elements" / lib / "src")}
+    t = cache[lib].get(name)
+    if not t:
+        return lib, name, []
+    rows = []
+    for p in t["doc"]["props"]:
+        m = re.match(r"^(\[)?([\w.$]+)(?:=(.*?))?(\])?$", p["name"])
+        if m:
+            rows.append({"name": m.group(2), "type": p["type"], "default": m.group(3) or "", "optional": bool(m.group(1)), "words": p["desc"]})
+    return lib, name, rows
+
+
+def _class_docs(src: str) -> dict[str, str]:
+    """name -> the description of the JSDoc block right above a method, getter or setter in a class's text."""
+    api, out = _api(), {}
+    for m in re.finditer(r"/\*\*((?:(?!\*/).)*?)\*/\s*(?:static\s+)?(?:async\s+)?(?:get\s+|set\s+)?([A-Za-z_]\w*)\s*\(", src, re.S):
+        words = api.parse_doc(m.group(1))["desc"]
+        if words and not words.startswith("@"):
+            out.setdefault(m.group(2), words)
+    return out
+
+
+def enrich(els: list[dict], raws: dict[str, dict], input_attrs: list[str], root: Path = ROOT) -> None:
+    """Add each element's words, types and defaults (the pages, the manifest and the coverage guard read them):
+
+    ``lead``; ``attributes`` [{name, when (watched|read), type, default, words, option, ignored}]; ``fields`` {property: {access, type, words}};
+    ``method_docs`` {method: words}; ``event_docs`` {event: {detail, words}}; ``options`` {library, typedef, rows}. Words come from the
+    element's ``@element`` block first, then the option of the same name in its options typedef, then the JSDoc in its class."""
+    marks, cache = anchors(root), {}
+    types, _ = kits.property_types([{"tag": e["tag"], "library": e["library"], "properties": list(e["properties"])} for e in els])
+    for e in els:
+        a = marks.get(e["tag"], {"lead": "", "fires": {}, "attr": {}, "prop": {}, "method": {}, "where": []})
+        olib, oname, rows = options_of(e["tag"], e["library"], cache)
+        by_name = {r["name"]: r for r in rows}
+        raw = raws.get(e["tag"], {})
+        docs = {**_class_docs(raw.get("component", "")), **_class_docs(raw.get("src", ""))}
+        is_input = "fromAttributes(this)" in raw.get("src", "")
+        attrs = []
+        for name, when in [(n, "watched") for n in e["observed"]] + [(n, "read") for n in e["read"]]:
+            o = by_name.get(kits.camel(name))
+            words = a["attr"].get(name) or (o["words"] if o else "") or (OPTIONS_JSON_WORDS if name == "options-json" else "")
+            attrs.append({"name": name, "when": when, "type": "JSON" if name == "options-json" else (o["type"] if o else "string"),
+                          "default": o["default"] if o else "", "words": words, "option": o["name"] if o else "",
+                          "ignored": bool(is_input and name in input_attrs and name != "options-json" and not o and not a["attr"].get(name))})
+        fields = {}
+        for p, access in e["properties"].items():
+            o = by_name.get(p) if p != "options" else None            # an option named options (a select's list) is not the property
+            words = a["prop"].get(p) or docs.get(p, "") or (o["words"] if o else "")
+            if not words and p == "options" and oname:
+                words = f"Every option at once (`{oname}`); setting it draws the element again."
+            fields[p] = {"access": access, "type": types.get((e["tag"], p), "unknown"), "words": words}
+        cls = re.match(r"\s*class\s+([A-Z]\w*)", raw.get("component", ""))
+        e["lead"] = a["lead"]
+        e["component_class"] = cls.group(1) if cls else ""
+        e["attributes"] = attrs
+        e["fields"] = fields
+        e["method_docs"] = {m: a["method"].get(m) or docs.get(m, "") for m in e["methods"]}
+        e["event_docs"] = {n: a["fires"].get(n, {"detail": "", "words": ""}) for n in e["events"]}
+        e["options"] = {"library": olib, "typedef": oname, "rows": rows}
+        e["anchors"] = a["where"]
+
+
+def _words(words: str, kind: str) -> str:
+    return f"{words} ({kind})" if words else kind
+
+
+def _type(t: str) -> dict:
+    return {"type": {"text": t}} if t and t != "unknown" else {}
 
 
 def manifest(els: list[dict], version: str) -> dict:
@@ -152,14 +295,19 @@ def manifest(els: list[dict], version: str) -> dict:
         path = f"elements/{e['library']}/{e['entry']}"
         mod = modules.setdefault(path, {"kind": "javascript-module", "path": path, "declarations": [], "exports": []})
         name = "".join(p.capitalize() for p in e["tag"].split("-")) + "Element"
-        attrs = [{"name": a, "description": "watched: a change draws the element again"} for a in e["observed"]]
-        attrs += [{"name": a, "description": "read when the element joins the page"} for a in e["read"]]
-        members = [{"kind": "field", "name": k, "description": v, **({"readonly": True} if v == "read" else {})} for k, v in e["properties"].items()]
-        members += [{"kind": "method", "name": m} for m in e["methods"]]
+        attrs = [{"name": x["name"], "description": _words(x["words"], "watched: a change draws the element again" if x["when"] == "watched" else
+                                                             "read when the element joins the page"), **_type(x["type"]),
+                  **({"default": x["default"]} if x["default"] else {}), **({"fieldName": x["option"]} if x["option"] else {})}
+                 for x in e.get("attributes", [])]
+        members = [{"kind": "field", "name": k, "description": _words(f["words"], f["access"]), **_type(f["type"]),
+                    **({"readonly": True} if f["access"] == "read" else {})} for k, f in e.get("fields", {}).items()]
+        members += [{"kind": "method", "name": m, **({"description": w} if w else {})} for m, w in e.get("method_docs", {}).items()]
         mod["declarations"].append({"kind": "class", "name": name, "tagName": e["tag"], "customElement": True,
-                                    "description": f"<{e['tag']}> of {e['library']}" + ("; draws into an open shadow root" if e["shadow"] else "; no shadow root")
+                                    "description": (e["lead"] + " " if e.get("lead") else "") + f"<{e['tag']}> of {e['library']}" + ("; draws into an open shadow root" if e["shadow"] else "; no shadow root")
                                     + ("; form-associated" if e["formAssociated"] else "; not form-associated"),
-                                    "attributes": attrs, "members": members, "events": [{"name": n} for n in e["events"]],
+                                    "attributes": attrs, "members": members,
+                                    "events": [{"name": n, **_type(d["detail"]), **({"description": d["words"]} if d["words"] else {})}
+                                               for n, d in e.get("event_docs", {}).items()],
                                     "slots": [{"name": s} for s in e["slots"]], "cssParts": [{"name": p} for p in e["parts"]]})
         mod["exports"].append({"kind": "custom-element-definition", "name": e["tag"], "declaration": {"name": name, "module": path}})
     return {"schemaVersion": "2.1.0", "readme": "docs/WEB_COMPONENTS.md", "package": {"name": "drishti-elements", "version": version},
@@ -223,12 +371,15 @@ def page(els: list[dict]) -> str:
              (f"- **Forms.** {_cell(forms)} {'is' if len(forms) == 1 else 'are'} form-associated." if forms else
               "- **Forms.** No element is form-associated (no `ElementInternals`): an input element is not submitted by a surrounding `<form>`. "
               "Read `el.value` and listen for `drishti:change`; `<drishti-form>` gathers its own fields."), "",
-             "## Every element", ""]
+             "## Every element", "",
+             "Each element has a page of its own under [components/](components/README.md); the tables below are the contract in brief.", ""]
     for lib in libs:
         lines += [f"### {lib}", ""]
         for e in (x for x in els if x["library"] == lib):
             props = [f"{k} ({v})" for k, v in e["properties"].items()]
             lines += [f"#### `<{e['tag']}>`", "",
+                      f"[Its page](components/{e['tag']}.md): a live example, every attribute, property, option, event and method with its type and words, "
+                      "and accessibility.", "",
                       "| | |", "|---|---|",
                       f"| Watched attributes | {_cell(e['observed'])} |",
                       f"| Read attributes | {_cell(e['read'])} |",

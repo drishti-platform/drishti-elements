@@ -30,9 +30,13 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 ## Every element
 
+Each element has a page of its own under [components/](components/README.md); the tables below are the contract in brief.
+
 ### drishti-chart-core
 
 #### `<drishti-chart>`
+
+[Its page](components/drishti-chart.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -49,6 +53,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-designer-shell>`
 
+[Its page](components/drishti-designer-shell.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -61,6 +67,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-inspector>`
+
+[Its page](components/drishti-inspector.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -75,6 +83,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-layout-canvas>`
 
+[Its page](components/drishti-layout-canvas.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -87,6 +97,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-outline>`
+
+[Its page](components/drishti-outline.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -101,6 +113,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-palette>`
 
+[Its page](components/drishti-palette.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -113,6 +127,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-yaml-pane>`
+
+[Its page](components/drishti-yaml-pane.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -129,6 +145,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-turn>`
 
+[Its page](components/drishti-turn.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -143,6 +161,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 ### drishti-graph-core
 
 #### `<drishti-graph>`
+
+[Its page](components/drishti-graph.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -159,6 +179,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-grid>`
 
+[Its page](components/drishti-grid.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | `density`, `layout` |
@@ -174,6 +196,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-code>`
 
+[Its page](components/drishti-code.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -186,6 +210,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-code-diff>`
+
+[Its page](components/drishti-code-diff.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -202,6 +228,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-button>`
 
+[Its page](components/drishti-button.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -214,6 +242,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-button-group>`
+
+[Its page](components/drishti-button-group.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -228,6 +258,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-combobox>`
 
+[Its page](components/drishti-combobox.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -240,6 +272,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-file-drop>`
+
+[Its page](components/drishti-file-drop.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -254,6 +288,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-multiselect>`
 
+[Its page](components/drishti-multiselect.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -266,6 +302,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-nav-list>`
+
+[Its page](components/drishti-nav-list.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -280,6 +318,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-select>`
 
+[Its page](components/drishti-select.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -292,6 +332,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-split>`
+
+[Its page](components/drishti-split.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -306,6 +348,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-switch>`
 
+[Its page](components/drishti-switch.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -319,6 +363,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-tabs>`
 
+[Its page](components/drishti-tabs.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -331,6 +377,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-tree-picker>`
+
+[Its page](components/drishti-tree-picker.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -347,6 +395,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-date>`
 
+[Its page](components/drishti-date.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -359,6 +409,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-date-range>`
+
+[Its page](components/drishti-date-range.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -373,6 +425,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-datetime>`
 
+[Its page](components/drishti-datetime.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -385,6 +439,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-time>`
+
+[Its page](components/drishti-time.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -401,6 +457,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-filter-bar>`
 
+[Its page](components/drishti-filter-bar.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -416,6 +474,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-column-map>`
 
+[Its page](components/drishti-column-map.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | none |
@@ -428,6 +488,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<drishti-form>`
+
+[Its page](components/drishti-form.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -444,6 +506,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-spans-compare>`
 
+[Its page](components/drishti-spans-compare.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | `changes-only`, `density` |
@@ -458,6 +522,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 ### drishti-tree-core
 
 #### `<drishti-tree>`
+
+[Its page](components/drishti-tree.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -474,6 +540,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-sequence>`
 
+[Its page](components/drishti-sequence.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | `axis`, `density` |
@@ -488,6 +556,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 ### drishti-tree-spans
 
 #### `<drishti-spans>`
+
+[Its page](components/drishti-spans.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -504,6 +574,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-board>`
 
+[Its page](components/drishti-board.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | `density` |
@@ -519,6 +591,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<drishti-inert>`
 
+[Its page](components/drishti-inert.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | `label`, `markup`, `max`, `text` |
@@ -531,6 +605,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 | Form-associated | no |
 
 #### `<elements-view>`
+
+[Its page](components/elements-view.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|
@@ -547,6 +623,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 
 #### `<elements-shell>`
 
+[Its page](components/elements-shell.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
 | | |
 |---|---|
 | Watched attributes | `mode` |
@@ -561,6 +639,8 @@ Elements defines **39 custom elements** in 18 libraries. Each library's `install
 ### drishti-views-threads
 
 #### `<drishti-threads>`
+
+[Its page](components/drishti-threads.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
 
 | | |
 |---|---|

@@ -182,7 +182,7 @@ def index(counts: dict[str, int], hdr: str) -> str:
     return "\n".join(out)
 
 
-def render(manifest: dict, family_of, hdr: str, version: str) -> dict[str, str]:
+def render(manifest: dict, family_of, hdr: str, version: str, demo_list: list[dict] | None = None) -> dict[str, str]:
     libs = manifest["libraries"]
     names = {g: [] for g in FAMILIES}
     for n, spec in libs.items():
@@ -190,7 +190,7 @@ def render(manifest: dict, family_of, hdr: str, version: str) -> dict[str, str]:
             continue
         names[family_of_library(n, family_of, libs)].append(n)
     mine = {g: [] for g in FAMILIES}
-    for d in demos():
+    for d in (demos() if demo_list is None else demo_list):
         mine[family_of_library(d["library"], family_of, libs)].append(d)
     files = {}
     for g in FAMILIES:
