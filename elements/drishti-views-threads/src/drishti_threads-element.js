@@ -65,8 +65,12 @@ export function defineThreadsElement(registry, win) {
 /**
  * Threads of messages with authors, states and a composer of your own.
  * @element drishti-threads
- * @fires drishti:ready {{ threads: object }} After the element has drawn; `detail.threads` is the plain JavaScript Threads.
+ * @fires drishti:ready {{ threads: import('./drishti_threads-view.js').Threads }} After the element has drawn; `detail.threads` is the plain JavaScript Threads.
  * @attr density `comfortable`, `compact` or `terminal`.
+ * @fires drishti:threads-select {{ id: string, message: import('./drishti_threads-model.js').ThreadMessage, link?: string }} A message was picked.
+ * @fires drishti:threads-thread-opened {{ id: string, open: boolean }} A thread was opened or closed.
+ * @fires drishti:threads-stream-committed {{ id: string }} A streamed message was completed.
+ * @fires drishti:threads-stream-aborted {{ id: string, reason: string }} A streamed message was discarded.
  * @prop messages The messages (`ThreadMessage` rows). Setting them draws the threads.
  * @prop options The threads options (`ThreadsOptions`).
  * @method mount Draws the threads again.

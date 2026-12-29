@@ -546,12 +546,12 @@ A lint problem.
 | `[catalogue]` | `import('./drishti_code-text.js').CatalogueEntry[]` | the functions completion offers |
 | `[complete]` | `function({word: string, line: string, ch: number, mode: string}): (Promise&lt;Array&gt;\|Array)` | the completion hook (the server's catalogue); answers CatalogueEntry objects |
 | `[lint]` | `function(string): (Promise&lt;LintProblem[]&gt;\|LintProblem[])` | the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems) |
-| `[jsonSchema]` | `Object` | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
+| `[jsonSchema]` | `import('./drishti_code-json.js').EditorSchema` | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
 | `[lintDelay=400]` | `number` | ms after typing stops |
 | `[label]` | `string` |  |
 | `[indentUnit=2]` | `number` | spaces an indent is (Python: 4) |
 | `[keys]` | `Object&lt;string, function(): *&gt;` | the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close); Tab and Shift-Tab indent and dedent a selection |
-| `[CodeMirror]` | `Object` | a CodeMirror to use (default: the vendored one) |
+| `[CodeMirror]` | `function(HTMLElement, Object): Object` | a CodeMirror to use (default: the vendored one) |
 | `[completeAfter]` | `function(string): boolean` | also opens the completions when the text before the cursor passes this test (a YAML key's "kind: ", a path's "$.") |
 | `[lineWrapping=false]` | `boolean` |  |
 | `[tabLeaves=false]` | `boolean` | Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting |
@@ -568,6 +568,24 @@ The options of a CodeDiff.
 | `[mode]` | `string` | the language that highlights both (as a CodeEditor's mode) |
 | `[layout='side']` | `('side'\|'unified')` | side: the two texts in two columns; unified: one column, removed lines above added ones |
 | `[labels]` | `string[]` | the two sides' names (default Before, After) |
+
+### `EditorSchema` : `Object`
+
+The part of a JSON Schema the editor reads for mode json.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[type]` | `(string\|string[])` |  |
+| `[properties]` | `Object&lt;string, EditorSchema&gt;` |  |
+| `[required]` | `string[]` |  |
+| `[enum]` | `Array&lt;(string\|number\|boolean\|null)&gt;` |  |
+| `[items]` | `EditorSchema` |  |
+| `[additionalProperties]` | `(boolean\|EditorSchema)` |  |
+| `[description]` | `string` |  |
+| `[title]` | `string` |  |
+| `[$schema]` | `string` |  |
+| `[$ref]` | `string` | a local reference (#/$defs/name) |
+| `[$defs]` | `Object&lt;string, EditorSchema&gt;` |  |
 
 ### `CatalogueEntry` : `Object`
 

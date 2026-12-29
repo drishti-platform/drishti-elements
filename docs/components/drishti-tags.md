@@ -17,7 +17,7 @@
 
 # `<drishti-tags>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+Words typed as chips, with suggestions.
 
 library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · form-associated · light DOM
 
@@ -98,8 +98,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: string[], added: string[], removed: string[] }` | The tags changed. |
+| `drishti:invalid` | `{ text: string, reason: string }` | A tag was refused. |
 
 ### Methods
 

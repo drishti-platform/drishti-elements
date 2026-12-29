@@ -17,7 +17,7 @@
 /* The Svelte kit's types: each component's props (the element's attributes and properties, with its library's own types) and its handlers.
    Svelte is the application's own (a peer): these types read its types. */
 import type { Component, Snippet } from 'svelte';
-import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiBoardEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
+import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiBoardEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMaskedEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTagsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
 
 export type { KitHandler } from './drishti_kits-elements.js';
 
@@ -529,9 +529,9 @@ export interface DrishtiMaskedSvelteProps extends KitSvelteProps {
   disabled?: DrishtiMaskedElement['disabled'];
   options?: DrishtiMaskedElement['options'];
   value?: DrishtiMaskedElement['value'];
-  onChange?: KitHandler;
-  onInput?: KitHandler;
-  onInvalid?: KitHandler;
+  onChange?: KitHandler<DrishtiMaskedEvents['drishti:change']>;
+  onInput?: KitHandler<DrishtiMaskedEvents['drishti:input']>;
+  onInvalid?: KitHandler<DrishtiMaskedEvents['drishti:invalid']>;
 }
 export declare const DrishtiMasked: Component<DrishtiMaskedSvelteProps, {}, 'element'>;
 
@@ -828,8 +828,8 @@ export interface DrishtiTagsSvelteProps extends KitSvelteProps {
   disabled?: DrishtiTagsElement['disabled'];
   options?: DrishtiTagsElement['options'];
   value?: DrishtiTagsElement['value'];
-  onChange?: KitHandler;
-  onInvalid?: KitHandler;
+  onChange?: KitHandler<DrishtiTagsEvents['drishti:change']>;
+  onInvalid?: KitHandler<DrishtiTagsEvents['drishti:invalid']>;
 }
 export declare const DrishtiTags: Component<DrishtiTagsSvelteProps, {}, 'element'>;
 

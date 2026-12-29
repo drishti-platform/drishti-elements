@@ -74,9 +74,14 @@ export function defineSpansElement(registry, win) {
 /**
  * Spans of work over time: a trace tree, a Gantt chart or a timeline.
  * @element drishti-spans
- * @fires drishti:ready {{ spans: object }} After the element has drawn; `detail.spans` is the plain JavaScript Spans.
+ * @fires drishti:ready {{ spans: import('./drishti_spans-view.js').Spans }} After the element has drawn; `detail.spans` is the plain JavaScript Spans.
  * @attr mode `tree`, `gantt` or `timeline`.
  * @attr density `comfortable`, `compact` or `terminal`.
+ * @fires drishti:spans-select {{ id: string, span: import('./drishti_spans-model.js').Span }} A span was picked.
+ * @fires drishti:spans-open-changed {{ id: string, open: boolean }} A span was opened or closed.
+ * @fires drishti:spans-mode-changed {{ mode: ('tree'|'gantt'|'timeline') }} The mode changed.
+ * @fires drishti:spans-window-changed {{ start: number, end: number, all: boolean }} The time shown changed.
+ * @fires drishti:spans-cut-changed {{ at: ?number, running: string[] }} The cut line moved.
  * @prop rows The spans (`Span` rows). Setting them draws the view.
  * @prop options The spans options (`SpansOptions`).
  * @method mount Draws the spans again.

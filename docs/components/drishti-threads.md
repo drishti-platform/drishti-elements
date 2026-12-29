@@ -118,7 +118,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` | `{ threads: object }` | After the element has drawn; `detail.threads` is the plain JavaScript Threads. |
+| `drishti:ready` | `{ threads: import('./drishti_threads-view.js').Threads }` | After the element has drawn; `detail.threads` is the plain JavaScript Threads. |
 
 ### Methods
 

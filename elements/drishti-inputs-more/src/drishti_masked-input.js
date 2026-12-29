@@ -186,3 +186,12 @@ export class MaskedInput extends InputBase {
    */
   focus() { this.input.focus(); }
 }
+
+/**
+ * A text field whose value follows a shape.
+ * @element drishti-masked
+ * @bind value change value
+ * @fires drishti:input {{ value: string, raw: string, complete: boolean }} The text changed as it was typed.
+ * @fires drishti:change {{ value: string, raw: string, complete: boolean }} The value was committed.
+ * @fires drishti:invalid {{ text: string, reason: string }} The value is not allowed.
+ */

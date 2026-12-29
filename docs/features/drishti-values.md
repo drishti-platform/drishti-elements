@@ -347,7 +347,7 @@ Every name below is on [the library's reference](../api/drishti-values.md) with 
 
 ### Types
 
-[`AggFunc`](../api/drishti-values.md#aggfunc), [`ChipsOptions`](../api/drishti-values.md#chipsoptions), [`BusinessDate`](../api/drishti-values.md#businessdate), [`ExportTable`](../api/drishti-values.md#exporttable), [`SortItem`](../api/drishti-values.md#sortitem), [`ColumnFilter`](../api/drishti-values.md#columnfilter), [`NumberOptions`](../api/drishti-values.md#numberoptions), [`CompactOptions`](../api/drishti-values.md#compactoptions), [`MaskChipOptions`](../api/drishti-values.md#maskchipoptions), [`Notice`](../api/drishti-values.md#notice), [`StateOptions`](../api/drishti-values.md#stateoptions)
+[`AggFunc`](../api/drishti-values.md#aggfunc), [`ChipsOptions`](../api/drishti-values.md#chipsoptions), [`BusinessDate`](../api/drishti-values.md#businessdate), [`ExportTable`](../api/drishti-values.md#exporttable), [`SortItem`](../api/drishti-values.md#sortitem), [`ColumnFilter`](../api/drishti-values.md#columnfilter), [`NumberOptions`](../api/drishti-values.md#numberoptions), [`CompactOptions`](../api/drishti-values.md#compactoptions), [`RestrictedValue`](../api/drishti-values.md#restrictedvalue), [`MaskChipOptions`](../api/drishti-values.md#maskchipoptions), [`Notice`](../api/drishti-values.md#notice), [`StateOptions`](../api/drishti-values.md#stateoptions)
 
 ## Related
 

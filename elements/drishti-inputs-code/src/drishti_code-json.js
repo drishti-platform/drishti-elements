@@ -21,6 +21,22 @@ import { tx } from '../../drishti-kernel/src/drishti_index.js';
    that is not local is never followed (nothing is fetched). Pure: no DOM, no CodeMirror. */
 
 /**
+ * The part of a JSON Schema the editor reads for mode json.
+ * @typedef {Object} EditorSchema
+ * @property {(string|string[])} [type]
+ * @property {Object<string, EditorSchema>} [properties]
+ * @property {string[]} [required]
+ * @property {Array<(string|number|boolean|null)>} [enum]
+ * @property {EditorSchema} [items]
+ * @property {(boolean|EditorSchema)} [additionalProperties]
+ * @property {string} [description]
+ * @property {string} [title]
+ * @property {string} [$schema]
+ * @property {string} [$ref] a local reference (#/$defs/name)
+ * @property {Object<string, EditorSchema>} [$defs]
+ */
+
+/**
  * The JSON mode: a CodeMirror 5 mode object (startState and token over a StringStream).
  * @returns {{startState: function(): Object, token: function(Object, Object): ?string}}
  */

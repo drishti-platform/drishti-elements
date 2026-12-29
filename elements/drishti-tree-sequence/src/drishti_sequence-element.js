@@ -79,9 +79,13 @@ export function defineSequenceElement(registry, win) {
 /**
  * Messages between participants over time, as lifelines and arrows.
  * @element drishti-sequence
- * @fires drishti:ready {{ sequence: object }} After the element has drawn; `detail.sequence` is the plain JavaScript Sequence.
+ * @fires drishti:ready {{ sequence: import('./drishti_sequence-view.js').Sequence }} After the element has drawn; `detail.sequence` is the plain JavaScript Sequence.
  * @attr axis `time` spaces arrows by their time; `ordinal` spaces them equally.
  * @attr density `comfortable`, `compact` or `terminal`.
+ * @fires drishti:sequence-select {{ id: string, event: import('./drishti_sequence.js').SequenceEvent, link?: string }} An arrow was picked.
+ * @fires drishti:sequence-axis-changed {{ axis: ('time'|'ordinal') }} The axis changed.
+ * @fires drishti:sequence-group-changed {{ group: string, folded: boolean }} A group was folded or unfolded.
+ * @fires drishti:sequence-window-changed {{ scale: number, top?: number }} The view was zoomed, panned or reset.
  * @prop events The arrows to draw (`SequenceEvent` rows); setting them draws the diagram.
  * @prop participants The lifelines, left to right; without them they come from the events in first-seen order.
  * @prop options The sequence options (`SequenceOptions`).

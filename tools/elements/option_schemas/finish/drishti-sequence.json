@@ -1,0 +1,8 @@
+{
+ "$comment": "<drishti-sequence>: its events are rows of the panel's data.",
+ "options": {
+  "events": {
+   "class": "data"
+  }
+ }
+}

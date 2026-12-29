@@ -4,14 +4,29 @@
   "drishti-accordion",
   "drishti-board",
   "drishti-chart",
+  "drishti-code",
   "drishti-code-diff",
   "drishti-column-map",
+  "drishti-combobox",
+  "drishti-date",
+  "drishti-date-range",
+  "drishti-datetime",
+  "drishti-file-drop",
   "drishti-filter-bar",
   "drishti-form",
   "drishti-graph",
   "drishti-grid",
+  "drishti-masked",
+  "drishti-multiselect",
+  "drishti-nav-list",
+  "drishti-select",
+  "drishti-sequence",
+  "drishti-spans",
   "drishti-split",
   "drishti-tabs",
+  "drishti-tags",
+  "drishti-threads",
+  "drishti-time",
   "drishti-tree",
   "drishti-tree-picker",
   "drishti-wizard"
@@ -19,25 +34,10 @@
  "pending": [
   "drishti-button",
   "drishti-button-group",
-  "drishti-code",
-  "drishti-combobox",
-  "drishti-date",
-  "drishti-date-range",
-  "drishti-datetime",
-  "drishti-file-drop",
   "drishti-inert",
-  "drishti-masked",
-  "drishti-multiselect",
-  "drishti-nav-list",
   "drishti-number",
-  "drishti-select",
-  "drishti-sequence",
   "drishti-slider",
-  "drishti-spans",
   "drishti-switch",
-  "drishti-tags",
-  "drishti-threads",
-  "drishti-time",
   "elements-shell",
   "elements-view"
  ],
@@ -75,8 +75,12 @@
   "drishti-tree": "a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
   "drishti-board": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes"
  },
- "held": {},
- "below_floor": {},
+ "held": {
+  "drishti-file-drop": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA"
+ },
+ "below_floor": {
+  "drishti-file-drop": "value is always null and has no typedef: 5 of 6 options from the generator alone (finish classes it code-only)"
+ },
  "event_sources": {
   "drishti-grid": {
    "file": "elements/drishti-grid-view/src/drishti_grid-ui.js",
@@ -87,6 +91,6 @@
   "drishti-chart": 5,
   "drishti-form": 14,
   "drishti-graph": 2,
-  "drishti-grid": 29
+  "drishti-grid": 27
  }
 }

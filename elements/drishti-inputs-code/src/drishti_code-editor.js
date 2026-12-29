@@ -93,13 +93,13 @@ export function ensureCodeMirror(given) {
  * @property {function({word: string, line: string, ch: number, mode: string}): (Promise<Array>|Array)} [complete] the completion hook
  *   (the server's catalogue); answers CatalogueEntry objects
  * @property {function(string): (Promise<LintProblem[]>|LintProblem[])} [lint] the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems)
- * @property {Object} [jsonSchema] a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched
+ * @property {import('./drishti_code-json.js').EditorSchema} [jsonSchema] a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched
  * @property {number} [lintDelay=400] ms after typing stops
  * @property {string} [label]
  * @property {number} [indentUnit=2] spaces an indent is (Python: 4)
  * @property {Object<string, function(): *>} [keys] the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close);
  *   Tab and Shift-Tab indent and dedent a selection
- * @property {Object} [CodeMirror] a CodeMirror to use (default: the vendored one)
+ * @property {function(HTMLElement, Object): Object} [CodeMirror] a CodeMirror to use (default: the vendored one)
  * @property {function(string): boolean} [completeAfter] also opens the completions when the text before the cursor passes this test
  *   (a YAML key's "kind: ", a path's "$.")
  * @property {boolean} [lineWrapping=false]
@@ -505,11 +505,12 @@ provide('inputs.widget', 'CodeEditor', CodeEditor);
 /**
  * A code editor with completion and checks.
  * @element drishti-code
+ * @bind value change value
  * @fires drishti:ready {null} The editor is on the page.
  * @fires drishti:change {{ value: string, origin: string }} The text changed.
  * @fires drishti:cursor {{ line: number, ch: number }} The cursor moved.
- * @fires drishti:completed {{ entry: Object }} A completion was taken.
- * @fires drishti:lint {{ problems: Object[] }} The checks ran.
+ * @fires drishti:completed {{ entry: import('./drishti_code-text.js').CatalogueEntry }} A completion was taken.
+ * @fires drishti:lint {{ problems: import('./drishti_code-editor.js').LintProblem[] }} The checks ran.
  * @attr label The editor's name, read aloud.
  * @attr value The text when the element joins the page.
  * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).

@@ -17,7 +17,7 @@
 
 # `<drishti-masked>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+A text field whose value follows a shape.
 
 library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · form-associated · light DOM
 
@@ -103,9 +103,9 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:input` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: string, raw: string, complete: boolean }` | The value was committed. |
+| `drishti:input` | `{ value: string, raw: string, complete: boolean }` | The text changed as it was typed. |
+| `drishti:invalid` | `{ text: string, reason: string }` | The value is not allowed. |
 
 ### Methods
 

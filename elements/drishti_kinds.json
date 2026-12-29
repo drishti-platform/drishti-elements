@@ -6,14 +6,18 @@
  "schemas": {
   "drishti-chart-core/options.schema.json": "52d044622b9acd82022c9c2a5abfad107e2a3f9101be5e14a5553a7327dbf8e2",
   "drishti-graph-core/options.schema.json": "7cefde4cf83878f7a50b480a0e3bbcab6c3c2c7e6bdfdb31499b4a81d9ccddad",
-  "drishti-grid-view/options.schema.json": "336e8f35a0acba6d5692c191c023e2ae7ab1baed3b198eb8bea17b67b8dbd756",
-  "drishti-inputs-code/options.schema.json": "2cbc171fe09bdebab4f05347e5be5ab894aa4638554a64a5f65b0684d19db418",
-  "drishti-inputs-core/options.schema.json": "32ae30a7110ef61e2ee059bd50ef5b33780917efecbc2994c3c4d809f56777c6",
+  "drishti-grid-view/options.schema.json": "e9715769f19923e941a5eccae02d21ee544b87e337114e61e6a7f5b72773458e",
+  "drishti-inputs-code/options.schema.json": "1d3e729933d3172f4826bd1295d70aea31cd30d8cd5efb43c9ba5dd6b4414da0",
+  "drishti-inputs-core/options.schema.json": "fb64f6ad856cb4903afdded92cc2b87f2a4f679f931e7ffbc3040d72efba5cb6",
+  "drishti-inputs-dates/options.schema.json": "6e815b37f3f6bfd7ee001ee1b81102e961ef15cd4a978bb21b45d8bc6273c53b",
   "drishti-inputs-filters/options.schema.json": "b141fe202f00099f188b7667852595d03bccc617c36a040f397d58e45f4b2e73",
   "drishti-inputs-forms/options.schema.json": "8d527b9f51d6ebd8b2947eaacd988b8ddd1ef764b03a77e9c56b501ad1d297db",
-  "drishti-inputs-more/options.schema.json": "8cc02d8989b4bd38d4b6f5d68e18f9c2a9ceac52c8ab75c1abd506a6e16c7769",
+  "drishti-inputs-more/options.schema.json": "dfe343c8476e44af72fe0b882371d4b0d85effc8062cfd988955ba12c78d5b00",
   "drishti-tree-core/options.schema.json": "cd7f08fa1ee628d4fd0c2845f9c99967523ca2268d53138fc57e744194c3b2d8",
-  "drishti-views-board/options.schema.json": "7efe17d7aa517f412e981cbb0360e7d3c842859ab49f7aa27a1aa8bcbd5b5884"
+  "drishti-tree-sequence/options.schema.json": "fa4ef09b7222d7e748e4d3ee2264fe276ce5476a6ba48365a3d13fb9903c2819",
+  "drishti-tree-spans/options.schema.json": "f31da0dd99964e73470b3b5a9212480874069284bc4780526671b78a983f832f",
+  "drishti-views-board/options.schema.json": "7efe17d7aa517f412e981cbb0360e7d3c842859ab49f7aa27a1aa8bcbd5b5884",
+  "drishti-views-threads/options.schema.json": "7712634d2856a100fa05ac4b1fa361ea708abbbf05503ac70ab34e74681e0b04"
  },
  "kinds": [
   {
@@ -331,6 +335,213 @@
    "altRequired": true
   },
   {
+   "kind": "el.code",
+   "label": "Code",
+   "tag": "drishti-code",
+   "library": "drishti-inputs-code",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A code editor with completion and checks.",
+   "schema": "drishti-inputs-code/options.schema.json#/$defs/drishti-code",
+   "options": {
+    "value": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "mode": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "rachana",
+      "yaml",
+      "json",
+      "python",
+      "javascript",
+      "html",
+      "text"
+     ],
+     "doc": "a built-in language, or the name of one the host added with registerMode"
+    },
+    "readOnly": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "lineNumbers": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "height": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight"
+    },
+    "minHeight": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "px, with height 'auto'"
+    },
+    "maxHeight": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "px, with height 'auto' (past it the editor scrolls)"
+    },
+    "catalogue": {
+     "class": "value",
+     "type": "json",
+     "doc": "the functions completion offers"
+    },
+    "complete": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the completion hook (the server's catalogue); answers CatalogueEntry objects"
+    },
+    "lint": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems)"
+    },
+    "jsonSchema": {
+     "class": "value",
+     "type": "json",
+     "doc": "a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched"
+    },
+    "lintDelay": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "ms after typing stops"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "indentUnit": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "spaces an indent is (Python: 4)"
+    },
+    "keys": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close); Tab and Shift-Tab indent and dedent a selection"
+    },
+    "CodeMirror": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a CodeMirror to use (default: the vendored one)"
+    },
+    "completeAfter": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "also opens the completions when the text before the cursor passes this test (a YAML key's \"kind: \", a path's \"$.\")"
+    },
+    "lineWrapping": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "tabLeaves": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting"
+    },
+    "singleLine": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "completed",
+    "cursor",
+    "lint",
+    "ready"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "origin": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The text changed."
+    },
+    "completed": {
+     "dom": "drishti:completed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "entry": {
+        "$ref": "#/$defs/CatalogueEntry"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A completion was taken."
+    },
+    "cursor": {
+     "dom": "drishti:cursor",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "line": {
+        "type": "number"
+       },
+       "ch": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The cursor moved."
+    },
+    "lint": {
+     "dom": "drishti:lint",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "problems": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/LintProblem"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The checks ran."
+    },
+    "ready": {
+     "dom": "drishti:ready",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The editor is on the page."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A code"
+  },
+  {
    "kind": "el.code-diff",
    "label": "Code diff",
    "tag": "drishti-code-diff",
@@ -481,6 +692,737 @@
    "data": [],
    "slots": [],
    "alt": "A column map"
+  },
+  {
+   "kind": "el.combobox",
+   "label": "Combobox",
+   "tag": "drishti-combobox",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A text field that searches as the reader types and offers matches.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-combobox",
+   "options": {
+    "source": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the options, or a server search: (text, signal) to options"
+    },
+    "value": {
+     "class": "value",
+     "type": "json"
+    },
+    "debounceMs": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "minChars": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "cacheSize": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "recent answers kept by query (0: every search asks again)"
+    },
+    "allowFree": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "typed text that is not an option is a value of its own"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "renderOption": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "draws an option's content"
+    },
+    "input": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a field of the page to use (wrapped in place) instead of a new one"
+    },
+    "suggest": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "suggestions only: the field's text is the page's; Enter and Escape with the list closed are not taken"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "error",
+    "search"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "value": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "number"
+             },
+             {
+              "type": "boolean"
+             }
+            ]
+           },
+           "label": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "option": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/ChoiceOption"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "An option was picked or the field was cleared."
+    },
+    "error": {
+     "dom": "drishti:error",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "error": {
+        "x-code": "Error"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The search failed."
+    },
+    "search": {
+     "dom": "drishti:search",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The reader typed; detail.query is the text."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [
+    {
+     "path": "source",
+     "shape": "rows"
+    }
+   ],
+   "slots": [],
+   "alt": "A combobox"
+  },
+  {
+   "kind": "el.date",
+   "label": "Date",
+   "tag": "drishti-date",
+   "library": "drishti-inputs-dates",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A date typed or picked from a calendar.",
+   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-date",
+   "options": {
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the date (ISO)"
+    },
+    "calendar": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar"
+    },
+    "asOf": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the business date T (default today rolled back to a business day)"
+    },
+    "businessOnly": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "only business days may be picked"
+    },
+    "min": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "max": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "format": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "how the field shows the date"
+    },
+    "weekStart": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "0 Sunday, 1 Monday"
+    },
+    "shortcuts": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the business date, T-1 and the previous month-end under the calendar"
+    },
+    "required": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the field's name for a reader"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "close",
+    "invalid",
+    "open"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A date was chosen or cleared (yyyy-mm-dd)."
+    },
+    "close": {
+     "dom": "drishti:close",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The calendar closed."
+    },
+    "invalid": {
+     "dom": "drishti:invalid",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "What was typed is not an allowed date."
+    },
+    "open": {
+     "dom": "drishti:open",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The calendar opened."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A date"
+  },
+  {
+   "kind": "el.date-range",
+   "label": "Date range",
+   "tag": "drishti-date-range",
+   "library": "drishti-inputs-dates",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A from and to date, with presets.",
+   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-date-range",
+   "options": {
+    "value": {
+     "class": "value",
+     "type": "json",
+     "doc": "a range, or a preset's id"
+    },
+    "calendar": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "asOf": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the business date the presets count from"
+    },
+    "presets": {
+     "class": "value",
+     "type": "json",
+     "doc": "true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished"
+    },
+    "businessOnly": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the ends must be business days"
+    },
+    "min": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "max": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "maxDays": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the longest range in calendar days"
+    },
+    "openEnded": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "one end may stay open (from a day on, or up to a day)"
+    },
+    "weekStart": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "close",
+    "invalid",
+    "open"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "from": {
+          "type": "string"
+         },
+         "to": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "doc": "A range was chosen or cleared."
+    },
+    "close": {
+     "dom": "drishti:close",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The calendars closed."
+    },
+    "invalid": {
+     "dom": "drishti:invalid",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The range is not allowed."
+    },
+    "open": {
+     "dom": "drishti:open",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The calendars opened."
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A date range"
+  },
+  {
+   "kind": "el.datetime",
+   "label": "Datetime",
+   "tag": "drishti-datetime",
+   "library": "drishti-inputs-dates",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A date and a time in a named zone.",
+   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-datetime",
+   "options": {
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "\"YYYY-MM-DDTHH:MM\""
+    },
+    "timeZone": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the zone the time is in, named beside it (America/New_York)"
+    },
+    "step": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the time list's step in minutes"
+    },
+    "calendar": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "businessOnly": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "min": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "\"YYYY-MM-DDTHH:MM\""
+    },
+    "max": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "\"YYYY-MM-DDTHH:MM\""
+    },
+    "required": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "invalid"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The date and time changed (local, in the zone)."
+    },
+    "invalid": {
+     "dom": "drishti:invalid",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The value is not allowed."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A datetime"
+  },
+  {
+   "kind": "el.file-drop",
+   "label": "File drop",
+   "tag": "drishti-file-drop",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "not-offered",
+   "genuiWhy": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA",
+   "doc": "A place to drop or pick files, with progress while they upload.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-file-drop",
+   "options": {
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the words on the zone"
+    },
+    "hint": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the second line (default: the accepted types)"
+    },
+    "accept": {
+     "class": "value",
+     "type": "list",
+     "doc": "name endings taken ('.jsonl', '.tar.gz'); none: any file"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "multiple": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another"
+    },
+    "value": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "Always null: listen to the pick event for the files."
+    }
+   },
+   "events": [
+    "cancel",
+    "done",
+    "file",
+    "pick",
+    "progress",
+    "refused"
+   ],
+   "eventDetail": {
+    "cancel": {
+     "dom": "drishti:cancel",
+     "detail": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     },
+     "doc": "The reader cancelled the upload."
+    },
+    "done": {
+     "dom": "drishti:done",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "status": {
+        "type": "number"
+       },
+       "body": {
+        "anyOf": [
+         {
+          "type": "object"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "object"
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The upload finished.",
+     "untyped": [
+      "body: $|0: open (says nothing about what it holds); $|1[]: open (says nothing about what it holds)"
+     ]
+    },
+    "file": {
+     "dom": "drishti:file",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string"
+       },
+       "status": {
+        "type": "number"
+       },
+       "body": {
+        "anyOf": [
+         {
+          "type": "object"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "One file of several finished.",
+     "untyped": [
+      "body: $|0: open (says nothing about what it holds)"
+     ]
+    },
+    "pick": {
+     "dom": "drishti:pick",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "file": {
+        "x-code": "File"
+       },
+       "files": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "x-code": "File"
+          },
+          "path": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Files were accepted."
+    },
+    "progress": {
+     "dom": "drishti:progress",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "loaded": {
+        "type": "number"
+       },
+       "total": {
+        "type": "number"
+       },
+       "percent": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The upload moved on."
+    },
+    "refused": {
+     "dom": "drishti:refused",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A file was not accepted."
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A file drop"
   },
   {
    "kind": "el.filter-bar",
@@ -1272,6 +2214,16 @@
      "type": "json",
      "doc": "the pivot view's other parts at the start (PivotView of drishti-grid-model, and grandTotalAt / columnTotals of the view)"
     },
+    "pagination": {
+     "class": "value",
+     "type": "json",
+     "doc": "rows by page (the lazy part drishti-grid-window): true, or the page's size, the sizes and the page"
+    },
+    "clipboard": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the page's functions for copied and pasted cells"
+    },
     "pinTotals": {
      "class": "expression",
      "type": "expression",
@@ -1574,16 +2526,6 @@
      "class": "expression",
      "type": "expression",
      "doc": "false: the grid alone, without its layout's chrome (no command line, toolbar, wells, function keys, status bar or Explain drawer): a panel inside a page that has its own (the keys, menus and Explain hook still work)"
-    },
-    "pagination": {
-     "class": "value",
-     "type": "json",
-     "doc": "rows by page (the lazy part drishti-grid-window): true, or {pageSize, sizes, page}; not in GridViewOptions' JSDoc yet"
-    },
-    "clipboard": {
-     "class": "code-only",
-     "type": "code",
-     "doc": "processCellForClipboard and processCellFromClipboard: a page's functions; not in GridViewOptions' JSDoc yet"
     }
    },
    "events": [
@@ -2029,6 +2971,982 @@
    "alt": "A table of figures"
   },
   {
+   "kind": "el.masked",
+   "label": "Masked",
+   "tag": "drishti-masked",
+   "library": "drishti-inputs-more",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A text field whose value follows a shape.",
+   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-masked",
+   "options": {
+    "mask": {
+     "class": "expression",
+     "type": "expression",
+     "required": true,
+     "doc": "the shape: 9 a digit, A a letter, * a letter or a digit, any other character fixed (\"AA-999999\", \"(999) 999-9999\")"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "what the field holds, for a screen reader (\"Account\")"
+    },
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the starting value (the characters alone, or the masked text)"
+    },
+    "valueAs": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "text",
+      "raw"
+     ],
+     "doc": "what getValue and a surrounding form give: the masked text, or the characters alone"
+    },
+    "upper": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "letters kept in capitals"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "default: the mask with _ for each slot"
+    },
+    "help": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "what the field is for, said after its name; the shape is said after it"
+    },
+    "required": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "an empty field is not valid"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "readOnly": {
+     "class": "expression",
+     "type": "expression"
+    }
+   },
+   "events": [
+    "change",
+    "input",
+    "invalid"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "raw": {
+        "type": "string"
+       },
+       "complete": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The value was committed."
+    },
+    "input": {
+     "dom": "drishti:input",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "raw": {
+        "type": "string"
+       },
+       "complete": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The text changed as it was typed."
+    },
+    "invalid": {
+     "dom": "drishti:invalid",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The value is not allowed."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A masked"
+  },
+  {
+   "kind": "el.multiselect",
+   "label": "Multiselect",
+   "tag": "drishti-multiselect",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Several choices from a list, shown as chips.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-multiselect",
+   "options": {
+    "options": {
+     "class": "value",
+     "type": "json",
+     "required": true
+    },
+    "value": {
+     "class": "value",
+     "type": "json",
+     "doc": "the picked values"
+    },
+    "maxChips": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "chips shown before \"+N\""
+    },
+    "max": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the most that may be picked"
+    },
+    "selectAll": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the Select all and Clear buttons"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "close",
+    "invalid",
+    "open"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "boolean"
+          }
+         ]
+        }
+       },
+       "added": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "boolean"
+          }
+         ]
+        }
+       },
+       "removed": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "boolean"
+          }
+         ]
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The set of picked values changed."
+    },
+    "close": {
+     "dom": "drishti:close",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The list closed."
+    },
+    "invalid": {
+     "dom": "drishti:invalid",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A pick was refused (the `max` was reached)."
+    },
+    "open": {
+     "dom": "drishti:open",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The list opened."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A multiselect"
+  },
+  {
+   "kind": "el.nav-list",
+   "label": "Nav list",
+   "tag": "drishti-nav-list",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A filterable list of pages or items.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-nav-list",
+   "options": {
+    "items": {
+     "class": "value",
+     "type": "json",
+     "required": true
+    },
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the picked item's id"
+    },
+    "search": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "show the search field"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the search field's words"
+    },
+    "empty": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the words when nothing matches"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "names the list (aria-label)"
+    },
+    "expanded": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "branches start open"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "expand",
+    "search"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "item": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/NavItem"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The reader chose an item."
+    },
+    "expand": {
+     "dom": "drishti:expand",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "open": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A group opened or closed."
+    },
+    "search": {
+     "dom": "drishti:search",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string"
+       },
+       "count": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The filter text changed; detail.count is the items left."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A nav list"
+  },
+  {
+   "kind": "el.select",
+   "label": "Select",
+   "tag": "drishti-select",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "One choice from a list, with a search box for long lists.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-select",
+   "options": {
+    "options": {
+     "class": "value",
+     "type": "json",
+     "doc": "default: the host's <option> and <optgroup> children"
+    },
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the value picked (default: the option marked selected, else the first enabled option; null with placeholder)"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the control's accessible name"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the words while nothing is picked (and nothing is picked at first)"
+    },
+    "search": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the search field in the open list: true, false, or auto (more than searchMin options)"
+    },
+    "searchMin": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "name": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a hidden input of this name carries the value in a plain form"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "renderOption": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "draws an option's content"
+    },
+    "native": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's <drishti-select>"
+    }
+   },
+   "events": [
+    "change",
+    "close",
+    "open",
+    "pick"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "option": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/ChoiceOption"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Another option was picked."
+    },
+    "close": {
+     "dom": "drishti:close",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The list closed."
+    },
+    "open": {
+     "dom": "drishti:open",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The list opened."
+    },
+    "pick": {
+     "dom": "drishti:pick",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "option": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/ChoiceOption"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Every pick, the same option again too."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A select"
+  },
+  {
+   "kind": "el.sequence",
+   "label": "Sequence",
+   "tag": "drishti-sequence",
+   "library": "drishti-tree-sequence",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Messages between participants over time, as lifelines and arrows.",
+   "schema": "drishti-tree-sequence/options.schema.json#/$defs/drishti-sequence",
+   "options": {
+    "participants": {
+     "class": "value",
+     "type": "json",
+     "doc": "the lifelines, left to right"
+    },
+    "events": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the arrows"
+    },
+    "axis": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "time",
+      "ordinal"
+     ],
+     "doc": "default 'ordinal' (equal steps in `at` order)"
+    },
+    "kinds": {
+     "class": "value",
+     "type": "json",
+     "doc": "default one kind, arrow"
+    },
+    "statuses": {
+     "class": "value",
+     "type": "json",
+     "doc": "each status word's look"
+    },
+    "critical": {
+     "class": "value",
+     "type": "list",
+     "doc": "event ids drawn emphasised and listed first in the table alternative"
+    },
+    "groups": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "open",
+      "folded"
+     ],
+     "doc": "whether groups start folded"
+    },
+    "now": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the clock (default: the machine's)"
+    },
+    "unit": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the unit of `at`, when it is not epoch milliseconds"
+    },
+    "density": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "'comfortable', 'compact' or 'terminal'"
+    },
+    "live": {
+     "class": "value",
+     "type": "json",
+     "doc": "default 200"
+    },
+    "height": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the view's height in pixels (default 420)"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the name of the list for a screen reader (default \"Sequence diagram\")"
+    },
+    "formatTime": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a time as text (default: the unit, an ISO time for epoch milliseconds, else the number)"
+    }
+   },
+   "events": [
+    "ready",
+    "sequence-axis-changed",
+    "sequence-group-changed",
+    "sequence-select",
+    "sequence-window-changed"
+   ],
+   "eventDetail": {
+    "ready": {
+     "dom": "drishti:ready",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "sequence": {
+        "x-code": "Sequence"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "After the element has drawn; `detail.sequence` is the plain JavaScript Sequence."
+    },
+    "sequence-axis-changed": {
+     "dom": "drishti:sequence-axis-changed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "axis": {
+        "enum": [
+         "time",
+         "ordinal"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The axis changed."
+    },
+    "sequence-group-changed": {
+     "dom": "drishti:sequence-group-changed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "group": {
+        "type": "string"
+       },
+       "folded": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A group was folded or unfolded."
+    },
+    "sequence-select": {
+     "dom": "drishti:sequence-select",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "event": {
+        "$ref": "#/$defs/SequenceEvent"
+       },
+       "link": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "An arrow was picked."
+    },
+    "sequence-window-changed": {
+     "dom": "drishti:sequence-window-changed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "scale": {
+        "type": "number"
+       },
+       "top": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The view was zoomed, panned or reset."
+    }
+   },
+   "bind": {},
+   "data": [
+    {
+     "path": "events",
+     "shape": "rows"
+    }
+   ],
+   "slots": [],
+   "alt": "A sequence"
+  },
+  {
+   "kind": "el.spans",
+   "label": "Spans",
+   "tag": "drishti-spans",
+   "library": "drishti-tree-spans",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Spans of work over time: a trace tree, a Gantt chart or a timeline.",
+   "schema": "drishti-tree-spans/options.schema.json#/$defs/drishti-spans",
+   "options": {
+    "rows": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the spans"
+    },
+    "mode": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "tree",
+      "gantt",
+      "timeline"
+     ],
+     "doc": "trace (parents above children), gantt (plus dependencies), timeline (parents ignored)"
+    },
+    "density": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "comfortable",
+      "compact",
+      "terminal"
+     ],
+     "doc": "how tight the rows are"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the name for a screen reader (default \"Spans\")"
+    },
+    "measures": {
+     "class": "value",
+     "type": "json",
+     "doc": "the figures shown as columns (non-additive ones marked with a lozenge)"
+    },
+    "height": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the rows' viewport in pixels"
+    },
+    "now": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the clock open spans grow to (a number in the host's unit)"
+    },
+    "liveMs": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "how often a drawing with open spans is made again (0: only on a change)"
+    },
+    "tones": {
+     "class": "value",
+     "type": "json",
+     "doc": "status word to tone, added to the defaults"
+    },
+    "formatTime": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "an offset from the first start as text (default: drishti-core's formatDuration, the unit being milliseconds)"
+    },
+    "openDepth": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "spans open down to this depth at the start (-1: all)"
+    },
+    "modes": {
+     "class": "value",
+     "type": "list",
+     "doc": "the modes the toolbar offers (default all; one: no switch)"
+    },
+    "chrome": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "false: no toolbar"
+    }
+   },
+   "events": [
+    "ready",
+    "spans-cut-changed",
+    "spans-mode-changed",
+    "spans-open-changed",
+    "spans-select",
+    "spans-window-changed"
+   ],
+   "eventDetail": {
+    "ready": {
+     "dom": "drishti:ready",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "spans": {
+        "x-code": "Spans"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "After the element has drawn; `detail.spans` is the plain JavaScript Spans."
+    },
+    "spans-cut-changed": {
+     "dom": "drishti:spans-cut-changed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "at": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "running": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The cut line moved."
+    },
+    "spans-mode-changed": {
+     "dom": "drishti:spans-mode-changed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "mode": {
+        "enum": [
+         "tree",
+         "gantt",
+         "timeline"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The mode changed."
+    },
+    "spans-open-changed": {
+     "dom": "drishti:spans-open-changed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "open": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A span was opened or closed."
+    },
+    "spans-select": {
+     "dom": "drishti:spans-select",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "span": {
+        "$ref": "#/$defs/Span"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A span was picked."
+    },
+    "spans-window-changed": {
+     "dom": "drishti:spans-window-changed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "start": {
+        "type": "number"
+       },
+       "end": {
+        "type": "number"
+       },
+       "all": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The time shown changed."
+    }
+   },
+   "bind": {},
+   "data": [
+    {
+     "path": "rows",
+     "shape": "rows"
+    }
+   ],
+   "slots": [],
+   "alt": "A spans"
+  },
+  {
    "kind": "el.split",
    "label": "Split",
    "tag": "drishti-split",
@@ -2229,6 +4147,425 @@
    "data": [],
    "slots": [],
    "alt": "A tabs"
+  },
+  {
+   "kind": "el.tags",
+   "label": "Tags",
+   "tag": "drishti-tags",
+   "library": "drishti-inputs-more",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Words typed as chips, with suggestions.",
+   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-tags",
+   "options": {
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "what the tags are, for a screen reader (\"Tags\")"
+    },
+    "value": {
+     "class": "value",
+     "type": "list",
+     "doc": "the starting tags"
+    },
+    "suggestions": {
+     "class": "value",
+     "type": "json",
+     "doc": "words offered as the person types (any word may still be added unless only is set)"
+    },
+    "only": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "only the suggestions may be added"
+    },
+    "max": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the most tags"
+    },
+    "unique": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a tag that is already there (in any case) is refused"
+    },
+    "check": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a reason in words to refuse a tag, or nothing to accept it"
+    },
+    "pattern": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a regular expression every tag must match (a check of its own, said as \"Not allowed: <tag>\")"
+    },
+    "separators": {
+     "class": "value",
+     "type": "list",
+     "doc": "what ends a tag as it is typed or pasted (default comma, semicolon and a new line)"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "help": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "what the tags are for, said after the field's name"
+    },
+    "required": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "no tags is not valid"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "readOnly": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the tags are shown, none added or removed"
+    }
+   },
+   "events": [
+    "change",
+    "invalid"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "added": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "removed": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The tags changed."
+    },
+    "invalid": {
+     "dom": "drishti:invalid",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A tag was refused."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A tags"
+  },
+  {
+   "kind": "el.threads",
+   "label": "Threads",
+   "tag": "drishti-threads",
+   "library": "drishti-views-threads",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Threads of messages with authors, states and a composer of your own.",
+   "schema": "drishti-views-threads/options.schema.json#/$defs/drishti-threads",
+   "options": {
+    "messages": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the messages to show"
+    },
+    "states": {
+     "class": "value",
+     "type": "json",
+     "doc": "the host's message states (words are the host's)"
+    },
+    "markup": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "plain",
+      "basic"
+     ],
+     "doc": "how a body is read (always inert)"
+    },
+    "counts": {
+     "class": "value",
+     "type": "json",
+     "doc": "the host's message count per thread; without it a thread shows the messages held and says \"loaded\""
+    },
+    "threadTitle": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a thread's title from its value"
+    },
+    "composer": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the host's own composer, put under the threads (the component never posts)"
+    },
+    "open": {
+     "class": "value",
+     "type": "json",
+     "doc": "which threads are open at the start"
+    },
+    "density": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "comfortable",
+      "compact",
+      "terminal"
+     ],
+     "doc": "how tight the messages are"
+    },
+    "height": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the scroll window's height in pixels"
+    },
+    "bodyMax": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "characters of a body drawn before \"Show all\""
+    },
+    "words": {
+     "class": "value",
+     "type": "json",
+     "doc": "the component's words over THREADS_WORDS"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the name for a screen reader (default \"Messages\")"
+    },
+    "now": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the clock (the announcement's pace)"
+    }
+   },
+   "events": [
+    "ready",
+    "threads-select",
+    "threads-stream-aborted",
+    "threads-stream-committed",
+    "threads-thread-opened"
+   ],
+   "eventDetail": {
+    "ready": {
+     "dom": "drishti:ready",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "threads": {
+        "x-code": "Threads"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "After the element has drawn; `detail.threads` is the plain JavaScript Threads."
+    },
+    "threads-select": {
+     "dom": "drishti:threads-select",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "message": {
+        "$ref": "#/$defs/ThreadMessage"
+       },
+       "link": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A message was picked."
+    },
+    "threads-stream-aborted": {
+     "dom": "drishti:threads-stream-aborted",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A streamed message was discarded."
+    },
+    "threads-stream-committed": {
+     "dom": "drishti:threads-stream-committed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A streamed message was completed."
+    },
+    "threads-thread-opened": {
+     "dom": "drishti:threads-thread-opened",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "open": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A thread was opened or closed."
+    }
+   },
+   "bind": {},
+   "data": [
+    {
+     "path": "messages",
+     "shape": "rows"
+    }
+   ],
+   "slots": [],
+   "alt": "A threads"
+  },
+  {
+   "kind": "el.time",
+   "label": "Time",
+   "tag": "drishti-time",
+   "library": "drishti-inputs-dates",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "A time of day read from what people type.",
+   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-time",
+   "options": {
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "\"HH:MM\""
+    },
+    "step": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "minutes between the times offered"
+    },
+    "min": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "max": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "required": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "invalid"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A time was chosen or cleared (HH:mm)."
+    },
+    "invalid": {
+     "dom": "drishti:invalid",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "What was typed is not an allowed time."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A time"
   },
   {
    "kind": "el.tree",

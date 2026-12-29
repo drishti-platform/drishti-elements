@@ -97,7 +97,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `as-of` | `string` |  | once, when it joins the page | the business date T (default today rolled back to a business day) Sets the option `asOf`. |
-| `calendar` | `(string\|Object)` | `'weekends'` | once, when it joins the page | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` | once, when it joins the page | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `label` | `string` |  | once, when it joins the page | the field's name for a reader |
 | `max` | `string` |  | once, when it joins the page |  |
 | `min` | `string` |  | once, when it joins the page |  |
@@ -123,7 +123,7 @@ The `options` property takes [`DatePickerOptions`](../api/drishti-inputs-dates.m
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `value` | `string` |  | the date (ISO) |
-| `calendar` | `(string\|Object)` | `'weekends'` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `asOf` | `string` |  | the business date T (default today rolled back to a business day) |
 | `businessOnly` | `boolean` | `true` | only business days may be picked |
 | `min` | `string` |  |  |

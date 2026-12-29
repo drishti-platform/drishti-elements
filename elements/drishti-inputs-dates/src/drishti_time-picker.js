@@ -200,7 +200,7 @@ export class TimePicker extends InputBase {
  * @property {string} [value] "YYYY-MM-DDTHH:MM"
  * @property {string} [timeZone] the zone the time is in, named beside it (America/New_York)
  * @property {number} [step=15] the time list's step in minutes
- * @property {(string|Object)} [calendar]
+ * @property {(string|import('./drishti_calendar.js').HolidayCalendar)} [calendar]
  * @property {boolean} [businessOnly=false]
  * @property {string} [min] "YYYY-MM-DDTHH:MM"
  * @property {string} [max] "YYYY-MM-DDTHH:MM"
@@ -288,6 +288,7 @@ export class DateTimePicker extends InputBase {
 /**
  * A time of day read from what people type.
  * @element drishti-time
+ * @bind value change value
  * @fires drishti:change {{ value: string | null }} A time was chosen or cleared (HH:mm).
  * @fires drishti:invalid {{ text?: string, reason: string }} What was typed is not an allowed time.
  * @attr label The field's name, shown and read aloud.
@@ -298,6 +299,7 @@ export class DateTimePicker extends InputBase {
 /**
  * A date and a time in a named zone.
  * @element drishti-datetime
+ * @bind value change value
  * @fires drishti:change {{ value: string | null }} The date and time changed (local, in the zone).
  * @fires drishti:invalid {{ text?: string, reason: string }} The value is not allowed.
  * @attr label The field's name, shown and read aloud.
