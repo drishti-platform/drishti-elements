@@ -247,7 +247,7 @@
     code: () => ({ js: "const q = new Drishti.elements.inputs_filters.QueryBuilder(host, { fields: [{ id: 'desk', type: 'enum' }, { id: 'var', type: 'number' }] });\nq.on('change', ({ value, text }) => grid.setFilterModel(toFilter(value)));\nq.setValue('desk = Rates AND var > 100');", element: '<!-- any host element -->' })
   }));
 
-  demos.push({ id: 'map-world-regions', library: 'drishti-maps', title: 'Map: world regions', about: 'drishti_chart-regions.js', types: [], events: [], keys: [],
+  demos.push({ id: 'map-world-regions', library: 'drishti-chart-map-zoom', title: 'Map: world regions', about: 'drishti_chart-regions.js', types: [], events: [], keys: [],
     summary: 'The world by continent, then sub-regions, countries and a country\'s first-level regions: double-click or use Drill to go down, the breadcrumb to go up. One grouping is read by the map and by the server, so a figure by region is the server\'s. The Data table is the alternative.',
     examples: [{ id: 'map-regions-drill', title: 'Exposure by continent', words: 'placeData answers each level with rows of code and figure.', height: 480, component: 'drishti-maps#WORLD_REGIONS',
       create: function (host) {

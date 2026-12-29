@@ -114,7 +114,7 @@ test('the code is the mounted object: shared values by name, shorthand, both for
 
 test('every demo names what the catalogue holds: its library, typedefs, events and modules', () => {
   globalThis.Drishti = undefined;
-  ['drishti_gallery-datasets.js', 'drishti_gallery-demos.js', 'drishti_gallery-demos-chart.js', 'drishti_gallery-demos-inputs.js', 'drishti_gallery-demos-graph.js', 'drishti_gallery-demos-tree.js', 'drishti_gallery-demos-events.js'].forEach((f) => require(join(GALLERY, f)));
+  ['drishti_gallery-datasets.js', 'drishti_gallery-demos.js', 'drishti_gallery-demos-chart.js', 'drishti_gallery-demos-inputs.js', 'drishti_gallery-demos-graph.js', 'drishti_gallery-demos-tree.js', 'drishti_gallery-demos-events.js', 'drishti_gallery-demos-libs.js', 'drishti_gallery-demos-pages.js', 'drishti_gallery-demos-work.js', 'drishti_gallery-demos-dashboards.js'].forEach((f) => require(join(GALLERY, f)));
   const demos = globalThis.Drishti.gallery.demos;
   const ids = demos.map((d) => d.id);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
@@ -138,7 +138,8 @@ test('every demo names what the catalogue holds: its library, typedefs, events a
   ['drishti-kernel', 'drishti-grid-view', 'drishti-chart-core', 'drishti-graph-core', 'drishti-tree-core', 'drishti-events-core'].forEach((l) => assert.ok(demos.some((d) => d.library === l), l + ' has demos'));
   // the Eventing section: the design's seven pages
   assert.deepEqual(demos.filter((d) => d.library === 'drishti-events-core').map((d) => d.title),
-    ['Connection (a live feed)', 'Ticker', 'Chat', 'Across tabs', 'Offline', 'Unreliable network', 'Live state', 'Why', 'Inspector']);
+    ['Connection (a live feed)', 'Ticker', 'Chat', 'Across tabs', 'Offline', 'Unreliable network', 'Live state', 'Why']);   // the inspector is shown under its own library
+  assert.ok(demos.some((d) => d.library === 'drishti-events-inspector'));
   assert.ok(shown >= 20);
 });
 

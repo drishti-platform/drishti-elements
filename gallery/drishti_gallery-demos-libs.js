@@ -28,7 +28,7 @@
   const chart = (id, title, words, spec, data) => ({ id, title, words, height: 380, data, element: { tag: 'drishti-chart', attrs: { density: 'compact' }, props: { spec } } });
 
   demos.push({
-    id: 'chart-shares', library: 'drishti-chart-kinds', title: 'Shares, flows and gauges', about: 'drishti_chart-kinds-other.js', types: ['ChartOptions'],
+    id: 'chart-shares', library: 'drishti-chart-kinds', title: 'Shares, flows and gauges', about: 'drishti_chart-kinds2.js', types: ['ChartOptions'],
     summary: 'Treemap, donut, sankey and gauge kinds for how a total splits and where it goes.',
     examples: [
       chart('chart-treemap', 'Cost by team and category', 'levels names the fields from the top; the area is the value.', { kind: 'treemap', title: 'Cost by team and category', data: { rows: SPEND }, levels: ['team', 'category'], value: { field: 'cost', format: 'money' } }),
@@ -53,7 +53,7 @@
   const panel = (title, words, extra, viewModel, height) => Object.assign({ title, words, height: height || 420, element: { tag: 'elements-view', attrs: { complete: true, label: title }, props: { viewModel } } }, extra);
 
   demos.push({
-    id: 'chart-panels', library: 'drishti-chart-panels', title: 'Chart panels of a view', about: 'drishti_panel-charts.js', types: [],
+    id: 'chart-panels', library: 'drishti-chart-panels', title: 'Chart panels of a view', about: 'drishti_chart-panels.js', types: [],
     summary: 'The chart kinds a ViewModel carries: each panel holds its own small series and the view draws it.',
     examples: [panel('Waterfall, histogram and donut', 'Each panel names its kind and holds the figures already worked out.', { id: 'panels-operations' }, { contract: '1.4', title: { pill: 'Operations', id: 'Week 46', with: null }, panels: [
       { id: 'bridge', kind: 'waterfall', title: 'Stock change', span: 6, data: { steps: [{ label: 'Opening', value: 1200, total: true }, { label: 'Received', value: 340 }, { label: 'Shipped', value: -410 }, { label: 'Scrapped', value: -25 }, { label: 'Closing', value: 1105, total: true }] } },
@@ -92,7 +92,7 @@
   });
 
   demos.push({
-    id: 'graph-tables', library: 'drishti-graph-table', title: 'A graph with its tables', about: 'drishti_graph-table.js', types: ['GraphOptions'],
+    id: 'graph-tables', library: 'drishti-graph-table', title: 'A graph with its tables', about: 'drishti_graph-tables.js', types: ['GraphOptions'],
     summary: 'The graph in table mode: the same nodes and edges as sortable grids, linked to the canvas.',
     examples: [{ id: 'graph-table-mode', title: 'Suppliers and what they feed', words: 'mode: "table" puts the grids beside the canvas.', height: 520,
       element: { tag: 'drishti-graph', attrs: { mode: 'table', layout: 'layered', density: 'compact' }, on: { ready: function () { console.log('ready'); } }, props: {

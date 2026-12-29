@@ -12,7 +12,7 @@
   "event-detail": 60,
   "event-example": 60,
   "option-words": 50,
-  "gallery": 19,
+  "gallery": 18,
   "descriptor": 35
  },
  "rules": {
@@ -432,7 +432,6 @@
   ],
   "gallery": [
    "drishti-app",
-   "drishti-chart-map-zoom",
    "drishti-grid-charts",
    "drishti-grid-detail",
    "drishti-grid-formula",
