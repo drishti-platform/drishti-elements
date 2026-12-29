@@ -22,15 +22,15 @@ Each release lists what changed, by library. One version for every library: the 
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
 - **Twenty-two grid options, methods and events have clearer names; the earlier ones work and warn until 6.0.**
-  `agg`, `canGroup`, `canPivot`, `canAggregate`, `showWhen`, `fixedPlace`, `fixedPin`, `cellRules`, `rowRules`, `treePath`, `isGroupRow`,
-  `groupKeyOf`, `openLevels`, `syncWith`, `sidePanel`, `statusItems`, `filterRow`, `grandTotalAt`, `applyChanges`, `queueChanges`,
-  `rowsChanged` and `columnShown`. An earlier spelling still works, says so once per page in the browser console (the kernel's new
+  `agg`, `canGroup`, `canPivot`, `canAggregate`, `showWhen`, `fixedPlace`, `fixedPin`, `cellRules`, `rowRules`, `getTreePath`, `hasChildren`,
+  `getTreeKey`, `openLevels`, `alignWith`, `sidePanel`, `statusItems`, `filterRow`, `grandTotalAt`, `applyChanges`, `queueChanges`,
+  `rowsChanged` and `columnVisibilityChanged`. An earlier spelling still works, says so once per page in the browser console (the kernel's new
   `deprecated()` channel), and loses to the new name where both are written. `cellRules` and `rowRules` are lists of `{when, class}`; a map in
   the earlier form is converted. A saved grid state written by 4.x reads the same and is saved with the new names. The DOM events are sent
   under both names until 6.0.0. The one table (`RENAMED` in drishti-grid-model) also drives `tools/elements/migrate.py --scan` (finding
   `old-option`, counted by `--strict`), the `@deprecated` members of the `.d.ts` files, the "Earlier spellings" tables of `docs/USING.md`
-  and the new `docs/POLICY.md`, and a guard that keeps the earlier names out of the rest of the tree. The datasource request keeps its keys
-  (`valueCols: [{colId, aggFunc}]`): it is the server contract.
+  and the new `docs/POLICY.md`, and a guard that keeps the earlier names out of the rest of the tree. The datasource request sends a group figure as
+  `valueCols: [{colId, agg}]`, with the earlier key beside it until 6.0.0; Elements' own datasource readers read `agg`.
 - **`docs/POLICY.md`**: how earlier spellings are kept, and that documents and option descriptions are written from the code and the gallery.
 
 - **The grid's compatibility adapter and its migration guide are removed.** Applications use the grid's own options.

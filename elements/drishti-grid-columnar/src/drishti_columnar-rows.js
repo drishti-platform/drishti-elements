@@ -19,7 +19,7 @@
    the same functions a worker runs: the filter (a bitmap per column, a word column tested once per distinct word, the bitmaps anded), the sort keys
    (a number's own value, a word's rank) and the ids (found only when asked). Groups, aggregates, open state, ids and events are the client model's,
    so the answers equal its answers on the same data. The row the grid draws is a view: a small object over the columns, made for the rows in view. */
-import { ClientRowModel, getValue, memberText, SEP } from '../../drishti-grid-model/src/drishti_index.js';
+import { ClientRowModel, getValue, memberText, SEP, renamedOptions } from '../../drishti-grid-model/src/drishti_index.js';
 import { provide, staticUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { compareValues, rowFilter, searchWords, aggFunc, isBlank } from '../../drishti-values/src/drishti_index.js';
 import { ColumnTable, columnBits, sortKeyOf, BitSet, queryable, runQuery, DataWorker, TableStream } from '../../drishti-data-core/src/drishti_index.js';
@@ -54,6 +54,7 @@ export class ColumnarRowModel extends ClientRowModel {
    *   encoded), or as row objects (copied by column, then dropped); idField names the column that identifies a row
    */
   constructor(o) {
+    o = renamedOptions(o || {});                                       // the earlier spellings of the grid's options, said once
     if (o.treeData) { throw new Error('the columnar row model has no tree data: use the client row model'); }
     const table = o.table || (o.frame ? ColumnTable.fromFrame(o.frame) : ColumnTable.fromRows(o.rows || []));
     const ident = new Uint32Array(table.length);

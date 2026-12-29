@@ -222,25 +222,26 @@
       { old: 'applyTransaction', new: 'applyChanges', kind: 'method', since: '5.0.0', removed: '6.0.0' },
       { old: 'applyTransactionAsync', new: 'queueChanges', kind: 'method', since: '5.0.0', removed: '6.0.0' },
       { old: 'rowDataUpdated', new: 'rowsChanged', kind: 'event', since: '5.0.0', removed: '6.0.0' },
-      { old: 'columnVisible', new: 'columnVisibilityChanged', kind: 'event', since: '5.0.0', removed: '6.0.0' }
+      { old: 'columnVisible', new: 'columnVisibilityChanged', kind: 'event', since: '5.0.0', removed: '6.0.0' },
+      { old: 'aggFunc', new: 'agg', kind: 'request', since: '5.0.0', removed: '6.0.0' }
     ].map(Object.freeze));
     const byKind = (kinds) => RENAMED.filter((r) => kinds.indexOf(r.kind) >= 0);
-    const COLUMN = byKind(['column']), OPTIONS = byKind(['grid', 'view']), EVENTS = byKind(['event']);
+    const COLUMN = byKind(['column']), OPTIONS = byKind(['grid', 'view']), EVENTS = byKind(['event']), METHODS = byKind(['method']);
     function rulesFromMap(map) { return map && typeof map === 'object' && !Array.isArray(map) ? Object.keys(map).map((k) => ({ when: map[k], class: k })) : map; }
-    function moved(o, rows) {
+    function moved(o, rows, quiet) {
       if (!o || typeof o !== 'object') { return o; }
       let out = o;
       rows.forEach((r) => {
         if (!Object.prototype.hasOwnProperty.call(o, r.old)) { return; }
-        deprecated(r.old, r.new, r.removed);
+        if (!quiet) { deprecated(r.old, r.new, r.removed); }
         if (out === o) { out = Object.assign({}, o); }
         if (!Object.prototype.hasOwnProperty.call(o, r.new)) { out[r.new] = r.convert === 'rules' ? rulesFromMap(o[r.old]) : o[r.old]; }
         delete out[r.old];
       });
       return out;
     }
-    function renamedColumn(def) { return moved(def, COLUMN); }
-    function renamedOptions(o) { return moved(o, OPTIONS); }
+    function renamedColumn(def, quiet) { return moved(def, COLUMN, quiet); }
+    function renamedOptions(o, quiet) { return moved(o, OPTIONS, quiet); }
     function renamedValue(v) { return moved(v, COLUMN.filter((r) => r.old === 'aggFunc')); }
     function renamedEvent(name) {
       const r = EVENTS.find((x) => x.old === name);
@@ -249,7 +250,13 @@
       return r.new;
     }
     function earlierEvent(name) { const r = EVENTS.find((x) => x.new === name); return r ? r.old : null; }
-    return { RENAMED, rulesFromMap, renamedColumn, renamedOptions, renamedValue, renamedEvent, earlierEvent };
+    function renamedMethod(old) {
+      const r = METHODS.find((x) => x.old === old);
+      if (!r) { return old; }
+      deprecated(r.old, r.new, r.removed);
+      return r.new;
+    }
+    return { RENAMED, rulesFromMap, renamedColumn, renamedOptions, renamedValue, renamedEvent, earlierEvent, renamedMethod };
   })();
   /* ---- src/drishti_columns.js ---- */
   __m["src/drishti_columns.js"] = (function () {
@@ -919,9 +926,11 @@
     var __i = __m["src/drishti_pivot.js"], memberText = __i.memberText, SEP = __i.SEP;
     var __i = __m["src/drishti_tree-data.js"], buildTree = __i.buildTree, flattenTree = __i.flattenTree, treeRow = __i.treeRow;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
+    var renamedOptions = __m["src/drishti_renamed.js"].renamedOptions;
     const FOOTER = 0x40000000;   // the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
     class ClientRowModel {
       constructor(o) {
+        o = renamedOptions(o || {});                                       // the earlier spellings of the tree and open-level options, said once
         this.columns = o.columns;
         this.clientAggregation = o.clientAggregation !== false;
         this.getRowId = o.getRowId || ((r, i) => (r && r.id !== undefined && r.id !== null ? String(r.id) : String(i)));
@@ -2014,7 +2023,7 @@
     var __i = __m["src/drishti_pivot-order.js"], sortPivotRows = __i.sortPivotRows, placeColumnTotals = __i.placeColumnTotals;
     var __i = __m["src/drishti_grid-look.js"], rowHeightOf = __i.rowHeightOf, themeStyle = __i.themeStyle;
     var need = __lib("drishti-kernel").need;
-    var renamedValue = __m["src/drishti_renamed.js"].renamedValue;
+    var __i = __m["src/drishti_renamed.js"], renamedValue = __i.renamedValue, renamedOptions = __i.renamedOptions;
     const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const LAYOUTS = Object.freeze(['wells', 'panel', 'terminal']);
     const DENSITIES = Object.freeze({ comfortable: 36, compact: 28, terminal: 22 });
@@ -2030,7 +2039,7 @@
         this.events.emit('changed', { what: 'pivot' });
         return on ? this.runPivot() : Promise.resolve();
       }
-      setPivotOptions(extra) { this.pivotExtra = Object.assign({}, this.pivotExtra, extra); return this.pivotMode ? this.runPivot() : Promise.resolve(); }
+      setPivotOptions(extra) { this.pivotExtra = Object.assign({}, this.pivotExtra, renamedOptions(extra)); return this.pivotMode ? this.runPivot() : Promise.resolve(); }
       pivotView() {
         const v = this.wells.toView(this.pivotExtra);
         Object.keys(this.filterModel).forEach((k) => {
@@ -2211,7 +2220,7 @@
         if (Array.isArray(s.ranges)) { this.selection.ranges = s.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })); }
         if (s.filters) { this.filterModel = Object.assign({}, s.filters); this.rowModel.setFilterModel(this.filterModel); }
         if (s.wells) { const w = JSON.parse(JSON.stringify(s.wells)); w.values = (w.values || []).map(renamedValue); this.wells.state = w; }   // a view saved before 5.0.0 reads the same
-        if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
+        if (s.pivotOptions) { this.pivotExtra = Object.assign({}, renamedOptions(s.pivotOptions)); }   // the earlier spelling of grandTotalAt in a view saved before 5.0.0
         if (s.pivotView) { this.pivotState = new PivotState(s.pivotView); }
         const paging = s.paging && this.rowModel.setPaging ? s.paging : null;
         return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });      // after the rows are in place: the page of the kept state
@@ -2629,6 +2638,7 @@
           const l = this.state.values;
           const fs = this.funcsFor(colId).filter((f) => !f.disabled), first = fs.length ? fs[0].name : null;
           const dflt = c.agg && (!Array.isArray(c.funcs) || c.funcs.indexOf(c.agg) >= 0) ? c.agg : first || (c.type === 'number' ? 'sum' : 'count');
+          value = renamedValue(value);                                     // the earlier key of the function, said once
           const v = { colId: colId, agg: value && value.agg ? value.agg : dflt };
           if (value && value.args) { v.args = value.args.slice(); }
           l.splice(index === undefined ? l.length : index, 0, v);
@@ -2754,8 +2764,7 @@
     var GridLive = __m["src/drishti_grid-live.js"].GridLive;
     var GridEditing = __m["src/drishti_grid-edit.js"].GridEditing;
     var __i = __m["src/drishti_grid-model-base.js"], GridModelBase = __i.GridModelBase, LAYOUTS = __i.LAYOUTS, DENSITIES = __i.DENSITIES;
-    var __i = __m["src/drishti_renamed.js"], renamedOptions = __i.renamedOptions, renamedColumn = __i.renamedColumn, renamedEvent = __i.renamedEvent;
-    var deprecated = __lib("drishti-kernel").deprecated;
+    var __i = __m["src/drishti_renamed.js"], renamedOptions = __i.renamedOptions, renamedColumn = __i.renamedColumn, renamedEvent = __i.renamedEvent, renamedMethod = __i.renamedMethod;
     var __i = __m["src/drishti_advanced-filter.js"], parseAdvanced = __i.parseAdvanced, formatAdvanced = __i.formatAdvanced, compileAdvanced = __i.compileAdvanced;
     var rowModelFor = __m["src/drishti_row-model.js"].rowModelFor;
     var __i = __m["src/drishti_grid-look.js"], rowHeightOf = __i.rowHeightOf, themeStyle = __i.themeStyle;
@@ -2960,7 +2969,7 @@
       }
       setRowGroups(colIds) {
         colIds = this.allowed('group', colIds || [], (id) => id);
-        if (this.serverSide) { this.rowModel.setGrouping({ rowGroupCols: colIds, valueCols: this.columns.all().filter((c) => c.canAggregate).map((c) => ({ colId: c.id, aggFunc: c.agg })) }); }   // the datasource request keeps its own key
+        if (this.serverSide) { this.rowModel.setGrouping({ rowGroupCols: colIds, valueCols: this.columns.all().filter((c) => c.canAggregate).map((c) => ({ colId: c.id, agg: c.agg, aggFunc: c.agg })) }); }   // the datasource request keeps its own key
         else {
           this.rowModel.setGroupBy(colIds);
           const want = this.rowModel.serverGroupColumns();
@@ -3102,8 +3111,8 @@
       }
       applyChanges(changes) { return this.live.apply(changes); }
       queueChanges(changes) { return this.live.applyAsync(changes); }
-      applyTransaction(tx) { deprecated('applyTransaction', 'applyChanges', '6.0.0'); return this.applyChanges(tx); }
-      applyTransactionAsync(tx) { deprecated('applyTransactionAsync', 'queueChanges', '6.0.0'); return this.queueChanges(tx); }
+      applyTransaction(tx) { return this[renamedMethod('applyTransaction')](tx); }
+      applyTransactionAsync(tx) { return this[renamedMethod('applyTransactionAsync')](tx); }
       flushTransactions() { return this.live.flush(); }
       flashOf(rowId, colId) { return this.live.flashOf(rowId, colId); }
       connectLive(feed) { return this.live.connect(feed); }
@@ -3117,9 +3126,11 @@
     var __i = __lib("drishti-values"), rowFilter = __i.rowFilter, compareRows = __i.compareRows;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
     var SEP = __m["src/drishti_pivot.js"].SEP;
+    var renamedOptions = __m["src/drishti_renamed.js"].renamedOptions;
     function Level(keys) { this.keys = keys; this.blocks = new Map(); this.rowCount = null; this.knownEnd = 0; }
     class ServerRowModel {
       constructor(o) {
+        o = renamedOptions(o);                                             // the earlier spellings of the tree options, said once
         if (!o || !o.datasource || typeof o.datasource.getRows !== 'function') { throw new Error('a server-side row model needs a datasource with getRows(request)'); }
         this.datasource = o.datasource;
         this.blockSize = o.blockSize || 100;
@@ -3342,7 +3353,7 @@
       cacheStats() { return { blocks: this.lru.length, inFlight: this.inFlight.size }; }
     }
     function memoryDatasource(rows, o) {
-      o = o || {};
+      o = renamedOptions(o || {});
       const calls = [];
       return {
         calls: calls,
@@ -3415,7 +3426,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "parseAdvanced": __m["src/drishti_advanced-filter.js"].parseAdvanced, "formatAdvanced": __m["src/drishti_advanced-filter.js"].formatAdvanced, "compileAdvanced": __m["src/drishti_advanced-filter.js"].compileAdvanced, "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "sortPivotRows": __m["src/drishti_pivot-order.js"].sortPivotRows, "placeColumnTotals": __m["src/drishti_pivot-order.js"].placeColumnTotals, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ROW_MODEL_CAPABILITIES": __m["src/drishti_row-model.js"].ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": __m["src/drishti_row-model.js"].ROW_MODEL_METHODS, "rowModelProblems": __m["src/drishti_row-model.js"].rowModelProblems, "registerRowModel": __m["src/drishti_row-model.js"].registerRowModel, "unregisterRowModel": __m["src/drishti_row-model.js"].unregisterRowModel, "rowModelNames": __m["src/drishti_row-model.js"].rowModelNames, "rowModelFor": __m["src/drishti_row-model.js"].rowModelFor, "autoRowModel": __m["src/drishti_row-model.js"].autoRowModel, "AUTO_ROWS": __m["src/drishti_row-model.js"].AUTO_ROWS, "AUTO_UNIQUE": __m["src/drishti_row-model.js"].AUTO_UNIQUE, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "XLSX_TYPE": __m["src/drishti_grid-model-base.js"].XLSX_TYPE, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "RENAMED": __m["src/drishti_renamed.js"].RENAMED, "rulesFromMap": __m["src/drishti_renamed.js"].rulesFromMap, "renamedColumn": __m["src/drishti_renamed.js"].renamedColumn, "renamedOptions": __m["src/drishti_renamed.js"].renamedOptions, "renamedValue": __m["src/drishti_renamed.js"].renamedValue, "renamedEvent": __m["src/drishti_renamed.js"].renamedEvent, "earlierEvent": __m["src/drishti_renamed.js"].earlierEvent, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-values").isMasked, "THEME_PARAMETERS": __m["src/drishti_grid-look.js"].THEME_PARAMETERS, "ROW_HEIGHT_MIN": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MIN, "ROW_HEIGHT_MAX": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MAX, "CLASS_RULE_OPS": __m["src/drishti_grid-look.js"].CLASS_RULE_OPS, "themeProblems": __m["src/drishti_grid-look.js"].themeProblems, "themeStyle": __m["src/drishti_grid-look.js"].themeStyle, "rowHeightOf": __m["src/drishti_grid-look.js"].rowHeightOf, "compileRule": __m["src/drishti_grid-look.js"].compileRule, "classesFor": __m["src/drishti_grid-look.js"].classesFor };
+    return { "parseAdvanced": __m["src/drishti_advanced-filter.js"].parseAdvanced, "formatAdvanced": __m["src/drishti_advanced-filter.js"].formatAdvanced, "compileAdvanced": __m["src/drishti_advanced-filter.js"].compileAdvanced, "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "sortPivotRows": __m["src/drishti_pivot-order.js"].sortPivotRows, "placeColumnTotals": __m["src/drishti_pivot-order.js"].placeColumnTotals, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ROW_MODEL_CAPABILITIES": __m["src/drishti_row-model.js"].ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": __m["src/drishti_row-model.js"].ROW_MODEL_METHODS, "rowModelProblems": __m["src/drishti_row-model.js"].rowModelProblems, "registerRowModel": __m["src/drishti_row-model.js"].registerRowModel, "unregisterRowModel": __m["src/drishti_row-model.js"].unregisterRowModel, "rowModelNames": __m["src/drishti_row-model.js"].rowModelNames, "rowModelFor": __m["src/drishti_row-model.js"].rowModelFor, "autoRowModel": __m["src/drishti_row-model.js"].autoRowModel, "AUTO_ROWS": __m["src/drishti_row-model.js"].AUTO_ROWS, "AUTO_UNIQUE": __m["src/drishti_row-model.js"].AUTO_UNIQUE, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "XLSX_TYPE": __m["src/drishti_grid-model-base.js"].XLSX_TYPE, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "RENAMED": __m["src/drishti_renamed.js"].RENAMED, "rulesFromMap": __m["src/drishti_renamed.js"].rulesFromMap, "renamedColumn": __m["src/drishti_renamed.js"].renamedColumn, "renamedOptions": __m["src/drishti_renamed.js"].renamedOptions, "renamedValue": __m["src/drishti_renamed.js"].renamedValue, "renamedEvent": __m["src/drishti_renamed.js"].renamedEvent, "earlierEvent": __m["src/drishti_renamed.js"].earlierEvent, "renamedMethod": __m["src/drishti_renamed.js"].renamedMethod, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-values").isMasked, "THEME_PARAMETERS": __m["src/drishti_grid-look.js"].THEME_PARAMETERS, "ROW_HEIGHT_MIN": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MIN, "ROW_HEIGHT_MAX": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MAX, "CLASS_RULE_OPS": __m["src/drishti_grid-look.js"].CLASS_RULE_OPS, "themeProblems": __m["src/drishti_grid-look.js"].themeProblems, "themeStyle": __m["src/drishti_grid-look.js"].themeStyle, "rowHeightOf": __m["src/drishti_grid-look.js"].rowHeightOf, "compileRule": __m["src/drishti_grid-look.js"].compileRule, "classesFor": __m["src/drishti_grid-look.js"].classesFor };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-model", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

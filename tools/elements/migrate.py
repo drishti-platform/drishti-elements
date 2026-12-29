@@ -312,7 +312,7 @@ def scan_file(tree: Tree, path: Path, rel: str, text: str) -> list[dict]:
 
 GRID_FILE = re.compile(r"createGrid|GridModel|new\s+(?:\w+\.)*Grid\(|<drishti-grid|toGrid\(")
 OLD_QUICK = re.compile("|".join(r["old"] for r in renamed.rows()))
-OLD_OPTIONS = [dict(r, re=re.compile(r"(?<![\w$])" + r["old"] + r"(?![\w$])")) for r in renamed.rows()]
+OLD_OPTIONS = [dict(r, re=re.compile(r"(?<![\w$])" + r["old"] + r"(?![\w$])")) for r in renamed.rows() if r["kind"] != "request"]   # a request key: sent under both names
 
 
 def scan(folder: Path, elements: Path = ELEMENTS) -> dict:

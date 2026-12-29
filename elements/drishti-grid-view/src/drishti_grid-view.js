@@ -21,8 +21,7 @@
    status bar, command line, keys) is drishti_grid-shell.js; menus, keys and actions drishti_grid-actions.js. */
 import { announce, need, provided } from '../../drishti-kernel/src/drishti_index.js';
 import { GridModel, parseTsv } from '../../drishti-grid-model/src/drishti_index.js';
-import { LAYOUTS, DENSITIES, themeStyle, renamedOptions, renamedColumn } from '../../drishti-grid-model/src/drishti_index.js';
-import { deprecated } from '../../drishti-kernel/src/drishti_index.js';
+import { LAYOUTS, DENSITIES, themeStyle, renamedOptions, renamedColumn, renamedMethod } from '../../drishti-grid-model/src/drishti_index.js';
 import { GridBody } from './drishti_grid-body.js';
 import { WellsView } from './drishti_grid-wells-ui.js';
 import { Menu, Notes } from './drishti_grid-dom.js';
@@ -198,7 +197,7 @@ export class Grid extends GridBase {
     if (o.alignWith && o.alignWith.length) { this.tool('align', (p) => p.alignGrids([this].concat(o.alignWith))); }
     if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
     if (o.statusItems || o.menuItems || o.cellNotes || o.pinRows || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
-    if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
+    if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, renamedOptions(o.pivotOptions)); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
     host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys
     this.watchSize();
@@ -589,7 +588,7 @@ export class Grid extends GridBase {
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {Object}
    */
-  applyTransaction(tx) { deprecated('applyTransaction', 'applyChanges', '6.0.0'); return this.applyChanges(tx); }
+  applyTransaction(tx) { return this[renamedMethod('applyTransaction')](tx); }
 
   /**
    * The earlier spelling of queueChanges (until 6.0.0).
@@ -597,7 +596,7 @@ export class Grid extends GridBase {
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {Promise<Object>}
    */
-  applyTransactionAsync(tx) { deprecated('applyTransactionAsync', 'queueChanges', '6.0.0'); return this.queueChanges(tx); }
+  applyTransactionAsync(tx) { return this[renamedMethod('applyTransactionAsync')](tx); }
 
   /**
    * Connects a live feed (drishti_live.js).

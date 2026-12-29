@@ -23,7 +23,7 @@ import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_piv
 import { sortPivotRows, placeColumnTotals } from './drishti_pivot-order.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
 import { need } from '../../drishti-kernel/src/drishti_index.js';
-import { renamedValue } from './drishti_renamed.js';
+import { renamedValue, renamedOptions } from './drishti_renamed.js';
 
 /** The media type of an Excel workbook (the file the grid's exports hand out). */
 export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -66,7 +66,7 @@ export class GridModelBase {
    * @param {Object} extra
    * @returns {Promise<void>}
    */
-  setPivotOptions(extra) { this.pivotExtra = Object.assign({}, this.pivotExtra, extra); return this.pivotMode ? this.runPivot() : Promise.resolve(); }
+  setPivotOptions(extra) { this.pivotExtra = Object.assign({}, this.pivotExtra, renamedOptions(extra)); return this.pivotMode ? this.runPivot() : Promise.resolve(); }
 
   /**
    * The pivot view now: the wells, the grid's member filters, the open state and the options.
@@ -413,7 +413,7 @@ export class GridModelBase {
     if (Array.isArray(s.ranges)) { this.selection.ranges = s.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })); }
     if (s.filters) { this.filterModel = Object.assign({}, s.filters); this.rowModel.setFilterModel(this.filterModel); }
     if (s.wells) { const w = JSON.parse(JSON.stringify(s.wells)); w.values = (w.values || []).map(renamedValue); this.wells.state = w; }   // a view saved before 5.0.0 reads the same
-    if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
+    if (s.pivotOptions) { this.pivotExtra = Object.assign({}, renamedOptions(s.pivotOptions)); }   // the earlier spelling of grandTotalAt in a view saved before 5.0.0
     if (s.pivotView) { this.pivotState = new PivotState(s.pivotView); }
     const paging = s.paging && this.rowModel.setPaging ? s.paging : null;
     return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });      // after the rows are in place: the page of the kept state

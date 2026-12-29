@@ -28,8 +28,7 @@ import { resultColumns, cellValue } from './drishti_pivot-answer.js';
 import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
 import { GridModelBase, LAYOUTS, DENSITIES } from './drishti_grid-model-base.js';
-import { renamedOptions, renamedColumn, renamedEvent } from './drishti_renamed.js';
-import { deprecated } from '../../drishti-kernel/src/drishti_index.js';
+import { renamedOptions, renamedColumn, renamedEvent, renamedMethod } from './drishti_renamed.js';
 import { parseAdvanced, formatAdvanced, compileAdvanced } from './drishti_advanced-filter.js';
 import { rowModelFor } from './drishti_row-model.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
@@ -425,7 +424,7 @@ export class GridModel extends GridModelBase {
    */
   setRowGroups(colIds) {
     colIds = this.allowed('group', colIds || [], (id) => id);
-    if (this.serverSide) { this.rowModel.setGrouping({ rowGroupCols: colIds, valueCols: this.columns.all().filter((c) => c.canAggregate).map((c) => ({ colId: c.id, aggFunc: c.agg })) }); }   // the datasource request keeps its own key
+    if (this.serverSide) { this.rowModel.setGrouping({ rowGroupCols: colIds, valueCols: this.columns.all().filter((c) => c.canAggregate).map((c) => ({ colId: c.id, agg: c.agg, aggFunc: c.agg })) }); }   // the datasource request keeps its own key
     else {
       this.rowModel.setGroupBy(colIds);
       const want = this.rowModel.serverGroupColumns();
@@ -737,7 +736,7 @@ export class GridModel extends GridModelBase {
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {{added: number, updated: number, removed: number, changes: Array}}
    */
-  applyTransaction(tx) { deprecated('applyTransaction', 'applyChanges', '6.0.0'); return this.applyChanges(tx); }
+  applyTransaction(tx) { return this[renamedMethod('applyTransaction')](tx); }
 
   /**
    * The earlier spelling of queueChanges (until 6.0.0).
@@ -745,7 +744,7 @@ export class GridModel extends GridModelBase {
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {Promise<Object>}
    */
-  applyTransactionAsync(tx) { deprecated('applyTransactionAsync', 'queueChanges', '6.0.0'); return this.queueChanges(tx); }
+  applyTransactionAsync(tx) { return this[renamedMethod('applyTransactionAsync')](tx); }
 
   /**
    * Applies the gathered changes now.

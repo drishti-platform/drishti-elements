@@ -273,6 +273,12 @@ depend on how many seconds a slow machine took to settle (the recorded 3.6.0 pag
 race is no record)."""
 
 
+DEPRECATIONS_JS = """() => { const k = window.Drishti && window.Drishti.elements && window.Drishti.elements.kernel;
+  return k && typeof k.deprecations === 'function' ? k.deprecations().map((d) => (d && d.name) || String(d)) : []; }"""
+"""The earlier spellings (RENAMED of drishti-grid-model) the page used: the gallery and the harness pages use the new names only, so a page
+that ends with one is a finding of its own, beside the drawing."""
+
+
 async def stable(frame, args: dict, agree: int = 2, tries: int = 14) -> dict:
     """The signature once ``agree`` reads in a row, 250 ms apart, are the same: a chart's engine loads and draws, and an editor writes its
     text, after the page says it is settled."""
@@ -308,6 +314,12 @@ async def read(page, root: Path, label: str, into: dict, agree: int = 2) -> None
                 (DUMP / (re.sub(r"[^\w.-]+", "_", key) + "." + part)).write_text(sig[part] + "\n", encoding="utf-8")
         into[key] = {"nodes": sig["nodes"], "dom": sha(sig["dom"]), "style": sha(sig["style"]), "box": sha(sig["box"]),
                      "tags": dict(sorted(sig["tags"].items())), "classes": dict(sorted(sig["classes"].items()))}
+        try:
+            used = await fr.evaluate(DEPRECATIONS_JS)
+        except Exception:                                          # noqa: BLE001 - a frame gone after its read: nothing to say
+            used = []
+        if used:
+            into[key]["deprecations"] = sorted(set(used))
 
 
 async def draw_harness(browsers, root: Path, spec, into: dict) -> None:
@@ -421,6 +433,8 @@ def compare(then: dict, now: dict, only: str = "") -> list[str]:
         if g is None:
             problems.append(f"{k}: not drawn")
             continue
+        if g.get("deprecations"):
+            problems.append(f"{k}: the page used earlier spellings {g['deprecations']} (write the new names)")
         if "error" in g or "error" in w or g.get("page_errors") != w.get("page_errors"):
             if g != w:
                 problems.append(f"{k}: {g.get('error') or g.get('page_errors')} against {w.get('error') or w.get('page_errors')}")

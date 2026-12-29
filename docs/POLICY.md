@@ -47,6 +47,7 @@ state or view written with an earlier spelling reads the same and is written bac
 | `applyTransactionAsync` | `queueChanges` | GridModel and Grid method | 6.0.0 |
 | `rowDataUpdated` | `rowsChanged` (DOM `drishti:rows-changed`) | grid event | 6.0.0 |
 | `columnVisible` | `columnVisibilityChanged` (DOM `drishti:column-visibility-changed`) | grid event | 6.0.0 |
+| `aggFunc` | `agg` | key of the datasource request (both are sent until the removal) | 6.0.0 |
 <!-- /earlier-spellings -->
 
 ## How the documents are written

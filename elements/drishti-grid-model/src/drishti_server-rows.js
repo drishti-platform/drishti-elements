@@ -28,6 +28,7 @@ import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { rowFilter, compareRows } from '../../drishti-values/src/drishti_index.js';
 import { registerRowModel } from './drishti_row-model.js';
 import { SEP } from './drishti_pivot.js';
+import { renamedOptions } from './drishti_renamed.js';
 
 /**
  * @typedef {Object} BlockRequest
@@ -38,7 +39,7 @@ import { SEP } from './drishti_pivot.js';
  * @property {string} quickFilter
  * @property {string[]} rowGroupCols the row group columns, outermost first
  * @property {string[]} groupKeys the members of the level asked for (its parents' values); [] for the top
- * @property {Array<{colId: string, aggFunc: string}>} valueCols
+ * @property {Array<{colId: string, agg: string}>} valueCols the figures of a group (`agg`; the earlier key `aggFunc` is sent beside it until 6.0.0)
  * @property {string[]} pivotCols
  * @property {boolean} pivotMode
  * @property {boolean} [treeData] tree data: groupKeys is the path of the node whose children are asked ([] for the top)
@@ -73,6 +74,7 @@ export class ServerRowModel {
    *   openLevels: nodes (or row groups) open down to this level as they load (-1: all; default 0)
    */
   constructor(o) {
+    o = renamedOptions(o);                                             // the earlier spellings of the tree options, said once
     if (!o || !o.datasource || typeof o.datasource.getRows !== 'function') { throw new Error('a server-side row model needs a datasource with getRows(request)'); }
     this.datasource = o.datasource;
     this.blockSize = o.blockSize || 100;
@@ -419,7 +421,7 @@ export class ServerRowModel {
  * @returns {Datasource & {calls: BlockRequest[]}}
  */
 export function memoryDatasource(rows, o) {
-  o = o || {};
+  o = renamedOptions(o || {});
   const calls = [];
   return {
     calls: calls,

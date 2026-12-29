@@ -270,6 +270,7 @@ export class WellsModel {
       const l = this.state.values;
       const fs = this.funcsFor(colId).filter((f) => !f.disabled), first = fs.length ? fs[0].name : null;
       const dflt = c.agg && (!Array.isArray(c.funcs) || c.funcs.indexOf(c.agg) >= 0) ? c.agg : first || (c.type === 'number' ? 'sum' : 'count');
+      value = renamedValue(value);                                     // the earlier key of the function, said once
       const v = { colId: colId, agg: value && value.agg ? value.agg : dflt };
       if (value && value.args) { v.args = value.args.slice(); }
       l.splice(index === undefined ? l.length : index, 0, v);

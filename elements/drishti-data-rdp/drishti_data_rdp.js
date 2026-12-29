@@ -500,7 +500,7 @@
             if (grouped) {
               need('group', 'group');
               const g = req.rowGroupCols[level];
-              q.group = { by: [g], values: [{ name: 'childCount', agg: 'count' }].concat(req.valueCols.filter((v) => AGG[v.aggFunc || 'sum']).map((v) => ({ name: v.colId, agg: AGG[v.aggFunc || 'sum'], col: v.colId }))) };
+              q.group = { by: [g], values: [{ name: 'childCount', agg: 'count' }].concat(req.valueCols.filter((v) => AGG[v.agg || v.aggFunc || 'sum']).map((v) => ({ name: v.colId, agg: AGG[v.agg || v.aggFunc || 'sum'], col: v.colId }))) };
               delete q.sort;
               if (req.sortModel.length) { q.sort = toRdpSort(req.sortModel.filter((x) => x.colId === g || req.valueCols.some((v) => v.colId === x.colId))); if (!q.sort.length) { delete q.sort; } }
               return self.page(q).then((p) => ({ rows: p.rows.slice(req.startRow, req.endRow), rowCount: p.rows.length, notices: p.notices, historical: p.historical }));

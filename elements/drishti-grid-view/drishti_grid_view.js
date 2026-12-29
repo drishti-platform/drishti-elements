@@ -3165,8 +3165,7 @@
   __m["src/drishti_grid-view.js"] = (function () {
     var __i = __lib("drishti-kernel"), announce = __i.announce, need = __i.need, provided = __i.provided;
     var __i = __lib("drishti-grid-model"), GridModel = __i.GridModel, parseTsv = __i.parseTsv;
-    var __i = __lib("drishti-grid-model"), LAYOUTS = __i.LAYOUTS, DENSITIES = __i.DENSITIES, themeStyle = __i.themeStyle, renamedOptions = __i.renamedOptions, renamedColumn = __i.renamedColumn;
-    var deprecated = __lib("drishti-kernel").deprecated;
+    var __i = __lib("drishti-grid-model"), LAYOUTS = __i.LAYOUTS, DENSITIES = __i.DENSITIES, themeStyle = __i.themeStyle, renamedOptions = __i.renamedOptions, renamedColumn = __i.renamedColumn, renamedMethod = __i.renamedMethod;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
     var WellsView = __m["src/drishti_grid-wells-ui.js"].WellsView;
     var __i = __m["src/drishti_grid-dom.js"], Menu = __i.Menu, Notes = __i.Notes;
@@ -3221,7 +3220,7 @@
         if (o.alignWith && o.alignWith.length) { this.tool('align', (p) => p.alignGrids([this].concat(o.alignWith))); }
         if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
         if (o.statusItems || o.menuItems || o.cellNotes || o.pinRows || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
-        if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
+        if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, renamedOptions(o.pivotOptions)); }
         if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
         host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys
         this.watchSize();
@@ -3391,8 +3390,8 @@
       setRows(rows) { this.model.rowModel.setRows(rows); if (this.model.pivotMode) { this.model.runPivot(); } this.flash.reset(); }
       applyChanges(changes) { return this.model.applyChanges(changes); }
       queueChanges(changes) { return this.model.queueChanges(changes); }
-      applyTransaction(tx) { deprecated('applyTransaction', 'applyChanges', '6.0.0'); return this.applyChanges(tx); }
-      applyTransactionAsync(tx) { deprecated('applyTransactionAsync', 'queueChanges', '6.0.0'); return this.queueChanges(tx); }
+      applyTransaction(tx) { return this[renamedMethod('applyTransaction')](tx); }
+      applyTransactionAsync(tx) { return this[renamedMethod('applyTransactionAsync')](tx); }
       connectLive(feed) { const off = this.model.connectLive(feed); this.live = true; this.renderChrome(); return () => { off(); this.live = false; this.renderChrome(); }; }
       cellEl(r, c) { const root = this.body.scroller.getRootNode(), id = this.uid + '-r' + r + '-c' + c; return root && root.getElementById ? root.getElementById(id) : this.doc.getElementById(id); }
       focusCell(r, c) { this.model.cellClicked(r, c, {}); this.afterFocus(true); this.body.scroller.focus({ preventScroll: true }); }

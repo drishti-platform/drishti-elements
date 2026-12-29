@@ -20,15 +20,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import { deprecations, resetDeprecations } from '../../elements/drishti-kernel/src/drishti_index.js';
+import { ColumnarRowModel } from '../../elements/drishti-grid-columnar/src/drishti_index.js';
 
 const ROWS = () => [{ id: 'a', desk: 'FX', mtm: 5, tag: 'x' }, { id: 'b', desk: 'IR', mtm: -3, tag: 'y' }, { id: 'c', desk: 'FX', mtm: 20, tag: 'y' }];
 const silent = (fn) => { const w = console.warn; const said = []; console.warn = (m) => said.push(m); try { return [fn(), said]; } finally { console.warn = w; } };
 const columnsOf = (m) => m.columns.all().map((c) => { const o = {}; G.RENAMED.filter((r) => r.kind === 'column').forEach((r) => { o[r.new] = c[r.new]; }); return o; });
 
-test('the table: 22 rows, each with an old and a new name, a kind and the removal version', () => {
-  assert.equal(G.RENAMED.length, 22);
-  assert.equal(new Set(G.RENAMED.map((r) => r.old)).size, 22);
-  G.RENAMED.forEach((r) => { assert.ok(r.old && r.new && r.old !== r.new); assert.ok(['column', 'grid', 'view', 'method', 'event'].includes(r.kind)); assert.equal(r.removed, '6.0.0'); });
+test('the table: 22 options, methods and events and one request key, each with an old and a new name, a kind and the removal version', () => {
+  const named = G.RENAMED.filter((r) => r.kind !== 'request');
+  assert.equal(named.length, 22);
+  assert.equal(new Set(named.map((r) => r.old)).size, 22);
+  assert.deepEqual(G.RENAMED.filter((r) => r.kind === 'request').map((r) => [r.old, r.new]), [['aggFunc', 'agg']]);
+  G.RENAMED.forEach((r) => { assert.ok(r.old && r.new && r.old !== r.new); assert.ok(['column', 'grid', 'view', 'method', 'event', 'request'].includes(r.kind)); assert.equal(r.removed, '6.0.0'); });
 });
 
 const COLUMN_VALUES = { aggFunc: 'max', enableRowGroup: false, enablePivot: true, enableValue: true, columnGroupShow: 'closed', lockPosition: true, lockPinned: true,
@@ -99,6 +102,8 @@ test('events: a subscription under an earlier name hears the new event (said onc
   m.on('rowsChanged', () => heard.push('new'));
   m.applyChanges({ update: [{ id: 'a', desk: 'FX', mtm: 1, tag: 'x' }] });
   assert.deepEqual(heard.sort(), ['new', 'old', 'old-bus']);
+  assert.equal(sent.filter((t) => t === 'drishti:rows-changed').length, 1);          // a listener on the new DOM name hears one event per emit
+  assert.equal(sent.filter((t) => t === 'drishti:row-data-updated').length, 1);
   assert.equal(said.length, 1);
   assert.ok(sent.includes('drishti:rows-changed') && sent.includes('drishti:row-data-updated'));
   m.live.emit('columnVisibilityChanged', { colId: 'mtm' });
@@ -122,4 +127,50 @@ test('a group\'s figures follow agg, and the earlier aggFunc gives the same figu
   const a = silent(() => make({ aggFunc: 'max' }))[0], b = make({ agg: 'max' });
   assert.deepEqual(fx(a).aggregates, fx(b).aggregates);
   assert.equal(fx(b).aggregates.mtm, 20);
+});
+
+test('pivot options: grandTotalRow in a saved state, in setPivotOptions and in the grid options is grandTotalAt', async () => {
+  const make = () => G.createGridModel({ columns: [{ field: 'desk' }, { field: 'mtm', type: 'number' }], rows: ROWS(), getRowId: (x) => x.id });
+  const a = make(), b = make();
+  silent(() => a.setState(Object.assign(a.getState(), { pivotOptions: { grandTotalRow: 'top' } })));
+  assert.equal(a.pivotExtra.grandTotalAt, 'top');
+  assert.equal('grandTotalRow' in a.pivotExtra, false);
+  silent(() => b.setPivotOptions({ grandTotalRow: 'bottom' }));
+  assert.equal(b.pivotExtra.grandTotalAt, 'bottom');
+  assert.equal(a.getState().pivotOptions.grandTotalAt, 'top');                        // written back with the new key only
+  assert.equal('grandTotalRow' in a.getState().pivotOptions, false);
+});
+
+test('wells: a value dropped with the earlier key of its function keeps that function', () => {
+  const m = G.createGridModel({ columns: [{ field: 'desk' }, { field: 'mtm', type: 'number' }], rows: ROWS(), getRowId: (x) => x.id });
+  silent(() => m.wells.drop('mtm', 'values', undefined, { aggFunc: 'max' }));
+  assert.deepEqual(m.wells.getState().values, [{ colId: 'mtm', agg: 'max' }]);
+});
+
+test('row models made directly read the earlier spellings of their options: client, server, memory datasource and columnar', () => {
+  const columns = new G.ColumnModel([{ field: 'desk' }, { field: 'mtm', type: 'number' }]);
+  const [client] = silent(() => new G.ClientRowModel({ columns: columns, rows: ROWS(), getRowId: (x) => x.id, groupDefaultExpanded: 1 }));
+  assert.equal(client.expandLevel, 1);
+  const ds = G.memoryDatasource(ROWS(), { columns: columns });
+  const [server] = silent(() => new G.ServerRowModel({ datasource: ds, columns: columns, treeData: true, isServerSideGroup: () => false, getServerSideGroupKey: (r) => r.id }));
+  assert.equal(server.treeData, true);                                                  // without the new names it would have refused
+  const [col] = silent(() => new ColumnarRowModel({ columns: columns, rows: ROWS(), getRowId: (x) => x.id, groupDefaultExpanded: -1 }));
+  assert.equal(col.expandLevel, Infinity);
+});
+
+test('the quiet form (a painter mapping the keys of an older ViewModel contract) moves the keys and says nothing', () => {
+  resetDeprecations();
+  const [o, said] = silent(() => G.renamedOptions({ sideBar: true, statusPanels: ['rows'] }, true));
+  assert.deepEqual(o, { sidePanel: true, statusItems: ['rows'] });
+  const [c, said2] = silent(() => G.renamedColumn({ field: 'x', lockPinned: true }, true));
+  assert.deepEqual(c, { field: 'x', fixedPin: true });
+  assert.equal(said.length + said2.length, 0);
+  assert.deepEqual(deprecations(), []);
+});
+
+test('the grid\'s server request sends a group figure as agg and, until 6.0.0, as aggFunc beside it', async () => {
+  const ds = G.memoryDatasource(ROWS());
+  const m = G.createGridModel({ columns: [{ field: 'desk', canGroup: true }, { field: 'mtm', type: 'number', agg: 'sum', canAggregate: true }], datasource: ds, getRowId: (x) => x.id });
+  m.setRowGroups(['desk']);
+  assert.deepEqual(m.rowModel.valueCols, [{ colId: 'mtm', agg: 'sum', aggFunc: 'sum' }]);
 });

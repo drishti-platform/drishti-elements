@@ -25,6 +25,7 @@ import { aggFunc } from './drishti_aggregate.js';
 import { memberText, SEP } from './drishti_pivot.js';
 import { buildTree, flattenTree, treeRow } from './drishti_tree-data.js';
 import { registerRowModel } from './drishti_row-model.js';
+import { renamedOptions } from './drishti_renamed.js';
 
 const FOOTER = 0x40000000;   // the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
 
@@ -56,6 +57,7 @@ export class ClientRowModel {
    *   rows make a tree by their paths (drishti_tree-data.js); openLevels: open groups and tree nodes down to this level
    */
   constructor(o) {
+    o = renamedOptions(o || {});                                       // the earlier spellings of the tree and open-level options, said once
     this.columns = o.columns;
     this.clientAggregation = o.clientAggregation !== false;
     this.getRowId = o.getRowId || ((r, i) => (r && r.id !== undefined && r.id !== null ? String(r.id) : String(i)));

@@ -356,6 +356,7 @@ Twenty-two grid options, methods and events have clearer names in 5.0.0. The ear
 | `applyTransactionAsync` | `queueChanges` | GridModel and Grid method | 6.0.0 |
 | `rowDataUpdated` | `rowsChanged` (DOM `drishti:rows-changed`) | grid event | 6.0.0 |
 | `columnVisible` | `columnVisibilityChanged` (DOM `drishti:column-visibility-changed`) | grid event | 6.0.0 |
+| `aggFunc` | `agg` | key of the datasource request (both are sent until the removal) | 6.0.0 |
 <!-- /earlier-spellings -->
 
 ## The web components

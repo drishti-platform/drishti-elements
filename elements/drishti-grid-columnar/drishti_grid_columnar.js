@@ -72,7 +72,7 @@
   })();
   /* ---- src/drishti_columnar-rows.js ---- */
   __m["src/drishti_columnar-rows.js"] = (function () {
-    var __i = __lib("drishti-grid-model"), ClientRowModel = __i.ClientRowModel, getValue = __i.getValue, memberText = __i.memberText, SEP = __i.SEP;
+    var __i = __lib("drishti-grid-model"), ClientRowModel = __i.ClientRowModel, getValue = __i.getValue, memberText = __i.memberText, SEP = __i.SEP, renamedOptions = __i.renamedOptions;
     var __i = __lib("drishti-kernel"), provide = __i.provide, staticUrl = __i.staticUrl;
     var __i = __lib("drishti-values"), compareValues = __i.compareValues, rowFilter = __i.rowFilter, searchWords = __i.searchWords, aggFunc = __i.aggFunc, isBlank = __i.isBlank;
     var __i = __lib("drishti-data-core"), ColumnTable = __i.ColumnTable, columnBits = __i.columnBits, sortKeyOf = __i.sortKeyOf, BitSet = __i.BitSet, queryable = __i.queryable, runQuery = __i.runQuery, DataWorker = __i.DataWorker, TableStream = __i.TableStream;
@@ -86,6 +86,7 @@
     let TABLES = 0;
     class ColumnarRowModel extends ClientRowModel {
       constructor(o) {
+        o = renamedOptions(o || {});                                       // the earlier spellings of the grid's options, said once
         if (o.treeData) { throw new Error('the columnar row model has no tree data: use the client row model'); }
         const table = o.table || (o.frame ? ColumnTable.fromFrame(o.frame) : ColumnTable.fromRows(o.rows || []));
         const ident = new Uint32Array(table.length);

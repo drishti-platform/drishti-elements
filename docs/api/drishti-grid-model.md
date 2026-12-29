@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 213,907 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 214,966 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2639,23 +2639,25 @@ A class rule map ({className: rule}) as the list form [{when: rule, class: class
 
 Returns `Array&lt;{when: (Function\|Object\|Array), class: string}&gt;`.
 
-### `renamedColumn(def)`
+### `renamedColumn(def, quiet)`
 
 A column definition with its earlier spellings moved to the new names (the same object when it has none).
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `def` | `Object` |  |
+| `[quiet]` | `boolean` | true: move without the console line (keys of an older ViewModel contract) |
 
 Returns `Object`.
 
-### `renamedOptions(o)`
+### `renamedOptions(o, quiet)`
 
-The grid's options (the model's and the view's) with their earlier spellings moved to the new names (the same object when it has none).
+The grid's options (the model's and the view's) with their earlier spellings moved to the new names (the same object when it has none). Also the pivot options (`pivotOptions`), whose `grandTotalAt` is the view option's.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `o` | `Object` |  |
+| `[quiet]` | `boolean` | true: move without the console line (keys of an older ViewModel contract) |
 
 Returns `Object`.
 
@@ -2688,6 +2690,16 @@ The earlier name of an event (its DOM event is sent under that name too until th
 | `name` | `string` | the new name |
 
 Returns `?string`.
+
+### `renamedMethod(old)`
+
+Says once that an earlier method name was called, with its new name and removal from the table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `old` | `string` | the earlier name of a GridModel or Grid method (a row of kind method) |
+
+Returns `string`: the new name.
 
 ## drishti_grid-edit.js
 
@@ -3230,7 +3242,7 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 | `quickFilter` | `string` |  |
 | `rowGroupCols` | `string[]` | the row group columns, outermost first |
 | `groupKeys` | `string[]` | the members of the level asked for (its parents' values); [] for the top |
-| `valueCols` | `Array&lt;{colId: string, aggFunc: string}&gt;` |  |
+| `valueCols` | `Array&lt;{colId: string, agg: string}&gt;` | the figures of a group (`agg`; the earlier key `aggFunc` is sent beside it until 6.0.0) |
 | `pivotCols` | `string[]` |  |
 | `pivotMode` | `boolean` |  |
 | `[treeData]` | `boolean` | tree data: groupKeys is the path of the node whose children are asked ([] for the top) |
