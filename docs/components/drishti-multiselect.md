@@ -19,7 +19,7 @@
 
 Several choices from a list, shown as chips.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · form-associated · light DOM
 
 ```example multiselect
 <drishti-multiselect></drishti-multiselect>
@@ -101,7 +101,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 | `max` | `number` |  | once, when it joins the page | the most that may be picked |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` | `'Any'` | once, when it joins the page | Words shown while nothing is picked. |
-| `value` | `Array<*>` |  | once, when it joins the page | the picked values |
+| `value` | `(Array<(string\|number\|boolean)>\|'')` |  | once, when it joins the page | the picked values |
 
 Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mask`, `min`, `mode`, `name`, `readonly`, `required`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -119,8 +119,8 @@ The `options` property takes [`MultiSelectOptions`](../api/drishti-inputs-core.m
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `options` | `Array<(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})>` |  | the choices: plain values or {value, label, detail, group, disabled} |
-| `value` | `Array<*>` |  | the picked values |
+| `options` | `Array<(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)>` |  | the choices: plain values or {value, label, detail, group, disabled} |
+| `value` | `(Array<(string\|number\|boolean)>\|'')` |  | the picked values |
 | `maxChips` | `number` | `3` | chips shown before "+N" |
 | `max` | `number` |  | the most that may be picked |
 | `selectAll` | `boolean` | `true` | the Select all and Clear buttons |
@@ -133,7 +133,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: string[], added: string[], removed: string[] }` | The set of picked values changed. |
+| `drishti:change` | `{ value: Array<(string\|number\|boolean)>, added: Array<(string\|number\|boolean)>, removed: Array<(string\|number\|boolean)> }` | The set of picked values changed. |
 | `drishti:close` | `null` | The list closed. |
 | `drishti:invalid` | `{ reason: string }` | A pick was refused (the `max` was reached). |
 | `drishti:open` | `null` | The list opened. |

@@ -19,7 +19,7 @@
 
 A text field that searches as the reader types and offers matches.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · form-associated · light DOM
 
 ```example combobox
 <drishti-combobox></drishti-combobox>
@@ -79,7 +79,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 | `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
-| `value` | `{value: *, label: string}` |  | once, when it joins the page | The value picked when the element joins the page. |
+| `value` | `({value: (string\|number\|boolean), label: string}\|'')` |  | once, when it joins the page | The value picked when the element joins the page. |
 
 Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mask`, `max`, `min`, `mode`, `name`, `readonly`, `required`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -97,8 +97,8 @@ The `options` property takes [`ComboboxOptions`](../api/drishti-inputs-core.md#c
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `source` | `(Array\|function(string, AbortSignal): Promise<Array>)` |  | the options, or a server search: (text, signal) to options |
-| `value` | `{value: *, label: string}` |  | the option picked at the start, as {value, label} |
+| `source` | `(Array<(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)>\|function(string, AbortSignal): Promise<Array>)` |  | the options, or a server search: (text, signal) to options |
+| `value` | `({value: (string\|number\|boolean), label: string}\|'')` |  | the option picked at the start, as {value, label} |
 | `debounceMs` | `number` | `200` | how long typing must pause before a server search is asked, in milliseconds |
 | `minChars` | `number` | `1` | the fewest characters typed before the search is asked |
 | `cacheSize` | `number` | `50` | recent answers kept by query (0: every search asks again) |
@@ -115,7 +115,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: Object \| null }` | An option was picked or the field was cleared. |
+| `drishti:change` | `{ value: {value: (string\|number\|boolean), label: string} \| null, option: import('./drishti_inputs-dom.js').ChoiceOption \| null }` | An option was picked or the field was cleared. |
 | `drishti:error` | `{ error: Error }` | The search failed. |
 | `drishti:search` | `{ query: string }` | The reader typed; detail.query is the text. |
 

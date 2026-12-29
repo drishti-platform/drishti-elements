@@ -18,7 +18,7 @@
 
 The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox
 
-Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 118,002 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 118,118 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1358,7 +1358,7 @@ Returns `void`.
 |---|---|---|
 | `[label]` | `string` | the words |
 | `[action]` | `string` | the action's name (data-action) |
-| `[variant='plain']` | `string` | plain, primary, link or bare |
+| `[variant='plain']` | `('plain'\|'primary'\|'link'\|'bare')` | plain, primary, link or bare |
 | `[pressed]` | `boolean` | a toggle's state (aria-pressed); absent: not a toggle |
 | `[toggle=false]` | `boolean` | a click flips pressed (otherwise the caller sets it) |
 | `[role]` | `string` | the button's role (tab, menuitem ...) |
@@ -1367,8 +1367,8 @@ Returns `void`.
 | `[title]` | `string` | the tooltip |
 | `[disabled=false]` | `boolean` | the button cannot be pressed and is left out of the tab order |
 | `[cls]` | `string` | extra classes |
-| `[data]` | `Object&lt;string,string&gt;` | data-* attributes (without the prefix) |
-| `[attrs]` | `Object&lt;string,string&gt;` | other attributes (aria-controls, tabindex ...); null or undefined values are left out |
+| `[data]` | `Object&lt;string,string&gt;` | data-* attributes (without the prefix; letters, digits and - only, else left out) |
+| `[attrs]` | `Object&lt;string,string&gt;` | other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list) |
 | `[onClick]` | `function(Event): void` | a click listener |
 
 ### `ButtonGroupOptions` : `Object`
@@ -1377,7 +1377,7 @@ Returns `void`.
 |---|---|---|
 | `[label]` | `string` | the group's name (aria-label) |
 | `buttons` | `ButtonOptions[]` | each with a value (data-value) in data or action |
-| `[mode='none']` | `string` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
+| `[mode='none']` | `('none'\|'single')` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
 | `[value]` | `string` | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
 | `[cls]` | `string` | extra classes on the group |
 
@@ -1385,8 +1385,8 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `source` | `(Array\|function(string, AbortSignal): Promise&lt;Array&gt;)` | the options, or a server search: (text, signal) to options |
-| `[value]` | `{value: *, label: string}` | the option picked at the start, as {value, label} |
+| `source` | `(Array&lt;(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)&gt;\|function(string, AbortSignal): Promise&lt;Array&gt;)` | the options, or a server search: (text, signal) to options |
+| `[value]` | `({value: (string\|number\|boolean), label: string}\|'')` | the option picked at the start, as {value, label} |
 | `[debounceMs=200]` | `number` | how long typing must pause before a server search is asked, in milliseconds |
 | `[minChars=1]` | `number` | the fewest characters typed before the search is asked |
 | `[cacheSize=50]` | `number` | recent answers kept by query (0: every search asks again) |
@@ -1432,12 +1432,24 @@ Returns `void`.
 | `[disabled=false]` | `boolean` | nothing can be dropped or picked |
 | `[multiple=false]` | `boolean` | many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another |
 
+### `ChoiceOption` : `Object`
+
+One choice of a list, given whole.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[value]` | `(string\|number\|boolean)` | what is picked (default: the label) |
+| `[label]` | `string` | the words shown (default: the value) |
+| `[detail]` | `string` | a second line of words, searched too |
+| `[group]` | `string` | the heading it sits under |
+| `[disabled]` | `boolean` | cannot be picked |
+
 ### `MultiSelectOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `options` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` | the choices: plain values or {value, label, detail, group, disabled} |
-| `[value]` | `Array&lt;*&gt;` | the picked values |
+| `options` | `Array&lt;(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)&gt;` | the choices: plain values or {value, label, detail, group, disabled} |
+| `[value]` | `(Array&lt;(string\|number\|boolean)&gt;\|'')` | the picked values |
 | `[maxChips=3]` | `number` | chips shown before "+N" |
 | `[max]` | `number` | the most that may be picked |
 | `[selectAll=true]` | `boolean` | the Select all and Clear buttons |
@@ -1472,8 +1484,8 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[options]` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
-| `[value]` | `*` | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
+| `[options]` | `Array&lt;(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)&gt;` | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
+| `[value]` | `?(string\|number\|boolean)` | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
 | `[label]` | `string` | the control's accessible name |
 | `[placeholder]` | `string` | the words while nothing is picked (and nothing is picked at first) |
 | `[search='auto']` | `(boolean\|string)` | the search field in the open list: true, false, or auto (more than searchMin options) |

@@ -99,14 +99,14 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `as-of` | `string` |  | once, when it joins the page | the business date T (default today rolled back to a business day) Sets the option `asOf`. |
-| `calendar` | `(string\|Object)` | `'weekends'` | once, when it joins the page | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` | once, when it joins the page | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `label` | `string` |  | once, when it joins the page | the field's name for a reader |
 | `max` | `string` |  | once, when it joins the page | the latest date that may be picked or typed (ISO) |
 | `min` | `string` |  | once, when it joins the page | the earliest date that may be picked or typed (ISO) |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
 | `required` | `boolean` | `false` | once, when it joins the page | an empty field is not valid and is said to be required |
-| `value` | `string` |  | once, when it joins the page | the date (ISO) |
+| `value` | `import('./drishti_calendar.js').IsoDate` |  | once, when it joins the page | the date |
 
 Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `name`, `readonly`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -116,7 +116,7 @@ Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `na
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `DatePickerOptions` | read and write | Every option at once (`DatePickerOptions`); setting it draws the element again. |
-| `value` | `DatePickerOptions['value']` | read and write | the date (ISO) |
+| `value` | `DatePickerOptions['value']` | read and write | the date |
 
 ### Options
 
@@ -124,8 +124,8 @@ The `options` property takes [`DatePickerOptions`](../api/drishti-inputs-dates.m
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `value` | `string` |  | the date (ISO) |
-| `calendar` | `(string\|Object)` | `'weekends'` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
+| `value` | `import('./drishti_calendar.js').IsoDate` |  | the date |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `asOf` | `string` |  | the business date T (default today rolled back to a business day) |
 | `businessOnly` | `boolean` | `true` | only business days may be picked |
 | `min` | `string` |  | the earliest date that may be picked or typed (ISO) |
@@ -143,7 +143,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: string \| null }` | A date was chosen or cleared (yyyy-mm-dd). |
+| `drishti:change` | `DateChange` | A date was chosen or cleared (yyyy-mm-dd). |
 | `drishti:close` | `null` | The calendar closed. |
 | `drishti:invalid` | `{ text: string, reason: string }` | What was typed is not an allowed date. |
 | `drishti:open` | `null` | The calendar opened. |

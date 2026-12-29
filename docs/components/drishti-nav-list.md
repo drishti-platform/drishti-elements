@@ -19,7 +19,7 @@
 
 A filterable list of pages or items.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
 
 ```example nav-list
 <drishti-nav-list></drishti-nav-list>
@@ -131,7 +131,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: string, item: Object }` | The reader chose an item. |
+| `drishti:change` | `{ value: string, item: import('./drishti_nav-list.js').NavItem \| null }` | The reader chose an item. |
 | `drishti:expand` | `{ id: string, open: boolean }` | A group opened or closed. |
 | `drishti:search` | `{ query: string, count: number }` | The filter text changed; detail.count is the items left. |
 

@@ -19,7 +19,7 @@
 
 A place to drop or pick files, with progress while they upload.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
 
 ```example file-drop
 <drishti-file-drop></drishti-file-drop>
@@ -109,7 +109,7 @@ Each bubbles and carries its data in `detail`.
 | `drishti:cancel` | `{}` | The reader cancelled the upload. |
 | `drishti:done` | `{ status: number, body: Object \| Object[] \| null }` | The upload finished. |
 | `drishti:file` | `{ path: string, status: number, body: Object \| null }` | One file of several finished. |
-| `drishti:pick` | `{ file: File, files?: Object[] }` | Files were accepted. |
+| `drishti:pick` | `{ file: File, files?: Array<{file: File, path: string}> }` | Files were accepted. |
 | `drishti:progress` | `{ loaded: number, total: number, percent: number }` | The upload moved on. |
 | `drishti:refused` | `{ name: string, reason: string }` | A file was not accepted. |
 

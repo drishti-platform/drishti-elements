@@ -638,6 +638,10 @@ Returns `void`.
 
 ## Types of drishti-inputs-dates
 
+### `IsoDate` : `string`
+
+A calendar day as ISO text, yyyy-mm-dd ("2026-11-06"): what a date field holds and sends (a Sutra's `date` state takes it as it is).
+
 ### `HolidayRule` : `Object`
 
 A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: the last), {before: 'MM-DD', weekday} (the weekday strictly before a day: Victoria Day), {easter: offset} (days from Easter Sunday: -2 Good Friday, 1 Easter Monday). roll for a fixed day on a weekend: 'nearest' (Saturday to Friday, Sunday to Monday), 'monday' (to the next Monday, or Tuesday when Monday is taken), 'none'. from and to bound the years the rule holds.
@@ -655,12 +659,20 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 | `[from]` | `number` | the first year |
 | `[to]` | `number` | the last year |
 
+### `DateChange` : `Object`
+
+What a date field sends when its date changes.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `value` | `?import('./drishti_calendar.js').IsoDate` | the date chosen, or null when it was cleared |
+
 ### `DatePickerOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[value]` | `string` | the date (ISO) |
-| `[calendar='weekends']` | `(string\|Object)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
+| `[value]` | `import('./drishti_calendar.js').IsoDate` | the date |
+| `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `[asOf]` | `string` | the business date T (default today rolled back to a business day) |
 | `[businessOnly=true]` | `boolean` | only business days may be picked |
 | `[min]` | `string` | the earliest date that may be picked or typed (ISO) |
@@ -676,16 +688,20 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 
 | Name | Type | Meaning |
 |---|---|---|
-| `from` | `?string` | ISO |
-| `to` | `?string` | ISO |
-| `preset` | `?string` | the preset's id when the range is one (it moves with the business date) |
+| `[from]` | `?import('./drishti_calendar.js').IsoDate` |  |
+| `[to]` | `?import('./drishti_calendar.js').IsoDate` |  |
+| `[preset]` | `?string` | the preset's id when the range is one (it moves with the business date) |
+
+### `DateRangeChange` : `?{from: import('./drishti_calendar.js').IsoDate, to: import('./drishti_calendar.js').IsoDate}`
+
+What a date range field sends when its range changes: both ends, or null when it was cleared.
 
 ### `DateRangeOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[value]` | `DateRange` | the range at the start, as {from, to} in ISO dates |
-| `[calendar='weekends']` | `(string\|Object)` | the business calendar that marks non-working days: a name such as weekends or US, or a calendar object |
+| `[value]` | `(DateRange\|string)` | the range at the start, as {from, to} in ISO dates, or a preset's id |
+| `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar that marks non-working days: a name such as weekends or US, or a calendar object |
 | `[asOf]` | `string` | the business date the presets count from |
 | `[presets=true]` | `(boolean\|Array&lt;(string\|{id: string, label: string, from: string, to: string})&gt;)` | true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished |
 | `[businessOnly=false]` | `boolean` | the ends must be business days |
@@ -715,7 +731,7 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 | `[value]` | `string` | "YYYY-MM-DDTHH:MM" |
 | `[timeZone]` | `string` | the zone the time is in, named beside it (America/New_York) |
 | `[step=15]` | `number` | the time list's step in minutes |
-| `[calendar]` | `(string\|Object)` | the business calendar that marks non-working days |
+| `[calendar]` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar that marks non-working days |
 | `[businessOnly=false]` | `boolean` | only business days of the calendar may be picked |
 | `[min]` | `string` | "YYYY-MM-DDTHH:MM" |
 | `[max]` | `string` | "YYYY-MM-DDTHH:MM" |

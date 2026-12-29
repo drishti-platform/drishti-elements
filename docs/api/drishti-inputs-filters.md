@@ -306,16 +306,25 @@ A field the bar may filter.
 | `id` | `string` | the column id the model uses |
 | `[label]` | `string` |  |
 | `[type='set']` | `('set'\|'number'\|'text'\|'date'\|'list')` | list: a list attribute (contains / any of / all of) |
-| `[options]` | `Array` | a set's members (strings or {value, label}) |
+| `[options]` | `Array&lt;(string\|{value: string, label: string})&gt;` | a set's members (strings or {value, label}) |
 | `[members]` | `function(string): (Promise&lt;Array&gt;\|Array)` | a set's members from a server, by search text |
+
+### `FilterBarValue` : `Object`
+
+What the bar holds and emits: the filter model (a column id to its filter) and the quick search text.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `model` | `Object&lt;string, import('../../drishti-values/src/drishti_index.js').ColumnFilter&gt;` |  |
+| `quickFilter` | `string` |  |
 
 ### `FilterBarOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
 | `fields` | `FilterField[]` | the fields that can be filtered, each with its id, label and type |
-| `[model]` | `Object` | the filters at the start |
-| `[bus]` | `Object` | the drishti-core EventBus it emits on (default: the page's shared bus) |
+| `[model]` | `Object&lt;string, import('../../drishti-values/src/drishti_index.js').ColumnFilter&gt;` | the filters at the start |
+| `[bus]` | `import('../../drishti-kernel/src/drishti_index.js').EventBus` | the drishti-core EventBus it emits on (default: the page's shared bus) |
 | `[coordinator]` | `Object` | a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus) |
 | `[channel]` | `string` | the filter channel's name (default 'default'); the topic is 'ui.filter.&lt;channel&gt;' (filterTopic) |
 | `[quick=true]` | `boolean` | the quick-search field |

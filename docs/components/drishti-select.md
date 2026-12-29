@@ -19,7 +19,7 @@
 
 One choice from a list, with a search box for long lists.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · form-associated · light DOM
 
 ```example select
 <drishti-select></drishti-select>
@@ -138,7 +138,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 | `native` | `boolean` | `false` | once, when it joins the page | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` |  | once, when it joins the page | the words while nothing is picked (and nothing is picked at first) |
-| `value` | `*` |  | once, when it joins the page | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
+| `value` | `?(string\|number\|boolean)` |  | once, when it joins the page | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
 
 Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `max`, `min`, `mode`, `readonly`, `required`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -156,8 +156,8 @@ The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#sel
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `options` | `Array<(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})>` |  | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
-| `value` | `*` |  | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
+| `options` | `Array<(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)>` |  | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
+| `value` | `?(string\|number\|boolean)` |  | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
 | `label` | `string` |  | the control's accessible name |
 | `placeholder` | `string` |  | the words while nothing is picked (and nothing is picked at first) |
 | `search` | `(boolean\|string)` | `'auto'` | the search field in the open list: true, false, or auto (more than searchMin options) |
@@ -173,10 +173,10 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: string \| null, option: Object \| null }` | Another option was picked. |
+| `drishti:change` | `{ value: string \| number \| boolean \| null, option: import('./drishti_inputs-dom.js').ChoiceOption \| null }` | Another option was picked. |
 | `drishti:close` | `null` | The list closed. |
 | `drishti:open` | `null` | The list opened. |
-| `drishti:pick` | `{ value: string \| null, option: Object \| null }` | Every pick, the same option again too. |
+| `drishti:pick` | `{ value: string \| number \| boolean \| null, option: import('./drishti_inputs-dom.js').ChoiceOption \| null }` | Every pick, the same option again too. |
 
 ### Methods
 

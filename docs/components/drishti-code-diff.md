@@ -19,7 +19,7 @@
 
 Two texts side by side with their differences.
 
-library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,615 bytes · not form-associated · light DOM
+library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,751 bytes · not form-associated · light DOM
 
 ```example code-diff
 <drishti-code-diff></drishti-code-diff>
@@ -45,23 +45,59 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 
 Use it to show what changed between two texts, side by side or in one column. It is read-only and needs no editor library.
 
+## Examples
+
+### One changed setting, unified
+
+The two sides in one column: the removed line above the added one. The language is an attribute, the older text an option and the newer text the element's value.
+
+```example code-diff-unified
+<drishti-code-diff mode="yaml"></drishti-code-diff>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code-diff');
+  Drishti.elements.kits.bindElement(el, {
+    options: { layout: 'unified', labels: ['Approved', 'Asked'], original: 'limit: 20000000' },
+    value: 'limit: 25000000'
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#code-diff-unified)
+
 ## API
 
 ### Attributes
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
+| `mode` | `string` |  | once, when it joins the page | the language that highlights both (as a CodeEditor's mode) |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
+| `value` | `string` |  | once, when it joins the page | the newer text |
 
-Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
+Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `name`, `placeholder`, `readonly`, `required`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
-| `options` | `Record<string, unknown>` | read and write | Every option at once; setting it draws the element again. |
+| `options` | `CodeDiffOptions` | read and write | Every option at once; setting it draws the element again. |
 | `value` | `string` | read and write | The text of the newer side. |
+
+### Options
+
+The `options` property takes [`CodeDiffOptions`](../api/drishti-inputs-code.md#codediffoptions) of `drishti-inputs-code`; setting it draws the element again.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `original` | `string` |  | the older text |
+| `value` | `string` |  | the newer text |
+| `mode` | `string` |  | the language that highlights both (as a CodeEditor's mode) |
+| `layout` | `('side'\|'unified')` | `'side'` | side: the two texts in two columns; unified: one column, removed lines above added ones |
+| `labels` | `string[]` |  | the two sides' names (default Before, After) |
 
 ### Events
 

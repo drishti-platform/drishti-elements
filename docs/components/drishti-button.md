@@ -19,7 +19,7 @@
 
 A button with a variant, an optional toggle and an action name.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,002 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
 
 ```example button-primary
 <drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
@@ -93,7 +93,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 | `disabled` | `boolean` | `false` | once, when it joins the page | Present: the button cannot be pressed. |
 | `label` | `string` |  | once, when it joins the page | the words |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `variant` | `string` | `'plain'` | once, when it joins the page | plain, primary, link or bare |
+| `variant` | `('plain'\|'primary'\|'link'\|'bare')` | `'plain'` | once, when it joins the page | plain, primary, link or bare |
 
 Every input element also reads `as-of`, `calendar`, `help`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value` when it joins the page; this element has no option of those names and ignores them.
 
@@ -113,7 +113,7 @@ The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#but
 |---|---|---|---|
 | `label` | `string` |  | the words |
 | `action` | `string` |  | the action's name (data-action) |
-| `variant` | `string` | `'plain'` | plain, primary, link or bare |
+| `variant` | `('plain'\|'primary'\|'link'\|'bare')` | `'plain'` | plain, primary, link or bare |
 | `pressed` | `boolean` |  | a toggle's state (aria-pressed); absent: not a toggle |
 | `toggle` | `boolean` | `false` | a click flips pressed (otherwise the caller sets it) |
 | `role` | `string` |  | the button's role (tab, menuitem ...) |
@@ -122,8 +122,8 @@ The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#but
 | `title` | `string` |  | the tooltip |
 | `disabled` | `boolean` | `false` | the button cannot be pressed and is left out of the tab order |
 | `cls` | `string` |  | extra classes |
-| `data` | `Object<string,string>` |  | data-* attributes (without the prefix) |
-| `attrs` | `Object<string,string>` |  | other attributes (aria-controls, tabindex ...); null or undefined values are left out |
+| `data` | `Object<string,string>` |  | data-* attributes (without the prefix; letters, digits and - only, else left out) |
+| `attrs` | `Object<string,string>` |  | other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list) |
 | `onClick` | `function(Event): void` |  | a click listener |
 
 ### Events
