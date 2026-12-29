@@ -58,139 +58,652 @@
     return { tag: tag, ctor: ctor, library: 'drishti-inputs-' + (HOME[ctor] || 'core'), attrs: {}, options: options, names: names || new Map(), given: Array.from((names || new Map()).values()) };
   }
 
-  demos.push(inputDemo({
-    id: 'date-picker', title: 'Date picker', about: 'drishti_date-picker.js', keys: ['drishti_date-picker.js'], types: ['DatePickerOptions'],
+  demos.push({
+    id: 'date-picker',
+    library: 'drishti-inputs-core',
+    title: 'Date picker',
     summary: 'A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and the previous month-end as shortcuts, typed dates read, weekends and holidays refused.',
-    values: { calendar: 'US', asOf: '2026-11-06', value: '2026-11-05', label: 'Business date' },
-    examples: [{ title: 'US calendar', values: {} }, { title: 'TARGET, any day', values: { calendar: 'TARGET', businessOnly: false } }],
-    build: (values) => build('drishti-date', 'DatePicker', typed(values, ['value', 'calendar', 'asOf', 'businessOnly', 'min', 'max', 'format', 'weekStart', 'shortcuts', 'required', 'label', 'placeholder']))
-  }));
+    about: 'drishti_date-picker.js',
+    keys: ['drishti_date-picker.js'],
+    types: ['DatePickerOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'date-picker',
+        title: 'US calendar',
+        words: 'A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and the previous month-end as shortcuts, typed dates read, weekends and holidays refused.',
+        element: {
+          tag: 'drishti-date',
+          props: { options: { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' } }
+        }
+      },
+      {
+        id: 'date-picker-target-any-day',
+        title: 'TARGET, any day',
+        words: '',
+        element: {
+          tag: 'drishti-date',
+          props: {
+            options: {
+              value: '2026-11-05',
+              calendar: 'TARGET',
+              asOf: '2026-11-06',
+              businessOnly: false,
+              label: 'Business date'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'date-range', title: 'Date range', about: 'drishti_date-range.js', types: ['DateRangeOptions'],
+  demos.push({
+    id: 'date-range',
+    library: 'drishti-inputs-core',
+    title: 'Date range',
     summary: 'A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range.',
-    values: { calendar: 'US', asOf: '2026-11-06', label: 'Period' },
-    examples: [{ title: 'Month to date', values: {} }],
-    build: (values) => build('drishti-date-range', 'DateRangePicker', Object.assign({ value: { preset: 'mtd' } }, typed(values, ['calendar', 'asOf', 'businessOnly', 'min', 'max', 'maxDays', 'weekStart', 'label'])))
-  }));
+    about: 'drishti_date-range.js',
+    keys: [],
+    types: ['DateRangeOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'date-range',
+        title: 'Month to date',
+        words: 'A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range.',
+        element: {
+          tag: 'drishti-date-range',
+          props: { options: { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' } }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'tree-picker', title: 'Tree picker', about: 'drishti_tree-picker.js', types: ['TreePickerOptions'],
+  GAL.dataset('tree-picker-nodes', { as: 'nodes', words: 'the example data, nodes, synthetic (your own)', make: (G) => ([
+      {
+        id: 'Rates',
+        label: 'Rates',
+        children: [
+          { id: 'Rates/Govt Bonds', label: 'Govt Bonds', hasChildren: true },
+          { id: 'Rates/Swaps', label: 'Swaps', hasChildren: true },
+          { id: 'Rates/Inflation', label: 'Inflation', hasChildren: true }
+        ]
+      },
+      {
+        id: 'Credit',
+        label: 'Credit',
+        children: [
+          { id: 'Credit/IG Corp', label: 'IG Corp', hasChildren: true },
+          { id: 'Credit/HY Corp', label: 'HY Corp', hasChildren: true }
+        ]
+      },
+      {
+        id: 'FX',
+        label: 'FX',
+        children: [
+          { id: 'FX/G10 Spot', label: 'G10 Spot', hasChildren: true },
+          { id: 'FX/EM Forwards', label: 'EM Forwards', hasChildren: true }
+        ]
+      },
+      {
+        id: 'Equities',
+        label: 'Equities',
+        children: [
+          { id: 'Equities/Cash EQ', label: 'Cash EQ', hasChildren: true },
+          { id: 'Equities/Index Options', label: 'Index Options', hasChildren: true }
+        ]
+      }
+    ]) });
+  GAL.dataset('tree-picker-load-children', { as: 'loadChildren', words: 'a stand-in for your own loadChildren', make: (G) => (n) => later(TRADERS.map((t) => ({ id: n.id + '/' + t, label: t })), 120) });
+  demos.push({
+    id: 'tree-picker',
+    library: 'drishti-inputs-core',
+    title: 'Tree picker',
     summary: 'A hierarchy (desks, books, traders): search, partial selection, a node standing for everything under it, children asked of a server the first time a node opens.',
-    values: { label: 'Books', inline: true },
-    examples: [{ title: 'Desks, books and traders (traders from a stand-in server)', values: {} }],
-    build: function (values, ctx) {
-      const nodes = ctx.memo('tree', () => Object.keys(DESKS).map((d) => ({ id: d, label: d, children: DESKS[d].map((b) => ({ id: d + '/' + b, label: b, hasChildren: true })) })));
-      const loadChildren = ctx.memo('tree-load', () => (n) => later(TRADERS.map((t) => ({ id: n.id + '/' + t, label: t })), 120));
-      return build('drishti-tree-picker', 'TreePicker', Object.assign({ nodes: nodes, loadChildren: loadChildren }, typed(values, ['multiple', 'inline', 'label', 'placeholder'])), new Map([[nodes, 'nodes'], [loadChildren, 'loadChildren']]));
-    }
-  }));
+    about: 'drishti_tree-picker.js',
+    keys: [],
+    types: ['TreePickerOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'tree-picker',
+        title: 'Desks, books and traders (traders from a stand-in server)',
+        words: 'A hierarchy (desks, books, traders): search, partial selection, a node standing for everything under it, children asked of a server the first time a node opens.',
+        element: {
+          tag: 'drishti-tree-picker',
+          props: {
+            options: {
+              nodes: { $data: 'tree-picker-nodes' },
+              loadChildren: { $data: 'tree-picker-load-children' },
+              inline: true,
+              label: 'Books'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'multiselect', title: 'Multi-select', about: 'drishti_multiselect.js', types: ['MultiSelectOptions'],
+  GAL.dataset('multiselect-options', { as: 'options', words: 'the example data, options, synthetic (your own)', make: (G) => ([
+      { value: 'USD', label: 'USD', group: 'G10' },
+      { value: 'EUR', label: 'EUR', group: 'G10' },
+      { value: 'GBP', label: 'GBP', group: 'G10' },
+      { value: 'JPY', label: 'JPY', group: 'G10' },
+      { value: 'CHF', label: 'CHF', group: 'G10' },
+      { value: 'CAD', label: 'CAD', group: 'G10' },
+      { value: 'AUD', label: 'AUD', group: 'G10' },
+      { value: 'NZD', label: 'NZD', group: 'G10' },
+      { value: 'SEK', label: 'SEK', group: 'G10' },
+      { value: 'NOK', label: 'NOK', group: 'Emerging' },
+      { value: 'DKK', label: 'DKK', group: 'Emerging' },
+      { value: 'PLN', label: 'PLN', group: 'Emerging' },
+      { value: 'CZK', label: 'CZK', group: 'Emerging' },
+      { value: 'HUF', label: 'HUF', group: 'Emerging' },
+      { value: 'TRY', label: 'TRY', group: 'Emerging' },
+      { value: 'ZAR', label: 'ZAR', group: 'Emerging' },
+      { value: 'MXN', label: 'MXN', group: 'Emerging' },
+      { value: 'BRL', label: 'BRL', group: 'Emerging' },
+      { value: 'CNY', label: 'CNY', group: 'Emerging' },
+      { value: 'HKD', label: 'HKD', group: 'Emerging' },
+      { value: 'SGD', label: 'SGD', group: 'Emerging' },
+      { value: 'KRW', label: 'KRW', group: 'Emerging' },
+      { value: 'INR', label: 'INR', group: 'Emerging' },
+      { value: 'IDR', label: 'IDR', group: 'Emerging' }
+    ]) });
+  demos.push({
+    id: 'multiselect',
+    library: 'drishti-inputs-core',
+    title: 'Multi-select',
     summary: 'Many values with search, groups, chips with "+N", Select all and Clear, a most-picked limit; keyboard first.',
-    values: { label: 'Currencies', maxChips: 3 },
-    examples: [{ title: 'Currencies, G10 and emerging', values: {} }, { title: 'At most three', values: { max: 3 } }],
-    build: function (values, ctx) {
-      const options = ctx.memo('ccys', () => CCYS.map((c, i) => ({ value: c, label: c, group: i < 9 ? 'G10' : 'Emerging' })));
-      return build('drishti-multiselect', 'MultiSelect', Object.assign({ options: options, value: ['USD', 'EUR'] }, typed(values, ['maxChips', 'max', 'selectAll', 'label', 'placeholder'])), new Map([[options, 'options']]));
-    }
-  }));
+    about: 'drishti_multiselect.js',
+    keys: [],
+    types: ['MultiSelectOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'multiselect',
+        title: 'Currencies, G10 and emerging',
+        words: 'Many values with search, groups, chips with "+N", Select all and Clear, a most-picked limit; keyboard first.',
+        element: {
+          tag: 'drishti-multiselect',
+          props: {
+            options: {
+              options: { $data: 'multiselect-options' },
+              value: ['USD', 'EUR'],
+              maxChips: 3,
+              label: 'Currencies'
+            }
+          }
+        }
+      },
+      {
+        id: 'multiselect-at-most-three',
+        title: 'At most three',
+        words: '',
+        element: {
+          tag: 'drishti-multiselect',
+          props: {
+            options: {
+              options: { $data: 'multiselect-options' },
+              value: ['USD', 'EUR'],
+              maxChips: 3,
+              max: 3,
+              label: 'Currencies'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'combobox', title: 'Combobox', about: 'drishti_combobox.js', types: ['ComboboxOptions'],
+  GAL.dataset('combobox-search', { as: 'search', words: 'a stand-in for your own search', make: (G) => (text, signal) => later(null, 60).then(() => { if (signal && signal.aborted) { const e = new Error('aborted'); e.name = 'AbortError'; throw e; } return G.E.inputs_core.searchOptions(G.E.inputs_core.normalizeOptions(CPTYS), text).slice(0, 20); }) });
+  demos.push({
+    id: 'combobox',
+    library: 'drishti-inputs-core',
+    title: 'Combobox',
     summary: 'Type-ahead over a server search (debounced, cancelled when the text changes), or a list; free text when allowed.',
-    values: { label: 'Counterparty', placeholder: 'Type a name', debounceMs: 120 },
-    examples: [{ title: 'Counterparties from a stand-in search', values: {} }],
-    build: function (values, ctx) {
-      const I = ctx.E.inputs_core;
-      const source = ctx.memo('combo', () => (text, signal) => later(null, 60).then(() => { if (signal && signal.aborted) { const e = new Error('aborted'); e.name = 'AbortError'; throw e; } return I.searchOptions(I.normalizeOptions(CPTYS), text).slice(0, 20); }));
-      return build('drishti-combobox', 'Combobox', Object.assign({ source: source }, typed(values, ['debounceMs', 'minChars', 'allowFree', 'label', 'placeholder'])), new Map([[source, 'search']]));
-    }
-  }));
+    about: 'drishti_combobox.js',
+    keys: [],
+    types: ['ComboboxOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'combobox',
+        title: 'Counterparties from a stand-in search',
+        words: 'Type-ahead over a server search (debounced, cancelled when the text changes), or a list; free text when allowed.',
+        element: {
+          tag: 'drishti-combobox',
+          props: {
+            options: {
+              source: { $data: 'combobox-search' },
+              debounceMs: 120,
+              label: 'Counterparty',
+              placeholder: 'Type a name'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'select', title: 'Select', about: 'drishti_select.js', types: ['SelectOptions'],
+  GAL.dataset('select-options', { as: 'selectOptions', words: 'the example data, options, synthetic (your own)', make: (G) => ([
+      { value: 'USD', label: 'USD', group: 'G10', disabled: false, detail: '' },
+      { value: 'EUR', label: 'EUR', group: 'G10', disabled: false, detail: '' },
+      { value: 'GBP', label: 'GBP', group: 'G10', disabled: false, detail: '' },
+      { value: 'JPY', label: 'JPY', group: 'G10', disabled: false, detail: '' },
+      { value: 'CHF', label: 'CHF', group: 'G10', disabled: false, detail: '' },
+      { value: 'CAD', label: 'CAD', group: 'G10', disabled: false, detail: '' },
+      { value: 'AUD', label: 'AUD', group: 'G10', disabled: false, detail: '' },
+      { value: 'NZD', label: 'NZD', group: 'G10', disabled: false, detail: '' },
+      { value: 'SEK', label: 'SEK', group: 'G10', disabled: false, detail: '' },
+      { value: 'NOK', label: 'NOK', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'DKK', label: 'DKK', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'PLN', label: 'PLN', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'CZK', label: 'CZK', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'HUF', label: 'HUF', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'TRY', label: 'TRY', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'ZAR', label: 'ZAR', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'MXN', label: 'MXN', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'BRL', label: 'BRL', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'CNY', label: 'CNY', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'HKD', label: 'HKD', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'SGD', label: 'SGD', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'KRW', label: 'KRW', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'INR', label: 'INR', group: 'Emerging', disabled: false, detail: '' },
+      { value: 'IDR', label: 'IDR', group: 'Emerging', disabled: false, detail: '' }
+    ]) });
+  demos.push({
+    id: 'select',
+    library: 'drishti-inputs-core',
+    title: 'Select',
     summary: 'One value from a list (the ARIA select-only combobox): arrows, Home and End, Page keys, type-ahead, groups, disabled options; a search on top of a long list.',
-    values: { label: 'Reporting currency', search: 'auto' },
-    examples: [{ title: 'Currencies, G10 and emerging (searchable)', values: {} }, { title: 'Horizon, three choices', values: { label: 'Horizon', short: true } },
-      { title: 'Nothing picked yet', values: { placeholder: 'Pick a currency' } }],
-    build: function (values, ctx) {
-      const short = values.short;
-      const options = ctx.memo(short ? 'horizons' : 'ccys-one', () => (short ? [{ value: '1d', label: '1-day' }, { value: '10d:sqrt10', label: '10-day (√10)' }, { value: '10d:sum', label: '10-day (sum)' }]
-        : CCYS.map((c, i) => ({ value: c, label: c, group: i < 9 ? 'G10' : 'Emerging', disabled: c === 'RUB', detail: c === 'RUB' ? 'no FX on the date' : '' }))));
-      const v = values.placeholder ? {} : { value: short ? '1d' : 'USD' };
-      return build('drishti-select', 'Select', Object.assign({ options: options }, v, typed(values, ['label', 'placeholder', 'search', 'searchMin', 'disabled'])), new Map([[options, 'options']]));
-    }
-  }));
+    about: 'drishti_select.js',
+    keys: [],
+    types: ['SelectOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'select',
+        title: 'Currencies, G10 and emerging (searchable)',
+        words: 'One value from a list (the ARIA select-only combobox): arrows, Home and End, Page keys, type-ahead, groups, disabled options; a search on top of a long list.',
+        element: {
+          tag: 'drishti-select',
+          props: {
+            options: {
+              options: { $data: 'select-options' },
+              value: 'USD',
+              label: 'Reporting currency',
+              search: 'auto'
+            }
+          }
+        }
+      },
+      {
+        id: 'select-horizon-three-choices',
+        title: 'Horizon, three choices',
+        words: '',
+        element: {
+          tag: 'drishti-select',
+          props: {
+            options: {
+              options: [
+                { value: '1d', label: '1-day' },
+                { value: '10d:sqrt10', label: '10-day (√10)' },
+                { value: '10d:sum', label: '10-day (sum)' }
+              ],
+              value: '1d',
+              label: 'Horizon',
+              search: 'auto'
+            }
+          }
+        }
+      },
+      {
+        id: 'select-nothing-picked-yet',
+        title: 'Nothing picked yet',
+        words: '',
+        element: {
+          tag: 'drishti-select',
+          props: {
+            options: {
+              options: { $data: 'select-options' },
+              label: 'Reporting currency',
+              placeholder: 'Pick a currency',
+              search: 'auto'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'split-pane', title: 'Split pane', about: 'drishti_split-pane.js', types: ['SplitPaneOptions'],
+  demos.push({
+    id: 'split-pane',
+    library: 'drishti-inputs-core',
+    title: 'Split pane',
     summary: 'Two or more panes with a draggable separator: minimum and maximum sizes, the arrows, Home, End and Enter on the separator, sizes kept as shares of the container and remembered when asked.',
-    values: { direction: 'horizontal', label: 'Editor and preview' },
-    examples: [{ title: 'Side by side', values: {} }, { title: 'One above another', values: { direction: 'vertical' } }],
-    build: (values) => build('drishti-split', 'SplitPane', Object.assign({ panes: [{ id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 }, { id: 'preview', content: 'Preview', size: 2, min: 120 },
-      { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }] }, typed(values, ['direction', 'label', 'persistKey', 'step'])))
-  }));
+    about: 'drishti_split-pane.js',
+    keys: [],
+    types: ['SplitPaneOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'split-pane',
+        title: 'Side by side',
+        words: 'Two or more panes with a draggable separator: minimum and maximum sizes, the arrows, Home, End and Enter on the separator, sizes kept as shares of the container and remembered when asked.',
+        element: {
+          tag: 'drishti-split',
+          props: {
+            options: {
+              panes: [
+                { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+                { id: 'preview', content: 'Preview', size: 2, min: 120 },
+                { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+              ],
+              direction: 'horizontal',
+              label: 'Editor and preview'
+            }
+          }
+        }
+      },
+      {
+        id: 'split-pane-one-above-another',
+        title: 'One above another',
+        words: '',
+        element: {
+          tag: 'drishti-split',
+          props: {
+            options: {
+              panes: [
+                { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+                { id: 'preview', content: 'Preview', size: 2, min: 120 },
+                { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+              ],
+              direction: 'vertical',
+              label: 'Editor and preview'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'tabs', title: 'Tabs', about: 'drishti_tabs.js', types: ['TabsOptions'],
+  demos.push({
+    id: 'tabs',
+    library: 'drishti-inputs-core',
+    title: 'Tabs',
     summary: 'A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a closable tab, a panel made the first time it opens; horizontal or vertical.',
-    values: { label: 'Sections', orientation: 'horizontal' },
-    examples: [{ title: 'Horizontal', values: {} }, { title: 'Vertical, Enter or Space opens', values: { orientation: 'vertical', manual: true } }],
-    build: (values) => build('drishti-tabs', 'Tabs', Object.assign({ tabs: [{ id: 'overview', label: 'Overview', content: 'The overview panel.' }, { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
-      { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' }, { id: 'history', label: 'History', closable: true, content: 'The history panel.' }] }, typed(values, ['orientation', 'manual', 'label', 'value'])))
-  }));
+    about: 'drishti_tabs.js',
+    keys: [],
+    types: ['TabsOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'tabs',
+        title: 'Horizontal',
+        words: 'A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a closable tab, a panel made the first time it opens; horizontal or vertical.',
+        element: {
+          tag: 'drishti-tabs',
+          props: {
+            options: {
+              tabs: [
+                { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+                { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+                { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+                { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+              ],
+              orientation: 'horizontal',
+              label: 'Sections'
+            }
+          }
+        }
+      },
+      {
+        id: 'tabs-vertical-enter-or-space-opens',
+        title: 'Vertical, Enter or Space opens',
+        words: '',
+        element: {
+          tag: 'drishti-tabs',
+          props: {
+            options: {
+              tabs: [
+                { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+                { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+                { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+                { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+              ],
+              orientation: 'vertical',
+              manual: true,
+              label: 'Sections'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'nav-list', title: 'Navigator list', about: 'drishti_nav-list.js', types: ['NavListOptions'],
+  GAL.dataset('nav-list-items', { as: 'items', words: 'the example data, items, synthetic (your own)', make: (G) => ([
+      { id: 'kv', label: 'Key values', detail: 'fields', group: 'Text' },
+      { id: 'note', label: 'Note', group: 'Text' },
+      { id: 'grid', label: 'Grid', detail: 'rows', group: 'Data' },
+      {
+        id: 'chart',
+        label: 'Chart',
+        group: 'Data',
+        children: [{ id: 'bar', label: 'Bar' }, { id: 'line', label: 'Line' }]
+      },
+      { id: 'tree', label: 'Tree', group: 'Data', disabled: true }
+    ]) });
+  demos.push({
+    id: 'nav-list',
+    library: 'drishti-inputs-core',
+    title: 'Navigator list',
     summary: 'A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match\'s parents; the arrows, Right and Left, Enter.',
-    values: { label: 'Blocks', placeholder: 'Search blocks' },
-    examples: [{ title: 'Blocks by group', values: {} }, { title: 'Branches open', values: { expanded: true } }],
-    build: function (values, ctx) {
-      const items = ctx.memo('nav-items', () => [{ id: 'kv', label: 'Key values', detail: 'fields', group: 'Text' }, { id: 'note', label: 'Note', group: 'Text' }, { id: 'grid', label: 'Grid', detail: 'rows', group: 'Data' },
-        { id: 'chart', label: 'Chart', group: 'Data', children: [{ id: 'bar', label: 'Bar' }, { id: 'line', label: 'Line' }] }, { id: 'tree', label: 'Tree', group: 'Data', disabled: true }]);
-      return build('drishti-nav-list', 'NavList', Object.assign({ items: items }, typed(values, ['label', 'placeholder', 'search', 'expanded', 'empty'])), new Map([[items, 'items']]));
-    }
-  }));
+    about: 'drishti_nav-list.js',
+    keys: [],
+    types: ['NavListOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'nav-list',
+        title: 'Blocks by group',
+        words: 'A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match\'s parents; the arrows, Right and Left, Enter.',
+        element: {
+          tag: 'drishti-nav-list',
+          props: { options: { items: { $data: 'nav-list-items' }, label: 'Blocks', placeholder: 'Search blocks' } }
+        }
+      },
+      {
+        id: 'nav-list-branches-open',
+        title: 'Branches open',
+        words: '',
+        element: {
+          tag: 'drishti-nav-list',
+          props: {
+            options: {
+              items: { $data: 'nav-list-items' },
+              label: 'Blocks',
+              placeholder: 'Search blocks',
+              expanded: true
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'column-map', title: 'Column mapping', about: 'drishti_column-map.js', types: ['ColumnMapOptions'],
+  demos.push({
+    id: 'column-map',
+    library: 'drishti-inputs-core',
+    title: 'Column mapping',
     summary: 'A table of a program\'s own columns, each with a select of your columns: the same names start mapped, a required column left out and a type that does not fit are said in words.',
-    values: { label: 'Trade columns', unique: false },
-    examples: [{ title: 'Trade columns (NOTIONAL is a string in your file)', values: {} }, { title: 'Each column used once', values: { unique: true } }],
-    build: function (values, ctx) {
-      const targets = ctx.memo('cm-targets', () => [{ name: 'TRADE_ID', type: 'string', required: true }, { name: 'NOTIONAL', type: 'number', required: true }, { name: 'DESK', type: 'string' }, { name: 'TRADE_DATE', type: 'date', required: true }]);
-      const columns = ctx.memo('cm-columns', () => [{ name: 'trade_id', type: 'string' }, { name: 'notional', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'trade_date', type: 'date' }, { name: 'qty', type: 'number' }]);
-      return build('drishti-column-map', 'ColumnMap', Object.assign({ targets: targets, columns: columns }, typed(values, ['label', 'unique', 'autoMatch', 'disabled'])), new Map([[targets, 'targets'], [columns, 'columns']]));
-    }
-  }));
+    about: 'drishti_column-map.js',
+    keys: [],
+    types: ['ColumnMapOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'column-map',
+        title: 'Trade columns (NOTIONAL is a string in your file)',
+        words: 'A table of a program\'s own columns, each with a select of your columns: the same names start mapped, a required column left out and a type that does not fit are said in words.',
+        element: {
+          tag: 'drishti-column-map',
+          props: {
+            options: {
+              targets: [
+                { name: 'TRADE_ID', type: 'string', required: true },
+                { name: 'NOTIONAL', type: 'number', required: true },
+                { name: 'DESK', type: 'string' },
+                { name: 'TRADE_DATE', type: 'date', required: true }
+              ],
+              columns: { $data: 'trade-columns' },
+              label: 'Trade columns',
+              unique: false
+            }
+          }
+        }
+      },
+      {
+        id: 'column-map-each-column-used-once',
+        title: 'Each column used once',
+        words: '',
+        element: {
+          tag: 'drishti-column-map',
+          props: {
+            options: {
+              targets: [
+                { name: 'TRADE_ID', type: 'string', required: true },
+                { name: 'NOTIONAL', type: 'number', required: true },
+                { name: 'DESK', type: 'string' },
+                { name: 'TRADE_DATE', type: 'date', required: true }
+              ],
+              columns: { $data: 'trade-columns' },
+              label: 'Trade columns',
+              unique: true
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'file-drop', title: 'File drop', about: 'drishti_file-drop.js', keys: ['drishti_file-drop.js'], types: ['FileDropOptions'],
+  demos.push({
+    id: 'file-drop',
+    library: 'drishti-inputs-core',
+    title: 'File drop',
     summary: 'A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.',
-    values: { label: 'Drop a data file here' },
-    examples: [{ title: 'JSON Lines and archives', values: {} }],
-    build: function (values) { return build('drishti-file-drop', 'FileDrop', Object.assign({ accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'] }, typed(values, ['label']))); }
-  }));
+    about: 'drishti_file-drop.js',
+    keys: ['drishti_file-drop.js'],
+    types: ['FileDropOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'file-drop',
+        title: 'JSON Lines and archives',
+        words: 'A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.',
+        element: {
+          tag: 'drishti-file-drop',
+          props: {
+            options: { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'form', title: 'Form', about: 'drishti_form.js', types: ['FormOptions'],
+  GAL.dataset('form-schema', { as: 'schema', words: 'the example data, schema, synthetic (your own)', make: (G) => ({
+      type: 'object',
+      title: 'Amend a trade',
+      required: ['book', 'side', 'notional', 'tradeDate'],
+      order: ['book', 'side', 'product', 'notional', 'currency', 'tradeDate', 'strike', 'comment'],
+      properties: {
+        book: {
+          type: 'string',
+          title: 'Book code',
+          pattern: '[A-Z]{2}-\\d{3}',
+          patternMessage: 'a book code such as RT-123'
+        },
+        side: { type: 'string', enum: ['BUY', 'SELL'], enumLabels: ['Buy', 'Sell'] },
+        product: { type: 'string', enum: ['SWAP', 'OPTION', 'BOND'], enumLabels: ['Swap', 'Option', 'Bond'] },
+        notional: { type: 'number', minimum: 1000, maximum: 5000000000, description: 'Write 25m, 1,250,000 or 300k' },
+        currency: { type: 'string', enum: ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD'], default: 'USD' },
+        tradeDate: {
+          type: 'date',
+          title: 'Trade date',
+          options: { calendar: 'US', businessOnly: true, asOf: '2026-11-06' }
+        },
+        strike: { type: 'number', minimum: 0, when: { field: 'product', equals: 'OPTION' } },
+        comment: { type: 'string', format: 'textarea', maxLength: 200 }
+      }
+    }) });
+  GAL.dataset('form-submit', { as: 'submit', words: 'a stand-in for your server\'s proposal call: answers { id, status } after 40 ms (your own submit)', make: () => (p) => { console.log('proposal', p); return later({ id: 'P-501', status: 'proposed' }, 40); } });
+  demos.push({
+    id: 'form',
+    library: 'drishti-inputs-core',
+    title: 'Form',
     summary: 'A form from a schema: validation in words, conditional fields, arrays, dates by a calendar, the server\'s checks, a four-eyes submit to a second person.',
-    values: { submitLabel: 'Propose', layout: 'columns' },
-    examples: [{ title: 'Amend a trade (four eyes)', values: {} }, { title: 'Read-only', values: { readOnly: true } }],
-    build: function (values, ctx) {
-      const schema = ctx.memo('schema', () => ({ type: 'object', title: 'Amend a trade', required: ['book', 'side', 'notional', 'tradeDate'], order: ['book', 'side', 'product', 'notional', 'currency', 'tradeDate', 'strike', 'comment'],
-        properties: { book: { type: 'string', title: 'Book code', pattern: '[A-Z]{2}-\\d{3}', patternMessage: 'a book code such as RT-123' },
-          side: { type: 'string', enum: ['BUY', 'SELL'], enumLabels: ['Buy', 'Sell'] }, product: { type: 'string', enum: ['SWAP', 'OPTION', 'BOND'], enumLabels: ['Swap', 'Option', 'Bond'] },
-          notional: { type: 'number', minimum: 1000, maximum: 5e9, description: 'Write 25m, 1,250,000 or 300k' }, currency: { type: 'string', enum: CCYS.slice(0, 6), default: 'USD' },
-          tradeDate: { type: 'date', title: 'Trade date', options: { calendar: 'US', businessOnly: true, asOf: '2026-11-06' } },
-          strike: { type: 'number', minimum: 0, when: { field: 'product', equals: 'OPTION' } }, comment: { type: 'string', format: 'textarea', maxLength: 200 } } }));
-      const fourEyes = ctx.memo('foureyes', () => ({ approvers: ['M. Chen', 'J. Smith'].map((n) => ({ value: n, label: n })), submit: (p) => { ctx.log('proposal', p); return later({ id: 'P-501', status: 'proposed' }, 40); } }));
-      const value = ctx.memo('form-value', () => ({ book: 'RT-101', side: 'BUY', product: 'SWAP', notional: 25000000, currency: 'USD', tradeDate: '2026-11-02' }));
-      return build('drishti-form', 'Form', Object.assign({ schema: schema, value: value, fourEyes: fourEyes }, typed(values, ['submitLabel', 'readOnly', 'layout', 'locale'])), new Map([[schema, 'schema'], [fourEyes, 'fourEyes'], [value, 'value']]));
-    }
-  }));
+    about: 'drishti_form.js',
+    keys: [],
+    types: ['FormOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'form',
+        title: 'Amend a trade (four eyes)',
+        words: 'A form from a schema: validation in words, conditional fields, arrays, dates by a calendar, the server\'s checks, a four-eyes submit to a second person.',
+        element: {
+          tag: 'drishti-form',
+          props: {
+            options: {
+              schema: { $data: 'form-schema' },
+              value: {
+                book: 'RT-101',
+                side: 'BUY',
+                product: 'SWAP',
+                notional: 25000000,
+                currency: 'USD',
+                tradeDate: '2026-11-02'
+              },
+              fourEyes: {
+                approvers: [{ value: 'M. Chen', label: 'M. Chen' }, { value: 'J. Smith', label: 'J. Smith' }],
+                submit: { $data: 'form-submit' }
+              },
+              submitLabel: 'Propose',
+              layout: 'columns'
+            }
+          }
+        }
+      },
+      {
+        id: 'form-read-only',
+        title: 'Read-only',
+        words: '',
+        element: {
+          tag: 'drishti-form',
+          props: {
+            options: {
+              schema: { $data: 'form-schema' },
+              value: {
+                book: 'RT-101',
+                side: 'BUY',
+                product: 'SWAP',
+                notional: 25000000,
+                currency: 'USD',
+                tradeDate: '2026-11-02'
+              },
+              fourEyes: {
+                approvers: [{ value: 'M. Chen', label: 'M. Chen' }, { value: 'J. Smith', label: 'J. Smith' }],
+                submit: { $data: 'form-submit' }
+              },
+              submitLabel: 'Propose',
+              readOnly: true,
+              layout: 'columns'
+            }
+          }
+        }
+      }
+    ]
+  });
 
   demos.push(inputDemo({
     id: 'filter-bar', title: 'Filter bar', about: 'drishti_filter-bar.js', types: ['FilterBarOptions'],
@@ -217,29 +730,130 @@
     code: function (values, ctx) { const c = ctx.code.elementCode(this.build(values, ctx)); c.js += '\n\ngrid.followFilters(bus);   // a drishti-grid on the same bus follows the bar'; return c; }
   }));
 
-  demos.push(inputDemo({
-    id: 'code-editor', title: 'Code editor', about: 'drishti_code-editor.js', types: ['CodeEditorOptions'],
+  GAL.dataset('code-editor-catalogue', { as: 'catalogue', words: 'the example data, catalogue, synthetic (your own)', make: (G) => ([
+      { name: 'sum', signature: 'sum(measure)', description: 'adds the members' },
+      { name: 'var', signature: 'var(confidence, horizon)', description: 'value at risk, not additive' },
+      { name: 'es', signature: 'es(confidence, horizon)' },
+      { name: 'round', signature: 'round(x, digits)' },
+      { name: 'if', signature: 'if(test, then, else)' }
+    ]) });
+  GAL.dataset('code-editor-lint', { as: 'lint', words: 'a stand-in for your own lint', make: (G) => (text) => later(text.split('\n').map((line, i) => { let depth = 0; for (const ch of line) { if (ch === '(') { depth++; } if (ch === ')') { depth--; } } return depth ? { line: i + 1, severity: 'error', message: depth > 0 ? 'a "(" is not closed' : 'a ")" has no "("' } : null; }).filter(Boolean), 5) });
+  GAL.dataset('code-editor-json-schema', { as: 'jsonSchema', words: 'the example data, jsonSchema, synthetic (your own)', make: (G) => ({
+      type: 'object',
+      required: ['name'],
+      additionalProperties: false,
+      properties: {
+        name: { type: 'string', description: 'What the limit is called' },
+        mode: { enum: ['hard', 'soft'], description: 'Whether a breach blocks' },
+        amount: { type: 'number', description: 'The limit, in the currency' },
+        currency: { type: 'string' }
+      }
+    }) });
+  demos.push({
+    id: 'code-editor',
+    library: 'drishti-inputs-core',
+    title: 'Code editor',
     summary: 'The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host\'s own language is added with registerMode.',
-    values: { mode: 'rachana', height: 140, label: 'Limit rule' },
-    examples: [{ title: 'A Rachana rule with lint', values: {} }, { title: 'YAML, read-only', values: { mode: 'yaml', readOnly: true } }, { title: 'JSON with a schema: completion and lint', values: { mode: 'json' } }],
-    build: function (values, ctx) {
-      const catalogue = ctx.memo('code-cat', () => [{ name: 'sum', signature: 'sum(measure)', description: 'adds the members' }, { name: 'var', signature: 'var(confidence, horizon)', description: 'value at risk, not additive' },
-        { name: 'es', signature: 'es(confidence, horizon)' }, { name: 'round', signature: 'round(x, digits)' }, { name: 'if', signature: 'if(test, then, else)' }]);
-      const lint = ctx.memo('code-lint', () => (text) => later(text.split('\n').map((line, i) => { let depth = 0; for (const ch of line) { if (ch === '(') { depth++; } if (ch === ')') { depth--; } } return depth ? { line: i + 1, severity: 'error', message: depth > 0 ? 'a "(" is not closed' : 'a ")" has no "("' } : null; }).filter(Boolean), 5));
-      const schema = ctx.memo('code-json-schema', () => ({ type: 'object', required: ['name'], additionalProperties: false, properties: { name: { type: 'string', description: 'What the limit is called' }, mode: { enum: ['hard', 'soft'], description: 'Whether a breach blocks' }, amount: { type: 'number', description: 'The limit, in the currency' }, currency: { type: 'string' } } }));
-      const json = values.mode === 'json';
-      const value = json ? '{\n  "mode": "strict",\n  "amount": "big",\n  "extra": 1\n}' : values.mode === 'yaml' ? 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n' : values.mode === 'python' ? 'def var(pnl, q=0.99):\n    return -sorted(pnl)[int(len(pnl) * (1 - q))]\n' : 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)';
-      return build('drishti-code', 'CodeEditor', Object.assign({ value: value, catalogue: catalogue }, json ? { jsonSchema: schema } : { lint: lint }, typed(values, ['mode', 'readOnly', 'lineNumbers', 'height', 'lintDelay', 'label'])), json ? new Map([[schema, 'jsonSchema']]) : new Map([[catalogue, 'catalogue'], [lint, 'lint']]));
-    }
-  }));
+    about: 'drishti_code-editor.js',
+    keys: [],
+    types: ['CodeEditorOptions'],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'code-editor',
+        title: 'A Rachana rule with lint',
+        words: 'The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host\'s own language is added with registerMode.',
+        element: {
+          tag: 'drishti-code',
+          props: {
+            options: {
+              value: 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)',
+              catalogue: { $data: 'code-editor-catalogue' },
+              lint: { $data: 'code-editor-lint' },
+              mode: 'rachana',
+              height: 140,
+              label: 'Limit rule'
+            }
+          }
+        }
+      },
+      {
+        id: 'code-editor-yaml-read-only',
+        title: 'YAML, read-only',
+        words: '',
+        element: {
+          tag: 'drishti-code',
+          props: {
+            options: {
+              value: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n',
+              catalogue: { $data: 'code-editor-catalogue' },
+              lint: { $data: 'code-editor-lint' },
+              mode: 'yaml',
+              readOnly: true,
+              height: 140,
+              label: 'Limit rule'
+            }
+          }
+        }
+      },
+      {
+        id: 'code-editor-json-with-a-schema-completion',
+        title: 'JSON with a schema: completion and lint',
+        words: '',
+        element: {
+          tag: 'drishti-code',
+          props: {
+            options: {
+              value: '{\n  "mode": "strict",\n  "amount": "big",\n  "extra": 1\n}',
+              catalogue: [
+                { name: 'sum', signature: 'sum(measure)', description: 'adds the members' },
+                {
+                  name: 'var',
+                  signature: 'var(confidence, horizon)',
+                  description: 'value at risk, not additive'
+                },
+                { name: 'es', signature: 'es(confidence, horizon)' },
+                { name: 'round', signature: 'round(x, digits)' },
+                { name: 'if', signature: 'if(test, then, else)' }
+              ],
+              jsonSchema: { $data: 'code-editor-json-schema' },
+              mode: 'json',
+              height: 140,
+              label: 'Limit rule'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(inputDemo({
-    id: 'code-diff', title: 'Code diff', about: 'drishti_code-editor.js', types: [],
+  demos.push({
+    id: 'code-diff',
+    library: 'drishti-inputs-core',
+    title: 'Code diff',
     summary: 'Two versions side by side, lines added and removed marked, the counts in words (a Sutra\'s published and draft versions).',
-    values: {}, examples: [{ title: 'Published against draft', values: {} }],
-    build: () => build('drishti-code-diff', 'CodeDiff', { mode: 'yaml', labels: ['Published', 'Draft'], original: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n  - chart: $pnl\n',
-      value: 'kind: view\ntitle: Desk risk and limits\npanels:\n  - grid: $positions\n  - chart: $pnl\n  - grid: $limits\n' })
-  }));
+    about: 'drishti_code-editor.js',
+    keys: [],
+    domEvents: ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'],
+    examples: [
+      {
+        id: 'code-diff',
+        title: 'Published against draft',
+        words: 'Two versions side by side, lines added and removed marked, the counts in words (a Sutra\'s published and draft versions).',
+        element: {
+          tag: 'drishti-code-diff',
+          props: {
+            options: {
+              mode: 'yaml',
+              labels: ['Published', 'Draft'],
+              original: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n  - chart: $pnl\n',
+              value: 'kind: view\ntitle: Desk risk and limits\npanels:\n  - grid: $positions\n  - chart: $pnl\n  - grid: $limits\n'
+            }
+          }
+        }
+      }
+    ]
+  });
 
   /* ---------------- drishti-data ---------------- */
   function dataDemo(spec) { return Object.assign({ library: 'drishti-data-core', kind: 'function', keys: [], events: [], sutra: () => null }, spec); }
