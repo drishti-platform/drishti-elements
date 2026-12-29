@@ -132,7 +132,7 @@
   demos.push({
     id: 'events-link', library: 'drishti-events-link', title: 'Connect to a server', about: 'drishti_connection.js', types: ['ConnectOptions'],
     summary: 'One call connects over WebSocket, SSE or fetch, reconnects with backoff and reports its state.',
-    examples: [{ id: 'events-link-state', title: 'Watch the connection state', words: 'Replace the mock server with your address: connect("wss://example.org/events").', height: 220, component: 'drishti-events-link#Connection', options: {},
+    examples: [{ id: 'events-link-state', title: 'Watch the connection state', words: 'Replace the mock server with your address: connect("wss://example.org/events").', height: 220, component: 'drishti-events-mock#MockServer', options: {},
       create: function (host) {
         const E = Drishti.elements;
         const server = new E.events_mock.MockServer({ address: null });
@@ -150,14 +150,21 @@
     examples: [{ id: 'events-inspect', title: 'Inspect a live connection', words: 'openInspector draws into the element you give it, or a drawer without one.', height: 520, component: 'drishti-events-inspector#Inspector', options: {},
       create: function (host) {
         const E = Drishti.elements;
-        const server = new E.events_mock.MockServer({ address: null });
-        const events = E.events_link.connect(server, { recorder: { payloads: true } });
-        events.subscribe('orders.>', function () {});
-        let n = 0;
-        const stop = server.every(1500, function () { n += 1; server.publish('orders.new', { order: 'O-' + (1000 + n) }); });
+        let stop = null;
+        let events = null;
+        let inspector = null;
+        let gone = false;
         const box = host.appendChild(document.createElement('div'));
-        const opened = E.events_inspector.openInspector(events, box);
-        return { destroy: function () { stop(); opened.then(function (i) { i.destroy(); }); events.destroy(); box.remove(); } };
+        const ready = E.load('drishti-events-mock').then(function () {
+          if (gone) { return null; }
+          const server = new E.events_mock.MockServer({ address: null });
+          events = E.events_link.connect(server, { recorder: { payloads: true } });
+          events.subscribe('orders.>', function () {});
+          let n = 0;
+          stop = server.every(1500, function () { n += 1; server.publish('orders.new', { order: 'O-' + (1000 + n) }); });
+          return E.events_inspector.openInspector(events, box).then(function (opened) { inspector = opened; });
+        });
+        return { ready: ready, destroy: function () { gone = true; if (stop) { stop(); } if (inspector) { inspector.destroy(); } if (events) { events.destroy(); } box.remove(); } };
       } }]
   });
 
