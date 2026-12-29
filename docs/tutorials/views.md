@@ -40,7 +40,9 @@ A view carries its rows as named datasets and grid, tree and chart panels read t
 
 ### A blotter of 10,000 trades
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=0). One dataset feeds the grid and both charts.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=0).
+
+One dataset feeds the grid and both charts.
 
 ```js
 <elements-view density="compact" label="A blotter of 10,000 trades" validate="off"></elements-view>
@@ -59,7 +61,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### A risk hierarchy
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=1). A tree panel reads the parent column; a grid and a chart read the same rows.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=1).
+
+A tree panel reads the parent column; a grid and a chart read the same rows.
 
 ```js
 <elements-view density="compact" label="A risk hierarchy" validate="off"></elements-view>
@@ -78,7 +82,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### Charts of a year
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2). Six charts over three datasets.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2).
+
+Six charts over three datasets.
 
 ```js
 <elements-view density="compact" label="Charts of a year" validate="off"></elements-view>
@@ -97,7 +103,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### A pivot
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3). The grid pivots in the browser.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3).
+
+The grid pivots in the browser.
 
 ```js
 <elements-view density="compact" label="A pivot" validate="off"></elements-view>
@@ -116,7 +124,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### A live blotter
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4). A rows patch changes rows by key; the grid redraws what changed.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4).
+
+A rows patch changes rows by key; the grid redraws what changed.
 
 ```js
 <elements-view density="compact" label="A live blotter" validate="off"></elements-view>
@@ -157,7 +167,9 @@ A map panel draws out of the box: the geo part and the vendored public-domain sh
 
 ### The world
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=0). shade lists a value per country code.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=0).
+
+shade lists a value per country code.
 
 ```js
 <elements-view density="compact" label="The world"></elements-view>
@@ -176,7 +188,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### The United States by state
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=1). mode: "region" with the country code.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=1).
+
+mode: "region" with the country code.
 
 ```js
 <elements-view density="compact" label="The United States by state"></elements-view>
@@ -195,7 +209,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### Canada by province
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=2). The same for provinces and territories.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=2).
+
+The same for provinces and territories.
 
 ```js
 <elements-view density="compact" label="Canada by province"></elements-view>
@@ -214,7 +230,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### Points as bubbles
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=3). points give a longitude, latitude and value.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=3).
+
+points give a longitude, latitude and value.
 
 ```js
 <elements-view density="compact" label="Points as bubbles"></elements-view>
@@ -239,7 +257,9 @@ A table drawn as figure tiles, a slim line or a row of chips, for screens where 
 
 ### Key figures as tiles
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-dense&tab=examples&ex=0). layout.place names a table panel and how to present it: tiles, line or chips.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-dense&tab=examples&ex=0).
+
+layout.place names a table panel and how to present it: tiles, line or chips.
 
 ```js
 <elements-view complete label="Key figures as tiles"></elements-view>
@@ -309,7 +329,9 @@ The pieces of a written page: prose with headings, lists and code, grouped panel
 
 ### A policy page with a notice
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-pages&tab=examples&ex=0). prose blocks are headings, paragraphs and lists; alert names what is wrong in plain words.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-pages&tab=examples&ex=0).
+
+prose blocks are headings, paragraphs and lists; alert names what is wrong in plain words.
 
 ```js
 <elements-view complete label="A policy page with a notice"></elements-view>
@@ -376,7 +398,9 @@ Panels that read one dataset: a grid, a chart and a tree drawn from the same row
 
 ### One dataset, three panels
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-makers&tab=examples&ex=0). datasets holds the rows; each panel names the dataset and the fields it draws.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-makers&tab=examples&ex=0).
+
+datasets holds the rows; each panel names the dataset and the fields it draws.
 
 ```js
 <elements-view complete label="One dataset, three panels"></elements-view>
@@ -449,7 +473,9 @@ Turns on a menu on each table heading (sort, hide, pin), a filter funnel per col
 
 ### A table with column menus and filters
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-tabletools&tab=examples&ex=0). options.tableTools switches the tools on for every table of the view.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-tabletools&tab=examples&ex=0).
+
+options.tableTools switches the tools on for every table of the view.
 
 ```js
 <elements-view complete label="A table with column menus and filters"></elements-view>
@@ -500,7 +526,9 @@ Actions on the rows of a table ask first and say what happened; a view can open 
 
 ### Approve from a row, with a question first
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-overlays&tab=examples&ex=0). An action with confirm opens a dialog; its effects then run (here a notice).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-overlays&tab=examples&ex=0).
+
+An action with confirm opens a dialog; its effects then run (here a notice).
 
 ```js
 <elements-view complete label="Approve from a row, with a question first"></elements-view>
@@ -564,7 +592,9 @@ Build a ViewModel in code: each call adds a panel and checks it against the spec
 
 ### Build a view, then paint it
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-spec&tab=examples&ex=0). toJSON checks the whole view; the element paints what it returns.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-spec&tab=examples&ex=0).
+
+toJSON checks the whole view; the element paints what it returns.
 
 ```js
 <div id="example" style="height: 420px"></div>
@@ -598,7 +628,9 @@ Drishti.elements.load('drishti-views-spec').then(() => {
 
 ### An account screen
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=0). The viewModel is data; the element says when it has painted it.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=0).
+
+The viewModel is data; the element says when it has painted it.
 
 ```js
 <elements-view complete label="Account overview" density="compact"></elements-view>
@@ -661,7 +693,9 @@ Text written by someone else, shown with no script, handler, image load or link.
 
 ### A message body
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0). Markdown shapes are drawn; the link and the image are only words.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0).
+
+Markdown shapes are drawn; the link and the image are only words.
 
 ```js
 <drishti-inert label="Message from a supplier" markup="basic" max="400" role="group"></drishti-inert>
@@ -685,7 +719,9 @@ A page's chrome drawn from a model your server builds once per request: brand, c
 
 ### An administration page
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=0). model describes the chrome.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=0).
+
+model describes the chrome.
 
 ```js
 <div id="example" style="height: 480px"></div>
@@ -716,7 +752,9 @@ Drishti.elements.load('drishti-views-shell').then(() => {
 
 ### A page that asks for more
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=1). page adds a title, breadcrumb, notice and tools.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=1).
+
+page adds a title, breadcrumb, notice and tools.
 
 ```js
 <div id="example" style="height: 480px"></div>
@@ -748,7 +786,9 @@ Drishti.elements.load('drishti-views-shell').then(() => {
 
 ### Signed out
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=2). The public bar.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=2).
+
+The public bar.
 
 ```js
 <div id="example" style="height: 480px"></div>
@@ -779,7 +819,9 @@ Drishti.elements.load('drishti-views-shell').then(() => {
 
 ### For print
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=3). mode: "print".
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=3).
+
+mode: "print".
 
 ```js
 <div id="example" style="height: 480px"></div>
@@ -811,7 +853,9 @@ Drishti.elements.load('drishti-views-shell').then(() => {
 
 ### A picked date
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=4). Live is paused and time travel offered.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=4).
+
+Live is paused and time travel offered.
 
 ```js
 <div id="example" style="height: 480px"></div>
@@ -848,7 +892,9 @@ A whole screen a server describes as JSON: the title line, the strip of figures,
 
 ### A screen of one region
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=0). A panel can be ready, empty, refused or failed, and says which.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=0).
+
+A panel can be ready, empty, refused or failed, and says which.
 
 ```js
 <elements-view label="A screen of one region" density="compact"></elements-view>
@@ -867,7 +913,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### A stale source
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=1). provenance.stale marks figures older than the source allows.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=1).
+
+provenance.stale marks figures older than the source allows.
 
 ```js
 <elements-view label="A stale source" density="compact"></elements-view>
@@ -886,7 +934,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### Patch one figure
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=2). patch() applies a frame from your stream to what is drawn.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=2).
+
+patch() applies a frame from your stream to what is drawn.
 
 ```js
 <elements-view label="Patch one figure" density="compact"></elements-view>
@@ -912,7 +962,9 @@ A view that follows an as-of control. A past view is marked, its buttons and for
 
 ### A past date: read only
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=0). historical: true in the ViewModel, with asOf, marks the view and disables writing.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=0).
+
+historical: true in the ViewModel, with asOf, marks the view and disables writing.
 
 ```js
 <elements-view label="A past date: read only"></elements-view>
@@ -932,7 +984,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### Live
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=1). The same screen, live.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=1).
+
+The same screen, live.
 
 ```js
 <elements-view label="Live"></elements-view>
@@ -958,7 +1012,9 @@ A panel with select: multi gets a checkbox column, a select-all box and a bulk b
 
 ### Select and approve
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=0). run receives the action and the selected keys.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=0).
+
+run receives the action and the selected keys.
 
 ```js
 <elements-view label="Select and approve"></elements-view>
@@ -982,7 +1038,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### On a past date
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=1). No checkboxes and no bar.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=1).
+
+No checkboxes and no bar.
 
 ```js
 <elements-view label="On a past date"></elements-view>
@@ -1012,7 +1070,9 @@ A page control whose choice names the field or measure a visual draws. One pick 
 
 ### PnL by desk
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=0). Pick another measure or axis in the bar.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=0).
+
+Pick another measure or axis in the bar.
 
 ```js
 <elements-view complete label="PnL by desk"></elements-view>
@@ -1034,7 +1094,9 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### VaR by region
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1). The same controls, another start.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1).
+
+The same controls, another start.
 
 ```js
 <elements-view complete label="VaR by region"></elements-view>
@@ -1062,7 +1124,9 @@ Cards in columns by status, with lanes, moved by drag or keyboard; a move is rai
 
 ### Reconciliation breaks by stage
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0). Press M on a card, choose the column with the arrows and press Enter; the board tells you, it does not move your data.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0).
+
+Press M on a card, choose the column with the arrows and press Enter; the board tells you, it does not move your data.
 
 ```js
 <drishti-board density="compact"></drishti-board>
@@ -1111,7 +1175,9 @@ Comments grouped in threads with your own state words. Bodies are shown inert, a
 
 ### Comments on a claim
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0). states gives each of your status words its label and colour.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0).
+
+states gives each of your status words its label and colour.
 
 ```js
 <drishti-threads density="compact"></drishti-threads>
@@ -1168,7 +1234,9 @@ The frame of an application: navigation, command line, as-of date, notices and t
 
 ### A warehouse application
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=elements-shell&tab=examples&ex=0). Every action is an event you can cancel; the application decides where to go.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=elements-shell&tab=examples&ex=0).
+
+Every action is an event you can cancel; the application decides where to go.
 
 ```js
 <elements-shell></elements-shell>

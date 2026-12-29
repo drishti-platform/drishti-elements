@@ -40,7 +40,9 @@ A screen laid out in two columns: drag a panel by its heading to either column, 
 
 ### Main and side columns
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples&ex=0). mode: "flow" with named areas.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples&ex=0).
+
+mode: "flow" with named areas.
 
 ```js
 <div id="example" style="height: 420px"></div>
@@ -92,7 +94,9 @@ Nodes with typed ports and messages as directed edges. Drag a node by its head, 
 
 ### A review formation
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0). Every change emits ops you can turn into your own document.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0).
+
+Every change emits ops you can turn into your own document.
 
 ```js
 <div id="example" style="height: 480px"></div>
@@ -134,7 +138,9 @@ A card per rule: compare a measure, scale a colour, set icons or a colour per va
 
 ### Edit the rules of a column
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-rules&tab=examples&ex=0). onChange receives the whole list; keep it with your design.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-rules&tab=examples&ex=0).
+
+onChange receives the whole list; keep it with your design.
 
 ```js
 <div id="example" style="height: 520px"></div>
@@ -163,7 +169,9 @@ The parts of a designer, each an element: frame, palette, canvas, outline, prope
 
 ### The frame of a designer
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=0). Choose the panes you need; the parts go into visual, rail and inspector.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=0).
+
+Choose the panes you need; the parts go into visual, rail and inspector.
 
 ```js
 <drishti-designer-shell></drishti-designer-shell>
@@ -188,7 +196,9 @@ Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
 
 ### A palette of things to add
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=1). Type to filter, then press Enter to add.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=1).
+
+Type to filter, then press Enter to add.
 
 ```js
 <drishti-palette></drishti-palette>
@@ -214,7 +224,9 @@ Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
 
 ### A grid canvas
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=2). Arrows move the selected item, Shift with arrows sizes it, Delete removes it.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=2).
+
+Arrows move the selected item, Shift with arrows sizes it, Delete removes it.
 
 ```js
 <drishti-layout-canvas></drishti-layout-canvas>
@@ -234,7 +246,9 @@ Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
 
 ### The structure as a tree
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=3). The same items as a tree: read it, pick one, open a branch.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=3).
+
+The same items as a tree: read it, pick one, open a branch.
 
 ```js
 <drishti-outline></drishti-outline>
@@ -264,7 +278,9 @@ Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
 
 ### Properties of the selected item
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=4). schemaFor gives the fields, valuesFor their values; show picks what is inspected.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=4).
+
+schemaFor gives the fields, valuesFor their values; show picks what is inspected.
 
 ```js
 <drishti-inspector></drishti-inspector>
@@ -285,7 +301,9 @@ Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
 
 ### The same model as YAML
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=5). setModel writes the text again; edits are read after a pause.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=5).
+
+setModel writes the text again; edits are read after a pause.
 
 ```js
 <drishti-yaml-pane></drishti-yaml-pane>

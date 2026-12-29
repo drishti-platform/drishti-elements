@@ -17,15 +17,64 @@
 
 # `<drishti-threads>`
 
-Threads: a discussion over a dataset
+Messages grouped in threads, with authors, times and your own state words. Bodies are always drawn inert.
 
 library [`drishti-views-threads`](../api/drishti-views-threads.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 29,308 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example threads-case
+<drishti-threads density="compact"></drishti-threads>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-threads', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-threads');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      states: { open: { label: 'Open', tone: 'warn' }, done: { label: 'Resolved', tone: 'good' } },
+      label: 'Claim CL-4103'
+    },
+    messages: [
+      {
+        id: 'm1',
+        thread: 'Cause of loss',
+        author: 'R. Okafor',
+        role: 'handler',
+        at: '2026-11-18T09:12:00Z',
+        body: 'The surveyor confirms **water damage** from the roof.',
+        state: 'open'
+      },
+      {
+        id: 'm2',
+        thread: 'Cause of loss',
+        author: 'A. Novak',
+        role: 'reviewer',
+        at: '2026-11-18T11:40:00Z',
+        body: 'Please attach the photographs.',
+        state: 'open'
+      },
+      {
+        id: 'm3',
+        thread: 'Reserve',
+        author: 'M. Silva',
+        role: 'actuary',
+        at: '2026-11-19T08:05:00Z',
+        body: 'Raise the reserve to 132,000.',
+        state: 'done',
+        labels: ['approved']
+      }
+    ]
+  });
+  el.addEventListener('drishti:threads-select', function (e) { console.log(e.detail.id); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#threads-case)
 
 ## When to use
 
-See the [family guide](../guides/views.md) for what the family is for.
+- Use it for comments on a record, a case history or an agent conversation.
+- The component never posts: put your own composer under the threads with the `composer` option.
+- For free-standing untrusted text, use `drishti-inert`.
 
 ## API
 
@@ -33,14 +82,14 @@ See the [family guide](../guides/views.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) | `comfortable`, `compact` or `terminal`. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `messages` | `ThreadsOptions['messages']` | read and write |  |
-| `options` | `ThreadsOptions` | read and write | Every option at once (`ThreadsOptions`); setting it draws the element again. |
+| `messages` | `ThreadsOptions['messages']` | read and write | The messages (`ThreadMessage` rows). Setting them draws the threads. |
+| `options` | `ThreadsOptions` | read and write | The threads options (`ThreadsOptions`). |
 
 ### Options
 
@@ -48,14 +97,14 @@ The `options` property takes [`ThreadsOptions`](../api/drishti-views-threads.md#
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `messages` | `import('./drishti_threads-model.js').ThreadMessage[]` |  |  |
+| `messages` | `import('./drishti_threads-model.js').ThreadMessage[]` |  | the messages to show |
 | `states` | `Object<string, {label: string, tone?: string, glyph?: string}>` |  | the host's message states (words are the host's) |
 | `markup` | `('plain'\|'basic')` | `'basic'` | how a body is read (always inert) |
 | `counts` | `(Object<string, number>\|function(string): ?number)` |  | the host's message count per thread; without it a thread shows the messages held and says "loaded" |
 | `threadTitle` | `function(string): string` |  | a thread's title from its value |
 | `composer` | `(HTMLElement\|function(HTMLElement): void)` |  | the host's own composer, put under the threads (the component never posts) |
 | `open` | `('all'\|'last'\|string[])` | `'all'` | which threads are open at the start |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | how tight the messages are |
 | `height` | `number` | `420` | the scroll window's height in pixels |
 | `bodyMax` | `number` | `2000` | characters of a body drawn before "Show all" |
 | `words` | `Object<string, string>` |  | the component's words over THREADS_WORDS |
@@ -68,13 +117,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ threads: object }` | After the element has drawn; `detail.threads` is the plain JavaScript Threads. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the threads again. |
 
 ### Slots and parts
 
@@ -109,7 +158,14 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 ## Accessibility
 
+- J or Down and K or Up walk the messages, Enter selects, [ and ] move between threads.
+- New messages are announced at a measured pace, not on every change.
+
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
+
+## Events from inside the threads
+
+`drishti:threads-select`, `drishti:threads-thread-opened`, `drishti:threads-stream-committed` and `drishti:threads-stream-aborted`.
 
 ## In a framework
 

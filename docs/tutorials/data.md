@@ -40,7 +40,9 @@ A table held by column: numbers as a typed array, words as one code per row into
 
 ### Filter and sort 100,000 rows
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0). columnBits makes the bitmap, sortIndex the order.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0).
+
+columnBits makes the bitmap, sortIndex the order.
 
 ```js
 <div id="example" style="height: 320px"></div>
@@ -80,7 +82,9 @@ One data-source contract the grid and the chart share: rows in memory, REST page
 
 ### 20,000 rows from a memory source
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0). The grid asks for blocks of 100; delay stands for the server.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0).
+
+The grid asks for blocks of 100; delay stands for the server.
 
 ```js
 <div id="example" style="height: 420px"></div>
@@ -115,7 +119,9 @@ A frame holds typed columns, with rows as views over them, from Arrow or JSON; t
 
 ### A JSON answer as a frame and a grid
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0). fromJson(answer).toGrid({ id }) feeds the grid.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0).
+
+fromJson(answer).toGrid({ id }) feeds the grid.
 
 ```js
 <div id="example" style="height: 420px"></div>
@@ -152,7 +158,9 @@ A table of a Rachana Data Protocol host read into the grid. Sort and filter go o
 
 ### Read now
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=0). fetch stands for your host.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=0).
+
+fetch stands for your host.
 
 ```js
 <div id="example" style="height: 460px"></div>
@@ -186,7 +194,9 @@ Drishti.elements.load('drishti-data-rdp').then(() => {
 
 ### Read as of a date
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=1). asOf makes a historical reading: no live changes, no writes.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=1).
+
+asOf makes a historical reading: no live changes, no writes.
 
 ```js
 <div id="example" style="height: 460px"></div>
@@ -226,7 +236,9 @@ A graph read through the protocol: the heaviest edges by sample, then their node
 
 ### The 120 heaviest edges
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=0). top is how many edges to ask for.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=0).
+
+top is how many edges to ask for.
 
 ```js
 <div id="example" style="height: 480px"></div>
@@ -259,7 +271,9 @@ Drishti.elements.load('drishti-data-rdp').then(() => {
 
 ### The 240 heaviest
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=1). The same host, more edges.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=1).
+
+The same host, more edges.
 
 ```js
 <div id="example" style="height: 480px"></div>

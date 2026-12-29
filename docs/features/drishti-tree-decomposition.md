@@ -21,32 +21,31 @@ The decomposition tree: one measure split level by level by the dimension the re
 
 library [`drishti-tree-decomposition`](../api/drishti-tree-decomposition.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 11,684 bytes
 
-```example decomposition-0
-const load = (function standIn() {
-  const figures = {
-    '': [29.6, { Rates: 13.4, Commodities: 8.9, Equities: 8.1, Credit: 7.6, FX: 7.2 }],
-    Rates: [13.4, { Americas: 6.7, APAC: 6.2, EMEA: 6.0 }],
-    Commodities: [8.9, { Americas: 5.0, APAC: 3.4, EMEA: 3.2 }]
+```example decomposition-var
+<div id="example" style="height: 380px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.load: a stand-in for your server's figure of a slice: ({split, path}) => Promise
+//   data.splits: the dimensions a reader may split by
+Drishti.elements.load('drishti-tree-decomposition').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const box = host.appendChild(document.createElement('div'));
+    box.style.height = '360px';
+    let made = null;
+    let gone = false;
+    const ready = Drishti.elements.load('drishti-tree-decomposition').then(() => {
+      if (!gone) { made = new Drishti.elements.tree_decomposition.Decomposition(box, { title: '99% VaR', splits: data.splits, load: data.load }); }
+    });
+    return { ready, destroy: () => { gone = true; if (made) { made.dispose(); } box.remove(); } };
   };
-  return function load({ split, path }) {
-    const key = path.map((p) => p.value).join('/');
-    const node = figures[key] || figures[path[path.length - 1]?.value] || [1.5, { One: 1.0, Two: 0.8 }];
-    const kids = split ? Object.entries(node[1]) : [];
-    const sum = kids.reduce((a, k) => a + k[1], 0);
-    return Promise.resolve({ node: { value: node[0] * 1e6 }, additive: false, unit: 'money', componentLabel: 'Component',
-      children: kids.map(([label, v]) => ({ label, member: label, value: v * 1e6, component: v * 1e6 * node[0] / sum, others: false })),
-      sumStandalone: kids.length ? sum * 1e6 : undefined, diversification: kids.length ? (sum - node[0]) * 1e6 : undefined });
-  };
-  }());
-
-new Drishti.elements.tree_decomposition.Decomposition(document.getElementById('visual'), {
-  title: '99% VaR',
-  splits: [{"field":"desk","label":"Desk"},{"field":"region","label":"Region"},{"field":"risk","label":"Risk class"}],
-  load
+  const made = create(host, data);
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#decomposition-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#decomposition-var)
 
 ## When to use
 

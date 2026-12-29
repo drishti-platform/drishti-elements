@@ -21,11 +21,29 @@ The chart's core: one engine-neutral spec over the vendored ECharts (the spec an
 
 library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 144,609 bytes
 
-```example chart-0
-
+```example bullet-within
+<div id="example" style="height: 60px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { value: 82, limit: 100, orientation: 'horizontal' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
+    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
+    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
+      box.appendChild(Drishti.elements.chart_core.bullet(document, { value: options.value, limit: options.limit, orientation: options.orientation, label: 'VaR 99% 1d',
+        bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
+    });
+    return { ready, destroy: () => { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-within)
 
 ## When to use
 
@@ -33,262 +51,150 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ## Examples
 
-### A line with exceptions marked and zoom
-
-```example chart-1
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-1)
-
-### Bars with an upper bound (one-sided)
-
-```example chart-2
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#chart-2)
-
-### A heatmap, diverging
-
-```example chart-3
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#chart-3)
-
-### Sankey
-
-```example chart-4
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#chart-4)
-
-### The studio
-
-```example chart-5
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=5) · [Open on its own](../../gallery/drishti_example-frame.html#chart-5)
-
-### Trades: a grid and a scatter
-
-A grid and a chart that share a selection through drishti-core's bus: click marks, the grid selects the rows; select rows, the chart outlines them.
-
-```example linked-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-0)
-
-### A new day each tick
-
-apply({add, update, remove}) by row id, append and replace, drawn once per throttle window; live.keep caps the rows kept.
-
-```example chart-live-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-live-0)
-
-### A desk moved each tick
-
-```example chart-live-1
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-live-1)
-
-### Limit breaches
-
-A figure per business date on a month grid, a day with no row hollow (a non-business day never reads as a zero); click a day to select it.
-
-```example calendar-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=calendar&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=calendar&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#calendar-0)
-
-### A bar with a colour condition
-
-fromVegaLite(vl, {rows}) gives a drishti-chart spec, with what it could not translate named.
-
-```example vega-lite-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=vega-lite&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=vega-lite&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#vega-lite-0)
-
-### Limit used by desk and day, with tracks
-
-Strips of cells aligned to a heatmap's columns (above) or rows (at the right): a category by its tones, a number on a ramp; category cells colour the heatmap itself by a category. Click a cell or a track.
-
-```example chart-tracks-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-tracks-0)
-
-### Limit status by desk and day (category cells)
-
-```example chart-tracks-1
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-tracks-1)
-
-### A wide matrix with its overview strip
-
-```example chart-tracks-2
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#chart-tracks-2)
-
-### Limit breaches: desks by day (the matrix kind)
-
-Category cells in the server's order of rows and columns, every column kept, tracks over either axis, the overview strip past 150 columns: a limit-status matrix, a who-has-what matrix.
-
-```example chart-matrix-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-matrix&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-matrix&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-matrix-0)
-
-### FX moves through the day, by session (the segmented scatter)
-
-The segmented kind: a value axis made of named segments with alternating bands and tones, threshold lines with the points past the first in its tone, the tallest named one per member; and a surface of values under a scatter.
-
-```example chart-segments-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-segments-0)
-
-### Clients over a score surface
-
-```example chart-segments-1
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-segments-1)
-
-### Clients: drag a rectangle to pick a group
-
-brush: 'rect' on a scatter: a drag draws a rectangle, the points inside are selected and told to the link's channel (the grid selects their rows), and the chart emits brushed with the box and the ids.
-
-```example chart-brush-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-brush&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-brush&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-brush-0)
-
-### Six steps of a search over a surface (frames)
-
-frames: {field} steps one field of the rows with a slider and Play (no Play when reduced motion is asked for); the marks move from frame to frame; frameChanged tells the page.
-
-```example chart-frames-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-frames&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-frames&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-frames-0)
-
-### Events along a year, coloured by their effect
-
-A stem and a head at each position of one long axis; the head's colour a category or a number on a diverging ramp, with the legend's words; stretches of the axis as bands.
-
-```example chart-lollipop-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-lollipop&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-lollipop&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-lollipop-0)
-
-### A path through space, coloured by load
-
-Points in three dimensions joined in order, coloured by a figure, turned by a drag on the vendored ECharts GL (loaded the first time); the selection drawn larger; flat where WebGL is off.
-
-```example chart-trace3d-0
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-trace3d-0)
-
-### The same path, its table where WebGL is off
-
-```example chart-trace3d-1
-
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-trace3d-1)
-
-### Within the limit
-
-A figure against its limit and the bands behind it: horizontal or vertical, over-limit drawn in the bad tone, with its words in the label for a screen reader. The grid's bullet and bar cells are this drawing.
-
-```example bullet-0
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-0)
-
 ### Over the limit
 
-```example bullet-1
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
+value, limit and bands.
+
+```example bullet-over
+<div id="example" style="height: 60px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { value: 118, limit: 100, orientation: 'horizontal' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
+    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
+    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
+      box.appendChild(Drishti.elements.chart_core.bullet(document, { value: options.value, limit: options.limit, orientation: options.orientation, label: 'VaR 99% 1d',
+        bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
+    });
+    return { ready, destroy: () => { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-over)
 
 ### Vertical
 
-```example bullet-2
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
+value, limit and bands.
+
+```example bullet-vertical
+<div id="example" style="height: 180px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { value: 82, limit: 100, orientation: 'vertical' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.style.width = options.orientation === 'vertical' ? '2em' : '320px';
+    box.style.height = options.orientation === 'vertical' ? '160px' : '1.6em';
+    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
+      box.appendChild(Drishti.elements.chart_core.bullet(document, { value: options.value, limit: options.limit, orientation: options.orientation, label: 'VaR 99% 1d',
+        bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }] }));
+    });
+    return { ready, destroy: () => { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-vertical)
 
 ### Diverging about 0
 
-A sequential or diverging scale with a midpoint: the colour of a figure and a legend as an element (low, middle, high). The ramps are the theme's, so dark and light follow.
+type, domain, midpoint and ramp.
 
-```example colour-scale-0
-const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
-scale.colour(70);
-host.appendChild(scale.legend(document));
+```example scale-diverging
+<div id="example" style="height: 120px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { type: 'diverging', midpoint: 0 };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
+      const theme = Drishti.elements.chart_core.chartTheme({ element: host });
+      const scale = Drishti.elements.chart_core.colourScale({ type: options.type, domain: [-40, 100], midpoint: options.midpoint,
+        ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: (v) => String(Math.round(v)) });
+      box.appendChild(scale.legend(document));
+      box.appendChild(document.createElement('p')).textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    });
+    return { ready, destroy: () => { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#colour-scale-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#scale-diverging)
 
 ### Sequential
 
-```example colour-scale-1
-const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
-scale.colour(70);
-host.appendChild(scale.legend(document));
+type, domain, midpoint and ramp.
+
+```example scale-sequential
+<div id="example" style="height: 120px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { type: 'sequential', midpoint: 0 };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    const ready = Drishti.elements.kernel.load('drishti-chart-core').then(() => {
+      const theme = Drishti.elements.chart_core.chartTheme({ element: host });
+      const scale = Drishti.elements.chart_core.colourScale({ type: options.type, domain: [-40, 100], midpoint: options.midpoint,
+        ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: (v) => String(Math.round(v)) });
+      box.appendChild(scale.legend(document));
+      box.appendChild(document.createElement('p')).textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    });
+    return { ready, destroy: () => { box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#colour-scale-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#scale-sequential)
 
 ### VaR by desk
 
-One chart per member of a field on one shared y scale, with the crosshair linked: point at a day in one panel and every panel shows it.
+facets(host, spec, field) draws one panel per value.
 
-```example small-multiples-0
-Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day' }, y: { field: 'var' }, data: { rows } }, 'desk', { columns: 2 });
+```example facets-var-by-desk
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskRows: 30 days of VaR for four desks, synthetic (your rows)
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { columns: 2 };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    let made = null;
+    let gone = false;
+    const ready = Drishti.elements.kernel.load(['drishti-chart-core', 'drishti-chart-kinds']).then(() => {
+      if (gone) { return null; }
+      made = Drishti.elements.chart_core.facets(box, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.deskRows } }, 'desk', { columns: options.columns, chart: { echarts: window.echarts } });
+      return made.ready;
+    });
+    return { ready, destroy: () => { gone = true; if (made) { made.destroy(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#small-multiples-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#facets-var-by-desk)
 
 ## Its elements
 

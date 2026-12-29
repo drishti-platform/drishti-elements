@@ -21,6 +21,25 @@ Vega-Lite translated into the chart's spec: fromVegaLite, what it refuses, and t
 
 library [`drishti-chart-vega`](../api/drishti-chart-vega.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 20,113 bytes
 
+```example vega-bar
+<div id="example" style="height: 380px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-vega').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const out = Drishti.elements.chart_vega.vegaLiteIn(host, { mark: 'bar', encoding: { x: { field: 'depot', type: 'nominal' }, y: { field: 'orders', type: 'quantitative', title: 'Orders' } } },
+      { rows: [{ depot: 'Lyon', orders: 420 }, { depot: 'Leeds', orders: 310 }, { depot: 'Porto', orders: 210 }], title: 'Orders by depot' });
+    return { destroy: function () { if (out.chart) { out.chart.destroy(); } host.textContent = ''; } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-vega&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-vega&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#vega-bar)
+
 ## When to use
 
 See the [family guide](../guides/chart.md) for what the family is for.

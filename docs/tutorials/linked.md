@@ -40,7 +40,9 @@ A line, bars and a table over one coordinator. A brush on any panel filters the 
 
 ### Marks on the answers
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=0). ask returns the count and marks of each panel.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=0).
+
+ask returns the count and marks of each panel.
 
 ```js
 <div id="example" style="height: 760px"></div>
@@ -79,7 +81,9 @@ Drishti.elements.load('drishti-linked').then(() => {
 
 ### Held data and failed checks
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=1). quality marks show what is held or failed.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=1).
+
+quality marks show what is held or failed.
 
 ```js
 <div id="example" style="height: 760px"></div>
@@ -124,7 +128,9 @@ Drag a range on the line, or click or press Space on a bar or a row to pick it. 
 
 ### Brush a range or pick a bar
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=0). interact on a panel says it can be brushed.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=0).
+
+interact on a panel says it can be brushed.
 
 ```js
 <div id="example" style="height: 760px"></div>
@@ -163,7 +169,9 @@ Drishti.elements.load('drishti-linked').then(() => {
 
 ### Brushing off
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=1). brush: false shows only the others' filters.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=1).
+
+brush: false shows only the others' filters.
 
 ```js
 <div id="example" style="height: 760px"></div>
@@ -208,7 +216,9 @@ The brushes of the page as one row of chips, each saying its mode and the panel 
 
 ### The strip of brushes
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=0). strip: false leaves it out.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=0).
+
+strip: false leaves it out.
 
 ```js
 <div id="example" style="height: 760px"></div>
@@ -247,7 +257,9 @@ Drishti.elements.load('drishti-linked').then(() => {
 
 ### Without the strip
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=1). The filters still apply.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=1).
+
+The filters still apply.
 
 ```js
 <div id="example" style="height: 760px"></div>
@@ -292,7 +304,9 @@ A stand-in stream upserts rows. The adapter shows them as sent and never adds th
 
 ### Send an update
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0). Pause the clock, send updates, then resume.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0).
+
+Pause the clock, send updates, then resume.
 
 ```js
 <div id="example" style="height: 320px"></div>

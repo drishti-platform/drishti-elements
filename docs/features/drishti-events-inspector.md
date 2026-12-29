@@ -21,6 +21,38 @@ The events inspector: the live topics, the flow and the trace of a drishti-event
 
 library [`drishti-events-inspector`](../api/drishti-events-inspector.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 17,915 bytes
 
+```example events-inspect
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-inspector').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const E = Drishti.elements;
+    let stop = null;
+    let events = null;
+    let inspector = null;
+    let gone = false;
+    const box = host.appendChild(document.createElement('div'));
+    const ready = E.load('drishti-events-mock').then(function () {
+      if (gone) { return null; }
+      const server = new E.events_mock.MockServer({ address: null });
+      events = E.events_link.connect(server, { recorder: { payloads: true } });
+      events.subscribe('orders.>', function () {});
+      let n = 0;
+      stop = server.every(1500, function () { n += 1; server.publish('orders.new', { order: 'O-' + (1000 + n) }); });
+      return E.events_inspector.openInspector(events, box).then(function (opened) { inspector = opened; });
+    });
+    return { ready: ready, destroy: function () { gone = true; if (stop) { stop(); } if (inspector) { inspector.destroy(); } if (events) { events.destroy(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-inspect)
+
 ## When to use
 
 See the [family guide](../guides/events.md) for what the family is for.

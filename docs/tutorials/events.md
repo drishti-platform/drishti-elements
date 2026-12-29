@@ -40,7 +40,9 @@ A connection to a server over Server-Sent Events or a WebSocket, with reconnect 
 
 ### A feed into a grid
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples&ex=0). toGrid applies each batch as a transaction.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples&ex=0).
+
+toGrid applies each batch as a transaction.
 
 ```js
 <div id="example" style="height: 520px"></div>
@@ -94,7 +96,9 @@ Thousands of messages a second, conflated by key and delivered once per animatio
 
 ### Conflated, once a frame
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=0). conflate keeps the latest value per key; deliver: "frame" hands them over together.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=0).
+
+conflate keeps the latest value per key; deliver: "frame" hands them over together.
 
 ```js
 <div id="example" style="height: 460px"></div>
@@ -147,7 +151,9 @@ Publish and subscribe on a room, and a request the server answers, with a timeou
 
 ### Say something and ask who is here
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=0). request returns the reply; an AbortController cancels it.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=0).
+
+request returns the reply; an AbortController cancels it.
 
 ```js
 <div id="example" style="height: 360px"></div>
@@ -191,7 +197,9 @@ A selection made in one tab appears in the others through the tabs scope. Here t
 
 ### A selection shared across tabs
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples&ex=0). share names the topics that travel to the other tabs.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples&ex=0).
+
+share names the topics that travel to the other tabs.
 
 ```js
 <div id="example" style="height: 300px"></div>
@@ -235,7 +243,9 @@ Switch the network off, make edits, watch them wait in a queue kept on disk, and
 
 ### Edits that wait
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples&ex=0). queue: "persist" keeps a message until it is sent, also across a reload.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples&ex=0).
+
+queue: "persist" keeps a message until it is sent, also across a reload.
 
 ```js
 <div id="example" style="height: 340px"></div>
@@ -276,7 +286,9 @@ The mock server can drop the line, lose, duplicate and reorder messages and rest
 
 ### Faults on purpose
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples&ex=0). Lose a few messages: the client asks for a replay.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples&ex=0).
+
+Lose a few messages: the client asks for a replay.
 
 ```js
 <div id="example" style="height: 420px"></div>
@@ -321,7 +333,9 @@ What the status badge says about a live stream in exact words: a gap healed, a s
 
 ### Heal, catch up, reduce
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples&ex=0). onNotice receives the sentence to show.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples&ex=0).
+
+onNotice receives the sentence to show.
 
 ```js
 <div id="example" style="height: 300px"></div>
@@ -362,7 +376,9 @@ explain() walks a topic from listener to delivery and names the first step that 
 
 ### Why did it not arrive?
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=0). Ask about a topic the page listens to, filters out, or does not listen to.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=0).
+
+Ask about a topic the page listens to, filters out, or does not listen to.
 
 ```js
 <div id="example" style="height: 300px"></div>
@@ -401,7 +417,9 @@ A stand-in events server inside the page: publish, subscribe and inject faults b
 
 ### A counter from a mock server
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-mock&tab=examples&ex=0). connect takes the mock server in place of an address.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-mock&tab=examples&ex=0).
+
+connect takes the mock server in place of an address.
 
 ```js
 <div id="example" style="height: 220px"></div>
@@ -433,7 +451,9 @@ One call connects over WebSocket, SSE or fetch, reconnects with backoff and repo
 
 ### Watch the connection state
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-link&tab=examples&ex=0). Replace the mock server with your address: connect("wss://example.org/events").
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-link&tab=examples&ex=0).
+
+Replace the mock server with your address: connect("wss://example.org/events").
 
 ```js
 <div id="example" style="height: 220px"></div>
@@ -464,7 +484,9 @@ Messages, subscriptions, connection and queue of an Events, in tabs, to see why 
 
 ### Inspect a live connection
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples&ex=0). openInspector draws into the element you give it, or a drawer without one.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples&ex=0).
+
+openInspector draws into the element you give it, or a drawer without one.
 
 ```js
 <div id="example" style="height: 520px"></div>
@@ -504,7 +526,9 @@ One run of an agent, streamed: its words and tool calls as they arrive. Feed the
 
 ### A question answered with one tool call
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=turn&tab=examples&ex=0). apply takes one protocol event at a time; here the whole run is applied at once.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=turn&tab=examples&ex=0).
+
+apply takes one protocol event at a time; here the whole run is applied at once.
 
 ```js
 <drishti-turn label="Stock check"></drishti-turn>

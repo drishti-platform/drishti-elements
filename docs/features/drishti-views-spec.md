@@ -21,6 +21,32 @@ The specification of views: the pinned copy of contract 1.x (drishti-rachana's s
 
 library [`drishti-views-spec`](../api/drishti-views-spec.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 61,172 bytes
 
+```example views-builder
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-views-spec').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const vm = Drishti.elements.views_spec.view('Northwind')
+      .title('Account', 'Northwind Traders')
+      .strip([{ label: 'Balance', text: '48,200' }, { label: 'Overdue', text: '0', tone: 'pos' }])
+      .kv('Summary', { fields: [{ label: 'Owner', text: 'A. Novak' }, { label: 'Terms', text: '30 days' }] })
+      .table('Invoices', { columns: ['Invoice', 'Amount'], numeric: [false, true], rows: [{ cells: [{ text: 'INV-881' }, { text: '31,000' }] }, { cells: [{ text: 'INV-902' }, { text: '17,200' }] }] })
+      .toJSON();
+    const el = document.createElement('elements-view');
+    el.viewModel = vm;
+    host.appendChild(el);
+    return { destroy: function () { el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-spec&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=views-spec&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#views-builder)
+
 ## When to use
 
 See the [family guide](../guides/views.md) for what the family is for.

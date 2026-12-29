@@ -17,15 +17,38 @@
 
 # `<drishti-palette>`
 
-The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell
+The list of things that can be put on a canvas.
 
 library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 166,815 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example designer-palette
+<drishti-palette></drishti-palette>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-palette');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Visual types',
+      entries: [
+        { id: 'bar', label: 'Bar chart', category: 'Charts', keywords: ['column'] },
+        { id: 'line', label: 'Line chart', category: 'Charts' },
+        { id: 'card', label: 'Card', category: 'Numbers' },
+        { id: 'table', label: 'Table', category: 'Tables' }
+      ]
+    }
+  });
+  el.component.on('pick', function (e) { console.log(e); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#designer-palette)
 
 ## When to use
 
-See the [family guide](../guides/designer.md) for what the family is for.
+- Use it beside `drishti-layout-canvas`: drag an entry, or pick it with the keyboard.
+- For choosing a value in a form, use a select or combobox instead.
 
 ## API
 
@@ -37,7 +60,7 @@ None: everything is set through properties.
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `unknown` | read and write |  |
+| `options` | `unknown` | read and write | Every option of the palette; setting it replaces the component inside the element. |
 
 ### Events
 
@@ -88,6 +111,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- Type to filter; Up, Down, Home and End move; Enter or space adds the entry.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

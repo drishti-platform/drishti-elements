@@ -17,15 +17,32 @@
 
 # `<drishti-yaml-pane>`
 
-The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell
+The text form of the design: edit YAML and see the model follow, or pick an item and see its lines.
 
 library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 166,815 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example designer-yaml
+<drishti-yaml-pane></drishti-yaml-pane>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-yaml-pane');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'The report as YAML', height: 300 }
+  });
+  el.component.setModel({ title: 'Weekly stock', visuals: [{ id: 'total', type: 'card', title: 'Total stock' }, { id: 'trend', type: 'line', title: 'Orders by week' }] });
+  el.component.on('model', function (m) { console.log(m.model); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=page&ex=5) · [Open on its own](../../gallery/drishti_example-frame.html#designer-yaml)
 
 ## When to use
 
-See the [family guide](../guides/designer.md) for what the family is for.
+- Use it for people who prefer text, and for copying a design between systems.
+- Give `lint` to show your validator's problems on the lines.
+- It needs a code editor class (`CodeMirror`, by default the window's).
 
 ## API
 
@@ -37,7 +54,7 @@ None: everything is set through properties.
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `YamlPaneOptions` | read and write | Every option at once (`YamlPaneOptions`); setting it draws the element again. |
+| `options` | `YamlPaneOptions` | read and write | Every option of the YAML pane; setting it replaces the component inside the element. |
 
 ### Options
 
@@ -49,16 +66,16 @@ The `options` property takes [`YamlPaneOptions`](../api/drishti-designer.md#yaml
 | `fromYaml` | `function(string): (*\|Promise<*>)` |  | the YAML as the model; throws or rejects with {message, line} (default: readYaml) |
 | `lint` | `function(string, *): (Array\|Promise<Array>)` |  | the validator: problems of the text (lint problems, 1-based lines) |
 | `complete` | `function(Object): (Array\|Promise<Array>)` |  | completion (drishti-inputs' hook: {word, line, ch, lineNo, text}) |
-| `completeAfter` | `function(string): boolean` |  |  |
-| `selection` | `import('./drishti_selection.js').Selection` |  |  |
+| `completeAfter` | `function(string): boolean` |  | whether to offer completion after this typed character |
+| `selection` | `import('./drishti_selection.js').Selection` |  | the shared selection: a picked item is marked in the YAML and a clicked line picks it |
 | `pathOf` | `function(string): ?string` |  | an item id's path in the YAML ("pages[0].visuals[2]") |
 | `idAt` | `function(string): ?string` |  | the item id a path names (the deepest path of a clicked line is tried, then its parents) |
 | `delay` | `number` | `500` | ms after typing stops before the YAML is read |
-| `height` | `number` | `320` |  |
-| `readOnly` | `boolean` |  |  |
-| `label` | `string` | `'YAML'` |  |
+| `height` | `number` | `320` | the editor's height in pixels |
+| `readOnly` | `boolean` |  | show the text and refuse edits |
+| `label` | `string` | `'YAML'` | the name for a screen reader |
 | `keys` | `Object` |  | the editor's own keys |
-| `CodeMirror` | `Object` |  |  |
+| `CodeMirror` | `Object` |  | the editor class (default window.CodeMirror) |
 
 ### Events
 
@@ -109,6 +126,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- The editor keeps its own keys; problems are listed with their line numbers.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

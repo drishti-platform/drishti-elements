@@ -23,29 +23,9 @@ library [`drishti-linked-chips`](../api/drishti-linked-chips.md) · stability [p
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
-```example linked-chips-0
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-const painter = linkedPainter({ coordinator: co, strip: { host: document.getElementById('chips') }, labels: (field) => labelOf(field), ask });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-chips-0)
-
 ## When to use
 
 See the [family guide](../guides/linked.md) for what the family is for.
-
-## Examples
-
-### A few chips
-
-```example linked-chips-1
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-const painter = linkedPainter({ coordinator: co, strip: { host: document.getElementById('chips') }, labels: (field) => labelOf(field), ask });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#linked-chips-1)
 
 ## API
 

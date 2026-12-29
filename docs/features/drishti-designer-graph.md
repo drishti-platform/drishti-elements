@@ -23,17 +23,39 @@ library [`drishti-designer-graph`](../api/drishti-designer-graph.md) · stabilit
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
-```example designer-graph-0
-import { CommandStack, Selection, DragHub } from '/elements/drishti-designer/src/drishti_index.js';
-import { GraphDoc, GraphCanvas } from '/elements/drishti-designer-graph/src/drishti_graph-entry.js';
-
-const kinds = { role: { label: 'Role', ports: [{ id: 'in', dir: 'in', type: 'message', label: 'In' }, { id: 'out', dir: 'out', type: 'message', label: 'Out' }] } };
-const doc = new GraphDoc({ kinds, stack: new CommandStack() });
-doc.on('ops', (e) => patchTheText(e.ops));   // setKey, insertItem, removeItem ... for the yaml-write primitives
-new GraphCanvas(el, { doc, selection: new Selection(), hub: new DragHub() });
+```example designer-formation
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.nodeKinds: the kinds of node with their typed ports (your kinds)
+//   data.formation: roles, a board and a topic with their messages, synthetic (your graph)
+//   data.formationLint: your check of a graph: marks by node id
+Drishti.elements.load('drishti-designer-graph').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const E = Drishti.elements;
+    const box = host.appendChild(document.createElement('div'));
+    box.style.height = '440px';
+    let canvas = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-designer', 'drishti-designer-graph']).then(() => {
+      if (gone) { return; }
+      const stack = new E.designer.CommandStack();
+      const doc = new E.designer_graph.GraphDoc({ kinds: data.nodeKinds, stack });
+      canvas = new E.designer_graph.GraphCanvas(box, { doc, selection: new E.designer.Selection(), hub: new E.designer.DragHub(), label: 'Formation canvas' });
+      doc.on('change', () => { doc.setMarkers(data.formationLint(doc.toDocument())); });
+      doc.on('ops', (e) => console.log(e.label, e.ops));
+      doc.load(data.formation);
+    });
+    return { ready, destroy: () => { gone = true; if (canvas) { canvas.destroy(); } box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#designer-graph-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#designer-formation)
 
 ## When to use
 

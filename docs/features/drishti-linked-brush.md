@@ -23,33 +23,9 @@ library [`drishti-linked-brush`](../api/drishti-linked-brush.md) · stability [p
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
-```example linked-brush-0
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-// the brush part is loaded by the painter when a panel says interact
-const painter = linkedPainter({ coordinator: co, brush: true, ask });
-// a panel that can be brushed says so in its Sutra: interact: { as: filter, brush: x, by: week }
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-brush-0)
-
 ## When to use
 
 See the [family guide](../guides/linked.md) for what the family is for.
-
-## Examples
-
-### Brush off
-
-```example linked-brush-1
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-// the brush part is loaded by the painter when a panel says interact
-const painter = linkedPainter({ coordinator: co, brush: true, ask });
-// a panel that can be brushed says so in its Sutra: interact: { as: filter, brush: x, by: week }
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#linked-brush-1)
 
 ## API
 

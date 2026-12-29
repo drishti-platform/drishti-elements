@@ -40,7 +40,9 @@ Networks on a canvas for thousands of nodes: force, layered, radial and grouped 
 
 ### Canvas and inspector
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=0). The default mode: select a node to inspect it.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=0).
+
+The default mode: select a node to inspect it.
 
 ```js
 <drishti-graph mode="inspector" density="compact" layout="force"></drishti-graph>
@@ -73,7 +75,9 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### Terminal mode
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=1). mode="terminal" adds a command line.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=1).
+
+mode="terminal" adds a command line.
 
 ```js
 <drishti-graph mode="terminal" density="terminal"></drishti-graph>
@@ -106,7 +110,9 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### Layered layout
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=2). For flows with a direction.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=2).
+
+For flows with a direction.
 
 ```js
 <drishti-graph mode="inspector" density="compact" layout="layered"></drishti-graph>
@@ -139,7 +145,9 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### Radial layout
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=3). Around the busiest node.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=3).
+
+Around the busiest node.
 
 ```js
 <drishti-graph mode="inspector" density="compact" layout="radial"></drishti-graph>
@@ -172,7 +180,9 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### Folded into teams
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=4). groupBy folds nodes into one per team.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=4).
+
+groupBy folds nodes into one per team.
 
 ```js
 <drishti-graph mode="inspector" density="compact"></drishti-graph>
@@ -206,7 +216,9 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### Coloured by error rate
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=5). colourBy names a measure.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=5).
+
+colourBy names a measure.
 
 ```js
 <drishti-graph mode="inspector" density="compact"></drishti-graph>
@@ -246,7 +258,9 @@ A preset of the layered layout: sources, tables, models and reports from left to
 
 ### The lineage
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=0). lineageOptions turns your spec into graph options.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=0).
+
+lineageOptions turns your spec into graph options.
 
 ```js
 <drishti-graph mode="inspector" density="compact"></drishti-graph>
@@ -270,7 +284,9 @@ Edge status drawn with a dash and an end, never colour alone; a caption with you
 
 ### Edge words and a caption
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=0). edgeTypes names how each status is drawn; caption and notices are your words.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=0).
+
+edgeTypes names how each status is drawn; caption and notices are your words.
 
 ```js
 <drishti-graph mode="inspector" density="compact" layout="layered"></drishti-graph>
@@ -310,7 +326,9 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### A diff against yesterday
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=1). diff() marks what was added, removed and changed.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=1).
+
+diff() marks what was added, removed and changed.
 
 ```js
 <drishti-graph mode="inspector" density="compact" layout="layered"></drishti-graph>
@@ -352,7 +370,9 @@ A grid and a graph on the same channel: select nodes and the grid selects their 
 
 ### A grid and the graph
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0). link: { channel } on the graph, linkGrid on the grid.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0).
+
+link: { channel } on the graph, linkGrid on the grid.
 
 ```js
 <drishti-graph mode="inspector" density="compact"></drishti-graph>
@@ -397,7 +417,9 @@ What your application knows and the graph does not: the size of folded groups, a
 
 ### Counts, a path and marks
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=0). showPath, highlight and applyTransaction draw what you know.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=0).
+
+showPath, highlight and applyTransaction draw what you know.
 
 ```js
 <drishti-graph mode="inspector" density="compact"></drishti-graph>
@@ -439,7 +461,9 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### Draw your own toolbar
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=1). toolbar: "none" hides it.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=1).
+
+toolbar: "none" hides it.
 
 ```js
 <drishti-graph mode="inspector" density="compact"></drishti-graph>
@@ -479,7 +503,9 @@ The graph in table mode: the same nodes and edges as sortable grids, linked to t
 
 ### Suppliers and what they feed
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-tables&tab=examples&ex=0). mode: "table" puts the grids beside the canvas.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-tables&tab=examples&ex=0).
+
+mode: "table" puts the grids beside the canvas.
 
 ```js
 <drishti-graph mode="table" layout="layered" density="compact"></drishti-graph>

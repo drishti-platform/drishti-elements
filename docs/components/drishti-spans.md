@@ -17,15 +17,106 @@
 
 # `<drishti-spans>`
 
-Spans: a trace, a Gantt chart and a timeline of one shared time axis
+Work with a start and an end, shown as a trace tree, a Gantt chart with dependencies, or a flat timeline.
 
 library [`drishti-tree-spans`](../api/drishti-tree-spans.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 39,050 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example spans-trace
+<drishti-spans mode="tree" density="compact"></drishti-spans>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.spans: a nightly load as a trace: a job, its steps and calls, one still running, synthetic (your spans)
+Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-spans');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.spans,
+      label: 'A nightly load',
+      height: 320,
+      liveMs: 0,
+      openDepth: 1,
+      now: () => 9800,
+      tones: { warn: 'warn' },
+      measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
+    }
+  });
+  Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#spans-trace)
 
 ## When to use
 
-See the [family guide](../guides/tree.md) for what the family is for.
+- Use it for batch runs, pipelines, traces and plans.
+- `tree` puts parents above their children, `gantt` adds the waits-for arrows (`after`), `timeline` ignores parents.
+- A span with no `end` is open and grows to now.
+
+## Examples
+
+### A Gantt chart
+
+after names what a span waits for, and the dependency is drawn.
+
+```example spans-gantt
+<drishti-spans mode="gantt" density="compact"></drishti-spans>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.spans: a nightly load as a trace: a job, its steps and calls, one still running, synthetic (your spans)
+Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-spans');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.spans,
+      label: 'A nightly load',
+      height: 320,
+      liveMs: 0,
+      openDepth: -1,
+      now: () => 9800,
+      tones: { warn: 'warn' },
+      measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
+    }
+  });
+  Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#spans-gantt)
+
+### A timeline
+
+mode="timeline" ignores parents.
+
+```example spans-timeline
+<drishti-spans mode="timeline" density="compact"></drishti-spans>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.spans: a nightly load as a trace: a job, its steps and calls, one still running, synthetic (your spans)
+Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-spans');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.spans,
+      label: 'A nightly load',
+      height: 320,
+      liveMs: 0,
+      openDepth: 1,
+      now: () => 9800,
+      tones: { warn: 'warn' },
+      measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
+    }
+  });
+  Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#spans-timeline)
 
 ## API
 
@@ -33,15 +124,15 @@ See the [family guide](../guides/tree.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) |  |
-| `mode` | `('tree'\|'gantt'\|'timeline')` | `'tree'` | watched (a change draws again) | trace (parents above children), gantt (plus dependencies), timeline (parents ignored) |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) | `comfortable`, `compact` or `terminal`. |
+| `mode` | `('tree'\|'gantt'\|'timeline')` | `'tree'` | watched (a change draws again) | `tree`, `gantt` or `timeline`. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `SpansOptions` | read and write | Every option at once (`SpansOptions`); setting it draws the element again. |
-| `rows` | `SpansOptions['rows']` | read and write | the spans |
+| `options` | `SpansOptions` | read and write | The spans options (`SpansOptions`). |
+| `rows` | `SpansOptions['rows']` | read and write | The spans (`Span` rows). Setting them draws the view. |
 
 ### Options
 
@@ -51,7 +142,7 @@ The `options` property takes [`SpansOptions`](../api/drishti-tree-spans.md#spans
 |---|---|---|---|
 | `rows` | `import('./drishti_spans-model.js').Span[]` |  | the spans |
 | `mode` | `('tree'\|'gantt'\|'timeline')` | `'tree'` | trace (parents above children), gantt (plus dependencies), timeline (parents ignored) |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | how tight the rows are |
 | `label` | `string` |  | the name for a screen reader (default "Spans") |
 | `measures` | `import('./drishti_spans-model.js').SpanMeasure[]` |  | the figures shown as columns (non-additive ones marked with a lozenge) |
 | `height` | `number` | `360` | the rows' viewport in pixels |
@@ -69,13 +160,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ spans: object }` | After the element has drawn; `detail.spans` is the plain JavaScript Spans. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the spans again. |
 
 ### Slots and parts
 
@@ -108,7 +199,13 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 ## Accessibility
 
+- The rows are a tree grid: Up, Down, Home and End move; Right and Left open and close; Enter or space selects; + and - zoom; Shift+PageUp and Shift+PageDown pan; C sets the time cut at the row's start and X clears it.
+
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
+
+## Events from inside the view
+
+`drishti:spans-select`, `drishti:spans-open-changed`, `drishti:spans-mode-changed`, `drishti:spans-window-changed` and `drishti:spans-cut-changed`.
 
 ## In a framework
 

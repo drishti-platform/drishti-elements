@@ -17,7 +17,7 @@
 
 # Features
 
-One page for each of the 67 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
+One page for each of the 65 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
 
 
 ## Charts and maps
@@ -45,7 +45,6 @@ One page for each of the 67 libraries that a page uses through functions and cla
 
 | Page | What it is |
 |---|---|
-| [`drishti-events-agui`](drishti-events-agui.md) | AG-UI codec, turn reducer and turn view (a lazy part) |
 | [`drishti-events-core`](drishti-events-core.md) | Events in the page and across tabs: topics, publish and subscribe, request and reply, streams |
 | [`drishti-events-inspector`](drishti-events-inspector.md) | The events inspector on drishti-grid (loaded on demand) |
 | [`drishti-events-link`](drishti-events-link.md) | Events with a server: connection, outbox, sequence, transports, status, the shared hub |
@@ -69,7 +68,6 @@ One page for each of the 67 libraries that a page uses through functions and cla
 
 | Page | What it is |
 |---|---|
-| [`drishti-graph-core`](drishti-graph-core.md) | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff |
 | [`drishti-graph-table`](drishti-graph-table.md) | The graph's tables on drishti-grid, added to the graph through graph.panel |
 
 ## Inputs
@@ -96,6 +94,7 @@ One page for each of the 67 libraries that a page uses through functions and cla
 |---|---|
 | [`drishti-designer-graph`](drishti-designer-graph.md) | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) |
 | [`drishti-designer-rules`](drishti-designer-rules.md) | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) |
+| [`drishti-designer`](drishti-designer.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
 
 ## The grid
 
@@ -125,7 +124,6 @@ One page for each of the 67 libraries that a page uses through functions and cla
 
 | Page | What it is |
 |---|---|
-| [`drishti-tree-core`](drishti-tree-core.md) | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen |
 | [`drishti-tree-decomposition`](drishti-tree-decomposition.md) | The decomposition tree |
 | [`drishti-tree-grid`](drishti-tree-grid.md) | The indented tree with measures, on the grid's tree data, and the table tree |
 
@@ -133,11 +131,11 @@ One page for each of the 67 libraries that a page uses through functions and cla
 
 | Page | What it is |
 |---|---|
-| [`drishti-views-core`](drishti-views-core.md) | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds |
 | [`drishti-views-dense`](drishti-views-dense.md) | Dense screens: tiles, a line or chips |
 | [`drishti-views-kinds`](drishti-views-kinds.md) | The standard kinds: tables, charts, tabs, data kinds, page kinds |
 | [`drishti-views-makers`](drishti-views-makers.md) | Makers: drill and the painters of the dataset and flow kinds |
 | [`drishti-views-overlays`](drishti-views-overlays.md) | Overlays: dialogs, drawers, the form answer, menus |
 | [`drishti-views-pages`](drishti-views-pages.md) | Page kinds: group, prose, image, alert, row actions and the submit bar |
+| [`drishti-views-shell`](drishti-views-shell.md) | The page chrome: the Shell and &lt;elements-shell&gt; |
 | [`drishti-views-spec`](drishti-views-spec.md) | The contract of views: schema, validator and builders (no DOM) |
 | [`drishti-views-tabletools`](drishti-views-tabletools.md) | Table tools: the table as a tree, the column menu, the pivot |

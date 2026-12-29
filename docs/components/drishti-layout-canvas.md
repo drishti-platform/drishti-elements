@@ -17,23 +17,33 @@
 
 # `<drishti-layout-canvas>`
 
-The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell
+The surface where a person arranges items: a column grid, or areas that flow.
 
 library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 166,815 bytes · not form-associated · light DOM
 
-```example flow-canvas-0
-import { LayoutModel, LayoutCanvas, Selection } from '/elements/drishti-designer/src/drishti_index.js';
-
-const model = new LayoutModel({ mode: 'flow', areas: ['main', 'right'] });
-const canvas = new LayoutCanvas(screen, { model, selection: new Selection(), keys: 'select' });
-canvas.adopt(panelsById, { main, right });
+```example designer-canvas
+<drishti-layout-canvas></drishti-layout-canvas>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-layout-canvas');
+  (function (el) {
+    const K = Drishti.elements.designer;
+    const model = new K.LayoutModel({ cols: 12 });
+    model.add([{ id: 'total', label: 'Total stock', x: 0, y: 0, w: 3, h: 2 }, { id: 'trend', label: 'Orders by week', x: 3, y: 0, w: 9, h: 3 }, { id: 'list', label: 'Low stock', x: 0, y: 3, w: 12, h: 3 }]);
+    el.options = { model: model, selection: new K.Selection(), rowPx: 40, createItem: function (item) { const d = document.createElement('div'); d.textContent = item.label; return d; } };
+  })(el, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#flow-canvas-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#designer-canvas)
 
 ## When to use
 
-See the [family guide](../guides/designer.md) for what the family is for.
+- Use it to build a designer: dashboards, forms, page layouts.
+- It needs a `model` and a `selection`, given in `options`.
+- For a fixed layout that only shows content, use CSS; this is an editor.
 
 ## API
 
@@ -45,7 +55,7 @@ None: everything is set through properties.
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `LayoutCanvasOptions` | read and write | Every option at once (`LayoutCanvasOptions`); setting it draws the element again. |
+| `options` | `LayoutCanvasOptions` | read and write | Every option of the canvas; setting it replaces the component inside the element. |
 
 ### Options
 
@@ -53,8 +63,8 @@ The `options` property takes [`LayoutCanvasOptions`](../api/drishti-designer.md#
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `model` | `import('./drishti_layout-model.js').LayoutModel` |  |  |
-| `selection` | `import('./drishti_selection.js').Selection` |  |  |
+| `model` | `import('./drishti_layout-model.js').LayoutModel` |  | the items and their places |
+| `selection` | `import('./drishti_selection.js').Selection` |  | which items are picked |
 | `createItem` | `function(Object): HTMLElement` |  | grid: the element of a new item (default: a frame with a heading) |
 | `updateItem` | `function(Object, HTMLElement): void` |  | grid: refreshes an item's element after a change |
 | `removeItem` | `function(string, HTMLElement): void` |  | grid: an item's element leaves the canvas (the host lets go of what it drew) |
@@ -64,7 +74,7 @@ The `options` property takes [`LayoutCanvasOptions`](../api/drishti-designer.md#
 | `gap` | `number` | `10` | grid: the gap between columns and rows |
 | `keys` | `('move'\|'select')` | `'move'` | the arrows' scheme (keymap) |
 | `extraKeys` | `Object` |  | the host's bindings on top of the scheme |
-| `readOnly` | `boolean` | `false` |  |
+| `readOnly` | `boolean` | `false` | no moves, resizes or deletes |
 | `resize` | `boolean` | `true` | edges to resize by (grid: the corner; flow: the right and bottom edges) |
 | `hub` | `import('./drishti_pointer.js').DragHub` |  | the palette's drags land here |
 | `dropType` | `string` |  | a type of HTML5 drag the canvas takes (its data is JSON) |
@@ -120,6 +130,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- Everything a mouse does has a key: arrows move the selection, Shift+arrows size it, Tab selects the next item, Delete removes, Mod+Z and Mod+Y undo and redo, Mod+G groups. With `keys: 'select'` the arrows select and Alt+arrows move.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

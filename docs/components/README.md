@@ -24,19 +24,19 @@ One page for each of the 39 custom elements: a live example with its code in fiv
 
 | Page | What it is |
 |---|---|
-| [`<drishti-chart>`](drishti-chart.md) | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; |
+| [`<drishti-chart>`](drishti-chart.md) | A chart drawn from one declarative spec: line, bar, scatter, heatmap, candlestick, map and more. |
 
 ## Events
 
 | Page | What it is |
 |---|---|
-| [`<drishti-turn>`](drishti-turn.md) | AG-UI codec, turn reducer and turn view (a lazy part) |
+| [`<drishti-turn>`](drishti-turn.md) | One turn of an agent run, streamed: its messages, tool calls and state. |
 
 ## Graphs
 
 | Page | What it is |
 |---|---|
-| [`<drishti-graph>`](drishti-graph.md) | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff |
+| [`<drishti-graph>`](drishti-graph.md) | An interactive node and edge graph with layouts, filters, paths and tables. |
 
 ## Inputs
 
@@ -67,12 +67,12 @@ One page for each of the 39 custom elements: a live example with its code in fiv
 
 | Page | What it is |
 |---|---|
-| [`<drishti-designer-shell>`](drishti-designer-shell.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
-| [`<drishti-inspector>`](drishti-inspector.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
-| [`<drishti-layout-canvas>`](drishti-layout-canvas.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
-| [`<drishti-outline>`](drishti-outline.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
-| [`<drishti-palette>`](drishti-palette.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
-| [`<drishti-yaml-pane>`](drishti-yaml-pane.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
+| [`<drishti-designer-shell>`](drishti-designer-shell.md) | The frame of a designer: header, actions, rails, editor and preview panes. |
+| [`<drishti-inspector>`](drishti-inspector.md) | A property form for whatever is selected, built from a schema the host supplies. |
+| [`<drishti-layout-canvas>`](drishti-layout-canvas.md) | A canvas where a user places, moves, resizes and groups items, on a grid or in a flow of areas. |
+| [`<drishti-outline>`](drishti-outline.md) | The items of a design as a tree a user can read, pick and move by keyboard. |
+| [`<drishti-palette>`](drishti-palette.md) | A list of entries that can be dragged or picked onto a canvas. |
+| [`<drishti-yaml-pane>`](drishti-yaml-pane.md) | A YAML editor kept in step with the model and the selection. |
 
 ## The grid
 
@@ -84,17 +84,17 @@ One page for each of the 39 custom elements: a live example with its code in fiv
 
 | Page | What it is |
 |---|---|
-| [`<drishti-sequence>`](drishti-sequence.md) | Sequence diagrams |
-| [`<drishti-spans-compare>`](drishti-spans-compare.md) | Run compare: two aligned span waterfalls with change tones and deltas (a lazy part) |
-| [`<drishti-spans>`](drishti-spans.md) | Spans: a trace, a Gantt chart and a timeline of one shared time axis |
-| [`<drishti-tree>`](drishti-tree.md) | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen |
+| [`<drishti-sequence>`](drishti-sequence.md) | Messages between participants over time, as lifelines and arrows. |
+| [`<drishti-spans-compare>`](drishti-spans-compare.md) | Two runs of spans side by side, with what was added, removed, slower or faster. |
+| [`<drishti-spans>`](drishti-spans.md) | Spans of work over time: a trace tree, a Gantt chart or a timeline. |
+| [`<drishti-tree>`](drishti-tree.md) | A hierarchy as a tree grid, org chart, sunburst or icicle, with measures. |
 
 ## Views from a ViewModel
 
 | Page | What it is |
 |---|---|
-| [`<drishti-board>`](drishti-board.md) | Board: cards in columns and lanes |
-| [`<drishti-inert>`](drishti-inert.md) | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds |
-| [`<drishti-threads>`](drishti-threads.md) | Threads: a discussion over a dataset |
-| [`<elements-shell>`](elements-shell.md) | The page chrome: the Shell and &lt;elements-shell&gt; |
-| [`<elements-view>`](elements-view.md) | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds |
+| [`<drishti-board>`](drishti-board.md) | Cards in columns (and lanes) by status, moved by drag or keyboard. |
+| [`<drishti-inert>`](drishti-inert.md) | Untrusted text shown safely: no script, handler, image load or link. |
+| [`<drishti-threads>`](drishti-threads.md) | Threads of messages with authors, states and a composer of your own. |
+| [`<elements-shell>`](elements-shell.md) | The page chrome of an application: navigation, command line, as-of control, notices and the main region. |
+| [`<elements-view>`](elements-view.md) | Paints a whole page described by a ViewModel: header, panels, tables and charts from data, not code. |

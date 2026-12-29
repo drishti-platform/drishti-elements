@@ -17,15 +17,42 @@
 
 # `<drishti-outline>`
 
-The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell
+The structure of a design as a tree: select, rename your view of it, and move items by keyboard.
 
 library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 166,815 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example designer-outline
+<drishti-outline></drishti-outline>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-outline');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'The report',
+      nodes: [
+        {
+          id: 'page',
+          label: 'Page 1',
+          children: [
+            { id: 'total', label: 'Total stock', detail: 'card' },
+            { id: 'trend', label: 'Orders by week', detail: 'line' },
+            { id: 'list', label: 'Low stock', detail: 'table' }
+          ]
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#designer-outline)
 
 ## When to use
 
-See the [family guide](../guides/designer.md) for what the family is for.
+- Use it next to a canvas or a YAML pane so a reader can find an item that is hidden or small.
+- For business hierarchies with figures, use `drishti-tree`.
 
 ## API
 
@@ -37,7 +64,7 @@ None: everything is set through properties.
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `OutlineOptions` | read and write | Every option at once (`OutlineOptions`); setting it draws the element again. |
+| `options` | `OutlineOptions` | read and write | Every option of the outline; setting it replaces the component inside the element. |
 
 ### Options
 
@@ -49,7 +76,7 @@ The `options` property takes [`OutlineOptions`](../api/drishti-tree-core.md#outl
 | `nodes` | `OutlineNode[]` |  | or the hierarchy as nested nodes (a designer's structure); neither: an empty outline (setNodes later) |
 | `title` | `string` | `'Node'` | the grid's heading |
 | `label` | `string` |  | its name for a screen reader (default: the title) |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | how tight the rows are |
 | `labelWidth` | `number` | `480` | the width of the node's column (its marks included); a narrower panel scrolls across |
 | `openDepth` | `number` | `-1` | nodes open down to this depth at the start (-1: all) |
 | `fitRows` | `number` | `24` | the tree as tall as its rows, up to this many (then it scrolls) |
@@ -120,6 +147,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- A tree with arrow-key movement; Alt+arrows move a row when moving is allowed.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

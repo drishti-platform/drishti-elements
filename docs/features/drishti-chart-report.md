@@ -21,6 +21,25 @@ A report page's visuals: the charts of a report drawn from the server's answers,
 
 library [`drishti-chart-report`](../api/drishti-chart-report.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 84,640 bytes
 
+```example report-sparkline
+<div id="example" style="height: 160px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-report').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    host.style.height = '80px';
+    const line = Drishti.elements.chart_report.sparkline(host, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], [41, 48, 45, 57, 61], '#4f7cff');
+    return { destroy: function () { line.dispose(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-report&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-report&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#report-sparkline)
+
 ## When to use
 
 See the [family guide](../guides/chart.md) for what the family is for.
