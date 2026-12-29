@@ -37,8 +37,8 @@
  * What the host's loadChildren hook is given.
  * @typedef {Object} TreeChildrenRequest
  * @property {string} id the node's id
- * @property {string} label
- * @property {string} kind
+ * @property {string} label the node's words
+ * @property {string} kind the node's type
  * @property {string[]} path the ids from the top
  * @property {Object} data the node's own row
  */

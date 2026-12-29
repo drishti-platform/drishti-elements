@@ -28,8 +28,8 @@ import { trackPointer } from '../../drishti-kernel/src/drishti_index.js';
  * @property {Element} el where drops land
  * @property {function(Object): boolean} [accepts] whether it takes this payload (default: every one)
  * @property {function(number, number, Object): void} [over] the pointer is over it (clientX, clientY, payload)
- * @property {function(): void} [leave]
- * @property {function(number, number, Object): void} drop
+ * @property {function(): void} [leave] the drag left the target: take the marker away
+ * @property {function(number, number, Object): void} drop the drag was released on the target (x, y, what was dragged)
  */
 
 /**

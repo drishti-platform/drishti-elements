@@ -26,11 +26,11 @@ export const TURN_LIMITS = Object.freeze({ text: 1000000, args: 200000, messages
 
 /**
  * @typedef {Object} TurnMessage
- * @property {string} id
+ * @property {string} id the message's id
  * @property {string} role assistant, user, system, tool (the agent's word)
- * @property {string} text
+ * @property {string} text the words that have arrived
  * @property {boolean} complete TEXT_MESSAGE_END arrived
- * @property {('provisional'|'committed')} state
+ * @property {('provisional'|'committed')} state provisional while it streams, committed once the journal holds it
  * @property {?string} stepRef the journal step that committed it
  * @property {boolean} [partial] the start was missed (a resume): the text lacks its beginning until the host commits the whole
  * @property {boolean} [interrupted] the run ended in an error before the message was complete
@@ -39,15 +39,15 @@ export const TURN_LIMITS = Object.freeze({ text: 1000000, args: 200000, messages
 
 /**
  * @typedef {Object} TurnToolCall
- * @property {string} id
- * @property {string} name
+ * @property {string} id the tool call's id
+ * @property {string} name the tool's name
  * @property {?string} messageId the message it belongs to
  * @property {string} args the arguments as text (what arrived so far)
  * @property {*} [argsValue] the arguments read as JSON, when complete and valid
  * @property {boolean} complete TOOL_CALL_END arrived
  * @property {*} [result] the result text
- * @property {('provisional'|'committed')} state
- * @property {?string} stepRef
+ * @property {('provisional'|'committed')} state provisional while it streams, committed once the journal holds it
+ * @property {?string} stepRef the journal step that committed it, or null
  */
 
 /**

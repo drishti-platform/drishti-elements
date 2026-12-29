@@ -32,54 +32,9 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: A designer from the kit
+## Step 1: A flow canvas
 
-The designer shell (Visual, YAML or both; versions, Validate, Preview, History, Impact, Propose for review) in its three layouts, with the palette, the layout canvas, the inspector, the outline and the YAML pane kept in step both ways.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples).
-
-### Studio (the default)
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=0).
-
-```js
-import { DesignerShell, LayoutModel, LayoutCanvas, Selection, Palette, Inspector, Outline, YamlPane } from '/elements/drishti-designer/src/drishti_index.js';
-
-const shell = new DesignerShell(el, { layout: 'studio', rail: [{ id: 'palette', label: 'Palette' }, { id: 'outline', label: 'Outline' }], inspector: true });
-const model = new LayoutModel({ cols: 12 }), selection = new Selection();
-new LayoutCanvas(shell.visual, { model, selection });
-new YamlPane(shell.yamlBody, { selection });
-```
-
-### Side by side
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=1). It differs from the first by `layout` = `"side-by-side"`.
-
-```js
-import { DesignerShell, LayoutModel, LayoutCanvas, Selection, Palette, Inspector, Outline, YamlPane } from '/elements/drishti-designer/src/drishti_index.js';
-
-const shell = new DesignerShell(el, { layout: 'side-by-side', rail: [{ id: 'palette', label: 'Palette' }, { id: 'outline', label: 'Outline' }], inspector: true });
-const model = new LayoutModel({ cols: 12 }), selection = new Selection();
-new LayoutCanvas(shell.visual, { model, selection });
-new YamlPane(shell.yamlBody, { selection });
-```
-
-### Terminal
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=2). It differs from the first by `layout` = `"terminal"`.
-
-```js
-import { DesignerShell, LayoutModel, LayoutCanvas, Selection, Palette, Inspector, Outline, YamlPane } from '/elements/drishti-designer/src/drishti_index.js';
-
-const shell = new DesignerShell(el, { layout: 'terminal', rail: [{ id: 'palette', label: 'Palette' }, { id: 'outline', label: 'Outline' }], inspector: true });
-const model = new LayoutModel({ cols: 12 }), selection = new Selection();
-new LayoutCanvas(shell.visual, { model, selection });
-new YamlPane(shell.yamlBody, { selection });
-```
-
-## Step 2: A flow canvas
-
-A screen laid out in two columns: panels in order with a span in columns; drag one by its heading to a place in either column, Alt+arrows move it, Shift+arrows size it, Ctrl+Z takes it back.
+A screen laid out in two columns: drag a panel by its heading to either column, Alt and arrows move it, Shift and arrows size it, Ctrl+Z takes it back.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples).
 
@@ -87,32 +42,282 @@ A screen laid out in two columns: panels in order with a span in columns; drag o
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples&ex=0).
 
-```js
-import { LayoutModel, LayoutCanvas, Selection } from '/elements/drishti-designer/src/drishti_index.js';
+mode: "flow" with named areas.
 
-const model = new LayoutModel({ mode: 'flow', areas: ['main', 'right'] });
-const canvas = new LayoutCanvas(screen, { model, selection: new Selection(), keys: 'select' });
-canvas.adopt(panelsById, { main, right });
+```js
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-designer').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const K = Drishti.elements.designer;
+    const box = host.appendChild(document.createElement('div'));
+    box.style.display = 'flex';
+    box.style.gap = '12px';
+    const areas = {};
+    ['main', 'right'].forEach((name, i) => {
+      areas[name] = box.appendChild(document.createElement('div'));
+      areas[name].setAttribute('data-area', name);
+      areas[name].style.flex = i ? '1' : '2';
+    });
+    const model = new K.LayoutModel({ mode: 'flow', areas: ['main', 'right'] });
+    const selection = new K.Selection();
+    const canvas = new K.LayoutCanvas(box, { model, selection, keys: 'select', handle: '.flow-head', label: (i) => i.label });
+    const draw = () => {
+      const map = {};
+      areas.main.textContent = '';
+      areas.right.textContent = '';
+      model.list().forEach((item) => {
+        const panel = areas[item.area].appendChild(document.createElement('section'));
+        panel.appendChild(document.createElement('div')).className = 'flow-head';
+        panel.firstChild.textContent = item.label + ' (' + (item.span || 12) + '/12)';
+        map[item.id] = panel;
+      });
+      canvas.adopt(map, areas);
+    };
+    model.on('change', draw);
+    canvas.on('drop', (d) => { if (d.payload.item && d.target) { model.moveTo(d.payload.item, d.target.id ? { area: d.target.area, [d.target.rel]: d.target.id } : { area: d.target.area }); } });
+    model.load([{ id: 'p1', label: 'Positions', area: 'main' }, { id: 'p2', label: 'By day', area: 'main', span: 6 }, { id: 'p3', label: 'Limits', area: 'main', span: 6 }, { id: 's1', label: 'Key figures', area: 'right' }]);
+    return { destroy: () => { canvas.destroy(); box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-## Step 3: A formation on the graph canvas
+## Step 2: A formation on the graph canvas
 
-Roles, a board and a topic as nodes with typed ports; messages as directed edges. Drag a node by its head, drag from a port to another port, drag an end of the selected connection, drag a kind from the palette. By keyboard: arrows pick the next node, C connects (source port, target node, target port), E walks a node's connections, R and Shift+R move an end, Alt+arrows move, Ctrl+Shift+arrows align, L arranges, Delete deletes, Ctrl+Z and Ctrl+Y undo and redo. A host lint marks nodes and connections by id. Every change tells the host the operation (see the log).
+Nodes with typed ports and messages as directed edges. Drag a node by its head, or from a port to another port. By keyboard: arrows pick a node, C connects, L arranges, Delete deletes, Ctrl+Z undoes. Your lint marks nodes by id, and every change tells you the operation.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples).
 
-### Studio
+### A review formation
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0).
 
-```js
-import { CommandStack, Selection, DragHub } from '/elements/drishti-designer/src/drishti_index.js';
-import { GraphDoc, GraphCanvas } from '/elements/drishti-designer-graph/src/drishti_graph-entry.js';
+Every change emits ops you can turn into your own document.
 
-const kinds = { role: { label: 'Role', ports: [{ id: 'in', dir: 'in', type: 'message', label: 'In' }, { id: 'out', dir: 'out', type: 'message', label: 'Out' }] } };
-const doc = new GraphDoc({ kinds, stack: new CommandStack() });
-doc.on('ops', (e) => patchTheText(e.ops));   // setKey, insertItem, removeItem ... for the yaml-write primitives
-new GraphCanvas(el, { doc, selection: new Selection(), hub: new DragHub() });
+```js
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.nodeKinds: the kinds of node with their typed ports (your kinds)
+//   data.formation: roles, a board and a topic with their messages, synthetic (your graph)
+//   data.formationLint: your check of a graph: marks by node id
+Drishti.elements.load('drishti-designer-graph').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const E = Drishti.elements;
+    const box = host.appendChild(document.createElement('div'));
+    box.style.height = '440px';
+    let canvas = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-designer', 'drishti-designer-graph']).then(() => {
+      if (gone) { return; }
+      const stack = new E.designer.CommandStack();
+      const doc = new E.designer_graph.GraphDoc({ kinds: data.nodeKinds, stack });
+      canvas = new E.designer_graph.GraphCanvas(box, { doc, selection: new E.designer.Selection(), hub: new E.designer.DragHub(), label: 'Formation canvas' });
+      doc.on('change', () => { doc.setMarkers(data.formationLint(doc.toDocument())); });
+      doc.on('ops', (e) => console.log(e.label, e.ops));
+      doc.load(data.formation);
+    });
+    return { ready, destroy: () => { gone = true; if (canvas) { canvas.destroy(); } box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 3: Conditional format rules
+
+A card per rule: compare a measure, scale a colour, set icons or a colour per value; every change hands you the whole list.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-rules&tab=examples).
+
+### Edit the rules of a column
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-rules&tab=examples&ex=0).
+
+onChange receives the whole list; keep it with your design.
+
+```js
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-designer-rules').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    label: 'Highlight stock levels',
+    measures: ['onHand', 'reorder'],
+    value: [{ kind: 'rule', when: 'onHand', op: 'lt', value: 50, fill: '#fde2e1' }]
+  };
+  const create = function (host, data, options) {
+    return new Drishti.elements.designer_rules.RulesEditor(host, Object.assign({}, options, { onChange: function (rules) { console.log(rules); } }));
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 4: Designer parts
+
+The parts of a designer, each an element: frame, palette, canvas, outline, property sheet and YAML pane.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples).
+
+### The frame of a designer
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=0).
+
+Choose the panes you need; the parts go into visual, rail and inspector.
+
+```js
+<drishti-designer-shell></drishti-designer-shell>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-designer-shell');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      crumbs: ['Reports', 'Stock'],
+      title: 'Weekly stock',
+      search: 'Search reports',
+      inspector: true,
+      newItems: [{ id: 'report', label: 'Report' }],
+      rail: [{ id: 'palette', label: 'Palette' }]
+    }
+  });
+  el.component.on('mode', function (m) { console.log(m.mode); });
+});
+</script>
+```
+
+### A palette of things to add
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=1).
+
+Type to filter, then press Enter to add.
+
+```js
+<drishti-palette></drishti-palette>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-palette');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Visual types',
+      entries: [
+        { id: 'bar', label: 'Bar chart', category: 'Charts', keywords: ['column'] },
+        { id: 'line', label: 'Line chart', category: 'Charts' },
+        { id: 'card', label: 'Card', category: 'Numbers' },
+        { id: 'table', label: 'Table', category: 'Tables' }
+      ]
+    }
+  });
+  el.component.on('pick', function (e) { console.log(e); });
+});
+</script>
+```
+
+### A grid canvas
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=2).
+
+Arrows move the selected item, Shift with arrows sizes it, Delete removes it.
+
+```js
+<drishti-layout-canvas></drishti-layout-canvas>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-layout-canvas');
+  (function (el) {
+    const K = Drishti.elements.designer;
+    const model = new K.LayoutModel({ cols: 12 });
+    model.add([{ id: 'total', label: 'Total stock', x: 0, y: 0, w: 3, h: 2 }, { id: 'trend', label: 'Orders by week', x: 3, y: 0, w: 9, h: 3 }, { id: 'list', label: 'Low stock', x: 0, y: 3, w: 12, h: 3 }]);
+    el.options = { model: model, selection: new K.Selection(), rowPx: 40, createItem: function (item) { const d = document.createElement('div'); d.textContent = item.label; return d; } };
+  })(el, data);
+});
+</script>
+```
+
+### The structure as a tree
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=3).
+
+The same items as a tree: read it, pick one, open a branch.
+
+```js
+<drishti-outline></drishti-outline>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-outline');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'The report',
+      nodes: [
+        {
+          id: 'page',
+          label: 'Page 1',
+          children: [
+            { id: 'total', label: 'Total stock', detail: 'card' },
+            { id: 'trend', label: 'Orders by week', detail: 'line' },
+            { id: 'list', label: 'Low stock', detail: 'table' }
+          ]
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+### Properties of the selected item
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=4).
+
+schemaFor gives the fields, valuesFor their values; show picks what is inspected.
+
+```js
+<drishti-inspector></drishti-inspector>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-inspector');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      schemaFor: function (ids) { return ids.length ? { type: 'object', title: 'Card', properties: { title: { type: 'string', title: 'Title', maxLength: 40 }, type: { type: 'string', title: 'Type', enum: ['bar', 'line', 'card'] } }, required: ['title'] } : null; },
+      valuesFor: function () { return { title: 'Total stock', type: 'card' }; }
+    }
+  });
+  el.component.show(['total']);
+});
+</script>
+```
+
+### The same model as YAML
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=5).
+
+setModel writes the text again; edits are read after a pause.
+
+```js
+<drishti-yaml-pane></drishti-yaml-pane>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-yaml-pane');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'The report as YAML', height: 300 }
+  });
+  el.component.setModel({ title: 'Weekly stock', visuals: [{ id: 'total', type: 'card', title: 'Total stock' }, { id: 'trend', type: 'line', title: 'Orders by week' }] });
+  el.component.on('model', function (m) { console.log(m.model); });
+});
+</script>
 ```
 
 ## More steps, written by hand

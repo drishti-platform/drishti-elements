@@ -17,77 +17,31 @@
 
 # `<drishti-inert>`
 
-The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds
+Show text you do not trust: a message body, a model answer, an uploaded note.
 
 library [`drishti-views-core`](../api/drishti-views-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 211,474 bytes · not form-associated · light DOM
 
-```example inert-0
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
+```example inert-message
+<drishti-inert label="Message from a supplier" markup="basic" max="400" role="group"></drishti-inert>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-inert');
+  Drishti.elements.kits.bindElement(el, {
+    text: '# Delivery update\nYour order **ships on Friday**.\n\n- 40 units\n- 2 pallets\n\nTrack it at [this link](http://example.com) <img src=x onerror=alert(1)>',
+    onInertTruncated: function (detail) { console.log(detail.shown + ' of ' + detail.length); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#inert-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#inert-message)
 
 ## When to use
 
-See the [family guide](../guides/views.md) for what the family is for.
-
-## Examples
-
-### Markup that tries to act
-
-```example inert-1
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#inert-1)
-
-### Hidden characters
-
-```example inert-2
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#inert-2)
-
-### Capped
-
-```example inert-3
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#inert-3)
+- Use it for any text written by another person or a model.
+- `markup="basic"` shows headings, lists, code and emphasis; `plain` shows the characters. Links are not followed and images are not loaded in either.
+- It is not an editor and not a page renderer for trusted HTML.
 
 ## API
 
@@ -95,17 +49,17 @@ const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: '
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `label` | `string` |  | watched (a change draws again) |  |
-| `markup` | `string` |  | watched (a change draws again) |  |
-| `max` | `string` |  | watched (a change draws again) |  |
-| `text` | `string` |  | watched (a change draws again) |  |
-| `role` | `string` |  | once, when it joins the page |  |
+| `label` | `string` |  | watched (a change draws again) | A label above the text, also its name for a screen reader. |
+| `markup` | `('basic'\|'plain')` |  | watched (a change draws again) | `basic` (headings, lists, code, emphasis) or `plain` (the words as they are). |
+| `max` | `number` |  | watched (a change draws again) | The most characters drawn (default 20000). |
+| `text` | `string` |  | watched (a change draws again) | The text to show (the `text` property wins). |
+| `role` | `string` |  | once, when it joins the page | The ARIA role (default `group`). |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `text` | `string` | read and write | The words (a string). |
+| `text` | `string` | read and write | The untrusted text. |
 
 ### Events
 
@@ -113,7 +67,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:inert-truncated` |  |  |
+| `drishti:inert-truncated` | `{ length: number, shown: number }` | When the text is longer than the cap: its full length and the number of characters shown. |
 
 ### Methods
 
@@ -186,6 +140,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- The frame is a named group: give `label` (who wrote it, when). Without one it is named "Untrusted content".
+- Text cut at `max` says how many characters were left out.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

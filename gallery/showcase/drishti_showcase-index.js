@@ -22,6 +22,8 @@
   const GAL = (NS.gallery = NS.gallery || {});
   GAL.showcases = [
     { id: 'desk', title: 'A desk at a glance', summary: 'Pick a desk: its trades in the grid and their VaR by book follow, over one set of synthetic trades.' },
+    { id: 'risk', title: 'A daily risk overview', summary: 'One screen of market risk: the key figures, VaR against its limit, desks, sensitivities and positions.' },
+    { id: 'what-if', title: 'What-if: resize the books', summary: 'Scale three books and read the value at risk of the result. The maths figures are a preview.' },
     { id: 'blotter', title: 'Editable trade blotter', summary: 'Filter chips, desk groups with totals, editable cells and live day P&L.' },
     { id: 'pivot', title: 'Pivot analysis', summary: 'MTM and day P&L by desk, product and currency, with colour scales.' }
   ];

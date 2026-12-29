@@ -17,85 +17,44 @@
 
 # `<drishti-spans-compare>`
 
-Run compare: two aligned span waterfalls with change tones and deltas (a lazy part)
+Put two runs of the same work side by side and see what changed: added, removed, slower, faster or a different status.
 
 library [`drishti-tree-compare`](../api/drishti-tree-compare.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 34,113 bytes · not form-associated · light DOM
 
-```example run-compare-0
-await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
-const el = document.createElement('drishti-spans-compare');
-document.body.appendChild(el);
-el.options = {
-  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
-  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
-  labels: { a: 'Run 41', b: 'Run 42' },
-  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
-  changesOnly: true
-};
-el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
+```example compare-nightly
+<drishti-spans-compare density="compact"></drishti-spans-compare>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-tree-compare', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-spans-compare');
+  Drishti.elements.kits.bindElement(el, {
+    a: [
+      { id: 'load', label: 'Load positions', start: 0, end: 4200 },
+      { id: 'price', label: 'Value positions', start: 4200, end: 9800 },
+      { id: 'agg', label: 'Aggregate', start: 9800, end: 11200 },
+      { id: 'report', label: 'Publish report', start: 11200, end: 12000 }
+    ],
+    b: [
+      { id: 'load', label: 'Load positions', start: 0, end: 4100 },
+      { id: 'price', label: 'Value positions', start: 4100, end: 15400 },
+      { id: 'agg', label: 'Aggregate', start: 15400, end: 16700 },
+      { id: 'check', label: 'Check limits', start: 16700, end: 17500 }
+    ],
+    options: { labels: { a: 'Monday', b: 'Tuesday' }, tolerance: 250, label: 'Nightly run' },
+    onReady: function () { console.log('ready'); }
+  });
+  el.addEventListener('drishti:compare-select', function (e) { console.log(e.detail.key, e.detail.change); });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=spans-compare&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=spans-compare&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#compare-nightly)
 
 ## When to use
 
-See the [family guide](../guides/tree.md) for what the family is for.
-
-## Examples
-
-### Changes only
-
-```example run-compare-1
-await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
-const el = document.createElement('drishti-spans-compare');
-document.body.appendChild(el);
-el.options = {
-  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
-  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
-  labels: { a: 'Run 41', b: 'Run 42' },
-  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
-  changesOnly: true
-};
-el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-1)
-
-### A matching the host gives
-
-```example run-compare-2
-await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
-const el = document.createElement('drishti-spans-compare');
-document.body.appendChild(el);
-el.options = {
-  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
-  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
-  labels: { a: 'Run 41', b: 'Run 42' },
-  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
-  changesOnly: true
-};
-el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-2)
-
-### Terminal density
-
-```example run-compare-3
-await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
-const el = document.createElement('drishti-spans-compare');
-document.body.appendChild(el);
-el.options = {
-  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
-  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
-  labels: { a: 'Run 41', b: 'Run 42' },
-  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
-  changesOnly: true
-};
-el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#run-compare-3)
+- Use it after a change to a pipeline or a nightly batch, to find what made it slower.
+- Spans are matched by id; give `pairs` when ids differ between runs.
+- For one run alone, use `drishti-spans`.
 
 ## API
 
@@ -103,17 +62,17 @@ el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `changes-only` | `boolean` | `false` | watched (a change draws again) | Sets the option `changesOnly`. |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) |  |
+| `changes-only` | `boolean` | `false` | watched (a change draws again) | When present, only the rows that changed are shown. Sets the option `changesOnly`. |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) | `comfortable`, `compact` or `terminal`. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `a` | `CompareOptions['a']` | read and write | the spans of run A (the rows of the spans component) |
-| `b` | `CompareOptions['b']` | read and write | the spans of run B |
-| `options` | `CompareOptions` | read and write | Every option at once (`CompareOptions`); setting it draws the element again. |
-| `pairs` | `CompareOptions['pairs']` | read and write | the matching (default: by id) |
+| `a` | `CompareOptions['a']` | read and write | The spans of run A. |
+| `b` | `CompareOptions['b']` | read and write | The spans of run B. The element draws once both runs are set. |
+| `options` | `CompareOptions` | read and write | The compare options (`CompareOptions`). |
+| `pairs` | `CompareOptions['pairs']` | read and write | The rows matched across the two runs, in order; default: matched by id. |
 
 ### Options
 
@@ -126,13 +85,13 @@ The `options` property takes [`CompareOptions`](../api/drishti-tree-compare.md#c
 | `pairs` | `import('./drishti_compare-model.js').ComparePair[]` |  | the matching (default: by id) |
 | `labels` | `{a: string, b: string}` |  | the names of the two runs (default "Run A", "Run B") |
 | `measures` | `Object[]` |  | figures; each shows A, B and its change |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | how tight the rows are |
 | `height` | `number` | `360` | the rows' viewport in pixels |
 | `now` | `function(): number` |  | the clock open spans grow to |
 | `tones` | `Object<string, string>` |  | status word to tone |
 | `changeTones` | `Object<string, string>` |  | change word to tone |
 | `tolerance` | `number` | `0` | a difference in time no larger than this is no change (when the change is derived) |
-| `changesOnly` | `boolean` | `false` |  |
+| `changesOnly` | `boolean` | `false` | show only the rows that changed |
 | `formatTime` | `function(number): string` |  | an offset from a run's first start as text |
 | `label` | `string` |  | the name for a screen reader (default "Run compare") |
 | `chrome` | `boolean` | `true` | false: no toolbar |
@@ -143,14 +102,14 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ compare: object }` | After the element has drawn; `detail.compare` is the plain JavaScript SpansCompare. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
-| `refresh()` |  |
+| `mount()` | Draws the comparison. |
+| `refresh()` | Draws again, when both runs are set and the element is in the page. |
 
 ### Slots and parts
 
@@ -177,7 +136,14 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 ## Accessibility
 
+- The rows are a grid: Up, Down, Home and End move; ] or N and [ or P go to the next and previous change; C shows only the changes; Enter or space selects; + and - zoom; Shift+PageUp and Shift+PageDown pan.
+- Each row says its change in words, not by colour alone.
+
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
+
+## Events from inside the view
+
+`drishti:compare-select`, `drishti:compare-changes-only-changed` and `drishti:compare-window-changed`.
 
 ## In a framework
 

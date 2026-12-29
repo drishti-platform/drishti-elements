@@ -24,8 +24,8 @@ import { keymap } from '../../drishti-keys/src/drishti_index.js';
  * @typedef {Object} DesignerAction
  * @property {string} type move | size | select | undo | redo | copy | cut | paste | duplicate | delete | selectAll | group | ungroup |
  *   zorder | open | escape | natural | column
- * @property {number} [dx]
- * @property {number} [dy]
+ * @property {number} [dx] columns to move or resize by
+ * @property {number} [dy] rows to move or resize by
  * @property {string} [dir] select: prev, next, first, last, main, side
  * @property {string} [how] zorder: front, back, forward, backward
  * @property {string} [area] column: main or right

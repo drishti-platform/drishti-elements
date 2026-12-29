@@ -36,13 +36,13 @@ export const COMPARE_EVENTS = Object.freeze(['select', 'changesOnlyChanged', 'wi
  * @property {import('./drishti_compare-model.js').ComparePair[]} [pairs] the matching (default: by id)
  * @property {{a: string, b: string}} [labels] the names of the two runs (default "Run A", "Run B")
  * @property {Object[]} [measures] figures; each shows A, B and its change
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the rows are
  * @property {number} [height=360] the rows' viewport in pixels
  * @property {function(): number} [now] the clock open spans grow to
  * @property {Object<string, string>} [tones] status word to tone
  * @property {Object<string, string>} [changeTones] change word to tone
  * @property {number} [tolerance=0] a difference in time no larger than this is no change (when the change is derived)
- * @property {boolean} [changesOnly=false]
+ * @property {boolean} [changesOnly=false] show only the rows that changed
  * @property {function(number): string} [formatTime] an offset from a run's first start as text
  * @property {string} [label] the name for a screen reader (default "Run compare")
  * @property {boolean} [chrome=true] false: no toolbar

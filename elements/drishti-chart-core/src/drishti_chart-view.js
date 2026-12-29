@@ -45,8 +45,8 @@ export const CHART_MODES = Object.freeze(['card', 'studio']);
 /**
  * The options of a chart (the spec says what to draw; these say how it lives in its page).
  * @typedef {Object} ChartOptions
- * @property {('card'|'studio')} [mode='card']
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('card'|'studio')} [mode='card'] 'card' is the chart alone; 'studio' adds the choosing of kind and fields
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the text, points and padding are
  * @property {function(Object): Promise<*>} [explain] the Explain hook (the grid's): a mark's context ({kind, title, series, field, value,
  *   category, rows, ids}) to an ExplainResult, words or an element
  * @property {{channel: string, bus: Object}} [link] linked selection: the bus (default drishti-core's) and the channel a grid shares; also coordinator (a drishti-linked LinkCoordinator: the selection then goes to its selectIds, channel = group) and id (the chart's panel id on it)

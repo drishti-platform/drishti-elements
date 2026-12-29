@@ -17,15 +17,163 @@
 
 # `<drishti-sequence>`
 
-Sequence diagrams
+A sequence diagram from data: participants as lifelines and events as arrows between them.
 
 library [`drishti-tree-sequence`](../api/drishti-tree-sequence.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 41,424 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example sequence-steps
+<drishti-sequence density="compact"></drishti-sequence>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.participants: the lifelines of a request, two of them in a group, synthetic (your participants)
+//   data.events: calls and replies of one request, a refused and a late one, synthetic (your events)
+Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-sequence');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      participants: data.participants,
+      events: data.events,
+      label: 'A report request',
+      height: 360,
+      unit: 'ms',
+      critical: ['e7', 'e9'],
+      statuses: {
+        late: { label: 'Late', tone: 'warn', line: 'dotted' },
+        denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' }
+      },
+      kinds: {
+        call: { label: 'Call', opens: true },
+        reply: { label: 'Reply', closes: true, glyph: 'open' },
+        note: { label: 'Note', glyph: 'dot' }
+      }
+    },
+    onReady: function () { console.log('ready'); }
+  });
+  Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-steps)
 
 ## When to use
 
-See the [family guide](../guides/tree.md) for what the family is for.
+- Use it to show who called whom and in what order: a message flow, a settlement chain, an approval round.
+- `axis: 'time'` keeps real gaps; `'ordinal'` spaces arrows equally, which reads better when times bunch.
+- For durations rather than messages, use `drishti-spans`.
+
+## Examples
+
+### Proportional time
+
+axis: "time".
+
+```example sequence-time
+<drishti-sequence density="compact"></drishti-sequence>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.participants: the lifelines of a request, two of them in a group, synthetic (your participants)
+//   data.events: calls and replies of one request, a refused and a late one, synthetic (your events)
+Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-sequence');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      participants: data.participants,
+      events: data.events,
+      label: 'A report request',
+      height: 360,
+      unit: 'ms',
+      critical: ['e7', 'e9'],
+      statuses: {
+        late: { label: 'Late', tone: 'warn', line: 'dotted' },
+        denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' }
+      },
+      kinds: {
+        call: { label: 'Call', opens: true },
+        reply: { label: 'Reply', closes: true, glyph: 'open' },
+        note: { label: 'Note', glyph: 'dot' }
+      },
+      axis: 'time'
+    },
+    onReady: function () { console.log('ready'); }
+  });
+  Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-time)
+
+### The axis from the attribute
+
+axis="time" on the element.
+
+```example sequence-axis-attribute
+<drishti-sequence axis="time" density="compact"></drishti-sequence>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.participants: the lifelines of a request, two of them in a group, synthetic (your participants)
+//   data.events: calls and replies of one request, a refused and a late one, synthetic (your events)
+Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-sequence');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      participants: data.participants,
+      events: data.events,
+      label: 'A report request',
+      height: 360,
+      unit: 'ms'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-axis-attribute)
+
+### A group folded into one lifeline
+
+groups: "folded".
+
+```example sequence-folded
+<drishti-sequence density="compact"></drishti-sequence>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.participants: the lifelines of a request, two of them in a group, synthetic (your participants)
+//   data.events: calls and replies of one request, a refused and a late one, synthetic (your events)
+Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-sequence');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      participants: data.participants,
+      events: data.events,
+      label: 'A report request',
+      height: 360,
+      unit: 'ms',
+      critical: ['e7', 'e9'],
+      statuses: {
+        late: { label: 'Late', tone: 'warn', line: 'dotted' },
+        denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' }
+      },
+      kinds: {
+        call: { label: 'Call', opens: true },
+        reply: { label: 'Reply', closes: true, glyph: 'open' },
+        note: { label: 'Note', glyph: 'dot' }
+      },
+      groups: 'folded'
+    },
+    onReady: function () { console.log('ready'); }
+  });
+  Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-folded)
 
 ## API
 
@@ -33,16 +181,16 @@ See the [family guide](../guides/tree.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `axis` | `'time'\|'ordinal'` |  | watched (a change draws again) | default 'ordinal' (equal steps in `at` order) |
-| `density` | `string` |  | watched (a change draws again) |  |
+| `axis` | `'time'\|'ordinal'` |  | watched (a change draws again) | `time` spaces arrows by their time; `ordinal` spaces them equally. |
+| `density` | `string` |  | watched (a change draws again) | `comfortable`, `compact` or `terminal`. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `events` | `SequenceOptions['events']` | read and write |  |
-| `options` | `SequenceOptions` | read and write | Every option at once (`SequenceOptions`); setting it draws the element again. |
-| `participants` | `SequenceOptions['participants']` | read and write |  |
+| `events` | `SequenceOptions['events']` | read and write | The arrows to draw (`SequenceEvent` rows); setting them draws the diagram. |
+| `options` | `SequenceOptions` | read and write | The sequence options (`SequenceOptions`). |
+| `participants` | `SequenceOptions['participants']` | read and write | The lifelines, left to right; without them they come from the events in first-seen order. |
 
 ### Options
 
@@ -50,16 +198,16 @@ The `options` property takes [`SequenceOptions`](../api/drishti-tree-sequence.md
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `participants` | `SequenceParticipant[]` |  |  |
-| `events` | `SequenceEvent[]` |  |  |
+| `participants` | `SequenceParticipant[]` |  | the lifelines, left to right |
+| `events` | `SequenceEvent[]` |  | the arrows |
 | `axis` | `'time'\|'ordinal'` |  | default 'ordinal' (equal steps in `at` order) |
 | `kinds` | `Object<string, {label: string, glyph?: 'arrow'\|'open'\|'dot'\|'square'\|'none'}>` |  | default one kind, arrow |
-| `statuses` | `Object<string, {label: string, tone?: string, line?: 'solid'\|'dashed'\|'dotted', end?: 'arrow'\|'cross'\|'none'}>` |  |  |
+| `statuses` | `Object<string, {label: string, tone?: string, line?: 'solid'\|'dashed'\|'dotted', end?: 'arrow'\|'cross'\|'none'}>` |  | each status word's look |
 | `critical` | `string[]` |  | event ids drawn emphasised and listed first in the table alternative |
-| `groups` | `'open'\|'folded'` |  |  |
-| `now` | `function(): number` |  |  |
-| `unit` | `string` |  |  |
-| `density` | `string` |  |  |
+| `groups` | `'open'\|'folded'` |  | whether groups start folded |
+| `now` | `function(): number` |  | the clock (default: the machine's) |
+| `unit` | `string` |  | the unit of `at`, when it is not epoch milliseconds |
+| `density` | `string` |  | 'comfortable', 'compact' or 'terminal' |
 | `live` | `{throttleMs: number}` |  | default 200 |
 | `height` | `number` |  | the view's height in pixels (default 420) |
 | `label` | `string` |  | the name of the list for a screen reader (default "Sequence diagram") |
@@ -71,13 +219,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ sequence: object }` | After the element has drawn; `detail.sequence` is the plain JavaScript Sequence. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the diagram again. |
 
 ### Slots and parts
 
@@ -113,7 +261,13 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 ## Accessibility
 
+- One Tab stop on the events. Up and Down, Home and End move; Left and Right go to the lifeline at that end of the arrow; Enter or space selects; C jumps to the next critical event; + and - zoom; T shows the same events as a table.
+
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
+
+## Events from inside the diagram
+
+`drishti:sequence-select`, `drishti:sequence-axis-changed`, `drishti:sequence-group-changed` and `drishti:sequence-window-changed`.
 
 ## In a framework
 

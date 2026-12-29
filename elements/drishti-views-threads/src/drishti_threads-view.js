@@ -34,14 +34,14 @@ export const THREADS_WORDS = Object.freeze({ provisional: 'Draft', writing: '{au
 /**
  * The options of the threads component.
  * @typedef {Object} ThreadsOptions
- * @property {import('./drishti_threads-model.js').ThreadMessage[]} messages
+ * @property {import('./drishti_threads-model.js').ThreadMessage[]} messages the messages to show
  * @property {Object<string, {label: string, tone?: string, glyph?: string}>} [states] the host's message states (words are the host's)
  * @property {('plain'|'basic')} [markup='basic'] how a body is read (always inert)
  * @property {(Object<string, number>|function(string): ?number)} [counts] the host's message count per thread; without it a thread shows the messages held and says "loaded"
  * @property {function(string): string} [threadTitle] a thread's title from its value
  * @property {(HTMLElement|function(HTMLElement): void)} [composer] the host's own composer, put under the threads (the component never posts)
  * @property {('all'|'last'|string[])} [open='all'] which threads are open at the start
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the messages are
  * @property {number} [height=420] the scroll window's height in pixels
  * @property {number} [bodyMax=2000] characters of a body drawn before "Show all"
  * @property {Object<string, string>} [words] the component's words over THREADS_WORDS

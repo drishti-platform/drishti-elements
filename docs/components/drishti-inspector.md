@@ -17,15 +17,33 @@
 
 # `<drishti-inspector>`
 
-The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell
+A property sheet for the selected items, made from a schema you give.
 
 library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example designer-inspector
+<drishti-inspector></drishti-inspector>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-inspector');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      schemaFor: function (ids) { return ids.length ? { type: 'object', title: 'Card', properties: { title: { type: 'string', title: 'Title', maxLength: 40 }, type: { type: 'string', title: 'Type', enum: ['bar', 'line', 'card'] } }, required: ['title'] } : null; },
+      valuesFor: function () { return { title: 'Total stock', type: 'card' }; }
+    }
+  });
+  el.component.show(['total']);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#designer-inspector)
 
 ## When to use
 
-See the [family guide](../guides/designer.md) for what the family is for.
+- Use it for the settings pane of a designer.
+- For an ordinary data entry form, use `drishti-form`.
 
 ## API
 
@@ -37,7 +55,7 @@ None: everything is set through properties.
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `InspectorOptions` | read and write | Every option at once (`InspectorOptions`); setting it draws the element again. |
+| `options` | `InspectorOptions` | read and write | Every option of the inspector; setting it replaces the component inside the element. |
 
 ### Options
 
@@ -48,8 +66,8 @@ The `options` property takes [`InspectorOptions`](../api/drishti-designer.md#ins
 | `schemaFor` | `function(string[]): ?Object` |  | the object schema of the selected ids (null: nothing to inspect) |
 | `valuesFor` | `function(string[]): Object` |  | the values of the selected ids |
 | `empty` | `string` | `'Select an item to see its properties.'` | what an empty selection says |
-| `readOnly` | `boolean` | `false` |  |
-| `locale` | `string` |  |  |
+| `readOnly` | `boolean` | `false` | show the values and refuse edits |
+| `locale` | `string` |  | the locale the form formats by |
 | `form` | `Object` |  | more options for the Form (widgets, layout, pathAttr: drishti-inputs' FormOptions) |
 | `head` | `function(string[], Object): (?Node\|Node[])` |  | the host's header for the selection (what it is, its actions), drawn in place of the schema's title |
 
@@ -102,6 +120,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- The fields are ordinary form controls with labels, reached by Tab.
+- When nothing is selected it says so in words.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

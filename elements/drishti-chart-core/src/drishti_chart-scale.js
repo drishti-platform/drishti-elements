@@ -22,7 +22,7 @@ import { SVG_NS as SVG, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * @typedef {Object} ScaleOptions
- * @property {('sequential'|'diverging')} [type='sequential']
+ * @property {('sequential'|'diverging')} [type='sequential'] 'sequential' runs from low to high; 'diverging' is symmetric about the midpoint
  * @property {number[]} domain the lowest and the highest figure
  * @property {number} [midpoint=0] diverging: the figure drawn in the middle colour; the scale is symmetric about it
  * @property {string[]} ramp the colours, low to high (diverging: negative, middle, positive); the theme's ramp (ChartTheme.sequential, .diverging)

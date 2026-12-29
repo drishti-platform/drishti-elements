@@ -23,9 +23,9 @@ const EDGE_PX = 18;
 /**
  * Where a drop at a point lands in a flow canvas.
  * @typedef {Object} FlowTarget
- * @property {string} area
+ * @property {string} area the name of the area the point is in
  * @property {?string} id the item it lands next to (null: the area's end)
- * @property {('before'|'after')} [rel]
+ * @property {('before'|'after')} [rel] which side of that item
  * @property {boolean} [side] items share a row there (the line is upright)
  * @property {boolean} [edge] the point is on the item's rim (between items)
  * @property {boolean} [gap] the point is past the area's last item

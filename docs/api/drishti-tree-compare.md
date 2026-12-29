@@ -337,7 +337,7 @@ The options of the compare model.
 | `a` | `Object[]` | the spans of run A |
 | `b` | `Object[]` | the spans of run B |
 | `[pairs]` | `ComparePair[]` | the rows in order; default: matchById(a, b) |
-| `[measures]` | `Object[]` |  |
+| `[measures]` | `Object[]` | the figures carried beside each span; each shows A, B and its change |
 | `[now]` | `function(): number` | the clock open spans grow to (in the unit of the times, the same for both runs) |
 | `[tones]` | `Object&lt;string, string&gt;` | status word to tone, as for Spans |
 | `[changeTones]` | `Object&lt;string, string&gt;` | change word to tone, added to CHANGE_TONES |
@@ -355,13 +355,13 @@ The options of the run compare.
 | `[pairs]` | `import('./drishti_compare-model.js').ComparePair[]` | the matching (default: by id) |
 | `[labels]` | `{a: string, b: string}` | the names of the two runs (default "Run A", "Run B") |
 | `[measures]` | `Object[]` | figures; each shows A, B and its change |
-| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` | how tight the rows are |
 | `[height=360]` | `number` | the rows' viewport in pixels |
 | `[now]` | `function(): number` | the clock open spans grow to |
 | `[tones]` | `Object&lt;string, string&gt;` | status word to tone |
 | `[changeTones]` | `Object&lt;string, string&gt;` | change word to tone |
 | `[tolerance=0]` | `number` | a difference in time no larger than this is no change (when the change is derived) |
-| `[changesOnly=false]` | `boolean` |  |
+| `[changesOnly=false]` | `boolean` | show only the rows that changed |
 | `[formatTime]` | `function(number): string` | an offset from a run's first start as text |
 | `[label]` | `string` | the name for a screen reader (default "Run compare") |
 | `[chrome=true]` | `boolean` | false: no toolbar |

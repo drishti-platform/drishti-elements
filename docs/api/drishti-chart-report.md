@@ -510,7 +510,7 @@ The host's adapter: how the report's page reads, formats and colours what a char
 | `[styler]` | `function(Object): ({point: function(string, *, Array): (string\|null)}\|null)` | the conditional colours over a table (reportTable) |
 | `[label]` | `function(string): string` | a field's words |
 | `[selected]` | `{visual: string, values: Array}` | the report's selection |
-| `[interactive]` | `boolean` |  |
+| `[interactive]` | `boolean` | true when marks can be clicked and brushed |
 | `[update]` | `boolean` | a live redraw (the chart is replaced in place) |
 | `[rolling]` | `Object&lt;string, Object&gt;` | where a live visual keeps its points |
-| `[rollingKey]` | `string` |  |
+| `[rollingKey]` | `string` | the name a live chart keeps its points under (default the visual's id) |

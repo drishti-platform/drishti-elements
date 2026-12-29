@@ -46,3 +46,39 @@ export function defineDesignerElements(registry, win) {
     });
   });
 }
+
+/**
+ * A canvas where a user places, moves, resizes and groups items, on a grid or in a flow of areas.
+ * @element drishti-layout-canvas
+ * @prop options Every option of the canvas; setting it replaces the component inside the element.
+ */
+
+/**
+ * A list of entries that can be dragged or picked onto a canvas.
+ * @element drishti-palette
+ * @prop options Every option of the palette; setting it replaces the component inside the element.
+ */
+
+/**
+ * A property form for whatever is selected, built from a schema the host supplies.
+ * @element drishti-inspector
+ * @prop options Every option of the inspector; setting it replaces the component inside the element.
+ */
+
+/**
+ * The items of a design as a tree a user can read, pick and move by keyboard.
+ * @element drishti-outline
+ * @prop options Every option of the outline; setting it replaces the component inside the element.
+ */
+
+/**
+ * A YAML editor kept in step with the model and the selection.
+ * @element drishti-yaml-pane
+ * @prop options Every option of the YAML pane; setting it replaces the component inside the element.
+ */
+
+/**
+ * The frame of a designer: header, actions, rails, editor and preview panes.
+ * @element drishti-designer-shell
+ * @prop options Every option of the designer shell; setting it replaces the component inside the element.
+ */

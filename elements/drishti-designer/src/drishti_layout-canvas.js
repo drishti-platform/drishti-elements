@@ -27,8 +27,8 @@ import { flowHit, showFlowDrop, clearFlowDrop } from './drishti_layout-flow.js';
 
 /**
  * @typedef {Object} LayoutCanvasOptions
- * @property {import('./drishti_layout-model.js').LayoutModel} model
- * @property {import('./drishti_selection.js').Selection} selection
+ * @property {import('./drishti_layout-model.js').LayoutModel} model the items and their places
+ * @property {import('./drishti_selection.js').Selection} selection which items are picked
  * @property {function(Object): HTMLElement} [createItem] grid: the element of a new item (default: a frame with a heading)
  * @property {function(Object, HTMLElement): void} [updateItem] grid: refreshes an item's element after a change
  * @property {function(string, HTMLElement): void} [removeItem] grid: an item's element leaves the canvas (the host lets go of what it drew)
@@ -38,7 +38,7 @@ import { flowHit, showFlowDrop, clearFlowDrop } from './drishti_layout-flow.js';
  * @property {number} [gap=10] grid: the gap between columns and rows
  * @property {('move'|'select')} [keys='move'] the arrows' scheme (keymap)
  * @property {Object} [extraKeys] the host's bindings on top of the scheme
- * @property {boolean} [readOnly=false]
+ * @property {boolean} [readOnly=false] no moves, resizes or deletes
  * @property {boolean} [resize=true] edges to resize by (grid: the corner; flow: the right and bottom edges)
  * @property {import('./drishti_pointer.js').DragHub} [hub] the palette's drags land here
  * @property {string} [dropType] a type of HTML5 drag the canvas takes (its data is JSON)

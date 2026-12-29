@@ -21,16 +21,40 @@ Geography with no chart: the projections (Equal Earth, Albers, a fitted conic), 
 
 library [`drishti-maps`](../api/drishti-maps.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 50,198 bytes
 
-```example geo-helper-0
-const core = Drishti.elements.kernel;
-core.load('drishti-maps').then(async (P) => {
-  const G = P.geoHelper(), us = await G.region('USA');
-  echarts.init(document.getElementById('offices'), null, { renderer: 'svg' }).setOption(G.option({ level: 'region', geo: us,
-    bubbles: [{ lon: -74.0, lat: 40.7, value: 650, name: 'New York' }, { lon: -149.9, lat: 61.2, value: 40, name: 'Anchorage' }] }));
+```example map-bubbles-world
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.places: places with a longitude, latitude and value, made up (your places)
+Drishti.elements.load('drishti-maps').then(() => {
+  const host = document.getElementById('example');
+  const options = { level: 'world', unit: 'trades' };
+  const create = function (host, data, options) {
+    const core = Drishti.elements.kernel;
+    const box = host.appendChild(document.createElement('div'));
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', 'Places on a map, sized by value');
+    box.style.height = '400px';
+    let chart = null;
+    let gone = false;
+    const ready = core.load(['drishti-maps', 'drishti-chart-core', 'drishti-chart-panels']).then(() => {
+      const geo = Drishti.elements.maps.geoHelper({ base: core.staticUrl('vendor/echarts/maps/') });
+      return (options.level === 'us' ? geo.region('USA') : geo.world()).then((shapes) => {
+        if (gone) { return; }
+        chart = window.echarts.init(box, null, { renderer: 'svg' });
+        chart.setOption(geo.option({ level: options.level === 'us' ? 'region' : 'world', geo: shapes, t: Drishti.elements.chart_panels.panelTokens(box),
+          bubbles: data.places[options.level], unit: options.unit, width: box.clientWidth || 800, height: 400 }));
+      });
+    });
+    return { ready, destroy: () => { gone = true; if (chart) { chart.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#geo-helper-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map-bubbles-world)
 
 ## When to use
 
@@ -38,18 +62,44 @@ See the [family guide](../guides/chart.md) for what the family is for.
 
 ## Examples
 
-### US offices
+### Offices by state
 
-```example geo-helper-1
-const core = Drishti.elements.kernel;
-core.load('drishti-maps').then(async (P) => {
-  const G = P.geoHelper(), us = await G.region('USA');
-  echarts.init(document.getElementById('offices'), null, { renderer: 'svg' }).setOption(G.option({ level: 'region', geo: us,
-    bubbles: [{ lon: -74.0, lat: 40.7, value: 650, name: 'New York' }, { lon: -149.9, lat: 61.2, value: 40, name: 'Anchorage' }] }));
+geoHelper().region("USA") gives the states.
+
+```example map-bubbles-us
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.places: places with a longitude, latitude and value, made up (your places)
+Drishti.elements.load('drishti-maps').then(() => {
+  const host = document.getElementById('example');
+  const options = { level: 'us', unit: 'people' };
+  const create = function (host, data, options) {
+    const core = Drishti.elements.kernel;
+    const box = host.appendChild(document.createElement('div'));
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', 'Places on a map, sized by value');
+    box.style.height = '400px';
+    let chart = null;
+    let gone = false;
+    const ready = core.load(['drishti-maps', 'drishti-chart-core', 'drishti-chart-panels']).then(() => {
+      const geo = Drishti.elements.maps.geoHelper({ base: core.staticUrl('vendor/echarts/maps/') });
+      return (options.level === 'us' ? geo.region('USA') : geo.world()).then((shapes) => {
+        if (gone) { return; }
+        chart = window.echarts.init(box, null, { renderer: 'svg' });
+        chart.setOption(geo.option({ level: options.level === 'us' ? 'region' : 'world', geo: shapes, t: Drishti.elements.chart_panels.panelTokens(box),
+          bubbles: data.places[options.level], unit: options.unit, width: box.clientWidth || 800, height: 400 }));
+      });
+    });
+    return { ready, destroy: () => { gone = true; if (chart) { chart.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#geo-helper-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#map-bubbles-us)
 
 ### Exposure by continent
 

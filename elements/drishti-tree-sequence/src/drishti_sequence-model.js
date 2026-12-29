@@ -32,7 +32,7 @@ const SCALE_MIN = 0.4, SCALE_MAX = 8;
  * @typedef {Object} SequenceLifeline
  * @property {string} id the participant's id, or "group:<name>" for a folded group
  * @property {number} x its centre in pixels
- * @property {string} label
+ * @property {string} label the words at the head of the line
  * @property {boolean} folded a group drawn as one lifeline
  * @property {?string} group the group the participant is in
  * @property {number} badge events inside a folded group (between its own members)
@@ -40,18 +40,18 @@ const SCALE_MIN = 0.4, SCALE_MAX = 8;
 /**
  * One event row as laid out.
  * @typedef {Object} SequenceRow
- * @property {string} id
+ * @property {string} id the event's id
  * @property {number} y top of its row in pixels
- * @property {number} fromX
- * @property {number} toX
+ * @property {number} fromX where the arrow starts, in pixels
+ * @property {number} toX where the arrow ends, in pixels
  * @property {boolean} self an arrow on its own lifeline
  * @property {string} line 'solid', 'dashed' or 'dotted'
  * @property {string} end 'arrow', 'cross' or 'none'
  * @property {string} glyph the arrow head of the kind ('arrow', 'open', 'dot', 'square', 'none')
- * @property {?string} tone
+ * @property {?string} tone the colour word of the arrow, or null
  * @property {*} label a text or a restricted value
- * @property {boolean} critical
- * @property {boolean} selected
+ * @property {boolean} critical one of the events listed as critical
+ * @property {boolean} selected the picked event
  * @property {boolean} broken the time axis was pushed down here to keep two events apart
  */
 

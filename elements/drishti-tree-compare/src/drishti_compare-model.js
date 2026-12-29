@@ -48,7 +48,7 @@ export const CHANGE_MARKS = Object.freeze({ same: '=', changed: 'â‰ ', moved: 'â
  * @property {Object[]} a the spans of run A
  * @property {Object[]} b the spans of run B
  * @property {ComparePair[]} [pairs] the rows in order; default: matchById(a, b)
- * @property {Object[]} [measures]
+ * @property {Object[]} [measures] the figures carried beside each span; each shows A, B and its change
  * @property {function(): number} [now] the clock open spans grow to (in the unit of the times, the same for both runs)
  * @property {Object<string, string>} [tones] status word to tone, as for Spans
  * @property {Object<string, string>} [changeTones] change word to tone, added to CHANGE_TONES

@@ -105,3 +105,24 @@ export function define(o) {
   w.customElements.define(tag, ElementsView);
   return true;
 }
+
+/**
+ * Paints a whole page described by a ViewModel: header, panels, tables and charts from data, not code.
+ * @element elements-view
+ * @fires elements-view:painted {{ handle: object }} Each time the view has been painted; `detail.handle` is the paint handle.
+ * @attr src {string} The address of the ViewModel JSON.
+ * @attr density `comfortable`, `compact` or `terminal`.
+ * @attr header `full`, `strip` or `none`: how much of the header is drawn.
+ * @attr panels The panel ids to draw, as a comma list; default all.
+ * @attr locale The locale numbers and dates are written in.
+ * @attr validate `off`, `warn` or `refuse`: what happens to a ViewModel that does not follow the contract.
+ * @attr label The name of the view for a screen reader.
+ * @attr live The events address of the live stream of this view.
+ * @attr complete Fill in the fields the ViewModel contract requires and the producer left out.
+ * @attr controls The control values a reader has set, as query text, such as `legs=2`.
+ * @attr selected {string} The panel ids marked as the selection, as a comma list; changing it does not repaint.
+ * @prop viewModel The ViewModel as an object; setting it paints.
+ * @prop controls The control values the reader has set since the paint, as query text.
+ * @prop options The options of the painter (`PaintOptions`); attributes override them.
+ * @method markSelected Marks the panels named by the `selected` attribute.
+ */

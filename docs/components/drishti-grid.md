@@ -1004,34 +1004,6 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#export-pivot)
 
-### Services: a grid and the graph
-
-A drishti-grid and a graph on the same channel of drishti-core's bus: select nodes, the grid selects their rows; select rows, the graph selects the nodes.
-
-```example graph-linked-0
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  height: 420,
-  tables: false,
-  mode: 'inspector',
-  density: 'compact'
-});
-
-// the grid (drishti-grid) joins the same channel (drishti-core)
-linkGrid(grid, { channel: 'gallery-graph' });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#graph-linked-0)
-
 ## API
 
 ### Attributes

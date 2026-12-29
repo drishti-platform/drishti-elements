@@ -32,9 +32,36 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: Datasets: grids, trees and charts
+## Step 1: Risk dashboard
 
-Contract 1.1: a view carries its rows as named datasets (raw values, each field with its format) and grid, tree and chart panels read them. Panels share a dataset, and a rows patch (by key) reaches all of them. The grid draws only the rows in view, groups, sorts and pivots in the browser; the tree draws in four modes; a chart combines rows per category itself.
+A whole market-risk screen from one ViewModel: the strip of figures, the VaR trend against its limit, VaR by desk, sensitivities, limits to watch and the positions.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=showcase-risk-dashboard&tab=examples).
+
+### Daily overview
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=showcase-risk-dashboard&tab=examples&ex=0).
+
+One element and one object: the server sends the figures, the page paints them.
+
+```js
+<elements-view complete label="Risk dashboard"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.riskView: a whole risk screen as a ViewModel, the figures as your server would give them (your server's ViewModel)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.riskView
+  });
+});
+</script>
+```
+
+## Step 2: Datasets: grids, trees and charts
+
+A view carries its rows as named datasets and grid, tree and chart panels read them. Panels share a dataset, and a rows patch by key reaches all of them. The grid draws only the rows in view and groups, sorts and pivots in the browser.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples).
 
@@ -42,80 +69,148 @@ Contract 1.1: a view carries its rows as named datasets (raw values, each field 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=0).
 
-```js
-Drishti.elements.views_core.paint(document.getElementById('blotter'), {
-  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
-  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
-    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
-  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },
-    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]
-});
-// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
-```
-
-### Live
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=1). It differs from the first by `example` = `"blotter"`, `live` = `true`.
+One dataset feeds the grid and both charts.
 
 ```js
-Drishti.elements.views_core.paint(document.getElementById('blotter'), {
-  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
-  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
-    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
-  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },
-    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]
+<elements-view density="compact" label="A blotter of 10,000 trades" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.blotterView: 10,000 synthetic trades as a ViewModel: a grid and two charts over one dataset (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.blotterView
+  });
 });
-// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
+</script>
 ```
 
 ### A risk hierarchy
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2). It differs from the first by `example` = `"hierarchy"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=1).
+
+A tree panel reads the parent column; a grid and a chart read the same rows.
 
 ```js
-Drishti.elements.views_core.paint(document.getElementById('blotter'), {
-  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
-  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
-    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
-  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },
-    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]
+<elements-view density="compact" label="A risk hierarchy" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.hierarchyView: legal entities, desks and books with VaR against limits, synthetic
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.hierarchyView
+  });
 });
-// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
+</script>
 ```
 
-### Multi-series charts
+### Charts of a year
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3). It differs from the first by `example` = `"charts"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2).
+
+Six charts over three datasets.
 
 ```js
-Drishti.elements.views_core.paint(document.getElementById('blotter'), {
-  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
-  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
-    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
-  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },
-    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]
+<elements-view density="compact" label="Charts of a year" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.performanceView: a year of daily P&L by desk, synthetic
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.performanceView
+  });
 });
-// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
+</script>
+```
+
+### One panel, chosen by attributes
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3).
+
+header, panels, locale and selected are attributes of the element.
+
+```js
+<elements-view header="strip" panels="by-desk,by-ccy" locale="de-DE" selected="by-desk" density="compact" label="Blotter charts" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.blotterView: 10,000 synthetic trades as a ViewModel: a grid and two charts over one dataset (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.blotterView,
+    onPainted: function () { console.log('painted'); }
+  });
+});
+</script>
 ```
 
 ### A pivot
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4). It differs from the first by `example` = `"pivot"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4).
+
+The grid pivots in the browser.
 
 ```js
-Drishti.elements.views_core.paint(document.getElementById('blotter'), {
-  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
-  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
-    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
-  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },
-    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]
+<elements-view density="compact" label="A pivot" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pivotView: positions to pivot by desk and currency, synthetic
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.pivotView
+  });
 });
-// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })
+</script>
 ```
 
-## Step 2: Maps in a view
+### A live blotter
 
-A map panel draws out of the box: drishti-views loads drishti-chart's geo part and the vendored Natural Earth shapes (public domain) the first time a view has a map, and only the files that map needs. The world by country, a country by its first-level regions (states, provinces); a click on a place opens its link.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=5).
+
+A rows patch changes rows by key; the grid redraws what changed.
+
+```js
+<elements-view density="compact" label="A live blotter" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.blotterView: 10,000 synthetic trades as a ViewModel: a grid and two charts over one dataset (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.blotterView,
+    onPainted: (detail) => {
+      let seq = 0;
+      const timer = setInterval(() => {
+        const trades = detail.handle.dataset('trades');
+        if (!trades || !trades.held) { return; }
+        const update = [];
+        for (let i = 0; i < 50; i += 1) {
+          const id = 'T-' + (100001 + Math.floor(Math.random() * 10000));
+          const row = trades.index.get(id);
+          if (row) { update.push({ id, pv: Math.round((row.pv + (Math.random() - 0.5) * 2000) * 100) / 100 }); }
+        }
+        seq += 1;
+        detail.handle.patch({ seq, generation: 0, patches: [{ op: 'rows', dataset: 'trades', update }] });
+        if (seq > 600) { clearInterval(timer); }
+      }, 1000);
+    }
+  });
+});
+</script>
+```
+
+## Step 3: Maps in a view
+
+A map panel draws out of the box: the geo part and the vendored public-domain shapes load the first time a view has a map. The world by country, or a country by its states or provinces; a click on a place opens its link.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples).
 
@@ -123,53 +218,551 @@ A map panel draws out of the box: drishti-views loads drishti-chart's geo part a
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=0).
 
+shade lists a value per country code.
+
 ```js
-Drishti.elements.views_core.paint(document.getElementById('book'), {
-  contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
-  panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
-    shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
+<elements-view density="compact" label="The world"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.worldMapView: a map panel ViewModel (world), made-up figures (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.worldMapView
+  });
 });
+</script>
 ```
 
-### United States
+### The United States by state
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=1). It differs from the first by `map` = `"us"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=1).
+
+mode: "region" with the country code.
 
 ```js
-Drishti.elements.views_core.paint(document.getElementById('book'), {
-  contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
-  panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
-    shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
+<elements-view density="compact" label="The United States by state"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.usMapView: a map panel ViewModel (us), made-up figures (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.usMapView
+  });
 });
+</script>
 ```
 
-### Canada
+### Canada by province
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=2). It differs from the first by `map` = `"ca"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=2).
+
+The same for provinces and territories.
 
 ```js
-Drishti.elements.views_core.paint(document.getElementById('book'), {
-  contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
-  panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
-    shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
+<elements-view density="compact" label="Canada by province"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.caMapView: a map panel ViewModel (ca), made-up figures (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.caMapView
+  });
 });
+</script>
 ```
 
 ### Points as bubbles
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=3). It differs from the first by `map` = `"hubs"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=3).
+
+points give a longitude, latitude and value.
 
 ```js
-Drishti.elements.views_core.paint(document.getElementById('book'), {
-  contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
-  panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
-    shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
+<elements-view density="compact" label="Points as bubbles"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.hubsMapView: a map panel ViewModel (hubs), made-up figures (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.hubsMapView
+  });
 });
+</script>
 ```
 
-## Step 3: Shell (the page chrome)
+## Step 4: Dense presentations
 
-A page's chrome drawn from the shell model a host's server builds once per request: the brand, the command line, the business date and Live, the menus as mega panels, the tools, the person's menu, the theme menu (kept in this browser), the section tabs or the rail of the page, the notices and the footer; a view's page asks add a title, a breadcrumb and head tools. Four modes (full, bare, embed, print) and a phone's chrome. A lazy part: a page loads it with load('drishti-views-shell').
+A table drawn as figure tiles, a slim line or a row of chips, for screens where space is short. The place of the panel names the presentation.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-dense&tab=examples).
+
+### Key figures as tiles
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-dense&tab=examples&ex=0).
+
+layout.place names a table panel and how to present it: tiles, line or chips.
+
+```js
+<elements-view complete label="Key figures as tiles"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: {
+      contract: '1.5',
+      title: { pill: 'Treasury', id: 'Morning position', with: null },
+      layout: { place: { kpi: { present: 'tiles' }, fx: { present: 'line' }, jump: { present: 'chips' } } },
+      panels: [
+        {
+          id: 'kpi',
+          kind: 'table',
+          title: 'Today',
+          data: {
+            columns: ['Measure', 'Value', 'Change'],
+            numeric: [false, true, true],
+            rows: [
+              { cells: [{ text: 'Cash balance' }, { text: '412.6m' }, { text: '+3.1%', tone: 'pos' }] },
+              { cells: [{ text: 'Payments due' }, { text: '88.2m' }, { text: '-1.4%', tone: 'neg' }] },
+              { cells: [{ text: 'Funding headroom' }, { text: '126.0m' }, { text: '+0.6%', tone: 'pos' }] }
+            ]
+          }
+        },
+        {
+          id: 'fx',
+          kind: 'table',
+          title: 'Rates',
+          data: {
+            columns: ['Pair', 'Mid'],
+            numeric: [false, true],
+            rows: [
+              { cells: [{ text: 'EUR/USD' }, { text: '1.0842' }] },
+              { cells: [{ text: 'GBP/USD' }, { text: '1.2718' }] },
+              { cells: [{ text: 'USD/JPY' }, { text: '151.20' }] }
+            ]
+          }
+        },
+        {
+          id: 'jump',
+          kind: 'table',
+          title: 'Open',
+          data: {
+            columns: ['Screen'],
+            rows: [
+              { cells: [{ text: 'Cash ladder' }] },
+              { cells: [{ text: 'Payment queue' }] },
+              { cells: [{ text: 'Limits' }] }
+            ]
+          }
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+## Step 5: Page kinds
+
+The pieces of a written page: prose with headings, lists and code, grouped panels and an alert that says why something is not there.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-pages&tab=examples).
+
+### A policy page with a notice
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-pages&tab=examples&ex=0).
+
+prose blocks are headings, paragraphs and lists; alert names what is wrong in plain words.
+
+```js
+<elements-view complete label="A policy page with a notice"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: {
+      contract: '1.5',
+      title: { pill: 'Policy', id: 'Trading limits', with: null },
+      panels: [
+        {
+          id: 'note',
+          kind: 'alert',
+          title: '',
+          data: {
+            is: 'not-yet',
+            tone: 'warn',
+            heading: 'Draft',
+            text: 'This version is awaiting approval and is not yet in force.',
+            hint: 'The approved version is in the policy library.'
+          }
+        },
+        {
+          id: 'body',
+          kind: 'prose',
+          title: 'Scope',
+          data: {
+            more: 0,
+            blocks: [
+              { is: 'heading', level: 2, spans: [{ text: 'Who the limits apply to' }] },
+              {
+                is: 'para',
+                spans: [
+                  {
+                    text: 'Every desk that takes market risk has a daily limit. A breach is reported the same day.'
+                  }
+                ]
+              },
+              {
+                is: 'list',
+                ordered: false,
+                items: [
+                  [{ is: 'para', spans: [{ text: 'Desk heads acknowledge the limit each quarter.' }] }],
+                  [{ is: 'para', spans: [{ text: 'Temporary increases expire after five business days.' }] }]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+## Step 6: Dataset panels
+
+Panels that read one dataset: a grid, a chart and a tree drawn from the same rows, so a screen is described once and stays consistent.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-makers&tab=examples).
+
+### One dataset, three panels
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-makers&tab=examples&ex=0).
+
+datasets holds the rows; each panel names the dataset and the fields it draws.
+
+```js
+<elements-view complete label="One dataset, three panels"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: {
+      contract: '1.5',
+      title: { pill: 'Orders', id: 'By region', with: null },
+      datasets: {
+        orders: {
+          fields: [
+            { name: 'id', type: 'string', label: 'Order' },
+            { name: 'region', type: 'string', label: 'Region' },
+            { name: 'country', type: 'string', label: 'Country' },
+            { name: 'amount', type: 'number', label: 'Amount', fmt: 'compact' }
+          ],
+          values: [
+            ['O-1001', 'Europe', 'France', 125000],
+            ['O-1002', 'Europe', 'Germany', 98000],
+            ['O-1003', 'Europe', 'Spain', 61000],
+            ['O-1004', 'Americas', 'Canada', 142000],
+            ['O-1005', 'Americas', 'Brazil', 57000],
+            ['O-1006', 'Asia', 'Japan', 176000],
+            ['O-1007', 'Asia', 'India', 83000],
+            ['O-1008', 'Asia', 'Singapore', 44000]
+          ]
+        }
+      },
+      panels: [
+        {
+          id: 'by-region',
+          kind: 'chart',
+          title: 'Booked by region',
+          span: 5,
+          data: { dataset: 'orders', type: 'bar', x: 'region', y: [{ field: 'amount', label: 'Amount' }] }
+        },
+        {
+          id: 'drill',
+          kind: 'tree',
+          title: 'Region and country',
+          span: 7,
+          data: {
+            dataset: 'orders',
+            node: 'country',
+            path: 'region',
+            measures: [{ field: 'amount', label: 'Amount' }]
+          }
+        },
+        {
+          id: 'rows',
+          kind: 'grid',
+          title: 'Every order',
+          data: { dataset: 'orders', sort: [{ field: 'amount', desc: true }] }
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+## Step 7: Table tools
+
+Turns on a menu on each table heading (sort, hide, pin), a filter funnel per column and a chart of any table, through the paint options.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-tabletools&tab=examples).
+
+### A table with column menus and filters
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-tabletools&tab=examples&ex=0).
+
+options.tableTools switches the tools on for every table of the view.
+
+```js
+<elements-view complete label="A table with column menus and filters"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { tableTools: { menus: true, filters: true, chart: true } },
+    viewModel: {
+      contract: '1.5',
+      title: { pill: 'Claims', id: 'Open this week', with: null },
+      panels: [
+        {
+          id: 'claims',
+          kind: 'table',
+          title: 'Open claims',
+          data: {
+            columns: ['Claim', 'Type', 'Handler', 'Reserve'],
+            numeric: [false, false, false, true],
+            rows: [
+              {
+                cells: [{ text: 'CL-4101' }, { text: 'Property' }, { text: 'R. Okafor' }, { text: '48,200' }]
+              },
+              { cells: [{ text: 'CL-4102' }, { text: 'Motor' }, { text: 'M. Silva' }, { text: '6,750' }] },
+              {
+                cells: [{ text: 'CL-4103' }, { text: 'Liability' }, { text: 'R. Okafor' }, { text: '132,000' }]
+              },
+              { cells: [{ text: 'CL-4104' }, { text: 'Motor' }, { text: 'J. Tanaka' }, { text: '3,100' }] },
+              {
+                cells: [{ text: 'CL-4105' }, { text: 'Property' }, { text: 'M. Silva' }, { text: '18,900' }]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+## Step 8: Dialogs, drawers and row actions
+
+Actions on the rows of a table ask first and say what happened; a view can open a modal dialog or a drawer over itself.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-overlays&tab=examples).
+
+### Approve from a row, with a question first
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-overlays&tab=examples&ex=0).
+
+An action with confirm opens a dialog; its effects then run (here a notice).
+
+```js
+<elements-view complete label="Approve from a row, with a question first"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: {
+      contract: '1.5',
+      title: { pill: 'Approvals', id: 'Waiting for you', with: null },
+      panels: [
+        {
+          id: 'queue',
+          kind: 'table',
+          title: 'Requests',
+          data: {
+            rowActions: true,
+            columns: ['Request', 'Raised by', 'Amount'],
+            numeric: [false, false, true],
+            rows: [
+              {
+                cells: [{ text: 'PR-2207' }, { text: 'A. Novak' }, { text: '12,400' }],
+                actions: [
+                  {
+                    id: 'approve',
+                    label: 'Approve',
+                    tone: 'ok',
+                    confirm: 'Approve purchase request PR-2207?',
+                    effects: [{ do: 'notify', text: 'PR-2207 approved', tone: 'ok' }]
+                  }
+                ]
+              },
+              {
+                cells: [{ text: 'PR-2208' }, { text: 'L. Ferreira' }, { text: '3,950' }],
+                actions: [
+                  {
+                    id: 'return',
+                    label: 'Send back',
+                    tone: 'warn',
+                    confirm: 'Send PR-2208 back to its author?',
+                    effects: [{ do: 'notify', text: 'PR-2208 sent back', tone: 'warn' }]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+## Step 9: The ViewModel builder
+
+Build a ViewModel in code: each call adds a panel and checks it against the specification, so a mistake fails where it is made.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-spec&tab=examples).
+
+### Build a view, then paint it
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-spec&tab=examples&ex=0).
+
+toJSON checks the whole view; the element paints what it returns.
+
+```js
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-views-spec').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const vm = Drishti.elements.views_spec.view('Northwind')
+      .title('Account', 'Northwind Traders')
+      .strip([{ label: 'Balance', text: '48,200' }, { label: 'Overdue', text: '0', tone: 'pos' }])
+      .kv('Summary', { fields: [{ label: 'Owner', text: 'A. Novak' }, { label: 'Terms', text: '30 days' }] })
+      .table('Invoices', { columns: ['Invoice', 'Amount'], numeric: [false, true], rows: [{ cells: [{ text: 'INV-881' }, { text: '31,000' }] }, { cells: [{ text: 'INV-902' }, { text: '17,200' }] }] })
+      .toJSON();
+    const el = document.createElement('elements-view');
+    el.viewModel = vm;
+    host.appendChild(el);
+    return { destroy: function () { el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 10: The view element
+
+&lt;elements-view&gt; draws a whole screen from a ViewModel: the header strip, panels of many kinds and a layout.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples).
+
+### An account screen
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=0).
+
+The viewModel is data; the element says when it has painted it.
+
+```js
+<elements-view complete label="Account overview" density="compact"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: {
+      contract: '1.0',
+      title: { pill: 'Account', id: 'Northwind Traders', with: null },
+      strip: [
+        { label: 'Balance', text: '48,200', emphasis: true },
+        { label: 'vs last month', text: '+4.2%', tone: 'pos' }
+      ],
+      panels: [
+        {
+          id: 'facts',
+          kind: 'kv',
+          title: 'Summary',
+          span: 4,
+          data: { fields: [{ label: 'Owner', text: 'A. Novak' }, { label: 'Terms', text: '30 days' }] }
+        },
+        {
+          id: 'spend',
+          kind: 'hbar',
+          title: 'Spend by category',
+          span: 8,
+          data: {
+            bars: [
+              { label: 'Hardware', value: 21000, text: '21,000' },
+              { label: 'Services', value: 18400, text: '18,400' },
+              { label: 'Travel', value: 8800, text: '8,800' }
+            ]
+          }
+        },
+        {
+          id: 'trend',
+          kind: 'line',
+          title: 'Orders by month',
+          data: {
+            x: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+            series: [{ label: 'Orders', values: [42, 48, 45, 57, 61] }],
+            unit: ''
+          }
+        }
+      ]
+    },
+    onPainted: function () { console.log('painted'); }
+  });
+});
+</script>
+```
+
+## Step 11: Untrusted text
+
+Text written by someone else, shown with no script, handler, image load or link.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples).
+
+### A message body
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0).
+
+Markdown shapes are drawn; the link and the image are only words.
+
+```js
+<drishti-inert label="Message from a supplier" markup="basic" max="400" role="group"></drishti-inert>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-inert');
+  Drishti.elements.kits.bindElement(el, {
+    text: '# Delivery update\nYour order **ships on Friday**.\n\n- 40 units\n- 2 pallets\n\nTrack it at [this link](http://example.com) <img src=x onerror=alert(1)>',
+    onInertTruncated: function (detail) { console.log(detail.shown + ' of ' + detail.length); }
+  });
+});
+</script>
+```
+
+## Step 12: Shell (the page chrome)
+
+A page's chrome drawn from a model your server builds once per request: brand, command line, business date and Live, menus, tools, the person and theme menus, section tabs or rail, notices and footer. Modes: full, bare, embed and print, plus a phone layout.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples).
 
@@ -177,204 +770,242 @@ A page's chrome drawn from the shell model a host's server builds once per reque
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=0).
 
+model describes the chrome.
+
 ```js
-const S = await Drishti.elements.kernel.load('drishti-views-shell');
-const shell = new S.Shell(document.body, {
-  model: shellModel,            // the host's server builds it once per request
-  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
-  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },
-  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.shellModel: the shell model one request of a host builds, the person made up (your server's model)
+Drishti.elements.load('drishti-views-shell').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'full' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.appendChild(document.createElement('p')).textContent = 'The page\'s own content is drawn here.';
+    let shell = null;
+    let gone = false;
+    const ready = Drishti.elements.kernel.load('drishti-views-shell').then((S) => {
+      if (gone) { return; }
+      const model = data.shellModel || data.signedOutModel || data.pastModel;
+      shell = new S.Shell(box, { model, page: data.pageAsks || null, mode: options.mode, rememberTheme: false, title: false, routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' } });
+      S.SHELL_EVENTS.forEach((name) => shell.on(name, (e) => { if (name === 'link' || name === 'route' || name === 'command' || name === 'asof' || name === 'live') { e.preventDefault(); } console.log(name, e.detail); }));
+    });
+    return { ready, destroy: () => { gone = true; if (shell) { shell.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-shell.on('theme', (e) => saveForThePerson(e.detail.theme));
-shell.on('action', (e) => run(e.detail.effects));
+</script>
 ```
 
-### A page in a rail
+### A page that asks for more
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=1). It differs from the first by `path` = `"/bi/w/me"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=1).
 
-```js
-const S = await Drishti.elements.kernel.load('drishti-views-shell');
-const shell = new S.Shell(document.body, {
-  model: shellModel,            // the host's server builds it once per request
-  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
-  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },
-  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name
-});
-shell.on('theme', (e) => saveForThePerson(e.detail.theme));
-shell.on('action', (e) => run(e.detail.effects));
-```
-
-### The page asks
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=2). It differs from the first by `asks` = `true`.
+page adds a title, breadcrumb, notice and tools.
 
 ```js
-const S = await Drishti.elements.kernel.load('drishti-views-shell');
-const shell = new S.Shell(document.body, {
-  model: shellModel,            // the host's server builds it once per request
-  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
-  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },
-  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.shellModel: the shell model one request of a host builds, the person made up (your server's model)
+//   data.pageAsks: what a page asks of the chrome: title, breadcrumb, a notice and head tools
+Drishti.elements.load('drishti-views-shell').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'full' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.appendChild(document.createElement('p')).textContent = 'The page\'s own content is drawn here.';
+    let shell = null;
+    let gone = false;
+    const ready = Drishti.elements.kernel.load('drishti-views-shell').then((S) => {
+      if (gone) { return; }
+      const model = data.shellModel || data.signedOutModel || data.pastModel;
+      shell = new S.Shell(box, { model, page: data.pageAsks || null, mode: options.mode, rememberTheme: false, title: false, routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' } });
+      S.SHELL_EVENTS.forEach((name) => shell.on(name, (e) => { if (name === 'link' || name === 'route' || name === 'command' || name === 'asof' || name === 'live') { e.preventDefault(); } console.log(name, e.detail); }));
+    });
+    return { ready, destroy: () => { gone = true; if (shell) { shell.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-shell.on('theme', (e) => saveForThePerson(e.detail.theme));
-shell.on('action', (e) => run(e.detail.effects));
+</script>
 ```
 
 ### Signed out
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=3). It differs from the first by `signedIn` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=2).
+
+The public bar.
 
 ```js
-const S = await Drishti.elements.kernel.load('drishti-views-shell');
-const shell = new S.Shell(document.body, {
-  model: shellModel,            // the host's server builds it once per request
-  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
-  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },
-  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.signedOutModel: the same with nobody signed in
+Drishti.elements.load('drishti-views-shell').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'full' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.appendChild(document.createElement('p')).textContent = 'The page\'s own content is drawn here.';
+    let shell = null;
+    let gone = false;
+    const ready = Drishti.elements.kernel.load('drishti-views-shell').then((S) => {
+      if (gone) { return; }
+      const model = data.shellModel || data.signedOutModel || data.pastModel;
+      shell = new S.Shell(box, { model, page: data.pageAsks || null, mode: options.mode, rememberTheme: false, title: false, routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' } });
+      S.SHELL_EVENTS.forEach((name) => shell.on(name, (e) => { if (name === 'link' || name === 'route' || name === 'command' || name === 'asof' || name === 'live') { e.preventDefault(); } console.log(name, e.detail); }));
+    });
+    return { ready, destroy: () => { gone = true; if (shell) { shell.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-shell.on('theme', (e) => saveForThePerson(e.detail.theme));
-shell.on('action', (e) => run(e.detail.effects));
+</script>
 ```
 
 ### For print
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=4). It differs from the first by `mode` = `"print"`, `asks` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=3).
+
+mode: "print".
 
 ```js
-const S = await Drishti.elements.kernel.load('drishti-views-shell');
-const shell = new S.Shell(document.body, {
-  model: shellModel,            // the host's server builds it once per request
-  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
-  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },
-  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.shellModel: the shell model one request of a host builds, the person made up (your server's model)
+//   data.pageAsks: what a page asks of the chrome: title, breadcrumb, a notice and head tools
+Drishti.elements.load('drishti-views-shell').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'print' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.appendChild(document.createElement('p')).textContent = 'The page\'s own content is drawn here.';
+    let shell = null;
+    let gone = false;
+    const ready = Drishti.elements.kernel.load('drishti-views-shell').then((S) => {
+      if (gone) { return; }
+      const model = data.shellModel || data.signedOutModel || data.pastModel;
+      shell = new S.Shell(box, { model, page: data.pageAsks || null, mode: options.mode, rememberTheme: false, title: false, routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' } });
+      S.SHELL_EVENTS.forEach((name) => shell.on(name, (e) => { if (name === 'link' || name === 'route' || name === 'command' || name === 'asof' || name === 'live') { e.preventDefault(); } console.log(name, e.detail); }));
+    });
+    return { ready, destroy: () => { gone = true; if (shell) { shell.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-shell.on('theme', (e) => saveForThePerson(e.detail.theme));
-shell.on('action', (e) => run(e.detail.effects));
+</script>
 ```
 
 ### A picked date
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=5). It differs from the first by `past` = `true`, `path` = `"/t"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=4).
+
+Live is paused and time travel offered.
 
 ```js
-const S = await Drishti.elements.kernel.load('drishti-views-shell');
-const shell = new S.Shell(document.body, {
-  model: shellModel,            // the host's server builds it once per request
-  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
-  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },
-  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pastModel: the same with a picked business date
+Drishti.elements.load('drishti-views-shell').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'full' };
+  const create = function (host, data, options) {
+    const box = host.appendChild(document.createElement('div'));
+    box.appendChild(document.createElement('p')).textContent = 'The page\'s own content is drawn here.';
+    let shell = null;
+    let gone = false;
+    const ready = Drishti.elements.kernel.load('drishti-views-shell').then((S) => {
+      if (gone) { return; }
+      const model = data.shellModel || data.signedOutModel || data.pastModel;
+      shell = new S.Shell(box, { model, page: data.pageAsks || null, mode: options.mode, rememberTheme: false, title: false, routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' } });
+      S.SHELL_EVENTS.forEach((name) => shell.on(name, (e) => { if (name === 'link' || name === 'route' || name === 'command' || name === 'asof' || name === 'live') { e.preventDefault(); } console.log(name, e.detail); }));
+    });
+    return { ready, destroy: () => { gone = true; if (shell) { shell.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-shell.on('theme', (e) => saveForThePerson(e.detail.theme));
-shell.on('action', (e) => run(e.detail.effects));
+</script>
 ```
 
-## Step 4: A view from a ViewModel
+## Step 13: A view from a ViewModel
 
-paint(el, viewModel) draws a whole screen a server describes as JSON: the title line, the strip of figures, how fresh it is, the function keys and every panel in its place and state. Frames of the live stream patch it in one animation frame.
+A whole screen a server describes as JSON: the title line, the strip of figures, how fresh it is, the function keys and every panel in its place and state. Frames of the live stream patch it in one animation frame.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples).
 
-### Compact
+### A screen of one region
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=0).
 
-```js
-const view = Drishti.elements.views_core.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
-view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
-```
-
-### Stale
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=1). It differs from the first by `stale` = `true`.
+A panel can be ready, empty, refused or failed, and says which.
 
 ```js
-const view = Drishti.elements.views_core.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
-view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
+<elements-view label="A screen of one region" density="compact"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.ordersView: a screen of one region as a ViewModel (your server answers it)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.ordersView
+  });
+});
+</script>
 ```
 
-### Terminal
+### A stale source
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=2). It differs from the first by `density` = `"terminal"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=1).
+
+provenance.stale marks figures older than the source allows.
 
 ```js
-const view = Drishti.elements.views_core.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
-view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
+<elements-view label="A stale source" density="compact"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.staleView: the same screen when the source is older than its threshold
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.staleView
+  });
+});
+</script>
 ```
 
-## Step 5: Inert content (untrusted words)
+### Patch one figure
 
-Words from a source nobody here trusts (an AI answer, a comment, a news body, streamed output) drawn so that nothing in them can act: no script, no handler, no image load, no link to follow. A link is its words and its target as text, an image a placeholder, a bidi or zero-width character a visible token, and a length cap says what it left out.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=2).
 
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples).
-
-### An AI answer with a link and an image
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0).
+patch() applies a frame from your stream to what is drawn.
 
 ```js
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
+<elements-view label="Patch one figure" density="compact"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.ordersView: a screen of one region as a ViewModel (your server answers it)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.ordersView,
+    onPainted: (detail) => { detail.handle.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850', emphasis: true } }] }); }
+  });
+});
+</script>
 ```
 
-### Markup that tries to act
+## Step 14: A past view (as of)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=1). It differs from the first by `content` = `"markup"`.
-
-```js
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
-```
-
-### Hidden characters
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=2). It differs from the first by `content` = `"bidi"`, `markup` = `"plain"`.
-
-```js
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
-```
-
-### Capped
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=3). It differs from the first by `content` = `"long"`, `max` = `300`.
-
-```js
-const E = Drishti.elements.views_core;
-const el = document.createElement('drishti-inert');
-el.setAttribute('label', 'From the assistant');
-el.setAttribute('max', '20000');
-el.text = untrustedText;   // links become words and a target, images a placeholder, hidden characters tokens
-host.append(el);
-
-// or nodes for your own frame
-const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: 'basic', max: 5000 });
-```
-
-## Step 6: A past view (as of)
-
-A view that follows an as-of control: the value of the past marks it (a line in the banner, the class dv-historical), its buttons and form submits are disabled when the past is read only, and a trigger that would write is refused with a blocked event. Notices on a panel are one status line.
+A view that follows an as-of control. A past view is marked, its buttons and form submits are disabled when the past is read only, and a trigger that would write is refused. Notices on a panel are one status line.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples).
 
@@ -382,149 +1013,107 @@ A view that follows an as-of control: the value of the past marks it (a line in 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=0).
 
+historical: true in the ViewModel, with asOf, marks the view and disables writing.
+
 ```js
-const core = Drishti.elements.app, views = Object.assign({}, Drishti.elements.views_spec, Drishti.elements.views_core, Drishti.elements.views_kinds);
-const view = views.paint(el, '/views/book.json', { asOf: true });   // true: the page's shared bus, or any bus
-view.on('blocked', (e) => say('Read only: this is a past view'));
-const asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publishes asof.changed
-// the host reads the past (the view's address, its bind) and paints; the view marks itself and refuses writes
+<elements-view label="A past date: read only"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.oldBook: the same book as it was on a past date (historical and asOf say so)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { asOf: true, host: { allowed: () => true } },
+    viewModel: data.oldBook
+  });
+});
+</script>
 ```
 
 ### Live
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=1). It differs from the first by `past` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=1).
+
+The same screen, live.
 
 ```js
-const core = Drishti.elements.app, views = Object.assign({}, Drishti.elements.views_spec, Drishti.elements.views_core, Drishti.elements.views_kinds);
-const view = views.paint(el, '/views/book.json', { asOf: true });   // true: the page's shared bus, or any bus
-view.on('blocked', (e) => say('Read only: this is a past view'));
-const asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publishes asof.changed
-// the host reads the past (the view's address, its bind) and paints; the view marks itself and refuses writes
+<elements-view label="Live"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.liveBook: the same book, live
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { asOf: true, host: { allowed: () => true } },
+    viewModel: data.liveBook
+  });
+});
+</script>
 ```
 
-## Step 7: Select several rows (bulk actions)
+## Step 15: Select rows and act on many
 
-A panel with select: multi (a table, a grid or a live table) gets a checkbox column, a "select all loaded" box and a bulk bar that counts the rows selected and lists the actions marked bulk. Running one sends the selected keys once, after one confirm; the host decides what it does. A past view shows no checkboxes.
+A panel with select: multi gets a checkbox column, a select-all box and a bulk bar that counts the rows selected and lists the bulk actions. Running one sends the selected keys once, after one confirm; your code decides what it does. A past view shows no checkboxes.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples).
 
-### Live: select and approve
+### Select and approve
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=0).
 
-```js
-const view = Drishti.elements.views_core.paint(el, '/views/orders.json', { host: { allowed: () => true, run: (effect, where) => send(effect.action, where.keys) } });
-view.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' selected'));   // the panel's selection, in the order shown
-```
-
-### A past date
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=1). It differs from the first by `past` = `true`.
+run receives the action and the selected keys.
 
 ```js
-const view = Drishti.elements.views_core.paint(el, '/views/orders.json', { host: { allowed: () => true, run: (effect, where) => send(effect.action, where.keys) } });
-view.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' selected'));   // the panel's selection, in the order shown
+<elements-view label="Select and approve"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bulkView: a table of orders with select: multi and bulk actions, synthetic
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      asOf: true,
+      host: { allowed: () => true, run: (effect, where) => { console.log(effect.action, where.keys); } }
+    },
+    viewModel: data.bulkView,
+    onPainted: (detail) => { detail.handle.on('select', (e) => console.log('selected', e.detail.keys)); }
+  });
+});
+</script>
 ```
 
-## Step 8: Threads (a discussion)
+### On a past date
 
-Messages grouped by thread, in order, each body drawn by the inert renderer (nothing in it can act). A thread opens and closes; the count is the host's when given, else the messages held and the word "loaded". A message being written (a streamed answer) says "Draft", is never in a live region and is announced "is writing" at most every five seconds. A restricted author or body is the one restricted chip; the table below lists every message. The component posts nothing: a composer is the host's own element in a slot.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=1).
 
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples).
-
-### Two threads
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0).
+No checkboxes and no bar.
 
 ```js
-const P = await Drishti.elements.kernel.load('drishti-views-threads');
-const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
-const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
-s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
-threads.on('select', (e) => open(e.link));
+<elements-view label="On a past date"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bulkPastView: the same table on a past date
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      asOf: true,
+      host: { allowed: () => true, run: (effect, where) => { console.log(effect.action, where.keys); } }
+    },
+    viewModel: data.bulkPastView,
+    onPainted: (detail) => { detail.handle.on('select', (e) => console.log('selected', e.detail.keys)); }
+  });
+});
+</script>
 ```
 
-### Host counts
+## Step 16: Field parameters (the page parameter bar)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=1). It differs from the first by `hostCounts` = `true`.
-
-```js
-const P = await Drishti.elements.kernel.load('drishti-views-threads');
-const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
-const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
-s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
-threads.on('select', (e) => open(e.link));
-```
-
-### A message being written
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=2). It differs from the first by `stream` = `true`.
-
-```js
-const P = await Drishti.elements.kernel.load('drishti-views-threads');
-const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
-const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
-s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
-threads.on('select', (e) => open(e.link));
-```
-
-### Only the last thread open
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=3). It differs from the first by `open` = `"last"`.
-
-```js
-const P = await Drishti.elements.kernel.load('drishti-views-threads');
-const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
-const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
-s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
-threads.on('select', (e) => open(e.link));
-```
-
-## Step 9: Board (cards in columns)
-
-Cards in columns, optionally in lanes, each column a scroll window (10,000 cards are a dozen nodes). A header count is the host's when it gave one; a value that is not a listed column goes to "Other". The board changes nothing itself: a move (M, the arrows, Enter, or a drag) raises `move` and the card stays until the host's transaction. A restricted title is the one restricted chip; the table below lists every card.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples).
-
-### Columns
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0).
-
-```js
-const P = await Drishti.elements.kernel.load('drishti-views-board');
-const board = new P.Board(el, { rows: cards, columns: { field: 'status', order: ['todo', 'doing', 'done'] },
-  card: { title: 'title', chips: ['prio'] }, counts: { todo: 140 }, move: true });
-board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: answer with a transaction
-board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
-```
-
-### Lanes by team
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=1). It differs from the first by `lanes` = `true`.
-
-```js
-const P = await Drishti.elements.kernel.load('drishti-views-board');
-const board = new P.Board(el, { rows: cards, columns: { field: 'status', order: ['todo', 'doing', 'done'] },
-  card: { title: 'title', chips: ['prio'] }, counts: { todo: 140 }, move: true });
-board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: answer with a transaction
-board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
-```
-
-### Host counts
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=2). It differs from the first by `hostCounts` = `true`.
-
-```js
-const P = await Drishti.elements.kernel.load('drishti-views-board');
-const board = new P.Board(el, { rows: cards, columns: { field: 'status', order: ['todo', 'doing', 'done'] },
-  card: { title: 'title', chips: ['prio'] }, counts: { todo: 140 }, move: true });
-board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: answer with a transaction
-board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
-```
-
-## Step 10: Field parameters (the page parameter bar)
-
-A field parameter is a page control whose choice names the field or measure a visual draws. The bar is the page's controls row (Measure, Axis, Sort); one pick asks the host's bind, the answer writes the chosen field into the chart's and the table's data, and both are drawn again while the rest of the page stays. On a phone the bar wraps.
+A page control whose choice names the field or measure a visual draws. One pick asks your bind, the answer writes the chosen field into the chart's and the table's data, and both are drawn again while the rest of the page stays.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples).
 
@@ -532,22 +1121,199 @@ A field parameter is a page control whose choice names the field or measure a vi
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=0).
 
+Pick another measure or axis in the bar.
+
 ```js
-const view = Drishti.elements.views_core.paint(el, viewModel, {
-  host: { bind: (req) => fetch('/views/desk?' + req.query).then((r) => r.json()) }   // the server writes the chosen field into the panels' data
+<elements-view complete label="PnL by desk"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bind: a stand-in for your server: answers the view built for the choices
+//   data.fieldView: a chart and a table of five desks, the measure and axis chosen by page controls
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { host: { bind: data.bind } },
+    viewModel: data.fieldView,
+    onPainted: (detail) => { detail.handle.on('control-change', (e) => console.log(e.detail.control, e.detail.value)); }
+  });
 });
-view.on('control-change', (e) => console.log(e.detail.control, e.detail.value));
+</script>
 ```
 
 ### VaR by region
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1). It differs from the first by `measure` = `"VaR"`, `axis` = `"region"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1).
+
+The same controls, another start.
 
 ```js
-const view = Drishti.elements.views_core.paint(el, viewModel, {
-  host: { bind: (req) => fetch('/views/desk?' + req.query).then((r) => r.json()) }   // the server writes the chosen field into the panels' data
+<elements-view complete label="VaR by region"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bind: a stand-in for your server: answers the view built for the choices
+//   data.varView: the same screen with VaR by region
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { host: { bind: data.bind } },
+    viewModel: data.varView,
+    onPainted: (detail) => { detail.handle.on('control-change', (e) => console.log(e.detail.control, e.detail.value)); }
+  });
 });
-view.on('control-change', (e) => console.log(e.detail.control, e.detail.value));
+</script>
+```
+
+## Step 17: Board
+
+Cards in columns by status, with lanes, moved by drag or keyboard; a move is raised for your application to decide.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples).
+
+### Reconciliation breaks by stage
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0).
+
+Press M on a card, choose the column with the arrows and press Enter; the board tells you, it does not move your data.
+
+```js
+<drishti-board density="compact"></drishti-board>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-board', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-board');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: {
+        field: 'stage',
+        order: ['new', 'investigating', 'waiting', 'closed'],
+        labels: { new: 'New', investigating: 'Investigating', waiting: 'Waiting', closed: 'Closed' }
+      },
+      lanes: { field: 'region', order: ['Europe', 'Americas'] },
+      card: { title: 'ref', chips: ['owner', { field: 'age', tone: 'warn' }] },
+      move: true,
+      label: 'Breaks'
+    },
+    rows: [
+      { id: 'b1', ref: 'BRK-1001', stage: 'new', region: 'Europe', owner: 'A. Novak', age: '2 days' },
+      {
+        id: 'b2',
+        ref: 'BRK-1002',
+        stage: 'investigating',
+        region: 'Europe',
+        owner: 'L. Ferreira',
+        age: '5 days'
+      },
+      { id: 'b3', ref: 'BRK-1003', stage: 'waiting', region: 'Americas', owner: 'M. Silva', age: '9 days' },
+      { id: 'b4', ref: 'BRK-1004', stage: 'new', region: 'Americas', owner: 'J. Tanaka', age: '1 day' },
+      { id: 'b5', ref: 'BRK-1005', stage: 'closed', region: 'Europe', owner: 'R. Okafor', age: '3 days' }
+    ],
+    onReady: function () { console.log('ready'); }
+  });
+  el.addEventListener('drishti:board-move', function (e) { console.log(e.detail.id, 'to', e.detail.to.column); });
+  el.addEventListener('drishti:board-select', function (e) { console.log('picked', e.detail.row.ref); });
+});
+</script>
+```
+
+## Step 18: Message threads
+
+Comments grouped in threads with your own state words. Bodies are shown inert, and J and K walk them.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples).
+
+### Comments on a claim
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0).
+
+states gives each of your status words its label and colour.
+
+```js
+<drishti-threads density="compact"></drishti-threads>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-threads', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-threads');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      states: { open: { label: 'Open', tone: 'warn' }, done: { label: 'Resolved', tone: 'good' } },
+      label: 'Claim CL-4103'
+    },
+    messages: [
+      {
+        id: 'm1',
+        thread: 'Cause of loss',
+        author: 'R. Okafor',
+        role: 'handler',
+        at: '2026-11-18T09:12:00Z',
+        body: 'The surveyor confirms **water damage** from the roof.',
+        state: 'open'
+      },
+      {
+        id: 'm2',
+        thread: 'Cause of loss',
+        author: 'A. Novak',
+        role: 'reviewer',
+        at: '2026-11-18T11:40:00Z',
+        body: 'Please attach the photographs.',
+        state: 'open'
+      },
+      {
+        id: 'm3',
+        thread: 'Reserve',
+        author: 'M. Silva',
+        role: 'actuary',
+        at: '2026-11-19T08:05:00Z',
+        body: 'Raise the reserve to 132,000.',
+        state: 'done',
+        labels: ['approved']
+      }
+    ],
+    onReady: function () { console.log('ready'); }
+  });
+  el.addEventListener('drishti:threads-select', function (e) { console.log(e.detail.id); });
+});
+</script>
+```
+
+## Step 19: Application shell
+
+The frame of an application: navigation, command line, as-of date, notices and the main region, described by data.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=elements-shell&tab=examples).
+
+### A warehouse application
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=elements-shell&tab=examples&ex=0).
+
+Every action is an event you can cancel; the application decides where to go.
+
+```js
+<elements-shell mode="full"></elements-shell>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-shell');
+  Drishti.elements.kits.bindElement(el, {
+    model: {
+      brand: { name: 'Northwind Logistics' },
+      user: { name: 'A. Novak' },
+      rail: {
+        label: 'Sections',
+        items: [{ id: 'stock', label: 'Stock', icon: 'box' }, { id: 'ship', label: 'Shipments', icon: 'truck' }]
+      }
+    },
+    page: {
+      title: 'Stock',
+      notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }]
+    },
+    onReady: function () { console.log('ready'); }
+  });
+  el.addEventListener('drishti:shell-command', function (e) { console.log('command', e.detail.text); });
+  el.addEventListener('drishti:shell-dismiss', function (e) { console.log('dismissed', e.detail.id); });
+});
+</script>
 ```
 
 ## More steps, written by hand

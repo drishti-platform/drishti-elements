@@ -34,105 +34,164 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 
 ## Step 1: Connection (a live feed)
 
-A connection to a server over Server-Sent Events or a WebSocket: reconnect with back-off, a heartbeat, resume from the last event id; a subscription is a feed, with backpressure into the grid. Here a server's own JSON (raw mode) by hand: Push sends a message, Drop cuts the line.
+A connection to a server over Server-Sent Events or a WebSocket, with reconnect and resume; a subscription can feed a grid directly. Drop the line and watch it come back.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples).
 
-### A manual feed into a grid
+### A feed into a grid
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
+toGrid applies each batch as a transaction.
 
-const events = connect('https://example.org/feed', { protocol: 'raw' });   // a server's own JSON over SSE; wss:// for a WebSocket
-events.on('$events.state', (m) => console.log(m.data.state));
-events.subscribe('feed', null, { deliver: 'frame' }).toGrid(grid, { getRowId: (r) => r.ID });   // at most one batch in the grid at a time
+```js
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000, jitter: false } });
+    const add = (tag, text) => { const node = host.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const state = add('p');
+    events.on('$events.state', (m) => { state.textContent = 'State: ' + m.data.state; });
+    const drop = add('button', 'Drop the line');
+    drop.type = 'button';
+    drop.addEventListener('click', () => { server.drop(); });
+    const box = add('div');
+    const rows = ['USDCAD', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD'].map((id, i) => ({ ID: id, BID: 1 + i / 10, TICKS: 0 }));
+    let stop = null;
+    let pipe = null;
+    let table = null;
+    let gone = false;
+    const ready = E.load(['drishti-grid-view', 'drishti-grid-live']).then(() => {
+      if (gone) { return; }
+      table = box.appendChild(document.createElement('drishti-grid'));
+      table.setAttribute('density', 'compact');
+      table.options = { columns: [{ field: 'ID', header: 'Pair' }, { field: 'BID', header: 'Bid', type: 'number', format: 'number4' }, { field: 'TICKS', header: 'Updates', type: 'number' }],
+        rows: rows.map((r) => Object.assign({}, r)), getRowId: (r) => r.ID, title: 'Live rates' };
+      pipe = events.subscribe('feed', null, { deliver: 'frame' }).toGrid(table.grid, { getRowId: (r) => r.ID });
+      let n = 0;
+      stop = server.every(500, () => {
+        const r = rows[(n += 1) % rows.length];
+        r.BID = Math.round((r.BID + (Math.random() - 0.5) / 50) * 1e4) / 1e4;
+        r.TICKS += 1;
+        server.publish('feed', { type: 'transaction', update: [Object.assign({}, r)] });
+      });
+    });
+    return { ready, destroy: () => { gone = true; if (stop) { stop(); } if (pipe) { pipe.stop(); } events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 2: Ticker
 
-2,000 made-up instruments ticking into a grid with flashing cells, conflated by key and delivered once per animation frame: the grid gets at most one batch a frame however fast the server sends. The frame time and the drop counts are live.
+Thousands of messages a second, conflated by key and delivered once per animation frame, so the grid gets at most one batch a frame.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples).
 
-### 10,000 a second, once a frame
+### Conflated, once a frame
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
-
-const server = new MockServer();
-server.every(10, () => server.publish('ticks.' + id, { type: 'transaction', update: [row] }, { key: id }));   // 10000 a second
-const events = connect(server);   // a real server: connect('wss://example.org/events')
-const sub = events.subscribe('ticks.>', null, { conflate: true, deliver: 'frame' });
-sub.toGrid(grid, { getRowId: (r) => r.ID });   // the latest value per key, one batch a frame
-statusBadge(document.getElementById('badge'), events);
-```
-
-### 100 a second, at once
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=1). It differs from the first by `rate` = `"100"`, `deliver` = `"now"`.
+conflate keeps the latest value per key; deliver: "frame" hands them over together.
 
 ```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
-
-const server = new MockServer();
-server.every(10, () => server.publish('ticks.' + id, { type: 'transaction', update: [row] }, { key: id }));   // 100 a second
-const events = connect(server);   // a real server: connect('wss://example.org/events')
-const sub = events.subscribe('ticks.>', null, { conflate: true, deliver: 'now' });
-sub.toGrid(grid, { getRowId: (r) => r.ID });   // the latest value per key, one batch a frame
-statusBadge(document.getElementById('badge'), events);
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    const figures = host.appendChild(document.createElement('p'));
+    const box = host.appendChild(document.createElement('div'));
+    const rows = Array.from({ length: 500 }, (unused, i) => ({ ID: 'I' + (1000 + i), BID: 10 + (i % 97), N: 0 }));
+    let stop = null;
+    let timer = null;
+    let pipe = null;
+    let gone = false;
+    let sent = 0;
+    const ready = E.load(['drishti-grid-view', 'drishti-grid-live']).then(() => {
+      if (gone) { return; }
+      const table = box.appendChild(document.createElement('drishti-grid'));
+      table.setAttribute('density', 'terminal');
+      table.options = { columns: [{ field: 'ID', header: 'Instrument' }, { field: 'BID', header: 'Bid', type: 'number', format: 'number2' }, { field: 'N', header: 'Updates', type: 'number' }],
+        rows: rows.map((r) => Object.assign({}, r)), getRowId: (r) => r.ID, title: 'Ticker' };
+      pipe = events.subscribe('ticks.>', null, { conflate: true, deliver: 'frame' }).toGrid(table.grid, { getRowId: (r) => r.ID });
+      stop = server.every(20, () => {
+        for (let i = 0; i < 100; i += 1) {
+          const r = rows[Math.floor(Math.random() * rows.length)];
+          r.BID = Math.round((r.BID + Math.random() - 0.5) * 100) / 100;
+          r.N += 1;
+          sent += 1;
+          server.publish('ticks.' + r.ID, { type: 'transaction', update: [Object.assign({}, r)] }, { key: r.ID, retain: false });
+        }
+      });
+      timer = setInterval(() => { figures.textContent = 'Sent ' + sent.toLocaleString('en-US') + ' messages'; }, 500);
+    });
+    return { ready, destroy: () => { gone = true; clearInterval(timer); if (stop) { stop(); } if (pipe) { pipe.stop(); } events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 3: Chat
 
-Two people on one room: publish and subscribe on chat.lobby, and a request ("who is here?") answered by the server after a while, with a timeout and a Cancel button that tells the server to stop.
+Publish and subscribe on a room, and a request the server answers, with a timeout and a way to cancel.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples).
 
-### Answered in time
+### Say something and ask who is here
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-
-const events = connect('wss://example.org/events');
-events.on('chat.lobby', (m) => show(m.data.from + ': ' + m.data.text));
-events.publish('chat.lobby', { from: 'Ann', text: 'Hello' });
-
-const ask = new AbortController();   // cancel.onclick = () => ask.abort()
-const who = await events.request('chat.who', {}, { timeoutMs: 2000, signal: ask.signal });
-
-// a server (or another page) answers:
-events.reply('chat.who', () => ({ here: ['Ann', 'Ben'] }));
-```
-
-### Too slow: the request times out
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=1). It differs from the first by `answerMs` = `"3000"`.
+request returns the reply; an AbortController cancels it.
 
 ```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-
-const events = connect('wss://example.org/events');
-events.on('chat.lobby', (m) => show(m.data.from + ': ' + m.data.text));
-events.publish('chat.lobby', { from: 'Ann', text: 'Hello' });
-
-const ask = new AbortController();   // cancel.onclick = () => ask.abort()
-const who = await events.request('chat.who', {}, { timeoutMs: 2000, signal: ask.signal });
-
-// a server (or another page) answers:
-events.reply('chat.who', () => ({ here: ['Ann', 'Ben'] }));
+<div id="example" style="height: 360px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    server.reply('chat.who', () => ({ here: ['Ann', 'Ben'] }));
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const room = add(host, 'ol');
+    room.setAttribute('aria-label', 'Room');
+    events.on('chat.lobby', (m) => { add(room, 'li', m.data.from + ': ' + m.data.text); });
+    const input = add(host, 'input');
+    input.setAttribute('aria-label', 'Message');
+    input.value = 'Hello';
+    const send = add(host, 'button', 'Send');
+    send.type = 'button';
+    send.addEventListener('click', () => { events.publish('chat.lobby', { from: 'You', text: input.value }); });
+    const who = add(host, 'button', 'Who is here?');
+    who.type = 'button';
+    const answer = add(host, 'output');
+    who.addEventListener('click', () => {
+      events.request('chat.who', {}, { timeoutMs: 2000 }).then((r) => { answer.textContent = ' ' + r.data.here.join(', '); }, (e) => { answer.textContent = ' ' + (e.code || e.message); });
+    });
+    return { destroy: () => { events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 4: Across tabs
 
-Two panes in one page joined as two tabs (MockTabs: the in-memory BroadcastChannel and Web Locks of the tests): a selection made in one appears in the other through the tabs scope. Open a real second tab of this page to see the same between real tabs, where the browser allows it.
+A selection made in one tab appears in the others through the tabs scope. Here two panes are joined as two tabs.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples).
 
@@ -140,18 +199,45 @@ Two panes in one page joined as two tabs (MockTabs: the in-memory BroadcastChann
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples&ex=0).
 
-```js
-import { createEvents } from '/elements/drishti-events-core/src/drishti_index.js';
+share names the topics that travel to the other tabs.
 
-const events = createEvents({ namespace: 'my-app' });   // one namespace per application and signed-in person
-events.share('ui.selection.>', { to: 'tabs' });   // selections reach the other tabs, and still this page
-events.on('ui.selection.colour', (m) => show(m.data.ids));
-events.publish('ui.selection.colour', { ids: ['Blue'] });
+```js
+<div id="example" style="height: 300px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const EV = Object.assign({}, E.events_core, E.events_link);
+    const tabs = new E.events_mock.MockTabs({ worker: false });
+    const made = ['First tab', 'Second tab'].map((name) => {
+      const events = EV.createEvents({ env: tabs.tab(), namespace: 'gallery-tabs', source: name });
+      events.share('ui.selection.>', { to: 'tabs' });
+      const pane = host.appendChild(document.createElement('section'));
+      pane.setAttribute('aria-label', name);
+      pane.appendChild(document.createElement('h3')).textContent = name;
+      const chosen = document.createElement('output');
+      ['Red', 'Green', 'Blue'].forEach((colour) => {
+        const button = pane.appendChild(document.createElement('button'));
+        button.type = 'button';
+        button.textContent = colour;
+        button.addEventListener('click', () => { events.publish('ui.selection.colour', { ids: [colour] }); });
+      });
+      pane.appendChild(chosen);
+      events.on('ui.selection.colour', (m) => { chosen.textContent = ' Chosen: ' + m.data.ids.join(', '); });
+      return events;
+    });
+    return { destroy: () => { made.forEach((events) => events.destroy()); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 5: Offline
 
-Switch the network off, make five edits, watch them wait in the queue (kept on disk: IndexedDB), reload the page, and they leave in order, once, when the connection opens. The badge says how many changes wait.
+Switch the network off, make edits, watch them wait in a queue kept on disk, and see them leave in order when the connection opens.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples).
 
@@ -159,17 +245,42 @@ Switch the network off, make five edits, watch them wait in the queue (kept on d
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
+queue: "persist" keeps a message until it is sent, also across a reload.
 
-const events = connect('wss://example.org/events', { namespace: 'my-app', outbox: { persist: true } });
-events.publish('notes.edit', { text: 'edit 1' }, { queue: 'persist' });   // waits while offline, survives a reload, sent once in order
-statusBadge(document.getElementById('badge'), events);   // "Offline: 5 changes waiting"
+```js
+<div id="example" style="height: 340px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { namespace: 'gallery-offline', outbox: { persist: true }, backoff: { baseMs: 300, maxMs: 1500 } });
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const badge = add(host, 'span');
+    const stopBadge = E.events_link.statusBadge(badge, events);
+    const bar = add(host, 'p');
+    const took = add(host, 'ol');
+    took.setAttribute('aria-label', 'What the server took');
+    events.on('notes.>', (m) => { add(took, 'li', m.data.text); });
+    let n = 0;
+    [['Network off', () => { server.partition(1e12); }], ['Network on', () => { server.partition(0); events.reconnect(); }],
+      ['Make an edit', () => { n += 1; events.publish('notes.edit', { text: 'edit ' + n }, { queue: 'persist' }).catch(() => undefined); /* silent: the badge shows what waits */ }]].forEach((b) => {
+      const button = add(bar, 'button', b[0]);
+      button.type = 'button';
+      button.addEventListener('click', b[1]);
+    });
+    return { destroy: () => { stopBadge(); events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 6: Unreliable network
 
-A numbered stream, and buttons for the mock server's faults: drop the connection, lose 3 (a gap the client fills by replay), duplicate 3 (each delivered once), reorder 3 (put back in order), slow (a gap the server owns), restart the server (a new epoch: the client resyncs). The badge, the gaps and the replays as they happen.
+The mock server can drop the line, lose, duplicate and reorder messages and restart. The client repairs what it can and says what it did.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples).
 
@@ -177,22 +288,46 @@ A numbered stream, and buttons for the mock server's faults: drop the connection
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
+Lose a few messages: the client asks for a replay.
 
-const server = new MockServer();
-const events = connect(server);
-events.on('counter.>', (m) => show(m.seq, m.data, m.replayed));
-events.on('$events.gap', (m) => note(m.data));
-server.lose(3);      // a gap: the client asks for a replay
-server.duplicate(3); // each delivered once
-server.restart();    // a new epoch: the client resyncs
+```js
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000 } });
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const bar = add(host, 'p');
+    const got = add(host, 'ol');
+    got.setAttribute('aria-label', 'Arrived');
+    const said = add(host, 'ol');
+    said.setAttribute('aria-label', 'What the library said');
+    const trim = (list) => { while (list.children.length > 8) { list.firstChild.remove(); } };
+    let n = 0;
+    const stop = server.every(500, () => { n += 1; server.publish('counter.value', { n }, { stream: 'counter' }); });
+    events.subscribe('counter.>', (m) => { add(got, 'li', 'seq ' + m.seq + (m.replayed ? ' (replayed)' : '')); trim(got); });
+    events.on('$events.gap', (m) => { add(said, 'li', 'gap ' + m.data.from + ' to ' + m.data.to); trim(said); });
+    events.on('$events.state', (m) => { add(said, 'li', 'state: ' + m.data.state); trim(said); });
+    [['Drop', () => server.drop()], ['Lose 3', () => server.lose(3)], ['Duplicate 3', () => server.duplicate(3)], ['Reorder 3', () => server.reorder(3)],
+      ['Restart the server', () => { server.restart(); n = 0; }]].forEach((f) => {
+      const button = add(bar, 'button', f[0]);
+      button.type = 'button';
+      button.addEventListener('click', f[1]);
+    });
+    return { destroy: () => { stop(); events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 7: Live state
 
-What the badge says about a live stream, in exact words. Lose 3 leaves a gap the client fills by replay: "Gap healed at 10:15:00 UTC", the time from the server's own clock (hlc). Restart the server and the stream is read again from the server's position: "Caught up at ...". Slow client: the server sends the latest value per item, the subscription is `coalesced` and the badge says "Reduced detail" with a notice; Full detail ends it. Each message shows its delivery latency (latencyFrom).
+What the status badge says about a live stream in exact words: a gap healed, a stream caught up, reduced detail for a slow client.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples).
 
@@ -200,115 +335,221 @@ What the badge says about a live stream, in exact words. Lose 3 leaves a gap the
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
+onNotice receives the sentence to show.
 
-const events = connect('wss://example.org/events');
-statusBadge(document.getElementById('badge'), events, { onNotice: (n) => showNotice(n) });   // "Gap healed at 10:15:00 UTC", "Caught up at ...", "Reduced detail"
-events.on('$events.healed', (m) => log(m.data));      // { stream, from, to, at }
-events.on('$events.resync', (m) => log(m.data));      // { streams, reason, at }
-const sub = events.subscribe('counter.>', (m) => show(m.seq, latencyFrom(m)));   // ms since the server's clock (m.hlc)
-events.on('$events.fidelity', (m) => log(m.data));    // { pattern, mode: 'coalesced' | 'full', since }; sub.state === 'coalesced'
+```js
+<div id="example" style="height: 300px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000 } });
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const badge = add(host, 'span');
+    const notice = add(host, 'p');
+    notice.setAttribute('role', 'status');
+    const stopBadge = E.events_link.statusBadge(badge, events, { onNotice: (n) => { notice.textContent = n ? n.text : ''; } });
+    let k = 0;
+    const stop = server.every(500, () => { k += 1; server.publish('counter.value', { n: k }, { stream: 'counter', key: 'value' }); });
+    events.subscribe('counter.>', () => {});
+    const bar = add(host, 'p');
+    [['Lose 3', () => server.lose(3)], ['Restart the server', () => { server.restart(); k = 0; }], ['Slow client', () => server.fidelity('coalesced')], ['Full detail', () => server.fidelity('full')]].forEach((f) => {
+      const button = add(bar, 'button', f[0]);
+      button.type = 'button';
+      button.addEventListener('click', f[1]);
+    });
+    return { destroy: () => { stop(); stopBadge(); events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 8: Why
 
-The page listens to weather.town.* but the server publishes weather.city.Paris; a second listener drops what it is not asked for. explain() walks the steps (a listener matched, the route, the subscription, the connection, arrival, validity, kept, the listener ran) and marks the first that failed.
+explain() walks a topic from listener to delivery and names the first step that failed, to see why a message did not arrive.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples).
 
-### No listener matches
+### Why did it not arrive?
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-
-const events = connect('wss://example.org/events');
-events.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });
-const why = events.explain({ topic: 'weather.city.Paris' });   // the steps, the first failed one marked
-Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
-```
-
-### Delivered
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=1). It differs from the first by `topic` = `"weather.town.Lyon"`.
+Ask about a topic the page listens to, filters out, or does not listen to.
 
 ```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-
-const events = connect('wss://example.org/events');
-events.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });
-const why = events.explain({ topic: 'weather.town.Lyon' });   // the steps, the first failed one marked
-Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
+<div id="example" style="height: 300px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    events.subscribe('weather.town.*', () => {}, { where: (m) => m.topic !== 'weather.town.Nice' });
+    const out = document.createElement('output');
+    ['weather.city.Paris', 'weather.town.Lyon', 'weather.town.Nice'].forEach((topic) => {
+      const button = host.appendChild(document.createElement('button'));
+      button.type = 'button';
+      button.textContent = 'Why ' + topic + '?';
+      button.addEventListener('click', () => {
+        server.publish(topic, { sky: 'sun' });
+        setTimeout(() => { const r = events.explain({ topic }); out.textContent = topic + ': ' + (r.failed ? r.failed.label : 'delivered'); }, 50);
+      });
+    });
+    host.appendChild(out);
+    return { destroy: () => { events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-### Filtered out
+## Step 9: A server to build against
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=2). It differs from the first by `topic` = `"weather.town.Nice"`.
+A stand-in events server inside the page: publish, subscribe and inject faults before your real server exists.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-mock&tab=examples).
+
+### A counter from a mock server
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-mock&tab=examples&ex=0).
+
+connect takes the mock server in place of an address.
 
 ```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
-
-const events = connect('wss://example.org/events');
-events.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });
-const why = events.explain({ topic: 'weather.town.Nice' });   // the steps, the first failed one marked
-Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    const out = host.appendChild(document.createElement('p'));
+    events.subscribe('counter.>', function (m) { out.textContent = 'Received ' + m.data.n; });
+    let n = 0;
+    const stop = server.every(1000, function () { n += 1; server.publish('counter.value', { n: n }); });
+    return { destroy: function () { stop(); events.destroy(); out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-## Step 9: Inspector
+## Step 10: Connect to a server
 
-The inspector docked in the page: Messages (filter by a topic pattern or words; / filters, Space pauses, Enter opens the message under focus, Escape closes), Subscriptions, Connection, Queue and Why. It is the library's own part, loaded when opened, drawn with drishti-grid.
+One call connects over WebSocket, SSE or fetch, reconnects with backoff and reports its state.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-link&tab=examples).
+
+### Watch the connection state
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-link&tab=examples&ex=0).
+
+Replace the mock server with your address: connect("wss://example.org/events").
+
+```js
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 300, maxMs: 2000, factor: 2, jitter: true } });
+    const out = host.appendChild(document.createElement('p'));
+    out.textContent = 'State: ' + events.state;
+    events.on('$events.state', function (m) { out.textContent = 'State: ' + m.data.state; });
+    return { destroy: function () { events.destroy(); out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 11: The events inspector
+
+Messages, subscriptions, connection and queue of an Events, in tabs, to see why something did not arrive.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples).
 
-### Docked
+### Inspect a live connection
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples&ex=0).
 
-```js
-import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
+openInspector draws into the element you give it, or a drawer without one.
 
-const events = connect('wss://example.org/events');
-events.inspect(document.getElementById('dock'));   // into a dock's panel; inspect() alone opens a drawer
-// or from the command palette: palette.register(inspectorCommand(events))
+```js
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-inspector').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const E = Drishti.elements;
+    let stop = null;
+    let events = null;
+    let inspector = null;
+    let gone = false;
+    const box = host.appendChild(document.createElement('div'));
+    const ready = E.load('drishti-events-mock').then(function () {
+      if (gone) { return null; }
+      const server = new E.events_mock.MockServer({ address: null });
+      events = E.events_link.connect(server, { recorder: { payloads: true } });
+      events.subscribe('orders.>', function () {});
+      let n = 0;
+      stop = server.every(1500, function () { n += 1; server.publish('orders.new', { order: 'O-' + (1000 + n) }); });
+      return E.events_inspector.openInspector(events, box).then(function (opened) { inspector = opened; });
+    });
+    return { ready: ready, destroy: function () { gone = true; if (stop) { stop(); } if (inspector) { inspector.destroy(); } if (events) { events.destroy(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-## Step 10: AG-UI: an agent turn, token by token
+## Step 12: Agent turn
 
-Recorded AG-UI frames (as server-sent events, cut at arbitrary points) go through the codec and the reducer into the turn view: text as it arrives, tool arguments and results, the state object with its patch. Everything is a Draft until the host's journal step lands (Commit step). Reconnect drops the drafts, shows the last committed step first and goes on with the live frames. Nothing the agent sends is run or drawn as markup.
+One run of an agent, streamed: its words and tool calls as they arrive. Feed the protocol events to the reducer.
 
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=agui-turn&tab=examples).
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=turn&tab=examples).
 
-### Frame by frame
+### A question answered with one tool call
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=agui-turn&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=turn&tab=examples&ex=0).
 
-```js
-import { AguiDecoder, TurnReducer, TurnView, fromMessage, feedReducer } from '/elements/drishti-events-agui/src/drishti_index.js';
-
-const reducer = new TurnReducer();
-new TurnView(el, { reducer });
-feedReducer(events, 'agui.>', reducer, fromMessage);   // or: new AguiDecoder().push(chunk).forEach((e) => reducer.apply(e))
-
-journal.onStep((step) => reducer.commit(step.ref));         // drafts become committed only now
-on('reconnect', async () => reducer.resume(await journal.lastCommitted()));
-```
-
-### Playing
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=agui-turn&tab=examples&ex=1). It differs from the first by `speed` = `"slow"`.
+apply takes one protocol event at a time; here the whole run is applied at once.
 
 ```js
-import { AguiDecoder, TurnReducer, TurnView, fromMessage, feedReducer } from '/elements/drishti-events-agui/src/drishti_index.js';
-
-const reducer = new TurnReducer();
-new TurnView(el, { reducer });
-feedReducer(events, 'agui.>', reducer, fromMessage);   // or: new AguiDecoder().push(chunk).forEach((e) => reducer.apply(e))
-
-journal.onStep((step) => reducer.commit(step.ref));         // drafts become committed only now
-on('reconnect', async () => reducer.resume(await journal.lastCommitted()));
+<drishti-turn label="Stock check"></drishti-turn>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-events-agui', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-turn');
+  Drishti.elements.kits.bindElement(el, {
+    onReady: function () { console.log('ready'); }
+  });
+  [{ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
+    { type: 'TOOL_CALL_START', toolCallId: 'c1', toolCallName: 'warehouse.stock' },
+    { type: 'TOOL_CALL_ARGS', toolCallId: 'c1', delta: '{"sku":"AX-200"}' },
+    { type: 'TOOL_CALL_END', toolCallId: 'c1' },
+    { type: 'TOOL_CALL_RESULT', toolCallId: 'c1', content: '{"onHand":412,"reserved":90}' },
+    { type: 'TEXT_MESSAGE_START', messageId: 'm1', role: 'assistant' },
+    { type: 'TEXT_MESSAGE_CONTENT', messageId: 'm1', delta: 'There are 322 units of AX-200 free to promise.' },
+    { type: 'TEXT_MESSAGE_END', messageId: 'm1' },
+    { type: 'RUN_FINISHED', threadId: 't1', runId: 'r1' }].forEach(function (event) { el.reducer.apply(event); });
+});
+</script>
 ```
 
 ## Where to go on

@@ -33,7 +33,7 @@ const DEFAULT_TONES = Object.freeze({ ok: 'good', done: 'good', success: 'good',
 /**
  * One span.
  * @typedef {Object} Span
- * @property {string} id
+ * @property {string} id a unique name for the span
  * @property {?string} [parent] the id of the span it is under (mode tree and gantt)
  * @property {(string|Object)} label its words (a restricted value draws the restricted chip)
  * @property {string} [kind] what it is (a call, a load, a task); the kind is the host's word
@@ -49,17 +49,17 @@ const DEFAULT_TONES = Object.freeze({ ok: 'good', done: 'good', success: 'good',
  * A figure of a span.
  * @typedef {Object} SpanMeasure
  * @property {string} field the key in span.values
- * @property {string} [label]
+ * @property {string} [label] the column heading
  * @property {boolean} [additive=true] false: never summed, marked with a lozenge, empty on a parent that has none of its own
- * @property {function(*): string} [format]
+ * @property {function(*): string} [format] a figure as text
  */
 
 /**
  * The options of the spans model.
  * @typedef {Object} SpansModelOptions
- * @property {Span[]} rows
- * @property {('tree'|'gantt'|'timeline')} [mode='tree']
- * @property {SpanMeasure[]} [measures]
+ * @property {Span[]} rows the spans
+ * @property {('tree'|'gantt'|'timeline')} [mode='tree'] how the spans are arranged
+ * @property {SpanMeasure[]} [measures] the figures shown beside each span
  * @property {function(): number} [now] the clock open spans grow to (default: Date.now; a number in the host's unit)
  * @property {Object<string, string>} [tones] status word to tone, added to the defaults
  * @property {number} [openDepth=1] spans open down to this depth at the start (-1: all)

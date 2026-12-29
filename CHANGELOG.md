@@ -219,6 +219,12 @@ One release carries the legal and contract work, the proof, the kits, the compon
 
 ### Docs and gallery
 
+- **The rules editor's card button shows its title again.** The button that opens a rule's card now carries "Rule 1" and the rule's kind, for the
+  eye and for a screen reader (drishti-designer-rules).
+- **Examples for every library.** The gallery has a demo for the chart, graph, tree, view, events and designer libraries that had none, and two
+  whole screens: a risk dashboard and a what-if that resizes three books (its figures are marked Preview).
+- **New guides.** Languages and right-to-left, performance, server data, security policy, server-side drawing and maths in the browser; notes on
+  when to use each element and how it works with a keyboard and a screen reader.
 - **New guides and gallery showcases for the grid, the inputs and the foundation.** Getting started, theming, accessibility and testing guides;
   notes on when to use each component; examples for every library of these families; an editable trade blotter and a pivot analysis to copy from. The using guide is now Installing and using, and the task guide is the Cookbook.
   Events of the grid and input elements carry typed details in the framework kits.

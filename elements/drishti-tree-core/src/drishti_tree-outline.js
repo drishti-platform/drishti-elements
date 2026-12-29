@@ -44,8 +44,8 @@ export const OUTLINE_TONES = Object.freeze(['muted', 'accent', 'link', 'good', '
 /**
  * A mark after a node's label.
  * @typedef {Object} OutlineMark
- * @property {string} text
- * @property {('muted'|'accent'|'link'|'good'|'warn'|'bad')} [tone='muted']
+ * @property {string} text the words of the mark
+ * @property {('muted'|'accent'|'link'|'good'|'warn'|'bad')} [tone='muted'] its colour
  * @property {boolean} [badge=false] drawn as a pill (a role, a state) rather than plain words
  * @property {string} [title] the words on hover (the reason, the whole text of a clipped mark)
  * @property {boolean} [mono=false] in the monospace face (a type, an example value)
@@ -59,10 +59,10 @@ export const OUTLINE_TONES = Object.freeze(['muted', 'accent', 'link', 'good', '
  * @typedef {Object} OutlineAction
  * @property {string} label its words (a screen reader's name; the text when no icon)
  * @property {string} [text] what it shows (default: the label)
- * @property {string} [title]
- * @property {boolean} [disabled]
+ * @property {string} [title] the words on hover
+ * @property {boolean} [disabled] drawn but not clickable
  * @property {Object<string, string>} [attrs] the host's data-* attributes
- * @property {function(import('./drishti_tree-model.js').TreeNode): void} run
+ * @property {function(import('./drishti_tree-model.js').TreeNode): void} run what a click does, given the node
  */
 
 /** The host's data-* attributes, the outline's own (data-dt-*) and every other name left out. */
@@ -75,7 +75,7 @@ const dataAttrs = (a) => { const out = {}; Object.keys(a || {}).forEach((k) => {
  * @property {OutlineNode[]} [nodes] or the hierarchy as nested nodes (a designer's structure); neither: an empty outline (setNodes later)
  * @property {string} [title='Node'] the grid's heading
  * @property {string} [label] its name for a screen reader (default: the title)
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the rows are
  * @property {number} [labelWidth=480] the width of the node's column (its marks included); a narrower panel scrolls across
  * @property {number} [openDepth=-1] nodes open down to this depth at the start (-1: all)
  * @property {number} [fitRows=24] the tree as tall as its rows, up to this many (then it scrolls)

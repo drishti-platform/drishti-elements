@@ -54,12 +54,6 @@ const EXAMPLES = [].concat(...DEMOS.map((d) => d.examples.map((x) => ({ demo: d,
 
 /* The demos still written the older way (build and mount; some with a hand-written code field). Shrinks to none: C and D convert theirs. */
 const LEGACY = [
-  'agui-turn', 'board', 'bulk', 'calendar', 'chart', 'chart-brush', 'chart-frames', 'chart-live', 'chart-lollipop', 'chart-matrix', 'chart-segments',
-  'chart-trace3d', 'chart-tracks', 'connection', 'designer-graph', 'designer-kit', 'events-chat', 'events-faults', 'events-inspector',
-  'events-live-state', 'events-offline', 'events-tabs', 'events-ticker', 'events-why', 'field-parameters', 'flow-canvas', 'geo-helper', 'graph',
-  'graph-lineage', 'graph-linked', 'graph-marks', 'graph-review', 'historical', 'icicle', 'inert', 'linked', 'linked-brush', 'linked-chips',
-  'linked-live', 'linked-page', 'rdp-graph', 'rdp-source', 'run-compare', 'sequence', 'shell', 'spans', 'sunburst', 'threads', 'tree', 'tree-edit',
-  'vega-lite', 'view', 'view-datasets', 'view-maps',
   // merged at integration (drishti-inputs-more, drishti-math), written the older way before the descriptors: converted by the docs work
   'number-input', 'slider', 'masked-input', 'tags-input', 'accordion', 'wizard', 'math-what-if'
 ];

@@ -17,15 +17,57 @@
 
 # `<drishti-board>`
 
-Board: cards in columns and lanes
+Rows as cards in columns by status, with optional horizontal lanes.
 
 library [`drishti-views-board`](../api/drishti-views-board.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 27,277 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example board-breaks
+<drishti-board density="compact"></drishti-board>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-board', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-board');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: {
+        field: 'stage',
+        order: ['new', 'investigating', 'waiting', 'closed'],
+        labels: { new: 'New', investigating: 'Investigating', waiting: 'Waiting', closed: 'Closed' }
+      },
+      lanes: { field: 'region', order: ['Europe', 'Americas'] },
+      card: { title: 'ref', chips: ['owner', { field: 'age', tone: 'warn' }] },
+      move: true,
+      label: 'Breaks'
+    },
+    rows: [
+      { id: 'b1', ref: 'BRK-1001', stage: 'new', region: 'Europe', owner: 'A. Novak', age: '2 days' },
+      {
+        id: 'b2',
+        ref: 'BRK-1002',
+        stage: 'investigating',
+        region: 'Europe',
+        owner: 'L. Ferreira',
+        age: '5 days'
+      },
+      { id: 'b3', ref: 'BRK-1003', stage: 'waiting', region: 'Americas', owner: 'M. Silva', age: '9 days' },
+      { id: 'b4', ref: 'BRK-1004', stage: 'new', region: 'Americas', owner: 'J. Tanaka', age: '1 day' },
+      { id: 'b5', ref: 'BRK-1005', stage: 'closed', region: 'Europe', owner: 'R. Okafor', age: '3 days' }
+    ],
+    onReady: function () { console.log('ready'); }
+  });
+  el.addEventListener('drishti:board-move', function (e) { console.log(e.detail.id, 'to', e.detail.to.column); });
+  el.addEventListener('drishti:board-select', function (e) { console.log('picked', e.detail.row.ref); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#board-breaks)
 
 ## When to use
 
-See the [family guide](../guides/views.md) for what the family is for.
+- Use it for work that moves through states: approvals, incidents, tickets, breaks.
+- The board does not change your data: a move raises an event and your application decides (`move: true` turns moving on).
+- When the server sends only some cards, give the column totals in `counts`; without them the board says "loaded".
 
 ## API
 
@@ -33,14 +75,14 @@ See the [family guide](../guides/views.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) | `comfortable`, `compact` or `terminal`. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `BoardOptions` | read and write | Every option at once (`BoardOptions`); setting it draws the element again. |
-| `rows` | `BoardOptions['rows']` | read and write | the cards' rows |
+| `options` | `BoardOptions` | read and write | The board options (`BoardOptions`): columns, lanes, card fields. |
+| `rows` | `BoardOptions['rows']` | read and write | The rows that become cards. Setting them draws the board. |
 
 ### Options
 
@@ -50,13 +92,13 @@ The `options` property takes [`BoardOptions`](../api/drishti-views-board.md#boar
 |---|---|---|---|
 | `rows` | `Object[]` |  | the cards' rows |
 | `key` | `string` | `'id'` | the field that identifies a row |
-| `columns` | `import('./drishti_board-model.js').BoardColumns` |  |  |
+| `columns` | `import('./drishti_board-model.js').BoardColumns` |  | which row field says the column, and the columns in order |
 | `lanes` | `{field: string, order?: string[], labels?: Object<string, string>}` |  | horizontal bands |
 | `card` | `{title: string, chips?: Array<(string\|{field: string, tone?: string})>, measure?: {field: string, format?: function(*): string}, link?: string}` |  | which fields draw a card |
 | `counts` | `(Object<string, (number\|Object<string, number>)>\|function(string, ?string): ?number)` |  | the host's counts per column (or per lane then column) |
 | `paged` | `boolean` | `false` | the rows arrive in pages: a count the host did not give is said to be "loaded" |
 | `move` | `boolean` | `false` | the keyboard and a drag raise `move` |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | how tight the cards are |
 | `height` | `number` | `360` | the height of a column's scroll window in pixels |
 | `words` | `Object<string, string>` |  | the board's words over BOARD_WORDS |
 | `label` | `string` |  | the name for a screen reader (default "Board") |
@@ -68,13 +110,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ board: object }` | After the element has drawn; `detail.board` is the plain JavaScript Board. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the board again. |
 
 ### Slots and parts
 
@@ -107,7 +149,14 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 ## Accessibility
 
+- Cards are reached with the keyboard: Up, Down, Home and End inside a column, Left and Right across columns, Enter selects.
+- M starts a move: arrows pick the column and lane, Enter raises it, Escape cancels; the target is announced. Dragging does the same.
+
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
+
+## Events from inside the board
+
+`drishti:board-select` (`detail.id`, `detail.row`, `detail.link`) and `drishti:board-move` (`detail.id`, `detail.from`, `detail.to`).
 
 ## In a framework
 

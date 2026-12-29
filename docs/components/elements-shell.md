@@ -17,15 +17,44 @@
 
 # `<elements-shell>`
 
-The page chrome: the Shell and &lt;elements-shell&gt;
+The frame of an application: top bar, rail, command line, as-of date, notices and the main region.
 
 library [`drishti-views-shell`](../api/drishti-views-shell.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 47,002 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example shell-frame
+<elements-shell mode="full"></elements-shell>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-shell');
+  Drishti.elements.kits.bindElement(el, {
+    model: {
+      brand: { name: 'Northwind Logistics' },
+      user: { name: 'A. Novak' },
+      rail: {
+        label: 'Sections',
+        items: [{ id: 'stock', label: 'Stock', icon: 'box' }, { id: 'ship', label: 'Shipments', icon: 'truck' }]
+      }
+    },
+    page: {
+      title: 'Stock',
+      notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }]
+    },
+    onReady: function () { console.log('ready'); }
+  });
+  el.addEventListener('drishti:shell-command', function (e) { console.log('command', e.detail.text); });
+  el.addEventListener('drishti:shell-dismiss', function (e) { console.log('dismissed', e.detail.id); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=elements-shell&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=elements-shell&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#shell-frame)
 
 ## When to use
 
-See the [family guide](../guides/views.md) for what the family is for.
+- Use it for a full page. One shell per page.
+- Each action raises a `drishti:shell-<name>` event that you can cancel; the application decides where to go and what to load.
+- To embed a single view in a page you already have, use `elements-view`.
 
 ## API
 
@@ -33,15 +62,15 @@ See the [family guide](../guides/views.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `mode` | `string` |  | watched (a change draws again) | the mode the request decided (full, bare, embed, print); wins over the page's ask and the model's |
+| `mode` | `string` |  | watched (a change draws again) | The display mode of the shell; a change updates it. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `model` | `PageShellOptions['model']` | read and write | the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, section_label (the name of the tabs or the rail, as the host's own pages name them: "Administration"; default: Sections, Section), footer, public_nav, servers, packs, business_date, notices, themes and phone (the same JSON the host's own templates draw) |
-| `options` | `PageShellOptions` | read and write | Every option at once (`PageShellOptions`); setting it draws the element again. |
-| `page` | `PageShellOptions['page']` | read and write | what the page asks of its chrome: ViewModel.page ({title, breadcrumb, section, notices, tools, chrome}) |
+| `model` | `PageShellOptions['model']` | read and write | What the chrome shows: navigation, user, server, as-of and the rest. |
+| `options` | `PageShellOptions` | read and write | The shell options; setting them builds the shell again. |
+| `page` | `PageShellOptions['page']` | read and write | The page in the main region (its heading, actions and notices). |
 
 ### Options
 
@@ -73,15 +102,15 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ shell: object }` | After the element has drawn; `detail.shell` is the plain JavaScript Shell. |
 | `drishti:shell-<name>` |  |  |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
-| `refresh()` |  |
+| `mount()` | Builds the shell from the model, the page and the options. |
+| `refresh()` | Updates the drawn shell with a new model or page. |
 
 ### Slots and parts
 
@@ -194,6 +223,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+- The bar, the main region and the footer are landmarks (banner and contentinfo); the command line is a combobox.
+- Offer the keyboard help button (`drishti:shell-keys`).
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

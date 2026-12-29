@@ -23,9 +23,391 @@ library [`drishti-events-mock`](../api/drishti-events-mock.md) · stability [pre
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
+```example events-feed-grid
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000, jitter: false } });
+    const add = (tag, text) => { const node = host.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const state = add('p');
+    events.on('$events.state', (m) => { state.textContent = 'State: ' + m.data.state; });
+    const drop = add('button', 'Drop the line');
+    drop.type = 'button';
+    drop.addEventListener('click', () => { server.drop(); });
+    const box = add('div');
+    const rows = ['USDCAD', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD'].map((id, i) => ({ ID: id, BID: 1 + i / 10, TICKS: 0 }));
+    let stop = null;
+    let pipe = null;
+    let table = null;
+    let gone = false;
+    const ready = E.load(['drishti-grid-view', 'drishti-grid-live']).then(() => {
+      if (gone) { return; }
+      table = box.appendChild(document.createElement('drishti-grid'));
+      table.setAttribute('density', 'compact');
+      table.options = { columns: [{ field: 'ID', header: 'Pair' }, { field: 'BID', header: 'Bid', type: 'number', format: 'number4' }, { field: 'TICKS', header: 'Updates', type: 'number' }],
+        rows: rows.map((r) => Object.assign({}, r)), getRowId: (r) => r.ID, title: 'Live rates' };
+      pipe = events.subscribe('feed', null, { deliver: 'frame' }).toGrid(table.grid, { getRowId: (r) => r.ID });
+      let n = 0;
+      stop = server.every(500, () => {
+        const r = rows[(n += 1) % rows.length];
+        r.BID = Math.round((r.BID + (Math.random() - 0.5) / 50) * 1e4) / 1e4;
+        r.TICKS += 1;
+        server.publish('feed', { type: 'transaction', update: [Object.assign({}, r)] });
+      });
+    });
+    return { ready, destroy: () => { gone = true; if (stop) { stop(); } if (pipe) { pipe.stop(); } events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-feed-grid)
+
 ## When to use
 
 See the [family guide](../guides/events.md) for what the family is for.
+
+## Examples
+
+### Conflated, once a frame
+
+conflate keeps the latest value per key; deliver: "frame" hands them over together.
+
+```example events-ticker-conflated
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    const figures = host.appendChild(document.createElement('p'));
+    const box = host.appendChild(document.createElement('div'));
+    const rows = Array.from({ length: 500 }, (unused, i) => ({ ID: 'I' + (1000 + i), BID: 10 + (i % 97), N: 0 }));
+    let stop = null;
+    let timer = null;
+    let pipe = null;
+    let gone = false;
+    let sent = 0;
+    const ready = E.load(['drishti-grid-view', 'drishti-grid-live']).then(() => {
+      if (gone) { return; }
+      const table = box.appendChild(document.createElement('drishti-grid'));
+      table.setAttribute('density', 'terminal');
+      table.options = { columns: [{ field: 'ID', header: 'Instrument' }, { field: 'BID', header: 'Bid', type: 'number', format: 'number2' }, { field: 'N', header: 'Updates', type: 'number' }],
+        rows: rows.map((r) => Object.assign({}, r)), getRowId: (r) => r.ID, title: 'Ticker' };
+      pipe = events.subscribe('ticks.>', null, { conflate: true, deliver: 'frame' }).toGrid(table.grid, { getRowId: (r) => r.ID });
+      stop = server.every(20, () => {
+        for (let i = 0; i < 100; i += 1) {
+          const r = rows[Math.floor(Math.random() * rows.length)];
+          r.BID = Math.round((r.BID + Math.random() - 0.5) * 100) / 100;
+          r.N += 1;
+          sent += 1;
+          server.publish('ticks.' + r.ID, { type: 'transaction', update: [Object.assign({}, r)] }, { key: r.ID, retain: false });
+        }
+      });
+      timer = setInterval(() => { figures.textContent = 'Sent ' + sent.toLocaleString('en-US') + ' messages'; }, 500);
+    });
+    return { ready, destroy: () => { gone = true; clearInterval(timer); if (stop) { stop(); } if (pipe) { pipe.stop(); } events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-ticker-conflated)
+
+### Say something and ask who is here
+
+request returns the reply; an AbortController cancels it.
+
+```example events-chat-room
+<div id="example" style="height: 360px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    server.reply('chat.who', () => ({ here: ['Ann', 'Ben'] }));
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const room = add(host, 'ol');
+    room.setAttribute('aria-label', 'Room');
+    events.on('chat.lobby', (m) => { add(room, 'li', m.data.from + ': ' + m.data.text); });
+    const input = add(host, 'input');
+    input.setAttribute('aria-label', 'Message');
+    input.value = 'Hello';
+    const send = add(host, 'button', 'Send');
+    send.type = 'button';
+    send.addEventListener('click', () => { events.publish('chat.lobby', { from: 'You', text: input.value }); });
+    const who = add(host, 'button', 'Who is here?');
+    who.type = 'button';
+    const answer = add(host, 'output');
+    who.addEventListener('click', () => {
+      events.request('chat.who', {}, { timeoutMs: 2000 }).then((r) => { answer.textContent = ' ' + r.data.here.join(', '); }, (e) => { answer.textContent = ' ' + (e.code || e.message); });
+    });
+    return { destroy: () => { events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-chat-room)
+
+### A selection shared across tabs
+
+share names the topics that travel to the other tabs.
+
+```example events-two-tabs
+<div id="example" style="height: 300px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const EV = Object.assign({}, E.events_core, E.events_link);
+    const tabs = new E.events_mock.MockTabs({ worker: false });
+    const made = ['First tab', 'Second tab'].map((name) => {
+      const events = EV.createEvents({ env: tabs.tab(), namespace: 'gallery-tabs', source: name });
+      events.share('ui.selection.>', { to: 'tabs' });
+      const pane = host.appendChild(document.createElement('section'));
+      pane.setAttribute('aria-label', name);
+      pane.appendChild(document.createElement('h3')).textContent = name;
+      const chosen = document.createElement('output');
+      ['Red', 'Green', 'Blue'].forEach((colour) => {
+        const button = pane.appendChild(document.createElement('button'));
+        button.type = 'button';
+        button.textContent = colour;
+        button.addEventListener('click', () => { events.publish('ui.selection.colour', { ids: [colour] }); });
+      });
+      pane.appendChild(chosen);
+      events.on('ui.selection.colour', (m) => { chosen.textContent = ' Chosen: ' + m.data.ids.join(', '); });
+      return events;
+    });
+    return { destroy: () => { made.forEach((events) => events.destroy()); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-two-tabs)
+
+### Edits that wait
+
+queue: "persist" keeps a message until it is sent, also across a reload.
+
+```example events-offline-queue
+<div id="example" style="height: 340px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { namespace: 'gallery-offline', outbox: { persist: true }, backoff: { baseMs: 300, maxMs: 1500 } });
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const badge = add(host, 'span');
+    const stopBadge = E.events_link.statusBadge(badge, events);
+    const bar = add(host, 'p');
+    const took = add(host, 'ol');
+    took.setAttribute('aria-label', 'What the server took');
+    events.on('notes.>', (m) => { add(took, 'li', m.data.text); });
+    let n = 0;
+    [['Network off', () => { server.partition(1e12); }], ['Network on', () => { server.partition(0); events.reconnect(); }],
+      ['Make an edit', () => { n += 1; events.publish('notes.edit', { text: 'edit ' + n }, { queue: 'persist' }).catch(() => undefined); /* silent: the badge shows what waits */ }]].forEach((b) => {
+      const button = add(bar, 'button', b[0]);
+      button.type = 'button';
+      button.addEventListener('click', b[1]);
+    });
+    return { destroy: () => { stopBadge(); events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-offline-queue)
+
+### Faults on purpose
+
+Lose a few messages: the client asks for a replay.
+
+```example events-injected-faults
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000 } });
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const bar = add(host, 'p');
+    const got = add(host, 'ol');
+    got.setAttribute('aria-label', 'Arrived');
+    const said = add(host, 'ol');
+    said.setAttribute('aria-label', 'What the library said');
+    const trim = (list) => { while (list.children.length > 8) { list.firstChild.remove(); } };
+    let n = 0;
+    const stop = server.every(500, () => { n += 1; server.publish('counter.value', { n }, { stream: 'counter' }); });
+    events.subscribe('counter.>', (m) => { add(got, 'li', 'seq ' + m.seq + (m.replayed ? ' (replayed)' : '')); trim(got); });
+    events.on('$events.gap', (m) => { add(said, 'li', 'gap ' + m.data.from + ' to ' + m.data.to); trim(said); });
+    events.on('$events.state', (m) => { add(said, 'li', 'state: ' + m.data.state); trim(said); });
+    [['Drop', () => server.drop()], ['Lose 3', () => server.lose(3)], ['Duplicate 3', () => server.duplicate(3)], ['Reorder 3', () => server.reorder(3)],
+      ['Restart the server', () => { server.restart(); n = 0; }]].forEach((f) => {
+      const button = add(bar, 'button', f[0]);
+      button.type = 'button';
+      button.addEventListener('click', f[1]);
+    });
+    return { destroy: () => { stop(); events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-injected-faults)
+
+### Heal, catch up, reduce
+
+onNotice receives the sentence to show.
+
+```example events-badge-words
+<div id="example" style="height: 300px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000 } });
+    const add = (parent, tag, text) => { const node = parent.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const badge = add(host, 'span');
+    const notice = add(host, 'p');
+    notice.setAttribute('role', 'status');
+    const stopBadge = E.events_link.statusBadge(badge, events, { onNotice: (n) => { notice.textContent = n ? n.text : ''; } });
+    let k = 0;
+    const stop = server.every(500, () => { k += 1; server.publish('counter.value', { n: k }, { stream: 'counter', key: 'value' }); });
+    events.subscribe('counter.>', () => {});
+    const bar = add(host, 'p');
+    [['Lose 3', () => server.lose(3)], ['Restart the server', () => { server.restart(); k = 0; }], ['Slow client', () => server.fidelity('coalesced')], ['Full detail', () => server.fidelity('full')]].forEach((f) => {
+      const button = add(bar, 'button', f[0]);
+      button.type = 'button';
+      button.addEventListener('click', f[1]);
+    });
+    return { destroy: () => { stop(); stopBadge(); events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-badge-words)
+
+### Why did it not arrive?
+
+Ask about a topic the page listens to, filters out, or does not listen to.
+
+```example events-explain-topic
+<div id="example" style="height: 300px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    events.subscribe('weather.town.*', () => {}, { where: (m) => m.topic !== 'weather.town.Nice' });
+    const out = document.createElement('output');
+    ['weather.city.Paris', 'weather.town.Lyon', 'weather.town.Nice'].forEach((topic) => {
+      const button = host.appendChild(document.createElement('button'));
+      button.type = 'button';
+      button.textContent = 'Why ' + topic + '?';
+      button.addEventListener('click', () => {
+        server.publish(topic, { sky: 'sun' });
+        setTimeout(() => { const r = events.explain({ topic }); out.textContent = topic + ': ' + (r.failed ? r.failed.label : 'delivered'); }, 50);
+      });
+    });
+    host.appendChild(out);
+    return { destroy: () => { events.destroy(); server.close(); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-explain-topic)
+
+### A counter from a mock server
+
+connect takes the mock server in place of an address.
+
+```example events-mock-ticker
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server);
+    const out = host.appendChild(document.createElement('p'));
+    events.subscribe('counter.>', function (m) { out.textContent = 'Received ' + m.data.n; });
+    let n = 0;
+    const stop = server.every(1000, function () { n += 1; server.publish('counter.value', { n: n }); });
+    return { destroy: function () { stop(); events.destroy(); out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-mock&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-mock&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-mock-ticker)
+
+### Watch the connection state
+
+Replace the mock server with your address: connect("wss://example.org/events").
+
+```example events-link-state
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-events-mock').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const E = Drishti.elements;
+    const server = new E.events_mock.MockServer({ address: null });
+    const events = E.events_link.connect(server, { backoff: { baseMs: 300, maxMs: 2000, factor: 2, jitter: true } });
+    const out = host.appendChild(document.createElement('p'));
+    out.textContent = 'State: ' + events.state;
+    events.on('$events.state', function (m) { out.textContent = 'State: ' + m.data.state; });
+    return { destroy: function () { events.destroy(); out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=events-link&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=events-link&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#events-link-state)
 
 ## API
 

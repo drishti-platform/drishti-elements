@@ -68,10 +68,10 @@ function r1(v) { return Math.round(v * 10) / 10; }
 /**
  * A slice of the partition: a node's share of the whole, from a0 up to (not including) a1, (0 to 1) and its ring (depth below the focus).
  * @typedef {Object} TreeSlice
- * @property {string} id
- * @property {number} a0
- * @property {number} a1
- * @property {number} depth
+ * @property {string} id the node's id
+ * @property {number} a0 where the slice starts
+ * @property {number} a1 where the slice ends
+ * @property {number} depth the ring: 0 for the focus
  * @property {number} value the node's size (its leaves' figures added up)
  */
 

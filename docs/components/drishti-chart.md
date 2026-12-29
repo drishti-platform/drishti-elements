@@ -17,9 +17,1095 @@
 
 # `<drishti-chart>`
 
-The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt;
+Draw a chart by describing it: a `spec` names the kind, the rows and the fields. Set the spec and the element draws; set it again and it redraws.
 
 library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 145,044 bytes · not form-associated · light DOM
+
+```example chart-bar
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskVar: VaR today and yesterday for six desks (your rows by desk)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'bar',
+      title: 'VaR by desk, today and yesterday',
+      id: 'id',
+      data: { rows: data.deskVar },
+      x: 'desk',
+      y: { format: 'money' },
+      series: [{ field: 'today', name: 'Today' }, { field: 'yesterday', name: 'Yesterday', tone: 'muted' }]
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-bar)
+
+## When to use
+
+- Use it for figures you already have as rows: trends, comparisons, distributions, shares, prices and maps.
+- Give the server's figures as they are. A chart groups and sums rows for drawing; it does not replace your server's calculations.
+- For a number with a small trend inside a table cell, use a sparkline or bullet instead of a chart element.
+
+## Examples
+
+### A line with exceptions and zoom
+
+marks flags the points that match a rule; zoom sets the window shown.
+
+```example chart-line
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.backtest: 250 business days of hypothetical and actual P&L against VaR 99% (your backtest rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'line',
+      title: 'Daily P&L against VaR',
+      id: 'date',
+      data: { rows: data.backtest },
+      x: { field: 'date', type: 'time' },
+      y: { format: 'money' },
+      series: [
+        { field: 'hypothetical', name: 'Hypothetical P&L' },
+        { field: 'actual', name: 'Actual P&L' },
+        { field: 'var99', name: 'VaR 99%', negate: true, style: 'dashed', tone: 'bad' }
+      ],
+      marks: [{ when: 'hypothetical < -var99', as: 'point', tone: 'bad', name: 'Exception' }],
+      zoom: { window: [150, 250] }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-line)
+
+### A stacked area
+
+series: { by } makes one series per value of a column.
+
+```example chart-area
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskRegion: VaR by desk and region (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'area',
+      title: 'VaR by region, stacked',
+      data: { rows: data.deskRegion },
+      x: 'desk',
+      y: { field: 'var', format: 'money' },
+      series: { by: 'region' },
+      stack: true
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#chart-area)
+
+### Bars with an upper bound
+
+The bound is the row's own: one-sided, never summed.
+
+```example chart-bounds
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bounds: VaR by desk with an upper bound per row, synthetic (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'bar',
+      title: 'VaR by desk with its upper bound',
+      id: 'id',
+      x: 'desk',
+      y: { format: 'money' },
+      data: { rows: data.bounds },
+      series: [{ field: 'today', name: 'VaR today', interval: { high: 'upper', label: 'at most' } }]
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#chart-bounds)
+
+### Stacked to 100%
+
+stack: "percent" shows shares.
+
+```example chart-percent
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskRegion: VaR by desk and region (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'bar',
+      title: 'VaR by desk and region',
+      data: { rows: data.deskRegion },
+      x: 'desk',
+      y: { field: 'var', format: 'money' },
+      series: { by: 'region' },
+      stack: 'percent'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#chart-percent)
+
+### Horizontal bars, largest first
+
+orient and sort, with a label on each bar.
+
+```example chart-ranked
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskVar: VaR today and yesterday for six desks (your rows by desk)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'bar',
+      title: 'VaR today, largest first',
+      data: { rows: data.deskVar },
+      x: 'desk',
+      y: { field: 'today', format: 'money' },
+      orient: 'horizontal',
+      sort: 'value desc',
+      labels: true,
+      legend: 'none'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=5) · [Open on its own](../../gallery/drishti_example-frame.html#chart-ranked)
+
+### A scatter
+
+colour splits the points by a column.
+
+```example chart-scatter
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'scatter',
+      title: 'Trades: MTM against VaR',
+      id: 'ID',
+      data: { rows: data.book },
+      x: { field: 'VAR', format: 'money', title: 'VaR' },
+      y: { field: 'MTM', format: 'money', title: 'MTM' },
+      colour: 'DESK'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=6) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=6) · [Open on its own](../../gallery/drishti_example-frame.html#chart-scatter)
+
+### Bubbles
+
+size names the column that sizes the point.
+
+```example chart-bubble
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'bubble',
+      title: 'Trades sized by notional',
+      id: 'ID',
+      data: { rows: data.book },
+      x: { field: 'VAR', format: 'money' },
+      y: { field: 'MTM', format: 'money' },
+      size: 'NOTIONAL',
+      colour: 'REGION'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=7) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=7) · [Open on its own](../../gallery/drishti_example-frame.html#chart-bubble)
+
+### A pie
+
+category and value name the slices.
+
+```example chart-pie
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskVar: VaR today and yesterday for six desks (your rows by desk)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'pie',
+      title: 'VaR by desk',
+      data: { rows: data.deskVar },
+      category: 'desk',
+      value: { field: 'today', format: 'money' }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=8) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=8) · [Open on its own](../../gallery/drishti_example-frame.html#chart-pie)
+
+### A donut
+
+The same shape with a hole.
+
+```example chart-donut
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'donut',
+      title: 'Notional by region',
+      data: { rows: data.book },
+      category: 'REGION',
+      value: { field: 'NOTIONAL', format: 'money' }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=9) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=9) · [Open on its own](../../gallery/drishti_example-frame.html#chart-donut)
+
+### A diverging heatmap
+
+scale: { type: "diverging", mid } colours both sides of the middle.
+
+```example chart-heatmap
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.dv01: DV01 by desk and tenor (your sensitivities)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'heatmap',
+      title: 'DV01 by desk and tenor',
+      data: { rows: data.dv01 },
+      x: { field: 'tenor', order: ['3M', '6M', '1Y', '2Y', '5Y', '10Y', '30Y'] },
+      y: 'desk',
+      value: { field: 'dv01', format: 'money' },
+      scale: { type: 'diverging', mid: 0 }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=10) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=10) · [Open on its own](../../gallery/drishti_example-frame.html#chart-heatmap)
+
+### A waterfall
+
+Each step moves the running figure.
+
+```example chart-waterfall
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'waterfall',
+      title: 'P&L attribution',
+      data: {
+        rows: [
+          { step: 'Opening', v: 4000000 },
+          { step: 'Carry', v: 800000 },
+          { step: 'Rates', v: -1600000 },
+          { step: 'FX', v: 500000 },
+          { step: 'Credit', v: -300000 },
+          { step: 'Closing', v: 3400000 }
+        ]
+      },
+      category: 'step',
+      value: { field: 'v', format: 'money' }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=11) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=11) · [Open on its own](../../gallery/drishti_example-frame.html#chart-waterfall)
+
+### A histogram with a marker
+
+bins sets how many; annotations draw a line.
+
+```example chart-histogram
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'histogram',
+      title: 'Trade MTM',
+      data: { rows: data.book },
+      value: { field: 'MTM', format: 'money' },
+      bins: 18,
+      annotations: [{ type: 'line', axis: 'x', value: 0, label: 'zero', tone: 'muted' }]
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=12) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=12) · [Open on its own](../../gallery/drishti_example-frame.html#chart-histogram)
+
+### Box plots
+
+One box per category.
+
+```example chart-boxplot
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'boxplot',
+      title: 'Trade MTM by desk',
+      data: { rows: data.book },
+      category: 'DESK',
+      value: { field: 'MTM', format: 'money' }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=13) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=13) · [Open on its own](../../gallery/drishti_example-frame.html#chart-boxplot)
+
+### A radar
+
+axes and series name the columns of the profile.
+
+```example chart-radar
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'radar',
+      title: 'VaR profile by risk class',
+      axes: { field: 'cls' },
+      value: { field: 'var' },
+      series: { by: 'desk' },
+      data: {
+        rows: [
+          { desk: 'Rates', cls: 'Rates', var: 21 },
+          { desk: 'Rates', cls: 'Credit', var: 14 },
+          { desk: 'Rates', cls: 'FX', var: 9 },
+          { desk: 'Rates', cls: 'Equity', var: 6 },
+          { desk: 'Credit', cls: 'Rates', var: 8 },
+          { desk: 'Credit', cls: 'Credit', var: 25 },
+          { desk: 'Credit', cls: 'FX', var: 11 },
+          { desk: 'Credit', cls: 'Equity', var: 7 }
+        ]
+      }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=14) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=14) · [Open on its own](../../gallery/drishti_example-frame.html#chart-radar)
+
+### A violin
+
+The shape of a distribution per category.
+
+```example chart-violin
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'violin',
+      title: 'Trade MTM distribution by desk',
+      category: { field: 'DESK' },
+      value: { field: 'MTM', format: 'compact' },
+      data: { rows: data.book }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=15) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=15) · [Open on its own](../../gallery/drishti_example-frame.html#chart-violin)
+
+### A ridgeline
+
+The same distributions stacked.
+
+```example chart-ridgeline
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'ridgeline',
+      title: 'Trade MTM by desk',
+      category: { field: 'DESK' },
+      value: { field: 'MTM', format: 'compact' },
+      data: { rows: data.book }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=16) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=16) · [Open on its own](../../gallery/drishti_example-frame.html#chart-ridgeline)
+
+### A curve on a tenor axis
+
+The tenors are placed by their length, whatever order the rows come in.
+
+```example chart-curve
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'curve',
+      title: 'USD curve, today and a month ago',
+      x: { field: 'tenor' },
+      y: { field: 'rate', format: 'pct2' },
+      series: { by: 'date' },
+      data: {
+        rows: [
+          { date: 'today', tenor: '3M', rate: 0.036 },
+          { date: 'today', tenor: '1Y', rate: 0.0389 },
+          { date: 'today', tenor: '2Y', rate: 0.041 },
+          { date: 'today', tenor: '10Y', rate: 0.047 },
+          { date: 'a month ago', tenor: '3M', rate: 0.0328 },
+          { date: 'a month ago', tenor: '1Y', rate: 0.0353 },
+          { date: 'a month ago', tenor: '2Y', rate: 0.0372 },
+          { date: 'a month ago', tenor: '10Y', rate: 0.0425 }
+        ]
+      }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=17) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=17) · [Open on its own](../../gallery/drishti_example-frame.html#chart-curve)
+
+### Candlesticks
+
+open, high, low and close name the columns.
+
+```example chart-candlestick
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.prices: 60 days of open, high, low, close (your prices)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'candlestick',
+      title: 'Index, 60 days',
+      data: { rows: data.prices },
+      x: 'date',
+      open: 'open',
+      close: 'close',
+      low: 'low',
+      high: 'high',
+      y: { format: 'price2' }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=18) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=18) · [Open on its own](../../gallery/drishti_example-frame.html#chart-candlestick)
+
+### Choose the chart yourself
+
+The ready event hands you the chart.
+
+```example chart-studio
+<drishti-chart mode="studio" density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: { kind: 'bar', title: 'Net MTM by desk', data: { rows: data.book }, x: 'DESK', y: 'MTM' },
+    onReady: function () { console.log('ready'); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=studio&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=studio&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-studio)
+
+### A grid and a scatter
+
+Give both the same channel.
+
+```example chart-linked-grid
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    options: { link: { channel: 'gallery-trades' } },
+    spec: {
+      kind: 'scatter',
+      title: 'Trades: MTM against VaR',
+      id: 'ID',
+      data: { rows: data.book },
+      x: { field: 'VAR', format: 'money' },
+      y: { field: 'MTM', format: 'money' },
+      colour: 'DESK'
+    }
+  });
+  const grid = el.parentNode.appendChild(document.createElement('drishti-grid'));
+  grid.setAttribute('density', 'compact');
+  Drishti.elements.load('drishti-grid-view').then(() => {
+    grid.options = { columns: [{ field: 'ID', header: 'Trade' }, { field: 'DESK', header: 'Desk' }, { field: 'MTM', header: 'MTM', type: 'number', format: 'compact' }], rows: data.book.slice(), getRowId: (r) => r.ID, rowSelection: 'multiple', title: 'Trades' };
+    Drishti.elements.chart_core.linkGrid(grid.grid, { channel: 'gallery-trades' });
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-linked-grid)
+
+### A desk moves each tick
+
+update changes a row by its id.
+
+```example chart-live-bars
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskVar: VaR today and yesterday for six desks (your rows by desk)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'bar',
+      title: 'VaR by desk, live',
+      id: 'id',
+      data: { rows: data.deskVar },
+      x: 'desk',
+      y: { format: 'money' },
+      series: [{ field: 'today', name: 'Today' }],
+      live: { throttleMs: 200 }
+    }
+  });
+  ((el) => {
+    let n = 0;
+    const timer = setInterval(() => {
+      if (!el.isConnected) { clearInterval(timer); return; }
+      if (el.chart) { n += 1; el.chart.apply({ update: [{ id: 'Rates', today: 9000000 + (n % 5) * 400000 }] }); }
+    }, 700);
+  })(el, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-live-bars)
+
+### Limit breaches per day
+
+x names the date column.
+
+```example chart-calendar
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.breaches: breaches per business day of 2026, synthetic (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'calendar',
+      title: 'Limit breaches per day',
+      x: { field: 'day' },
+      value: { field: 'breaches', title: 'Breaches' },
+      data: { rows: data.breaches }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=calendar&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=calendar&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-calendar)
+
+### A bar with a colour condition
+
+Translate once, then set the spec.
+
+```example chart-vega-translated
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  const out = Drishti.elements.chart_vega.fromVegaLite({ mark: { type: 'bar' }, encoding: { x: { field: 'DESK', type: 'nominal' }, y: { field: 'MTM', type: 'quantitative', title: 'Net MTM' },
+    color: { condition: { test: 'datum.MTM < 0', value: '#b3261e' }, value: '#4f7cff' } } }, { rows: data.book });
+  el.spec = out.spec;
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=vega-lite&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=vega-lite&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-vega-translated)
+
+### Heatmap with tracks
+
+tracks name an axis, a title and a value per position.
+
+```example chart-heat-tracks
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskUsage: limit used by desk and day (your rows), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'heatmap',
+      title: 'Limit used by desk and day',
+      id: 'id',
+      data: { rows: data.deskUsage },
+      x: { field: 'DAY', title: 'Day' },
+      y: 'DESK',
+      value: { field: 'USED', format: 'percent' },
+      tracks: [
+        { axis: 'x', title: 'Month end', values: { '29': 'yes', '30': 'yes' }, tones: { yes: 'warn' } },
+        {
+          axis: 'y',
+          title: 'Region',
+          values: { Rates: 'EMEA', FX: 'APAC', Credit: 'EMEA', Equity: 'AMER', Commodities: 'AMER', Funding: 'EMEA' }
+        }
+      ]
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-heat-tracks)
+
+### Category cells
+
+value.type "category" colours by the word.
+
+```example chart-heat-status
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskStatus: the status of each desk and day (your rows), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'heatmap',
+      title: 'Limit status by desk and day',
+      id: 'id',
+      data: { rows: data.deskStatus },
+      x: { field: 'DAY', title: 'Day' },
+      y: 'DESK',
+      value: {
+        field: 'STATUS',
+        type: 'category',
+        order: ['within', 'warning', 'breach'],
+        tones: { within: 'good', warning: 'warn', breach: 'bad' }
+      },
+      gap: 0
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-heat-status)
+
+### A wide matrix with its overview
+
+zoom.window shows part; the strip shows the whole.
+
+```example chart-heat-overview
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskUsage: limit used by desk and day (your rows), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'heatmap',
+      title: 'A wide matrix',
+      id: 'id',
+      data: { rows: data.deskUsage },
+      x: { field: 'DAY', title: 'Day' },
+      y: 'DESK',
+      value: { field: 'USED', format: 'percent' },
+      zoom: { window: [0, 9] }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-tracks&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#chart-heat-overview)
+
+### Limit breaches, desks by day
+
+domain keeps the columns that have no breach.
+
+```example chart-limit-matrix
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskStatus: the status of each desk and day (your rows), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'matrix',
+      title: 'Limit breaches',
+      id: 'id',
+      data: { rows: data.deskStatus },
+      x: { field: 'DAY', title: 'Day' },
+      y: { field: 'DESK' },
+      value: {
+        field: 'STATUS',
+        order: ['within', 'warning', 'breach'],
+        tones: { within: 'good', warning: 'warn', breach: 'bad' }
+      }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-matrix&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-matrix&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-limit-matrix)
+
+### Moves through the day, by session
+
+segments name the parts of the axis; thresholds the lines.
+
+```example chart-session-segments
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.fxTicks: FX moves through a day (your rows), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'segmented',
+      title: 'FX moves through the day',
+      id: 'id',
+      data: { rows: data.fxTicks },
+      x: { field: 'MINUTE', title: 'Minute of the day' },
+      y: { field: 'MOVE', title: 'Move (pips)' },
+      segments: [
+        { name: 'Asia', from: 0, to: 480 },
+        { name: 'Europe', from: 480, to: 960 },
+        { name: 'Americas', from: 960, to: 1440 }
+      ],
+      thresholds: [{ value: 10, label: 'alert', tone: 'bad' }, { value: 6, label: 'watch', tone: 'warn' }],
+      labelTop: { field: 'PAIR', n: 3 }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-session-segments)
+
+### Clients over a score surface
+
+surface draws values under the points.
+
+```example chart-score-surface
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.clientPoints: clients placed in a plane, three groups (your rows), synthetic
+//   data.scoreField: a score over a grid of the plane (your surface), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'scatter',
+      title: 'Clients over a score surface',
+      id: 'ID',
+      data: { rows: data.clientPoints },
+      x: { field: 'X', min: -3, max: 3 },
+      y: { field: 'Y', min: -3, max: 3 },
+      colour: 'GROUP',
+      surface: { rows: data.scoreField, cell: [0.5, 0.5] }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-segments&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-score-surface)
+
+### Drag a rectangle
+
+The selected ids are in the brushed event.
+
+```example chart-rect-brush
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.clientPoints: clients placed in a plane, three groups (your rows), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'scatter',
+      title: 'Clients: drag to pick a group',
+      id: 'ID',
+      data: { rows: data.clientPoints },
+      x: 'X',
+      y: 'Y',
+      colour: 'GROUP',
+      brush: 'rect'
+    }
+  });
+  el.addEventListener('drishti:ready', (event) => { event.detail.chart.on('brushed', (picked) => console.log(picked)); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-brush&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-brush&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-rect-brush)
+
+### Six steps of a search
+
+Press Play, or move the slider.
+
+```example chart-search-frames
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.searchSteps: six steps of a search (your rows), synthetic
+//   data.scoreField: a score over a grid of the plane (your surface), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'scatter',
+      title: 'Six steps of a search',
+      id: 'ID',
+      data: { rows: data.searchSteps },
+      x: { field: 'X', min: -3, max: 3 },
+      y: { field: 'Y', min: -3, max: 3 },
+      size: 'SCORE',
+      frames: { field: 'STEP', label: 'Step', interval: 900 },
+      surface: { rows: data.scoreField, cell: [0.5, 0.5] }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-frames&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-frames&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-search-frames)
+
+### Events along a year
+
+bands shade stretches of the axis.
+
+```example chart-year-events
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.yearEvents: events along a year with their effect (your events), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'lollipop',
+      title: 'Events along a year',
+      id: 'ID',
+      data: { rows: data.yearEvents },
+      x: { field: 'AT', title: 'Day of the year' },
+      y: { field: 'COUNT', title: 'Count' },
+      length: 366,
+      colour: {
+        field: 'EFFECT',
+        scale: 'diverging',
+        title: 'Effect',
+        legend: [{ name: 'hurts', value: -1 }, { name: 'neutral', value: 0 }, { name: 'helps', value: 1 }]
+      },
+      bands: [{ name: 'Q1 close', from: 80, to: 92 }, { name: 'Q3 close', from: 262, to: 274 }]
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-lollipop&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-lollipop&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-year-events)
+
+### A path through space
+
+order names the column that joins the points.
+
+```example chart-space-path
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.spacePath: a path through space with a load (your points), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'trace3d',
+      title: 'A path coloured by load',
+      id: 'STEP',
+      data: { rows: data.spacePath },
+      x: 'X',
+      y: 'Y',
+      z: 'Z',
+      order: 'STEP',
+      colour: { field: 'LOAD', scale: 'diverging', title: 'Load' },
+      turn: true
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-space-path)
+
+### With a table where WebGL is off
+
+fallback: "table".
+
+```example chart-space-table
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.spacePath: a path through space with a load (your points), synthetic
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'trace3d',
+      title: 'A path and its table',
+      id: 'STEP',
+      data: { rows: data.spacePath },
+      x: 'X',
+      y: 'Y',
+      z: 'Z',
+      order: 'STEP',
+      fallback: 'table'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-space-table)
+
+### The world, ranking
+
+The world to every country's first-level regions (Natural Earth, vendored, loaded per country): a choropleth with quantile classes, bubbles, drill by double-click, the breadcrumb back, two modes.
 
 ```example map
 <drishti-chart density="compact" map-mode="ranking"></drishti-chart>
@@ -60,12 +1146,6 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 ```
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map)
-
-## When to use
-
-See the [family guide](../guides/chart.md) for what the family is for.
-
-## Examples
 
 ### The United States over its table
 
@@ -153,22 +1233,152 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#map-canada-provinces-and-territories)
 
+### Cost by team and category
+
+levels names the fields from the top; the area is the value.
+
+```example chart-treemap
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'treemap',
+      title: 'Cost by team and category',
+      data: {
+        rows: [
+          { team: 'Logistics', category: 'Fuel', cost: 186000 },
+          { team: 'Logistics', category: 'Repairs', cost: 74000 },
+          { team: 'Logistics', category: 'Leases', cost: 132000 },
+          { team: 'Warehouse', category: 'Power', cost: 58000 },
+          { team: 'Warehouse', category: 'Leases', cost: 240000 },
+          { team: 'Warehouse', category: 'Repairs', cost: 22000 },
+          { team: 'Office', category: 'Power', cost: 18000 },
+          { team: 'Office', category: 'Leases', cost: 96000 }
+        ]
+      },
+      levels: ['team', 'category'],
+      value: { field: 'cost', format: 'money' }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-shares&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-shares&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-treemap)
+
+### Where the orders go
+
+source and target name the two ends of each flow.
+
+```example chart-sankey
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'sankey',
+      title: 'Orders from channel to depot',
+      data: {
+        rows: [
+          { from: 'Web', to: 'Lyon depot', orders: 420 },
+          { from: 'Web', to: 'Leeds depot', orders: 310 },
+          { from: 'Phone', to: 'Lyon depot', orders: 90 },
+          { from: 'Partners', to: 'Leeds depot', orders: 160 },
+          { from: 'Partners', to: 'Porto depot', orders: 210 }
+        ]
+      },
+      source: 'from',
+      target: 'to',
+      value: { field: 'orders' }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-shares&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-shares&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-sankey)
+
+### A capacity gauge with bands
+
+bands say where good ends and bad begins.
+
+```example chart-gauge
+<drishti-chart density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'gauge',
+      title: 'Warehouse capacity used',
+      data: { rows: [{ used: 0.83 }] },
+      value: { field: 'used', title: 'used', format: 'percent' },
+      min: 0,
+      max: 1,
+      bands: [{ to: 0.7, tone: 'good' }, { to: 0.9, tone: 'warn' }, { to: 1, tone: 'bad' }]
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-shares&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-shares&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#chart-gauge)
+
+### Sales by country
+
+place names the field with the ISO alpha-3 code; drill: "regions" opens a country on double-click.
+
+```example chart-map-countries
+<drishti-chart density="compact" map-mode="ranking"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.world: exposure by country, ISO codes (your figures by place)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: {
+      kind: 'map',
+      title: 'Exposure by country',
+      data: { rows: data.world },
+      place: 'code',
+      id: 'code',
+      metrics: [
+        { field: 'ead', title: 'Exposure', format: 'money' },
+        { field: 'cpty', title: 'Counterparties', format: 'integer' }
+      ],
+      scale: { type: 'quantile', classes: 5 },
+      drill: 'regions'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-map-world&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-map-world&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-map-countries)
+
 ## API
 
 ### Attributes
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) |  |
-| `map-mode` | `('ranking'\|'table')` | `'ranking'` | watched (a change draws again) | a map's mode (A or B) Sets the option `mapMode`. |
-| `mode` | `('card'\|'studio')` | `'card'` | watched (a change draws again) |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) | `comfortable`, `compact` or `terminal`; a change redraws at that density. |
+| `map-mode` | `('ranking'\|'table')` | `'ranking'` | watched (a change draws again) | For map kinds: `ranking` or `table`; a change switches the mode. Sets the option `mapMode`. |
+| `mode` | `('card'\|'studio')` | `'card'` | watched (a change draws again) | `card` (the chart alone) or `studio` (with the choosing of kind and fields); a change switches the chart. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `ChartOptions` | read and write | Every option at once (`ChartOptions`); setting it draws the element again. |
-| `spec` | `Record<string, unknown>` | read and write |  |
+| `options` | `ChartOptions` | read and write | How the chart lives in the page (`ChartOptions`); setting it draws the chart again. |
+| `spec` | `Record<string, unknown>` | read and write | What to draw: the kind, the data and the fields. Setting it draws, or redraws, the chart. |
 
 ### Options
 
@@ -176,8 +1386,8 @@ The `options` property takes [`ChartOptions`](../api/drishti-chart-core.md#chart
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `mode` | `('card'\|'studio')` | `'card'` |  |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `mode` | `('card'\|'studio')` | `'card'` | 'card' is the chart alone; 'studio' adds the choosing of kind and fields |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | how tight the text, points and padding are |
 | `explain` | `function(Object): Promise<*>` |  | the Explain hook (the grid's): a mark's context ({kind, title, series, field, value, category, rows, ids}) to an ExplainResult, words or an element |
 | `link` | `{channel: string, bus: Object}` |  | linked selection: the bus (default drishti-core's) and the channel a grid shares; also coordinator (a drishti-linked LinkCoordinator: the selection then goes to its selectIds, channel = group) and id (the chart's panel id on it) |
 | `fetch` | `function(string): Promise<Object>` |  | reads a spec's data.source (default: fetch, same origin, JSON) |
@@ -197,13 +1407,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ chart: object }` | After the element has drawn; `detail.chart` is the plain JavaScript Chart. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the chart again from the current spec, options and attributes. |
 
 ### Slots and parts
 
@@ -254,7 +1464,19 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 ## Accessibility
 
+- The drawing is one keyboard stop. Arrow keys, Home and End walk the marks of the first series and each value is announced.
+- Enter or E explains the mark in focus (when you give the `explain` hook); T opens the same data as a table; Escape closes it.
+- Offer the table: it is the text form of the chart for a screen reader user.
+
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
+
+## Events from inside the chart
+
+Besides `drishti:ready`, the element sends one DOM event for each thing a reader does or the chart does, named `drishti:<event>`: `rendered`, `mark-clicked`, `selection-changed`, `legend-toggled`, `zoom-changed`, `explain-opened`, `explain-shown`, `exported`, `table-toggled`, `data-updated`, `mode-changed`, `density-changed`, `kind-changed`, `level-changed`, `metric-changed`, `place-selected`, `pointer-moved`, `brushed`, `frame-changed` and `error`. Listen on the element:
+
+```js
+el.addEventListener('drishti:mark-clicked', (e) => console.log(e.detail));
+```
 
 ## In a framework
 

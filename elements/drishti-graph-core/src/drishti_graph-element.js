@@ -70,3 +70,15 @@ export function defineGraphElement(registry, win) {
   reg.define(GRAPH_ELEMENT, DrishtiGraphElement);
   return true;
 }
+
+/**
+ * An interactive node and edge graph with layouts, filters, paths and tables.
+ * @element drishti-graph
+ * @fires drishti:ready {{ graph: object }} After the element has drawn; `detail.graph` is the plain JavaScript Graph.
+ * @attr mode `inspector`, `table` or `terminal`; a change switches the mode.
+ * @attr density `comfortable`, `compact` or `terminal`.
+ * @attr layout `force`, `layered`, `radial`, `circular`, `grouped` or `preset`; a change lays the graph out again.
+ * @prop data The nodes and edges (`GraphData`). Setting it draws the graph, or replaces its data.
+ * @prop options The graph options (`GraphOptions`); setting them draws the graph again.
+ * @method mount Draws the graph again from the current data, options and attributes.
+ */

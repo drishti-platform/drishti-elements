@@ -143,7 +143,7 @@
         this.render();
       }
       el(tag, p, kids) { return h(this.doc, tag, p, kids); }
-      button(p) { return buttonEl(this.doc, p); }
+      button(p, kids) { const b = buttonEl(this.doc, p); if (kids) { b.append(...kids); } return b; }
       get short() { return this.o.control === 'conditional'; }
       get ro() { return !!this.o.readOnly; }
       get env() { return { measures: this.o.measures, fields: this.o.fields, bad: this.o.bad, good: this.o.good }; }

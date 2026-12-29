@@ -59,3 +59,13 @@ export function defineTurnElement(registry, win) {
   reg.define(TURN_ELEMENT, DrishtiTurnElement);
   return true;
 }
+
+/**
+ * One turn of an agent run, streamed: its messages, tool calls and state.
+ * @element drishti-turn
+ * @fires drishti:ready {{ view: object }} After the element has drawn; `detail.view` is the turn view.
+ * @attr label The heading of the turn, also its name for a screen reader.
+ * @prop reducer The run reducer that holds the events; setting it draws from that reducer.
+ * @prop options Options of the turn view; setting them draws the turn again.
+ * @method mount Draws the turn again.
+ */

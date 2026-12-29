@@ -79,3 +79,17 @@ export function defineCompareElement(registry, win) {
   reg.define(COMPARE_ELEMENT, DrishtiCompareElement);
   return true;
 }
+
+/**
+ * Two runs of spans side by side, with what was added, removed, slower or faster.
+ * @element drishti-spans-compare
+ * @fires drishti:ready {{ compare: object }} After the element has drawn; `detail.compare` is the plain JavaScript SpansCompare.
+ * @attr density `comfortable`, `compact` or `terminal`.
+ * @attr changes-only When present, only the rows that changed are shown.
+ * @prop a The spans of run A.
+ * @prop b The spans of run B. The element draws once both runs are set.
+ * @prop pairs The rows matched across the two runs, in order; default: matched by id.
+ * @prop options The compare options (`CompareOptions`).
+ * @method mount Draws the comparison.
+ * @method refresh Draws again, when both runs are set and the element is in the page.
+ */

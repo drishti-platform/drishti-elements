@@ -233,7 +233,7 @@
         return { destroy: function () { q.destroy(); } };
       } }] });
 
-  demos.push({ id: 'map-world-regions', library: 'drishti-maps', title: 'Map: world regions', about: 'drishti_chart-regions.js', types: [],
+  demos.push({ id: 'map-world-regions', library: 'drishti-chart-map-zoom', title: 'Map: world regions', about: 'drishti_chart-regions.js', types: [],
     summary: 'The world by continent, then sub-regions, countries and a country\'s first-level regions: double-click (or Drill) to go down, the breadcrumb to go up. The figures come from your server.',
     examples: [{ id: 'map-regions', title: 'Exposure by continent', words: 'placeData asks your server for the rows of each level.', height: 480, data: ['region-exposure'], component: 'drishti-maps#Chart',
       create: function (host, data) {

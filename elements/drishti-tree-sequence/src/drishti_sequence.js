@@ -28,38 +28,38 @@ export const SEQUENCE_PART = 'sequence';
 /**
  * One participant (a lifeline). Order given is left to right; absent, derived from the events in first-seen order.
  * @typedef {Object} SequenceParticipant
- * @property {string} id
- * @property {string} label
+ * @property {string} id a unique name for the participant
+ * @property {string} label the words at the head of its lifeline
  * @property {string} [group] participants with the same group fold into one lifeline when `groups: 'folded'`
  */
 /**
  * One event (an arrow between two lifelines, or a self event when `to` is absent or equals `from`).
  * @typedef {Object} SequenceEvent
- * @property {string} id
+ * @property {string} id a unique name for the event
  * @property {string} from participant id
- * @property {string} [to]
+ * @property {string} [to] the receiving participant's id
  * @property {number} at time (epoch ms) or an ordinal; ties keep input order
  * @property {string} [kind] a host word, a key of `kinds`
  * @property {string} label may be a restricted value
  * @property {string} [status] a host word, a key of `statuses`
  * @property {string} [tone] a SPAN_TONES member
- * @property {string} [link]
- * @property {Object<string, *>} [values]
+ * @property {string} [link] where the event leads
+ * @property {Object<string, *>} [values] other figures the host keeps with the event
  */
 /**
  * The options of `new Sequence(host, options)` (contract C2 of the wave-2 specs; lane T builds it, drishti-views' `sequence` kind calls it).
  * Host words (kinds, statuses, tones) are data: the library holds no domain vocabulary.
  * @typedef {Object} SequenceOptions
- * @property {SequenceParticipant[]} [participants]
- * @property {SequenceEvent[]} events
+ * @property {SequenceParticipant[]} [participants] the lifelines, left to right
+ * @property {SequenceEvent[]} events the arrows
  * @property {'time'|'ordinal'} [axis] default 'ordinal' (equal steps in `at` order)
  * @property {Object<string, {label: string, glyph?: 'arrow'|'open'|'dot'|'square'|'none'}>} [kinds] default one kind, arrow
- * @property {Object<string, {label: string, tone?: string, line?: 'solid'|'dashed'|'dotted', end?: 'arrow'|'cross'|'none'}>} [statuses]
+ * @property {Object<string, {label: string, tone?: string, line?: 'solid'|'dashed'|'dotted', end?: 'arrow'|'cross'|'none'}>} [statuses] each status word's look
  * @property {string[]} [critical] event ids drawn emphasised and listed first in the table alternative
- * @property {'open'|'folded'} [groups]
- * @property {function(): number} [now]
- * @property {string} [unit]
- * @property {string} [density]
+ * @property {'open'|'folded'} [groups] whether groups start folded
+ * @property {function(): number} [now] the clock (default: the machine's)
+ * @property {string} [unit] the unit of `at`, when it is not epoch milliseconds
+ * @property {string} [density] 'comfortable', 'compact' or 'terminal'
  * @property {{throttleMs: number}} [live] default 200
  * @property {number} [height] the view's height in pixels (default 420)
  * @property {string} [label] the name of the list for a screen reader (default "Sequence diagram")

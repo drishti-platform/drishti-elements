@@ -17,15 +17,39 @@
 
 # `<drishti-turn>`
 
-AG-UI codec, turn reducer and turn view (a lazy part)
+One run of an agent, streamed: what it said, which tools it called, and how the state changed. Feed it protocol events through its `reducer`.
 
 library [`drishti-events-agui`](../api/drishti-events-agui.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 42,406 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example turn-tool-call
+<drishti-turn label="Stock check"></drishti-turn>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-events-agui', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-turn');
+  Drishti.elements.kits.bindElement(el, {
+    onReady: function () { console.log('ready'); }
+  });
+  [{ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
+    { type: 'TOOL_CALL_START', toolCallId: 'c1', toolCallName: 'warehouse.stock' },
+    { type: 'TOOL_CALL_ARGS', toolCallId: 'c1', delta: '{"sku":"AX-200"}' },
+    { type: 'TOOL_CALL_END', toolCallId: 'c1' },
+    { type: 'TOOL_CALL_RESULT', toolCallId: 'c1', content: '{"onHand":412,"reserved":90}' },
+    { type: 'TEXT_MESSAGE_START', messageId: 'm1', role: 'assistant' },
+    { type: 'TEXT_MESSAGE_CONTENT', messageId: 'm1', delta: 'There are 322 units of AX-200 free to promise.' },
+    { type: 'TEXT_MESSAGE_END', messageId: 'm1' },
+    { type: 'RUN_FINISHED', threadId: 't1', runId: 'r1' }].forEach(function (event) { el.reducer.apply(event); });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=turn&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=turn&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#turn-tool-call)
 
 ## When to use
 
-See the [family guide](../guides/events.md) for what the family is for.
+- Use it beside a chat or a task panel that shows an agent working.
+- Text that is still streaming is marked provisional; committed text is what your journal holds.
+- It displays events; it does not run the agent.
 
 ## API
 
@@ -33,14 +57,14 @@ See the [family guide](../guides/events.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `label` | `string` |  | once, when it joins the page | the name for a screen reader (default "Agent turn") |
+| `label` | `string` |  | once, when it joins the page | The heading of the turn, also its name for a screen reader. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `TurnOptions` | read and write | Every option at once (`TurnOptions`); setting it draws the element again. |
-| `reducer` | `TurnOptions['reducer']` | read and write | the turn to draw (default: a new one, view.reducer) |
+| `options` | `TurnOptions` | read and write | Options of the turn view; setting them draws the turn again. |
+| `reducer` | `TurnOptions['reducer']` | read and write | The run reducer that holds the events; setting it draws from that reducer. |
 
 ### Options
 
@@ -60,13 +84,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ view: object }` | After the element has drawn; `detail.view` is the turn view. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the turn again. |
 
 ### Slots and parts
 
@@ -95,6 +119,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- One Tab stop: arrows, Home and End walk the items.
+- A streaming word is never put in a live region; the commit of a step, the end of the run and an error are announced.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

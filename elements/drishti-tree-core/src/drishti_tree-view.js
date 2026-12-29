@@ -43,14 +43,14 @@ const MODE_NAMES = { grid: 'Tree grid', org: 'Org chart', sunburst: 'Sunburst', 
  * The options of a tree.
  * @typedef {Object} TreeOptions
  * @property {import('./drishti_tree-model.js').HierarchySource} data the hierarchy (rows with parents, a nested root, or paths) and its measures
- * @property {('grid'|'org'|'sunburst'|'icicle')} [mode='grid']
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('grid'|'org'|'sunburst'|'icicle')} [mode='grid'] how the hierarchy is drawn: tree grid, org chart, sunburst or icicle
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the rows are
  * @property {string} [title] the tree's name (the grid's first heading, the status line)
  * @property {string} [label] its name for a screen reader (default: the title)
  * @property {string[]} [modes] the modes the toolbar offers (default all four; one: no switch)
  * @property {function(Array<{id: string, path: string[], fields: string[]}>): Promise<Array<{id: string, values: Object}>>} [serverMeasures]
  *   the non-additive figures of the nodes that lack them, asked of the host (debounced), never computed here
- * @property {number} [serverDebounceMs=60]
+ * @property {number} [serverDebounceMs=60] how long to wait before asking the host for figures, in milliseconds
  * @property {function(Object): Promise<*>} [explain] the Explain hook: given a node's context ({id, label, kind, path, field, measure,
  *   value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node)
  * @property {{channel: string, bus: Object}} [link] share the selection on drishti-core's bus (a grid, a chart, a graph on the channel)

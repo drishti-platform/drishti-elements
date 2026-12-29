@@ -23,35 +23,65 @@ library [`drishti-linked-live`](../api/drishti-linked-live.md) · stability [pre
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
-```example linked-live-0
-import { PageFrame, LinkCoordinator, PageClock } from '/elements/drishti-linked/src/drishti_index.js';
-import { LiveDeltaAdapter } from '/elements/drishti-linked-live/src/drishti_live-entry.js';
-
-const adapter = new LiveDeltaAdapter({ frame, coordinator: co, clock, entry: 'trades', askEvery: 1000,
-  channel: { subscribe: (handlers) => stream.on(handlers) } });   // handlers: snapshot, rows, resync, stale, gone
-clock.pause(true);   // 'N updates waiting' until clock.pause(false)
+```example linked-live-rows
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-linked-live').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const held = { a: 100, b: 200, c: 300 };
+    const add = (tag, text) => { const node = host.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const total = add('p');
+    const list = add('ul');
+    const bar = add('p');
+    const handlers = {};
+    let adapter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-linked', 'drishti-linked-live']).then(() => {
+      if (gone) { return; }
+      const frame = new E.linked.PageFrame().declare('t', { key: ['id'] });
+      const clock = new E.linked.PageClock();
+      const ids = () => Object.keys(held);
+      frame.ingest('t', { query: null, asOf: 'live' }, { rows: ids().map((k) => ({ id: k, amt: held[k] })), names: ['id', 'amt'], version: { epoch: 1, seq: 1 } });
+      const coordinator = new E.linked.LinkCoordinator({ frame, clock, debounce: 20 });
+      coordinator.register({ id: 'total', kind: 'metric' }, { entry: 't', ask: () => Promise.resolve({ count: ids().length, version: frame.snapshot().t, marks: {}, total: ids().reduce((s, k) => s + held[k], 0) }),
+        onAnswer: (a) => { total.textContent = 'The server says ' + a.count + ' rows, total ' + a.total; } });
+      adapter = new E.linked_live.LiveDeltaAdapter({ frame, coordinator, clock, entry: 't', askEvery: 400, channel: { subscribe: (hs) => { Object.assign(handlers, hs); return () => undefined; } } });
+      adapter.load({ rows: ids().map((k) => ({ id: k, version: 1, doc: { id: k, amt: held[k] } })), names: ['id', 'amt'], version: { epoch: 1, seq: 1 } });
+      const draw = () => {
+        const slot = frame.slotOf('t');
+        list.textContent = '';
+        for (let i = 0; i < slot.table.length; i += 1) { list.appendChild(document.createElement('li')).textContent = slot.table.value('id', i) + ' = ' + slot.table.value('amt', i); }
+      };
+      frame.view('t', { id: 'list' }).on('change', draw);
+      draw();
+      const button = (label, fn) => { const b = bar.appendChild(document.createElement('button')); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; };
+      const pause = button('Pause', () => { clock.pause(!clock.paused); pause.textContent = clock.paused ? 'Resume' : 'Pause'; });
+      let seq = 1;
+      button('Send an update', () => {
+        seq += 1;
+        const id = 'abcdef'[seq % 6];
+        const amt = 100 * ((seq % 9) + 1);
+        held[id] = amt;
+        handlers.rows({ upserts: [{ id, version: seq, doc: { id, amt } }], removes: [], seq, epoch: 1 });
+      });
+      adapter.mount(bar);
+    });
+    return { ready, destroy: () => { gone = true; if (adapter) { adapter.dispose(); } host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-live-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#linked-live-rows)
 
 ## When to use
 
 See the [family guide](../guides/linked.md) for what the family is for.
-
-## Examples
-
-### A busy stream
-
-```example linked-live-1
-import { PageFrame, LinkCoordinator, PageClock } from '/elements/drishti-linked/src/drishti_index.js';
-import { LiveDeltaAdapter } from '/elements/drishti-linked-live/src/drishti_live-entry.js';
-
-const adapter = new LiveDeltaAdapter({ frame, coordinator: co, clock, entry: 'trades', askEvery: 1000,
-  channel: { subscribe: (handlers) => stream.on(handlers) } });   // handlers: snapshot, rows, resync, stale, gone
-clock.pause(true);   // 'N updates waiting' until clock.pause(false)
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#linked-live-1)
 
 ## API
 

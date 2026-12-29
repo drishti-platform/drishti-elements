@@ -61,3 +61,13 @@ export function defineBoardElement(registry, win) {
   reg.define(BOARD_ELEMENT, DrishtiBoardElement);
   return true;
 }
+
+/**
+ * Cards in columns (and lanes) by status, moved by drag or keyboard.
+ * @element drishti-board
+ * @fires drishti:ready {{ board: object }} After the element has drawn; `detail.board` is the plain JavaScript Board.
+ * @attr density `comfortable`, `compact` or `terminal`.
+ * @prop rows The rows that become cards. Setting them draws the board.
+ * @prop options The board options (`BoardOptions`): columns, lanes, card fields.
+ * @method mount Draws the board again.
+ */

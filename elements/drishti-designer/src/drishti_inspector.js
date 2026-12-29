@@ -61,8 +61,8 @@ export function sharedSchema(schemas) {
  * @property {function(string[]): ?Object} schemaFor the object schema of the selected ids (null: nothing to inspect)
  * @property {function(string[]): Object} valuesFor the values of the selected ids
  * @property {string} [empty='Select an item to see its properties.'] what an empty selection says
- * @property {boolean} [readOnly=false]
- * @property {string} [locale]
+ * @property {boolean} [readOnly=false] show the values and refuse edits
+ * @property {string} [locale] the locale the form formats by
  * @property {Object} [form] more options for the Form (widgets, layout, pathAttr: drishti-inputs' FormOptions)
  * @property {function(string[], Object): (?Node|Node[])} [head] the host's header for the selection (what it is, its actions), drawn
  *   in place of the schema's title

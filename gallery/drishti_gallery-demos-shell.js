@@ -38,30 +38,29 @@
     return m;
   }
 
-  demos.push({
-    id: 'shell', library: 'drishti-views-core', kind: 'function', title: 'Shell (the page chrome)', about: 'drishti_shell-view.js', types: ['PageShellOptions'],
-    events: ['SHELL_EVENTS'], keys: [], sutra: () => null,
-    summary: 'A page\'s chrome drawn from the shell model a host\'s server builds once per request: the brand, the command line, the business date and Live, the menus as mega panels, the tools, the person\'s menu, the theme menu (kept in this browser), the section tabs or the rail of the page, the notices and the footer; a view\'s page asks add a title, a breadcrumb and head tools. Four modes (full, bare, embed, print) and a phone\'s chrome. A lazy part: a page loads it with load(\'drishti-views-shell\').',
-    extra: [{ name: 'mode', control: { kind: 'select', values: ['full', 'bare', 'embed', 'print'] }, desc: 'The chrome mode.' },
-      { name: 'path', control: { kind: 'select', values: ['/admin/users', '/bi/w/me', '/t'] }, desc: 'The page\'s address: one with section tabs, one in a rail, one in neither.' },
-      { name: 'signedIn', control: { kind: 'switch' }, desc: 'Someone is signed in (else the public bar).' },
-      { name: 'asks', control: { kind: 'switch' }, desc: 'The page asks a title, a breadcrumb, a notice and head tools (ViewModel.page).' },
-      { name: 'past', control: { kind: 'switch' }, desc: 'A picked business date: a snapshot, Live paused, time travel offered.' }],
-    values: { mode: 'full', path: '/admin/users', signedIn: true, asks: false, past: false },
-    examples: [{ title: 'An administration page', values: {} }, { title: 'A page in a rail', values: { path: '/bi/w/me' } }, { title: 'The page asks', values: { asks: true } },
-      { title: 'Signed out', values: { signedIn: false } }, { title: 'For print', values: { mode: 'print', asks: true } }, { title: 'A picked date', values: { past: true, path: '/t' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn gx-shell' }, [ctx.h(doc, 'p', { text: 'The page\'s own content is drawn here.' })]);
-      host.appendChild(box);
-      let sh = null;
-      const ready = ctx.E.kernel.load('drishti-views-shell').then((S) => {
-        sh = new S.Shell(box, { model: model(values), page: values.asks ? ASKS : null, mode: values.mode, rememberTheme: false, title: false, fromParam: 'from',
-          routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' }, links: { route: () => '#admin' } });
-        S.SHELL_EVENTS.forEach((n) => sh.on(n, (e) => { ctx.log(n, JSON.stringify(e.detail)); if (n === 'link' || n === 'route' || n === 'command' || n === 'asof' || n === 'live') { e.preventDefault(); } }));
-        return sh;
+  GAL.dataset('shell-model', { as: 'shellModel', words: 'the shell model one request of a host builds, the person made up (your server\'s model)', make: () => model({ path: '/admin/users', signedIn: true, past: false }) });
+  GAL.dataset('shell-model-signed-out', { as: 'signedOutModel', words: 'the same with nobody signed in', make: () => model({ path: '/t', signedIn: false, past: false }) });
+  GAL.dataset('shell-model-past', { as: 'pastModel', words: 'the same with a picked business date', make: () => model({ path: '/t', signedIn: true, past: true }) });
+  GAL.dataset('shell-page-asks', { as: 'pageAsks', words: 'what a page asks of the chrome: title, breadcrumb, a notice and head tools', make: () => ASKS });
+
+  const shellEx = (id, title, words, dataset, mode, asks) => ({ id, title, words, height: 480, data: asks ? [dataset, 'shell-page-asks'] : [dataset], component: 'drishti-views-shell#Shell', options: { mode },
+    create: function (host, data, options) {
+      const box = host.appendChild(document.createElement('div'));
+      box.appendChild(document.createElement('p')).textContent = 'The page\'s own content is drawn here.';
+      let shell = null;
+      let gone = false;
+      const ready = Drishti.elements.kernel.load('drishti-views-shell').then((S) => {
+        if (gone) { return; }
+        const model = data.shellModel || data.signedOutModel || data.pastModel;
+        shell = new S.Shell(box, { model, page: data.pageAsks || null, mode: options.mode, rememberTheme: false, title: false, routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' } });
+        S.SHELL_EVENTS.forEach((name) => shell.on(name, (e) => { if (name === 'link' || name === 'route' || name === 'command' || name === 'asof' || name === 'live') { e.preventDefault(); } console.log(name, e.detail); }));
       });
-      return { target: box, element: box, ready: ready.then(() => {}), destroy: () => { if (sh) { sh.dispose(); } box.remove(); } };
-    },
-    code: () => ({ js: "const S = await Drishti.elements.kernel.load('drishti-views-shell');\nconst shell = new S.Shell(document.body, {\n  model: shellModel,            // the host's server builds it once per request\n  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome\n  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },\n  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name\n});\nshell.on('theme', (e) => saveForThePerson(e.detail.theme));\nshell.on('action', (e) => run(e.detail.effects));", element: '<elements-shell mode="full"><!-- the page --></elements-shell>\n<script>el.options = { routes }; el.page = viewModel.page; el.model = shellModel;</script>' })
-  });
+      return { ready, destroy: () => { gone = true; if (shell) { shell.dispose(); } box.remove(); } };
+    } });
+
+  demos.push({ id: 'shell', library: 'drishti-views-core', title: 'Shell (the page chrome)', about: 'drishti_shell-view.js', types: ['PageShellOptions'], events: ['SHELL_EVENTS'], keys: [],
+    summary: 'A page\'s chrome drawn from a model your server builds once per request: brand, command line, business date and Live, menus, tools, the person and theme menus, section tabs or rail, notices and footer. Modes: full, bare, embed and print, plus a phone layout.',
+    examples: [shellEx('shell-admin', 'An administration page', 'model describes the chrome.', 'shell-model', 'full'), shellEx('shell-page-asks', 'A page that asks for more', 'page adds a title, breadcrumb, notice and tools.', 'shell-model', 'full', true),
+      shellEx('shell-signed-out', 'Signed out', 'The public bar.', 'shell-model-signed-out', 'full'), shellEx('shell-print', 'For print', 'mode: "print".', 'shell-model', 'print', true),
+      shellEx('shell-past-date', 'A picked date', 'Live is paused and time travel offered.', 'shell-model-past', 'full')] });
 }(typeof window !== 'undefined' ? window : globalThis));

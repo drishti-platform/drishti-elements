@@ -17,52 +17,37 @@
 
 # `<drishti-designer-shell>`
 
-The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell
+The frame of a designer: breadcrumbs, actions, rail, document tabs, editor, preview and dock.
 
 library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
 
-```example designer-kit-0
-import { DesignerShell, LayoutModel, LayoutCanvas, Selection, Palette, Inspector, Outline, YamlPane } from '/elements/drishti-designer/src/drishti_index.js';
-
-const shell = new DesignerShell(el, { layout: 'studio', rail: [{ id: 'palette', label: 'Palette' }, { id: 'outline', label: 'Outline' }], inspector: true });
-const model = new LayoutModel({ cols: 12 }), selection = new Selection();
-new LayoutCanvas(shell.visual, { model, selection });
-new YamlPane(shell.yamlBody, { selection });
+```example designer-shell-frame
+<drishti-designer-shell></drishti-designer-shell>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-designer', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-designer-shell');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      crumbs: ['Reports', 'Stock'],
+      title: 'Weekly stock',
+      search: 'Search reports',
+      inspector: true,
+      newItems: [{ id: 'report', label: 'Report' }],
+      rail: [{ id: 'palette', label: 'Palette' }]
+    }
+  });
+  el.component.on('mode', function (m) { console.log(m.mode); });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#designer-kit-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-parts&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#designer-shell-frame)
 
 ## When to use
 
-See the [family guide](../guides/designer.md) for what the family is for.
-
-## Examples
-
-### Side by side
-
-```example designer-kit-1
-import { DesignerShell, LayoutModel, LayoutCanvas, Selection, Palette, Inspector, Outline, YamlPane } from '/elements/drishti-designer/src/drishti_index.js';
-
-const shell = new DesignerShell(el, { layout: 'side-by-side', rail: [{ id: 'palette', label: 'Palette' }, { id: 'outline', label: 'Outline' }], inspector: true });
-const model = new LayoutModel({ cols: 12 }), selection = new Selection();
-new LayoutCanvas(shell.visual, { model, selection });
-new YamlPane(shell.yamlBody, { selection });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#designer-kit-1)
-
-### Terminal
-
-```example designer-kit-2
-import { DesignerShell, LayoutModel, LayoutCanvas, Selection, Palette, Inspector, Outline, YamlPane } from '/elements/drishti-designer/src/drishti_index.js';
-
-const shell = new DesignerShell(el, { layout: 'terminal', rail: [{ id: 'palette', label: 'Palette' }, { id: 'outline', label: 'Outline' }], inspector: true });
-const model = new LayoutModel({ cols: 12 }), selection = new Selection();
-new LayoutCanvas(shell.visual, { model, selection });
-new YamlPane(shell.yamlBody, { selection });
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#designer-kit-2)
+- Use it as the outer frame when you assemble a designer from the other parts.
+- You choose the panes: leave out `search` for no objects pane, or `preview: false` for none.
 
 ## API
 
@@ -74,7 +59,7 @@ None: everything is set through properties.
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `ShellOptions` | read and write | Every option at once (`ShellOptions`); setting it draws the element again. |
+| `options` | `ShellOptions` | read and write | Every option of the designer shell; setting it replaces the component inside the element. |
 
 ### Options
 
@@ -83,14 +68,14 @@ The `options` property takes [`ShellOptions`](../api/drishti-designer.md#shellop
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `crumbs` | `string[]` |  | where you are (the last one is the group) |
-| `title` | `string` |  |  |
+| `title` | `string` |  | the heading of the designer |
 | `actions` | `import('./drishti_shell-parts.js').ShellAction[]` |  | default SHELL_ACTIONS (a button each; links, toggles and choices too, with the host's data-* attributes) |
 | `newItems` | `Array<{id: string, label: string}>` |  | + New's menu (none: no + New) |
 | `modes` | `boolean` | `true` | the Visual / YAML / Both toggle |
-| `mode` | `string` | `'both'` |  |
+| `mode` | `string` | `'both'` | which view shows first: 'visual', 'yaml' or 'both' |
 | `search` | `string` |  | the objects' search placeholder (none: no objects pane) |
 | `preview` | `boolean` | `true` | the right pane |
-| `label` | `string` | `'Designer'` |  |
+| `label` | `string` | `'Designer'` | the name for a screen reader |
 | `rail` | `Array<{id: string, label: string}>` |  | the left rail's tabs besides the objects (palette, outline); shell.rail(id) is each tab's element |
 | `inspector` | `boolean` | `false` | an inspector pane (shell.inspector) |
 | `layout` | `('studio'\|'side-by-side'\|'terminal')` | `'studio'` | the options A, B and C |
@@ -148,6 +133,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+- Buttons have names; the New menu closes with Escape and returns focus to its button.
+- Offer the keyboard alternative for every dock and rail action you add.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

@@ -36,17 +36,17 @@ export function install(root) { if (root && root.customElements && root.HTMLElem
  * a field name of the dataset. A row click fires the panel's row event exactly as `grid` does. Bodies are drawn by `inertContent` (no
  * second Markdown code).
  * @typedef {Object} ThreadData
- * @property {string} dataset
- * @property {string} id
- * @property {string} author
- * @property {string} at
- * @property {string} body
+ * @property {string} dataset the dataset of the messages
+ * @property {string} id the field that identifies a message
+ * @property {string} author the field with the author
+ * @property {string} at the field with the time
+ * @property {string} body the field with the text
  * @property {string} [thread] the field messages group by
- * @property {string} [role]
- * @property {string} [state]
+ * @property {string} [role] the field with the author's role
+ * @property {string} [state] the field with the state word
  * @property {string} [labels] a list field
- * @property {'plain'|'basic'} [markup]
- * @property {Object<string, {label: string, tone?: string}>} [states]
+ * @property {'plain'|'basic'} [markup] how a body is read
+ * @property {Object<string, {label: string, tone?: string}>} [states] each state word's words and colour
  */
 
 /* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */

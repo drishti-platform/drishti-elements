@@ -30,10 +30,10 @@ const TONES = ['link', 'accent', 'good', 'warn', 'muted'];
  * A lineage: nodes with their stage and status, edges from what feeds to what is fed.
  * @typedef {Object} LineageSpec
  * @property {Array<{id: string, label: string, stage: string, status: string}>} nodes stage: one of stages (the column); status: a badge
- * @property {Array<{source: string, target: string, label: string}>} edges
+ * @property {Array<{source: string, target: string, label: string}>} edges what feeds what; label: words on the edge
  * @property {string[]} [stages] the columns, in order (default LINEAGE_STAGES)
  * @property {Object<string, string>} [stageLabels] each stage's words (default the stage, capitalised and plural)
- * @property {string} [title]
+ * @property {string} [title] the heading of the card
  */
 
 /**

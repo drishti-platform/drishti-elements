@@ -35,22 +35,22 @@ import { runQuery, queryable } from './drishti_query.js';
 /**
  * A request for rows (the grid's BlockRequest).
  * @typedef {Object} RowRequest
- * @property {number} startRow
+ * @property {number} startRow the first row wanted (from 0)
  * @property {number} endRow exclusive
- * @property {Array<{colId: string, sort: string}>} [sortModel]
- * @property {Object<string, Object>} [filterModel]
- * @property {string} [quickFilter]
- * @property {string[]} [rowGroupCols]
- * @property {string[]} [groupKeys]
+ * @property {Array<{colId: string, sort: string}>} [sortModel] the columns sorted, in order
+ * @property {Object<string, Object>} [filterModel] the filter of each column
+ * @property {string} [quickFilter] the words every row must contain
+ * @property {string[]} [rowGroupCols] the columns grouped by, in order
+ * @property {string[]} [groupKeys] the group values above the rows wanted
  * @property {Array<{colId: string, agg: string}>} [valueCols] the figures of a group (`agg`; the earlier key `aggFunc` is sent beside it until 6.0.0)
- * @property {AbortSignal} [signal]
+ * @property {AbortSignal} [signal] aborted when the answer is no longer wanted
  */
 
 /**
  * A data source.
  * @typedef {Object} DataSource
- * @property {function(RowRequest): Promise<{rows: Object[], rowCount: number}>} getRows
- * @property {{sort: boolean, filter: boolean, group: boolean, pivot: boolean, live: boolean}} capabilities
+ * @property {function(RowRequest): Promise<{rows: Object[], rowCount: number}>} getRows answers one block of rows and the total count
+ * @property {{sort: boolean, filter: boolean, group: boolean, pivot: boolean, live: boolean}} capabilities what the source can do; the component offers only that
  * @property {function(function(Object): void): function(): void} [subscribe] live messages (a liveSource)
  */
 

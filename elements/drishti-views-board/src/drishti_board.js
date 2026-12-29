@@ -34,48 +34,48 @@ export function install(root) { if (root && root.customElements && root.HTMLElem
 /**
  * The `panel.data` of a `board` panel (ViewModel contract 1.4); `columns` and `counts` are literal, the rest are field names.
  * @typedef {Object} BoardData
- * @property {string} dataset
- * @property {string} id
- * @property {string} column
- * @property {string} title
+ * @property {string} dataset the dataset of the cards
+ * @property {string} id the field that identifies a card
+ * @property {string} column the field that says which column a card is in
+ * @property {string} title the field with the card's title
  * @property {Array<{value: string, label: string}>} columns literal, in order
- * @property {string} [lane]
- * @property {string[]} [chips]
- * @property {string} [measure]
- * @property {string} [fmt]
+ * @property {string} [lane] the field that puts a card in a horizontal lane
+ * @property {string[]} [chips] fields shown as chips on a card
+ * @property {string} [measure] the field with the card's figure
+ * @property {string} [fmt] the format name of that figure
  * @property {{dataset: string, column: string, count: string, lane?: string}} [counts] the host's column counts when not every card is sent
  */
 /**
  * The `panel.data` of a `spans` panel (carried kind; registered with the three new ones in one views module, one loader helper).
  * @typedef {Object} SpansKindData
- * @property {string} dataset
- * @property {string} id
- * @property {string} start
- * @property {string} [end]
- * @property {string} [parent]
- * @property {string} label
- * @property {string} [status]
- * @property {string} [kind]
- * @property {string} [after]
- * @property {'tree'|'gantt'|'timeline'} [mode]
- * @property {Array<{field: string, label?: string, fmt?: string, additive?: boolean}>} [measures]
- * @property {Object<string, string>} [tones]
+ * @property {string} dataset the dataset of the spans
+ * @property {string} id the field that identifies a span
+ * @property {string} start the field with the start
+ * @property {string} [end] the field with the end
+ * @property {string} [parent] the field naming the parent span
+ * @property {string} label the field with the words
+ * @property {string} [status] the field with the status word
+ * @property {string} [kind] the field with the span's type
+ * @property {string} [after] the field with the ids it waits for
+ * @property {'tree'|'gantt'|'timeline'} [mode] how the spans are arranged
+ * @property {Array<{field: string, label?: string, fmt?: string, additive?: boolean}>} [measures] the figures shown beside each span
+ * @property {Object<string, string>} [tones] status word to tone
  */
 /**
  * The `panel.data` of a `sequence` panel (`critical` is a boolean field).
  * @typedef {Object} SequenceKindData
- * @property {string} dataset
- * @property {string} id
- * @property {string} from
- * @property {string} [to]
- * @property {string} at
- * @property {string} label
- * @property {string} [kind]
- * @property {string} [status]
- * @property {string} [critical]
- * @property {'time'|'ordinal'} [axis]
- * @property {{dataset: string, id: string, label: string, group?: string}} [participants]
- * @property {Object<string, {label: string, tone?: string, line?: string, end?: string}>} [statuses]
+ * @property {string} dataset the dataset of the events
+ * @property {string} id the field that identifies an event
+ * @property {string} from the field with the sender
+ * @property {string} [to] the field with the receiver
+ * @property {string} at the field with the time or order
+ * @property {string} label the field with the words on the arrow
+ * @property {string} [kind] the field with the kind word
+ * @property {string} [status] the field with the status word
+ * @property {string} [critical] the boolean field that emphasises an event
+ * @property {'time'|'ordinal'} [axis] whether the axis follows real time or equal steps
+ * @property {{dataset: string, id: string, label: string, group?: string}} [participants] the dataset of the lifelines and its fields
+ * @property {Object<string, {label: string, tone?: string, line?: string, end?: string}>} [statuses] each status word's look
  */
 
 /* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */

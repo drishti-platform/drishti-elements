@@ -17,9 +17,347 @@
 
 # `<drishti-tree>`
 
-Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen
+One hierarchy, four drawings: a tree grid, an org chart, a sunburst and an icicle. The same data and selection carry over when the mode changes.
 
 library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,546 bytes · not form-associated · light DOM
+
+```example tree-grid-budget
+<drishti-tree mode="grid" density="compact"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    data: {
+      rows: [
+        { id: 'co', label: 'Northwind' },
+        { id: 'ops', parent: 'co', label: 'Operations' },
+        { id: 'log', parent: 'ops', label: 'Logistics', budget: 420000, fill: 0.92 },
+        { id: 'war', parent: 'ops', label: 'Warehouse', budget: 310000, fill: 0.87 },
+        { id: 'fin', parent: 'co', label: 'Finance' },
+        { id: 'acc', parent: 'fin', label: 'Accounts', budget: 180000, fill: 0.95 }
+      ],
+      measures: [
+        { field: 'budget', label: 'Budget', format: 'money' },
+        { field: 'fill', label: 'Posts filled', format: 'percent', additive: false }
+      ]
+    },
+    options: { openDepth: -1, title: 'Department' },
+    onReady: function () { console.log('ready'); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-grid&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-grid&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-grid-budget)
+
+## When to use
+
+- Use the tree grid to read figures per node, the org chart to see structure, the sunburst or icicle to see share of a total.
+- Give totals for measures that do not add up (a ratio, a percentile) through `serverMeasures`; the tree never sums them.
+- For work over time, use `drishti-spans`.
+
+## Examples
+
+### The tree grid
+
+The default mode; the diamond marks a measure that is not summed.
+
+```example tree-as-grid
+<drishti-tree density="compact" mode="grid"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: 1
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-as-grid)
+
+### The org chart
+
+The same data with mode="org".
+
+```example tree-as-org
+<drishti-tree density="compact" mode="org"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: 1
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tree-as-org)
+
+### Terminal density, everything open
+
+openDepth -1 opens every level.
+
+```example tree-terminal
+<drishti-tree density="terminal" mode="grid"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: -1
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#tree-terminal)
+
+### Sized by headcount
+
+mode="sunburst" draws rings, one per level.
+
+```example sunburst-headcount
+<drishti-tree density="compact" mode="sunburst"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: -1
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#sunburst-headcount)
+
+### Sized by cost
+
+sizeBy names the measure that sizes the parts.
+
+```example sunburst-cost
+<drishti-tree density="compact" mode="sunburst"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: -1,
+      sizeBy: 'cost'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#sunburst-cost)
+
+### Sized by headcount
+
+mode="icicle".
+
+```example icicle-headcount
+<drishti-tree density="compact" mode="icicle"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: -1
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#icicle-headcount)
+
+### Sized by cost
+
+sizeBy: "cost".
+
+```example icicle-cost
+<drishti-tree density="compact" mode="icicle"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: -1,
+      sizeBy: 'cost'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#icicle-cost)
+
+### Re-parent in the org chart
+
+editable turns editing on; setEditing(true) starts it.
+
+```example tree-edit-org
+<drishti-tree density="compact" mode="org"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: 1,
+      editable: true,
+      proposalNote: 'Approver: anyone in HR but the proposer'
+    }
+  });
+  el.tree.setEditing(true);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-edit-org)
+
+### Re-parent in the tree grid
+
+The same edit in grid mode.
+
+```example tree-edit-grid
+<drishti-tree density="compact" mode="grid"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.rows: a company of four divisions, their departments and teams, synthetic (your rows, each naming its parent)
+//   data.measures: headcount and cost add up; engagement and budget use do not (your measures)
+//   data.serverMeasures: a stand-in server for the figures that do not add up (your server's call)
+//   data.treeExplain: a stand-in for your server's Explain of a figure
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.rows, measures: data.measures },
+      serverMeasures: data.serverMeasures,
+      explain: data.treeExplain,
+      download: data.download,
+      title: 'Company',
+      openDepth: 1,
+      editable: true,
+      proposalNote: 'Approver: anyone in HR but the proposer'
+    }
+  });
+  el.tree.setEditing(true);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tree-edit-grid)
+
+### The lineage
+
+Sources, tables, models and reports drawn as an org chart; a node read from two parents is marked ⧉ and its second link is dashed.
 
 ```example tree-lineage
 <drishti-tree mode="org" density="compact"></drishti-tree>
@@ -43,12 +381,6 @@ Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
 ```
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tree-lineage)
-
-## When to use
-
-See the [family guide](../guides/tree.md) for what the family is for.
-
-## Examples
 
 ### As a tree grid
 
@@ -81,15 +413,15 @@ Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) |  |
-| `mode` | `('grid'\|'org'\|'sunburst'\|'icicle')` | `'grid'` | watched (a change draws again) |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) | `comfortable`, `compact` or `terminal`. |
+| `mode` | `('grid'\|'org'\|'sunburst'\|'icicle')` | `'grid'` | watched (a change draws again) | `grid`, `org`, `sunburst` or `icicle`; a change switches the view. |
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `data` | `TreeOptions['data']` | read and write | the hierarchy (rows with parents, a nested root, or paths) and its measures |
-| `options` | `TreeOptions` | read and write | Every option at once (`TreeOptions`); setting it draws the element again. |
+| `data` | `TreeOptions['data']` | read and write | The hierarchy and its measures (`HierarchySource`). Setting it draws the tree. |
+| `options` | `TreeOptions` | read and write | The tree options (`TreeOptions`); setting them draws the tree again. |
 
 ### Options
 
@@ -98,13 +430,13 @@ The `options` property takes [`TreeOptions`](../api/drishti-tree-core.md#treeopt
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `data` | `import('./drishti_tree-model.js').HierarchySource` |  | the hierarchy (rows with parents, a nested root, or paths) and its measures |
-| `mode` | `('grid'\|'org'\|'sunburst'\|'icicle')` | `'grid'` |  |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `mode` | `('grid'\|'org'\|'sunburst'\|'icicle')` | `'grid'` | how the hierarchy is drawn: tree grid, org chart, sunburst or icicle |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | how tight the rows are |
 | `title` | `string` |  | the tree's name (the grid's first heading, the status line) |
 | `label` | `string` |  | its name for a screen reader (default: the title) |
 | `modes` | `string[]` |  | the modes the toolbar offers (default all four; one: no switch) |
 | `serverMeasures` | `function(Array<{id: string, path: string[], fields: string[]}>): Promise<Array<{id: string, values: Object}>>` |  | the non-additive figures of the nodes that lack them, asked of the host (debounced), never computed here |
-| `serverDebounceMs` | `number` | `60` |  |
+| `serverDebounceMs` | `number` | `60` | how long to wait before asking the host for figures, in milliseconds |
 | `explain` | `function(Object): Promise<*>` |  | the Explain hook: given a node's context ({id, label, kind, path, field, measure, value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node) |
 | `link` | `{channel: string, bus: Object}` |  | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
 | `editable` | `boolean` | `false` | offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes |
@@ -131,13 +463,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ tree: object }` | After the element has drawn; `detail.tree` is the plain JavaScript Tree. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the tree again from the current data, options and attributes. |
 
 ### Slots and parts
 
@@ -178,7 +510,14 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 ## Accessibility
 
+- One Tab stop. Arrows, Home and End move; right and left open and close a node; + and - do the same; * opens everything below; Enter or E explains; space selects.
+- The nodes are a tree for a screen reader, each with its level and whether it is open.
+
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
+
+## Events from inside the tree
+
+The element sends `drishti:<event>`, among them `selection-changed`, `node-expanded`, `node-collapsed`, `searched`, `mode-changed`, `values-requested`, `values-updated`, `proposal`, `proposal-submitted`, `move-refused` and `exported`.
 
 ## In a framework
 

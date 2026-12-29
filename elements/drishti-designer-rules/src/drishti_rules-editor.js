@@ -34,12 +34,12 @@ const copyList = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'obj
  * @property {string[]} [modelMeasures] the measures a rule may be judged on ("when this measure"); default: measures
  * @property {string} [label] the heading
  * @property {string} [hint] a line under the heading
- * @property {boolean} [readOnly]
+ * @property {boolean} [readOnly] show the rules and refuse edits
  * @property {string} [bad] the colour a new rule starts with for bad
  * @property {string} [good] the colour a new colour scale ends with
  * @property {string} [stateKey] names the editor for the host that draws the pane again after a change: the card that was open stays open
  * @property {function(Array): void} [onChange] called with the whole list after each change (an empty list when the last rule goes)
- * @property {Document} [document]
+ * @property {Document} [document] the page the editor is built in (default the window's)
  */
 /** Which card was open, by the state key of an editor (the host draws the pane again after a change; a new editor of the same key opens the same card while the list has the length it had). */
 const OPEN = new Map();
@@ -65,7 +65,7 @@ export class RulesEditor {
   /** @private */
   el(tag, p, kids) { return h(this.doc, tag, p, kids); }
   /** @private a plain button (type button) */
-  button(p) { return buttonEl(this.doc, p); }
+  button(p, kids) { const b = buttonEl(this.doc, p); if (kids) { b.append(...kids); } return b; }
   get short() { return this.o.control === 'conditional'; }
   get ro() { return !!this.o.readOnly; }
   get env() { return { measures: this.o.measures, fields: this.o.fields, bad: this.o.bad, good: this.o.good }; }

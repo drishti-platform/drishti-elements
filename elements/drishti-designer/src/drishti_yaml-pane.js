@@ -48,16 +48,16 @@ export function readYaml(text) {
  * @property {function(string): (*|Promise<*>)} [fromYaml] the YAML as the model; throws or rejects with {message, line} (default: readYaml)
  * @property {function(string, *): (Array|Promise<Array>)} [lint] the validator: problems of the text (lint problems, 1-based lines)
  * @property {function(Object): (Array|Promise<Array>)} [complete] completion (drishti-inputs' hook: {word, line, ch, lineNo, text})
- * @property {function(string): boolean} [completeAfter]
- * @property {import('./drishti_selection.js').Selection} [selection]
+ * @property {function(string): boolean} [completeAfter] whether to offer completion after this typed character
+ * @property {import('./drishti_selection.js').Selection} [selection] the shared selection: a picked item is marked in the YAML and a clicked line picks it
  * @property {function(string): ?string} [pathOf] an item id's path in the YAML ("pages[0].visuals[2]")
  * @property {function(string): ?string} [idAt] the item id a path names (the deepest path of a clicked line is tried, then its parents)
  * @property {number} [delay=500] ms after typing stops before the YAML is read
- * @property {number} [height=320]
- * @property {boolean} [readOnly]
- * @property {string} [label='YAML']
+ * @property {number} [height=320] the editor's height in pixels
+ * @property {boolean} [readOnly] show the text and refuse edits
+ * @property {string} [label='YAML'] the name for a screen reader
  * @property {Object} [keys] the editor's own keys
- * @property {Object} [CodeMirror]
+ * @property {Object} [CodeMirror] the editor class (default window.CodeMirror)
  */
 
 /**

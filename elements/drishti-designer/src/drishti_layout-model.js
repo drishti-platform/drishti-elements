@@ -26,7 +26,7 @@ import { clampRect, settle as settleRects, alignRects, distributeRects, clampSpa
 /**
  * An item of a layout.
  * @typedef {Object} LayoutItem
- * @property {string} id
+ * @property {string} id a unique name for the item
  * @property {number} [x] grid: first column
  * @property {number} [y] grid: first row
  * @property {number} [w] grid: columns
@@ -41,11 +41,11 @@ import { clampRect, settle as settleRects, alignRects, distributeRects, clampSpa
 
 /**
  * @typedef {Object} LayoutOptions
- * @property {('grid'|'flow')} [mode='grid']
- * @property {number} [cols=12]
+ * @property {('grid'|'flow')} [mode='grid'] 'grid' places items by column and row; 'flow' stacks them in areas
+ * @property {number} [cols=12] how many columns the canvas has
  * @property {number} [maxH=40] grid: the tallest item, in rows (flow: 24)
- * @property {number} [minW=1]
- * @property {number} [minH=1]
+ * @property {number} [minW=1] the narrowest item, in columns
+ * @property {number} [minH=1] the lowest item, in rows
  * @property {number} [minSpan=3] flow: the narrowest item
  * @property {boolean} [settle=true] grid: what a move overlaps goes down
  * @property {string[]} [areas=['main']] flow: the areas, in order

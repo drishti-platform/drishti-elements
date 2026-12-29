@@ -30,10 +30,10 @@ export const OUTBOX_DEFAULTS = Object.freeze({ max: 1000, maxBytes: 1048576, max
  * Where persisted publishes rest: IndexedDB, or a stand-in with the same calls.
  * @typedef {Object} OutboxStore
  * @property {string} kind 'indexeddb' or 'memory'
- * @property {function(Object): Promise<void>} put
- * @property {function(string): Promise<void>} delete
- * @property {function(): Promise<Object[]>} all
- * @property {function(): Promise<void>} clear
+ * @property {function(Object): Promise<void>} put saves one queued message
+ * @property {function(string): Promise<void>} delete removes one by its key
+ * @property {function(): Promise<Object[]>} all everything still queued
+ * @property {function(): Promise<void>} clear empties the queue
  */
 
 /**

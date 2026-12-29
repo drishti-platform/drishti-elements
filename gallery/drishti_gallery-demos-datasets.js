@@ -146,35 +146,39 @@
     }
   };
 
-  demos.push({
-    id: 'view-datasets', library: 'drishti-views-kinds', kind: 'function', title: 'Datasets: grids, trees and charts', about: 'drishti_views-datakinds.js', types: ['PaintOptions'],
-    events: ['select', 'drawn', 'patch'], keys: [], sutra: () => null,
-    summary: 'Contract 1.1: a view carries its rows as named datasets (raw values, each field with its format) and grid, tree and chart panels read them. Panels share a dataset, and a rows patch (by key) reaches all of them. The grid draws only the rows in view, groups, sorts and pivots in the browser; the tree draws in four modes; a chart combines rows per category itself.',
-    extra: [{ name: 'example', control: { kind: 'select', values: ['blotter', 'hierarchy', 'charts', 'pivot'] }, desc: 'Which made-up view: 10,000 trades, a risk hierarchy, a year of desk performance, a pivot of positions.' },
-      { name: 'live', control: { kind: 'switch' }, desc: 'The blotter ticks: rows patches update 50 trades a second (the grid redraws only what changed).' }],
-    values: { example: 'blotter', live: false },
-    examples: [{ title: 'A blotter of 10,000 trades', values: { example: 'blotter' } }, { title: 'Live', values: { example: 'blotter', live: true } },
-      { title: 'A risk hierarchy', values: { example: 'hierarchy' } }, { title: 'Multi-series charts', values: { example: 'charts' } }, { title: 'A pivot', values: { example: 'pivot' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
-      host.appendChild(box);
-      const which = VIEWS[values.example] ? values.example : 'blotter', vm = VIEWS[which]();
-      const handle = ctx.E.views_core.paint(box, vm, { density: 'compact', shadow: false, validate: 'off' });
-      ['select'].forEach((n) => handle.on(n, (e) => ctx.log(n, JSON.stringify(e.detail))));
-      let timer = null, seq = 0;
-      if (values.live && which === 'blotter') {
-        const r = rng(5), ids = vm.datasets.trades.values.map((x) => x[0]);
-        timer = doc.defaultView.setInterval(() => {
-          const ds = handle.dataset('trades');
-          if (!ds || !ds.held) { return; }
-          const update = [];
-          for (let i = 0; i < 50; i++) { const id = ids[Math.floor(r() * ids.length)], row = ds.index.get(id); if (row) { update.push({ id: id, pv: Math.round((row.pv + (r() - 0.5) * 2000) * 100) / 100 }); } }
-          handle.patch({ seq: ++seq, generation: 0, patches: [{ op: 'rows', dataset: 'trades', update: update }] });
-        }, 1000);
-      }
-      return { target: box, element: box, ready: handle.ready, destroy: () => { if (timer) { doc.defaultView.clearInterval(timer); } handle.dispose(); box.remove(); } };
-    },
-    code: () => ({ js: "Drishti.elements.views_core.paint(document.getElementById('blotter'), {\n  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },\n  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],\n    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },\n  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },\n    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]\n});\n// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })",
-      element: '<div id="blotter"></div>' })
-  });
+  GAL.dataset('blotter-view', { as: 'blotterView', words: '10,000 synthetic trades as a ViewModel: a grid and two charts over one dataset (your server\'s view)', make: () => VIEWS.blotter() });
+  GAL.dataset('hierarchy-view', { as: 'hierarchyView', words: 'legal entities, desks and books with VaR against limits, synthetic', make: () => VIEWS.hierarchy() });
+  GAL.dataset('performance-view', { as: 'performanceView', words: 'a year of daily P&L by desk, synthetic', make: () => VIEWS.charts() });
+  GAL.dataset('pivot-view', { as: 'pivotView', words: 'positions to pivot by desk and currency, synthetic', make: () => VIEWS.pivot() });
+
+  const screen = (id, title, words, dataset, height, more) => Object.assign({ id, title, words, height,
+    element: { tag: 'elements-view', attrs: { density: 'compact', label: title, validate: 'off' }, props: { viewModel: { $data: dataset } } } }, more || {});
+
+  demos.push({ id: 'view-datasets', library: 'drishti-views-kinds', title: 'Datasets: grids, trees and charts', about: 'drishti_views-datakinds.js', types: ['PaintOptions'], events: ['select', 'drawn', 'patch'], keys: [],
+    summary: 'A view carries its rows as named datasets and grid, tree and chart panels read them. Panels share a dataset, and a rows patch by key reaches all of them. The grid draws only the rows in view and groups, sorts and pivots in the browser.',
+    examples: [screen('view-blotter', 'A blotter of 10,000 trades', 'One dataset feeds the grid and both charts.', 'blotter-view', 900),
+      screen('view-hierarchy', 'A risk hierarchy', 'A tree panel reads the parent column; a grid and a chart read the same rows.', 'hierarchy-view', 900),
+      screen('view-performance', 'Charts of a year', 'Six charts over three datasets.', 'performance-view', 900),
+      { id: 'view-attributes', title: 'One panel, chosen by attributes', words: 'header, panels, locale and selected are attributes of the element.', height: 480,
+        element: { tag: 'elements-view', attrs: { header: 'strip', panels: 'by-desk,by-ccy', locale: 'de-DE', selected: 'by-desk', density: 'compact', label: 'Blotter charts', validate: 'off' },
+          on: { painted: function () { console.log('painted'); } }, props: { viewModel: { $data: 'blotter-view' } } } },
+      screen('view-pivot', 'A pivot', 'The grid pivots in the browser.', 'pivot-view', 560),
+      { id: 'view-blotter-live', title: 'A live blotter', words: 'A rows patch changes rows by key; the grid redraws what changed.', height: 900,
+        element: { tag: 'elements-view', attrs: { density: 'compact', label: 'A live blotter', validate: 'off' }, props: { viewModel: { $data: 'blotter-view' } },
+          on: { painted: (detail) => {
+            let seq = 0;
+            const timer = setInterval(() => {
+              const trades = detail.handle.dataset('trades');
+              if (!trades || !trades.held) { return; }
+              const update = [];
+              for (let i = 0; i < 50; i += 1) {
+                const id = 'T-' + (100001 + Math.floor(Math.random() * 10000));
+                const row = trades.index.get(id);
+                if (row) { update.push({ id, pv: Math.round((row.pv + (Math.random() - 0.5) * 2000) * 100) / 100 }); }
+              }
+              seq += 1;
+              detail.handle.patch({ seq, generation: 0, patches: [{ op: 'rows', dataset: 'trades', update }] });
+              if (seq > 600) { clearInterval(timer); }
+            }, 1000);
+          } } } }] });
 }(typeof window !== 'undefined' ? window : null));

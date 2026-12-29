@@ -34,10 +34,10 @@ import { maskText, restrictedValue } from '../../drishti-values/src/drishti_inde
  * @property {function(Object): ({point: function(string, *, Array): (string|null)}|null)} [styler] the conditional colours over a table (reportTable)
  * @property {function(string): string} [label] a field's words
  * @property {{visual: string, values: Array}} [selected] the report's selection
- * @property {boolean} [interactive]
+ * @property {boolean} [interactive] true when marks can be clicked and brushed
  * @property {boolean} [update] a live redraw (the chart is replaced in place)
  * @property {Object<string, Object>} [rolling] where a live visual keeps its points
- * @property {string} [rollingKey]
+ * @property {string} [rollingKey] the name a live chart keeps its points under (default the visual's id)
  */
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
