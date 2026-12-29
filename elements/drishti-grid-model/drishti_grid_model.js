@@ -290,7 +290,7 @@
         id: id, field: def.field || id, header: def.header || def.field || id, type: type, width: 120, minWidth: 40, maxWidth: null,
         pinned: null, hidden: false, sortable: true, filterable: true, resizable: true, editable: false, agg: num ? 'sum' : null,
         additive: num, canGroup: !num, canPivot: !num, canAggregate: num, group: null, description: '', format: null,
-        valueGetter: null, comparator: null, measure: null, cellClass: null, cellStyle: null, cellRenderer: null, system: false
+        valueGetter: null, comparator: null, measure: null, cellClass: null, cellStyle: null, cellRenderer: null, headerRenderer: null, system: false
       }, def, { id: id, type: type }, def.aggregate === 'server' ? { additive: false } : {}, drawn, shut);
     }
     function flexWidths(list, available) {

@@ -1545,7 +1545,10 @@
             const col = d.col, sort = this.view.sortOf(d);
             if (sort) { cell.setAttribute('aria-sort', sort === 'asc' ? 'ascending' : 'descending'); }
             if (col.rowHeader || (!m.pivotMode && s.start === (all.find((q) => !q.col.rowNumber) || all[0]).i)) { this.allCheck(cell); }
-            cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
+            const drawn = col.headerRenderer ? col.headerRenderer({ column: col, label: s.label, sort: sort || null, doc: doc }) : null;   // the host's drawing of the label
+            const label = h(doc, 'span', { cls: 'dg-hlabel' + (drawn !== null && drawn !== undefined ? ' dg-hdrawn' : ''), text: typeof drawn === 'string' ? drawn : (drawn ? null : s.label) });
+            if (drawn && typeof drawn === 'object') { label.appendChild(drawn); }
+            cell.appendChild(label);
             if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
             const note = this.view.headNotes && this.view.headNotes[col.id];       // a data-quality dot (drishti-grid-headings qualityDots): its words are its name
             if (note) { cell.appendChild(h(doc, 'span', { cls: 'dg-hnote', text: '●', attrs: { title: note, 'aria-label': note } })); }

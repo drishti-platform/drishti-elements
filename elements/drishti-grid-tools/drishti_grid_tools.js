@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-kits": "../drishti-kits/drishti_kits.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -315,33 +315,37 @@
   })();
   /* ---- src/drishti_tools-frameworks.js ---- */
   __m["src/drishti_tools-frameworks.js"] = (function () {
+    var deprecated = __lib("drishti-kernel").deprecated;
+    var __i = __lib("drishti-kits"), bindElement = __i.bindElement, handlerName = __i.handlerName;
     const TAG = ['drishti', 'grid'].join('-');
+    const UNTIL = '6.0.0';
     function eventName(name) { return 'drishti:' + String(name).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()); }
     function propEvent(prop) {
       const m = /^on([A-Z]\w*)$/.exec(prop);
       return m ? m[1].charAt(0).toLowerCase() + m[1].slice(1) : null;
     }
-    function bindGrid(el, s) {
-      let cur = { on: {} }, listeners = {};
-      const apply = (next) => {
-        const st = next || {};
-        if (st.layout && el.getAttribute('layout') !== st.layout) { el.setAttribute('layout', st.layout); }
-        if (st.density && el.getAttribute('density') !== st.density) { el.setAttribute('density', st.density); }
-        if (st.options && st.options !== cur.options) { el.options = st.options; }
-        Object.keys(listeners).forEach((n) => { el.removeEventListener(eventName(n), listeners[n]); });
-        listeners = {};
-        const on = st.on || {};
-        Object.keys(on).forEach((n) => { if (typeof on[n] === 'function') { listeners[n] = (e) => on[n](e.detail, e); el.addEventListener(eventName(n), listeners[n]); } });
-        cur = { options: st.options || cur.options, on: on };
+    function gridBinding(el, s, run) {
+      let cur = {};
+      const values = (st) => {
+        const next = st || {}, v = {};
+        ['options', 'layout', 'density'].forEach((k) => { if (next[k]) { cur[k] = next[k]; } if (cur[k]) { v[k] = cur[k]; } });
+        const on = next.on || {};
+        Object.keys(on).forEach((n) => { if (typeof on[n] === 'function') { v[handlerName(eventName(n))] = on[n]; } });
+        return v;
       };
-      apply(s);
-      return { set: apply, release: () => { apply({ on: {} }); } };
+      const b = bindElement(el, values(s), { tag: TAG, run: run });
+      return { set: (st) => b.set(values(st)), release: () => { b.set({ options: cur.options, layout: cur.layout, density: cur.density }); } };
+    }
+    function bindGrid(el, s) {
+      deprecated('bindGrid', 'bindElement (drishti-kits)', UNTIL);
+      return gridBinding(el, s);
     }
     function reactGrid(React) {
+      deprecated('reactGrid', 'reactKit(React).DrishtiGrid (drishti-kits)', UNTIL);
       return React.forwardRef(function DrishtiGrid(props, ref) {
         const el = React.useRef(null), binding = React.useRef(null);
         React.useImperativeHandle(ref, () => el.current, []);
-        React.useEffect(() => { binding.current = bindGrid(el.current, {}); return () => { binding.current.release(); binding.current = null; }; }, []);
+        React.useEffect(() => { binding.current = gridBinding(el.current, {}); return () => { binding.current.release(); binding.current = null; }; }, []);
         React.useEffect(() => {
           if (!binding.current) { return; }
           const on = {};
@@ -352,20 +356,21 @@
       });
     }
     function vueGrid(Vue, events) {
-      const names = (events || []).slice();
+      deprecated('vueGrid', 'vueComponent(Vue, tag, { events }) (drishti-kits)', UNTIL);
+      const names = (events || []).slice(), kebab = (n) => n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
       return Vue.defineComponent({
         name: 'DrishtiGrid',
         props: { options: Object, layout: String, density: String },
-        emits: names.map((n) => n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())),
+        emits: names.map(kebab),
         setup(props, ctx) {
           const el = Vue.ref(null);
           let binding = null;
           const state = () => {
             const on = {};
-            names.forEach((n) => { on[n] = (d) => ctx.emit(n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), d); });
+            names.forEach((n) => { on[n] = (d) => ctx.emit(kebab(n), d); });
             return { options: props.options, layout: props.layout, density: props.density, on: on };
           };
-          Vue.onMounted(() => { binding = bindGrid(el.value, state()); });
+          Vue.onMounted(() => { binding = gridBinding(el.value, state()); });
           Vue.onBeforeUnmount(() => { if (binding) { binding.release(); binding = null; } });
           Vue.watch(() => [props.options, props.layout, props.density], () => { if (binding) { binding.set(state()); } });
           ctx.expose({ element: () => el.value, grid: () => (el.value ? el.value.grid : null) });
@@ -374,11 +379,8 @@
       });
     }
     function angularGrid(el, zoneRun) {
-      const b = bindGrid(el, {}), run = typeof zoneRun === 'function' ? zoneRun : (f) => f();
-      return {
-        set: (s) => { const on = {}; Object.keys((s && s.on) || {}).forEach((n) => { on[n] = (d, e) => run(() => s.on[n](d, e)); }); b.set(Object.assign({}, s, { on: on })); },
-        release: b.release
-      };
+      deprecated('angularGrid', 'bindElement(el, values, { run }) (drishti-kits)', UNTIL);
+      return gridBinding(el, {}, typeof zoneRun === 'function' ? zoneRun : undefined);
     }
     return { eventName, propEvent, bindGrid, reactGrid, vueGrid, angularGrid };
   })();
