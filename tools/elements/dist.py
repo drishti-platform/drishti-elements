@@ -18,7 +18,7 @@
 ``css/`` (the token sheet and the components' sheets), ``themes/`` (one complete token sheet per theme), ``vendor/`` (the engines the
 libraries load, each with its licence, and ``VENDOR.md``), ``gallery/`` (the live documentation: open ``gallery/drishti_gallery.html``),
 ``data/`` (the two shared tables), ``config/`` and the build tool (``tools/elements/build.py`` and ``manifest.py``, with ``elements/drishti_train.json``, to bundle a host's own libraries), ``brand/`` when the
-project has one, ``LICENSE``, ``README.md``, ``CHANGELOG.md``, ``THIRD-PARTY-NOTICES.txt`` (generated from ``vendor/VENDOR.md``), ``custom-elements.json`` (the Custom Elements Manifest, read from the code) and ``drishti-elements.json`` (the version, the libraries, and a SHA-384
+project has one, ``LICENSE``, ``README.md``, ``CHANGELOG.md``, ``THIRD-PARTY-NOTICES.txt`` (generated from ``vendor/VENDOR.md``), ``drishti-elements.cdx.json`` (the software bill of materials, CycloneDX: tools/elements/sbom.py), ``custom-elements.json`` (the Custom Elements Manifest, read from the code) and ``drishti-elements.json`` (the version, the libraries, and a SHA-384
 integrity hash of every file). The loader of drishti-core works in it unchanged: the folder above ``elements/`` is its static root.
 Harness pages and tests are not in it. Offline, Python only: no npm, no network, nothing is uploaded anywhere. The build is reproducible:
 the same sources make the same bytes (fixed timestamps, sorted entries)."""
@@ -517,6 +517,8 @@ def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
     files[NOTICES] = third_party_notices(ROOT / "vendor", (ROOT / "vendor" / "VENDOR.md").read_text(encoding="utf-8"), train.version,
                                          ROOT / "tools" / "vendor")           # the release tree ships the minifier with the build tool
     files[custom_elements.MANIFEST_NAME] = custom_elements.manifest_bytes(train.version)   # the web components, read from the code (Node)
+    import sbom                                                                           # here: sbom reads dist's table reader
+    files[sbom.SBOM_NAME] = sbom.document(train, files)                                   # the bill of materials: every bundle and vendored library
     check_tools_standalone(files)
     files[package_name(train.version)] = package_tarball(train, files)
     files["drishti-elements.json"] = dist_manifest(train, libs, files, since)

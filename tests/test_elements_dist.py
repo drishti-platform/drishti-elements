@@ -167,6 +167,23 @@ def test_the_release_carries_the_third_party_notices_of_every_vendored_library(b
         assert b"CHANGED FILE" in files[changed][:2000], changed
 
 
+def test_the_release_carries_a_bill_of_materials_of_its_own_bundles(built):
+    """drishti-elements.cdx.json at the root of the tree (tools/elements/sbom.py): every library with the SHA-256 of the bundle the tree ships,
+    every row of VENDOR.md, and 'shipped' true exactly for the vendored paths the tree holds. The checks against the inventory are
+    tests/test_elements_sbom.py (no build)."""
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    bom = json.loads(files["drishti-elements.cdx.json"])
+    own = {c["name"]: c for c in bom["components"] if c["bom-ref"].startswith("elements:")}
+    assert set(own) == set(TRAIN.libs)
+    for n, c in own.items():
+        bundle = files[f"elements/{n}/{dist.bundle_name(n)}"]
+        assert c["hashes"][0] == {"alg": "SHA-256", "content": hashlib.sha256(bundle).hexdigest()}, n
+    for c in (c for c in bom["components"] if c["bom-ref"].startswith("vendor:")):
+        p = {x["name"]: x["value"] for x in c["properties"]}
+        held = bool(p.get("drishti:path")) and any(f.startswith(p["drishti:path"]) for f in files)
+        assert p["drishti:shipped"] == ("yes" if held else "no"), c["name"]
+
+
 @pytest.mark.static
 def test_dist_refuses_a_vendored_folder_that_vendor_md_does_not_name(tmp_path):
     (tmp_path / "known").mkdir()
