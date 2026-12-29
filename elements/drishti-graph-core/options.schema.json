@@ -184,6 +184,10 @@
      "x-class": "value"
     },
     "layoutWorker": {
+     "x-code-dropped": [
+      "$.url (the worker's address: the host's)",
+      "$.Worker"
+     ],
      "description": "lay a graph of threshold (default 3,000) nodes plus edges out in a module worker (needs worker-src 'self'); false: always on the page",
      "anyOf": [
       {
@@ -194,18 +198,12 @@
        "properties": {
         "threshold": {
          "type": "number"
-        },
-        "url": {
-         "type": "string"
         }
        },
        "additionalProperties": false
       }
      ],
-     "x-class": "value",
-     "x-code-dropped": [
-      "$.Worker"
-     ]
+     "x-class": "value"
     },
     "caption": {
      "type": "object",

@@ -67,6 +67,7 @@
     "mapsBase": {
      "type": "string",
      "description": "the folder of the map shapes (default: vendor/echarts/maps/ beside the elements folder the core bundle was loaded from; else required)",
+     "x-host": true,
      "x-class": "expression"
     },
     "placeData": {

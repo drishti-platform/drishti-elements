@@ -19,8 +19,12 @@
 
    Refused: a key the element does not have; a `code-only` option (a function, a node, a live object: a page's script sets it, a Sutra
    never); an option the schema could not type; a `data` option written by hand (its rows come from the panel's data: entry); a function
-   anywhere; a value outside its schema. The schema subset read: $ref (inside the file), type, enum, const, anyOf, properties, required,
-   additionalProperties, items, minItems, maxItems, minimum, maximum, pattern, x-code and x-class. */
+   anywhere; a place the host chooses (x-host: an address, a folder); a value outside its schema. It reads schema subset 1, frozen:
+   $ref (inside the file), type, enum, const, anyOf, properties, required, additionalProperties, items, minItems, maxItems, minimum,
+   maximum, pattern, and the marks x-code, x-host and x-class. Its problem codes are frozen too (CODES). */
+
+/** The problem codes, frozen (a compiler maps each onto its own message code). */
+export const CODES = Object.freeze(['unknown', 'code-only', 'untyped', 'data', 'required', 'type', 'value', 'range', 'pattern', 'deep', 'code']);
 
 /**
  * The problems of one panel's properties.
@@ -38,6 +42,7 @@ export function checkProps(kind, doc, props) {
     const o = kind.options[name];
     if (!o) { bad(name, 'unknown', kind.kind + ' has no option ' + name); continue; }
     if (o.class === 'code-only') { bad(name, 'code-only', name + ' is set by a page\'s script, never by a Sutra'); continue; }
+    if (o.host) { bad(name, 'code-only', name + ' names a place the host chooses (an address, a folder, a key), never a Sutra'); continue; }
     if (o.untyped) { bad(name, 'untyped', name + ' has no type yet: not offered'); continue; }
     if (o.class === 'data') { bad(name, 'data', name + ' takes its rows from the panel\'s data: entry'); continue; }
     check(el.properties[name], value, name, doc, bad, 0);
@@ -68,6 +73,7 @@ function check(s, v, path, doc, bad, depth) {
   if (typeof v === 'function') { bad(path, 'code', 'a function is never a Sutra\'s value'); return; }
   if (!s || typeof s !== 'object') { return; }
   if (s['x-code'] !== undefined) { bad(path, 'code-only', 'this part is set by a page\'s script, never by a Sutra'); return; }
+  if (s['x-host']) { bad(path, 'code-only', 'this part names a place the host chooses (an address, a folder, a key), never a Sutra'); return; }
   if (s['x-class'] === 'data') { bad(path, 'data', 'this part takes its rows from the panel\'s data: entry'); return; }
   if (s.$ref) {
     const name = s.$ref.replace('#/$defs/', '');

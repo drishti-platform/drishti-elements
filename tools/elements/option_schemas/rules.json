@@ -1,5 +1,5 @@
 {
- "$comment": "The rules of the option schemas (option_schemas.py): which elements have a schema, which option names are data, which elements are never offered to a generated Sutra and why, each kind's text alternative, and the measured units inside an element. 'pending' lists the stable elements whose schema is still to be written: it may only shrink (the guard test fails on a stable element in neither list).",
+ "$comment": "The rules of the option schemas (option_schemas.py). elements: the elements with a schema; pending: the stable elements whose schema is still to be written (may only shrink: the guard fails on a stable element in neither list). data_names: option names that are rows. never_offered, use (the Core construct to write instead), held (waiting for a gate): kinds not offered, and why. alt and alt_required: the text alternative, and the kinds that paint no text of their own. units: measured parts of an element. below_floor: an element whose generator-alone share is under 85 %, with the reason. finish_ceiling: the hand-written shapes of each finish file (may only fall). event_sources: where an element's dispatched event names are listed.",
  "elements": [
   "drishti-chart",
   "drishti-form",
@@ -62,5 +62,27 @@
    "element": "drishti-grid",
    "options": "(?i)pivot|grand|showAs|hierarch|valueFuncs|serverFuncs|customFunctions|columnGroupTotals|pinTotals|formulaEditor|valueOptions"
   }
+ },
+ "alt_required": [
+  "drishti-chart",
+  "drishti-graph"
+ ],
+ "use": {},
+ "held": {},
+ "below_floor": {
+  "drishti-chart": "the spec has no JSDoc typedef yet: ChartSpec, ChartAxis and ChartSeries move to drishti_chart-spec.js next",
+  "drishti-grid": "the data rules (rowRules, cellRules, spans), the pivot options and the chrome options (sidePanel, statusItems, overlay, rowDrag, charts, editing, detail) are open in GridViewOptions' JSDoc: they move to typedefs at source in step 2"
+ },
+ "event_sources": {
+  "drishti-grid": {
+   "file": "elements/drishti-grid-view/src/drishti_grid-ui.js",
+   "const": "VIEW_EVENTS"
+  }
+ },
+ "finish_ceiling": {
+  "drishti-chart": 7,
+  "drishti-form": 14,
+  "drishti-graph": 2,
+  "drishti-grid": 28
  }
 }

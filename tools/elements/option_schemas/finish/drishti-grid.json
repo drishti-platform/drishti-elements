@@ -77,10 +77,59 @@
    },
    "cellStyle": {
     "type": "object",
-    "description": "CSS properties of the cell by name (color, background-color, font-weight, font-style)",
-    "additionalProperties": {
-     "type": "string"
-    }
+    "description": "the cell's style, the safe properties only (colour, background, font weight and style, alignment, decoration); a value holds no parentheses, so no url() and no expression",
+    "properties": {
+     "color": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "background-color": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "font-weight": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "font-style": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "text-align": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "text-decoration": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "backgroundColor": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "fontWeight": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "fontStyle": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "textAlign": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     },
+     "textDecoration": {
+      "type": "string",
+      "pattern": "^[#A-Za-z0-9%., -]*$"
+     }
+    },
+    "additionalProperties": false
+   },
+   "link": {
+    "type": "string",
+    "x-host": true,
+    "description": "an address with {FIELD} replaced by the row's value: the host's, never a Sutra's (a generated address would carry row values away)"
    }
   }
  },
@@ -605,6 +654,63 @@
    "schema": {
     "x-code": "hooks",
     "description": "processCellForClipboard and processCellFromClipboard: a page's functions; not in GridViewOptions' JSDoc yet"
+   }
+  }
+ },
+ "events": {
+  "drill-through": {
+   "context": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   }
+  },
+  "view-saved": {
+   "state": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   }
+  },
+  "explain-shown": {
+   "context": {
+    "type": "object",
+    "additionalProperties": {
+     "x-jsdoc": "JsonValue"
+    }
+   },
+   "result": {
+    "x-jsdoc": "JsonValue"
+   }
+  },
+  "chart-requested": {
+   "table": {
+    "type": "object",
+    "properties": {
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "x-jsdoc": "JsonValue"
+       }
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "rows-dropped": {
+   "from": {
+    "x-code": "the grid the rows came from"
    }
   }
  }

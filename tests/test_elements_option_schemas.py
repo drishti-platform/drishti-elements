@@ -15,6 +15,7 @@
 on a second run, typed (at least 85 % of each element's options, the rest flagged and never offered as an option), and complete: a
 stable element that has neither a schema nor a place in the pending list fails, so a new stable element cannot ship without one."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -58,6 +59,56 @@ def test_every_stable_element_has_a_schema_or_is_pending():
     assert not set(rules["elements"]) & set(rules.get("pending", [])), "an element both done and pending"
     gone = [t for t in rules.get("pending", []) if t not in stable]
     assert not gone, "pending lists an element that is not stable (or gone): " + ", ".join(gone)
+
+
+@pytest.mark.static
+def test_the_generator_alone_types_85_percent_of_each_element_or_says_why():
+    _, alone = OS.build(finish=False)
+    m = OS.measure(alone)
+    named = OS.RULES.get("below_floor", {})
+    low = {t: f"{v['share']:.1%}" for t, v in m["elements"].items() if v["share"] < TYPED_FLOOR and t not in named}
+    assert not low, f"below {TYPED_FLOOR:.0%} from the generator alone (write the shapes as JSDoc typedefs at the source): {low}"
+    stale = [t for t in named if t in m["elements"] and m["elements"][t]["share"] >= TYPED_FLOOR]
+    assert not stale, "below_floor names an element that is above the floor now: take it out of rules.json: " + ", ".join(stale)
+
+
+@pytest.mark.static
+def test_the_finish_files_stay_under_their_ceiling():
+    ceiling = OS.RULES.get("finish_ceiling", {})
+    over = {t: (OS.finish_overrides(t), ceiling.get(t, 0)) for t in OS.RULES["elements"] if OS.finish_overrides(t) > ceiling.get(t, 0)}
+    assert not over, f"a finish file writes more shapes than its ceiling (write them as JSDoc typedefs at the source): {over}"
+
+
+@pytest.mark.static
+def test_every_event_detail_of_an_offered_kind_is_typed():
+    kinds = json.loads(OS.KINDS_FILE.read_text(encoding="utf-8"))["kinds"]
+    bad = {f"{k['kind']}.{e}": d["untyped"] for k in kinds if k["genui"] == "offered" for e, d in k["eventDetail"].items() if d.get("untyped")}
+    assert not bad, f"event details left open (a @fires record type at the source, or a loose mark): {bad}"
+    for k in kinds:
+        for src in [OS.RULES.get("event_sources", {}).get(k["tag"])] if k["tag"] in OS.RULES.get("event_sources", {}) else []:
+            text = (ROOT / src["file"]).read_text(encoding="utf-8")
+            names = re.findall(r"'([A-Za-z]+)'", re.search(src["const"] + r" = Object\.freeze\(\[([^\]]*)\]", text).group(1))
+            missing = [n for n in (re.sub(r"[A-Z]", lambda c: "-" + c.group(0).lower(), x) for x in names) if n not in k["events"]]
+            assert not missing, f"{k['kind']} sends events its manifest does not offer: {missing}"
+
+
+@pytest.mark.static
+def test_the_cases_file_names_real_kinds_and_frozen_codes():
+    doc = json.loads((ROOT / "tests" / "elements" / "option_schema_cases.json").read_text(encoding="utf-8"))
+    kinds = {k["kind"] for k in json.loads(OS.KINDS_FILE.read_text(encoding="utf-8"))["kinds"]}
+    assert doc["schemaSubset"] == OS.SCHEMA_SUBSET
+    assert doc["codes"] == ["unknown", "code-only", "untyped", "data", "required", "type", "value", "range", "pattern", "deep", "code"]
+    for c in doc["cases"]:
+        assert c["kind"] in kinds, c["name"]
+        assert all(e.split(" ")[0] in doc["codes"] for e in c["expect"]), c["name"]
+
+
+@pytest.mark.static
+def test_the_written_schemas_keep_to_subset_1(built):
+    files, _ = built
+    for p, b in files.items():
+        if p != OS.KINDS_FILE:
+            OS.check_subset(json.loads(b), str(p.relative_to(ROOT)))
 
 
 @pytest.mark.static

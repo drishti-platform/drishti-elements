@@ -35,6 +35,7 @@ alternative, and ``genui: offered`` or ``not-offered`` by the rule in ``rules.js
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -56,6 +57,13 @@ SCHEMA_FILE = "options.schema.json"
 KINDS_FILE = ROOT / "elements" / "drishti_kinds.json"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 CLASSES = ("value", "expression", "data", "code-only")
+#: schema subset 1, frozen: the only keywords a written schema may hold (check_props.mjs and the level 1.11 compiler read exactly these)
+SUBSET_1 = ("$ref", "type", "enum", "const", "anyOf", "properties", "required", "additionalProperties", "items", "minItems", "maxItems",
+            "minimum", "maximum", "pattern")
+ANNOTATIONS = ("description", "default", "title", "$schema", "$id", "$comment", "$defs")
+SCHEMA_SUBSET = 1
+FINISH_ON = True                                          # False: the generator alone (the floor test measures that)
+TAG_LINE = re.compile(r"^\s*\*?\s*@(bind|slot)\s+(.*)$", re.M)
 EXTENDS = re.compile(r"@extends\s+\{([^}]*)\}")
 CLASS_DECL = re.compile(r"^\s*(?:export\s+)?class\s+([A-Z]\w*)", re.M)
 
@@ -237,7 +245,7 @@ def classify(name: str, s: dict, defs: dict) -> str:
 
 def untyped_reason(s: dict, cls: str, defs: dict) -> str:
     """Why an option is not typed ('' when it is): an open place, a name not found, a type text not read."""
-    if cls in ("code-only", "data"):
+    if cls in ("code-only", "data") or s.get("x-host"):
         return ""
     bad = []
     def walk(n, path, seen):
@@ -291,6 +299,8 @@ def loose(s, defs: dict, seen: frozenset = frozenset()) -> bool:
 
 
 def load_finish(tag: str) -> dict:
+    if not FINISH_ON:
+        return {}
     f = FINISH / f"{tag}.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
 
@@ -299,7 +309,7 @@ def library_finish(tags: list[str]) -> tuple[dict, dict]:
     """(defs, def_patch) of a library's elements' finish files, with the shared ones of finish/_common.json."""
     defs, patch = {}, {}
     common = HERE / "finish" / "_common.json"
-    files = [json.loads(common.read_text(encoding="utf-8"))] if common.is_file() else []
+    files = [json.loads(common.read_text(encoding="utf-8"))] if common.is_file() and FINISH_ON else []
     for t in tags:
         files.append(load_finish(t))
     for f in files:
@@ -356,6 +366,8 @@ def element_schema(e: dict, reader: Reader) -> tuple[dict, dict]:
             source[name] = "finish"
         if f.get("class"):
             props[name] = {**props[name], "x-class": f["class"]}
+        if f.get("host"):
+            props[name] = {**props[name], "x-host": True}
         if f.get("required") is True and name not in required:
             required.append(name)
     report = {}
@@ -410,36 +422,106 @@ def detail_schema(text: str, reader: Reader, lib: str) -> dict:
     return s
 
 
-def manifest(e: dict, schema: dict, report: dict, stability: str, reader: Reader, file: str) -> dict:
+def event_detail(word: str, text: str, reader: Reader, lib: str, override: dict) -> tuple[dict, list[str]]:
+    """An event's ``detail`` as a closed, typed schema: a field that is a live object stays ``x-code`` (it cannot be read as
+    ``event.<field>``); the finish file may mark a field (any JSON: ``JsonValue``). Returns (schema, the fields left open)."""
+    t = (text or "").strip()
+    if not t or t == "null":
+        return {"type": "null"}, []
+    s = reader.type_of(t, lib)
+    if s.get("type") == "object" and "properties" in s:
+        props = {k: (reader.finish_node(override[k]) if k in override else v) for k, v in s["properties"].items()}
+        s = {**s, "properties": props}
+    open_ = []
+    for k, v in (s.get("properties") or {}).items():
+        why = untyped_reason(v, "value", reader.defs)
+        if why:
+            open_.append(f"{k}: {why}")
+    if "properties" not in s and not J.is_code(s):
+        why = untyped_reason(s, "value", reader.defs)
+        if why:
+            open_.append(f"$: {why}")
+    return s, open_
+
+
+def source_tags(root: Path = ROOT) -> dict[str, dict]:
+    """tag -> what its ``@element`` block declares for the manifest: ``@bind <property> <event> <detail field>`` (the two-way binding)
+    and ``@slot <name> {<what it holds>} <words>``."""
+    out: dict[str, dict] = {}
+    for f in sorted((root / "elements").glob("*/src/*.js")):
+        text = f.read_text(encoding="utf-8")
+        if "@element" not in text:
+            continue
+        for m in CE.ANCHOR.finditer(text):
+            d = out.setdefault(m.group(2), {"bind": [], "slots": []})
+            for kind, rest in TAG_LINE.findall(m.group(1)):
+                if kind == "bind":
+                    parts = rest.split()
+                    if len(parts) >= 3:
+                        d["bind"].append({"property": parts[0], "event": parts[1].split(":")[-1], "detail": parts[2]})
+                else:
+                    sm = re.match(r"(\S+)\s*(?:\{([^}]*)\})?\s*(.*)", rest.strip())
+                    if sm:
+                        d["slots"].append({"name": sm.group(1), "holds": (sm.group(2) or "").strip(), "doc": sm.group(3).strip()})
+    for tag, a in CE.anchors(root).items():                            # every @fires, also the events a part of the element dispatches
+        out.setdefault(tag, {"bind": [], "slots": []})["fires"] = a["fires"]
+    return out
+
+
+def manifest(e: dict, schema: dict, report: dict, stability: str, reader: Reader, file: str, tags: dict) -> dict:
+    fin = load_finish(e["tag"])
     opts = {}
     for name, s in schema["properties"].items():
         cls = s["x-class"]
         o = {"class": cls, **(level14_type(s, cls, reader.defs) if cls != "code-only" else {"type": "code"})}
         if name in schema.get("required", []):
             o["required"] = True
+        if s.get("x-host"):
+            o["host"] = True
+        if report[name]["loose"]:
+            o["loose"] = True
         if s.get("description"):
             o["doc"] = s["description"]
         if not report[name]["typed"]:
             o["untyped"] = True
-        o["schema"] = f"{file}#/$defs/{e['tag']}/properties/{name}"
         opts[name] = o
     events = {}
-    for n, d in sorted(e.get("event_docs", {}).items()):
+    declared_fires = tags.get(e["tag"], {}).get("fires", {})
+    docs = {**{n: declared_fires.get(n, {"detail": "", "words": ""}) for n in e.get("events", [])}, **declared_fires}
+    for n, d in sorted(docs.items()):
         word = n.split(":", 1)[1] if n.startswith("drishti:") else n
         if not re.match(r"^[a-z][a-z0-9-]{0,31}$", word):
             continue
-        events[word] = {"dom": n, "detail": detail_schema(d.get("detail", ""), reader, e["library"]), **({"doc": d["words"]} if d.get("words") else {})}
-    bind = {}
-    if "value" in e.get("fields", {}) and e["fields"]["value"]["access"] == "read and write" and "change" in events:
-        bind["value"] = {"property": "value", "event": "change", "detail": "value"}
-    data = [n for n, o in opts.items() if o["class"] == "data"] + data_inside(schema, reader.defs)
-    offered, why = offer(e, stability, opts)
+        detail, open_ = event_detail(word, d.get("detail", ""), reader, e["library"], fin.get("events", {}).get(word, {}))
+        events[word] = {"dom": n, "detail": detail, **({"doc": d["words"]} if d.get("words") else {})}
+        if open_:
+            events[word]["untyped"] = open_
+    declared = tags.get(e["tag"], {"bind": [], "slots": []})
+    bind = {b["property"]: {"event": b["event"], "detail": b["detail"]} for b in declared["bind"]}
+    for p, b in bind.items():
+        if b["event"] not in events:
+            raise SystemExit(f"<{e['tag']}> @bind {p}: the element sends no event {b['event']}")
+    data = data_places(schema, reader.defs)
+    use = RULES.get("use", {}).get(e["tag"], "")
+    offered, why = offer(e, stability, opts, use)
     label = re.sub(r"^(drishti|elements)-", "", e["tag"]).replace("-", " ")
     return {"kind": kind_name(e["tag"]), "label": label[:1].upper() + label[1:], "tag": e["tag"], "library": e["library"], "stability": stability,
-            "genui": "offered" if offered else "not-offered", **({"genuiWhy": why} if why else {}),
-            "doc": e.get("lead", ""), "schema": f"{file}#/$defs/{e['tag']}",
-            "options": opts, "events": list(events), "eventDetail": events, "bind": bind, "data": data,
-            "alt": RULES["alt"].get(e["tag"], f"A {label}")}
+            "genui": "offered" if offered else "not-offered", **({"genuiWhy": why} if why else {}), **({"use": use} if use else {}),
+            "doc": e.get("lead", ""), "schema": f"{e['library']}/{SCHEMA_FILE}#/$defs/{e['tag']}",
+            "options": opts, "events": list(events), "eventDetail": events, "bind": bind, "data": data, "slots": declared["slots"],
+            "alt": RULES["alt"].get(e["tag"], f"A {label}"), **({"altRequired": True} if e["tag"] in RULES.get("alt_required", []) else {})}
+
+
+def data_places(schema: dict, defs: dict) -> list[dict]:
+    """Where rows from a data entry go: ``{path, shape}``, shape ``rows`` (a list of records), ``record`` (one record: a grand total's
+    figures) or the name of the type it takes (GraphData)."""
+    out = []
+    for name, s in schema["properties"].items():
+        if s.get("x-class") == "data":
+            ref = s.get("$ref", "")
+            out.append({"path": name, "shape": ref.split("/")[-1] if ref.startswith("#/$defs/") else "rows" if s.get("type") == "array" else "record"})
+    out += [{"path": p, "shape": "rows"} for p in data_inside(schema, defs)]
+    return out
 
 
 def data_inside(schema: dict, defs: dict) -> list[str]:
@@ -464,16 +546,21 @@ def data_inside(schema: dict, defs: dict) -> list[str]:
     return out
 
 
-def offer(e: dict, stability: str, opts: dict) -> tuple[bool, str]:
-    """The rule of rules.json: stable, not a host of Sutras itself, every required option writable, at least one option a Sutra may write."""
+def offer(e: dict, stability: str, opts: dict, use: str = "") -> tuple[bool, str]:
+    """The rule of rules.json: stable, not a host of Sutras itself, not a job the Core language already does (``use``), not held for a
+    gate (``held``), every required option writable, at least one option a Sutra may write."""
     if stability != "stable":
         return False, f"stability {stability}: only stable elements are offered"
     if e["tag"] in RULES["never_offered"]:
         return False, RULES["never_offered"][e["tag"]]
-    blocked = [n for n, o in opts.items() if o.get("required") and (o["class"] == "code-only" or o.get("untyped"))]
+    if use:
+        return False, f"the Core language does this job: write {use}"
+    if e["tag"] in RULES.get("held", {}):
+        return False, RULES["held"][e["tag"]]
+    blocked = [n for n, o in opts.items() if o.get("required") and (o["class"] == "code-only" or o.get("untyped") or o.get("host"))]
     if blocked:
         return False, "a required option a Sutra cannot write: " + ", ".join(blocked)
-    if not any(o["class"] != "code-only" and not o.get("untyped") for o in opts.values()):
+    if not any(o["class"] != "code-only" and not o.get("untyped") and not o.get("host") for o in opts.values()):
         return False, "no option a Sutra may write"
     return True, ""
 
@@ -488,8 +575,45 @@ def selected_tags() -> list[str]:
     return list(RULES["elements"])
 
 
-def build(only: list[str] | None = None) -> tuple[dict[Path, bytes], dict]:
+def check_subset(node, where: str) -> None:
+    """Fails on a keyword outside schema subset 1 anywhere in a written schema (the x- marks are annotations)."""
+    if isinstance(node, list):
+        for i, v in enumerate(node):
+            check_subset(v, f"{where}[{i}]")
+        return
+    if not isinstance(node, dict):
+        return
+    for k, v in node.items():
+        if k.startswith("x-"):
+            continue
+        if k not in SUBSET_1 and k not in ANNOTATIONS:
+            raise SystemExit(f"{where}: the keyword {k!r} is outside schema subset {SCHEMA_SUBSET} ({', '.join(SUBSET_1)})")
+        if k in ("properties", "$defs"):
+            for name, sub in v.items():
+                check_subset(sub, f"{where}/{k}/{name}")
+        elif k in ("items", "additionalProperties") and isinstance(v, dict):
+            check_subset(v, f"{where}/{k}")
+        elif k == "anyOf":
+            check_subset(v, f"{where}/anyOf")
+
+
+def elements_version() -> str:
+    return json.loads((ROOT / "elements" / "drishti_train.json").read_text(encoding="utf-8"))["elements"]
+
+
+def build(only: list[str] | None = None, finish: bool = True) -> tuple[dict[Path, bytes], dict]:
+    """The files and the reports; ``finish=False``: the generator alone, without any finish file (what the floor measures)."""
+    global FINISH_ON
+    FINISH_ON = finish
+    try:
+        return _build(only)
+    finally:
+        FINISH_ON = True
+
+
+def _build(only: list[str] | None) -> tuple[dict[Path, bytes], dict]:
     els = {e["tag"]: e for e in CE.elements()}
+    tags_declared = source_tags()
     types = Types()
     tags = only or selected_tags()
     missing = [t for t in tags if t not in els]
@@ -508,17 +632,31 @@ def build(only: list[str] | None = None) -> tuple[dict[Path, bytes], dict]:
             schema, report = element_schema(els[tag], reader)
             out_defs[tag] = schema
             reports[tag] = report
-            kinds.append(manifest(els[tag], schema, report, stability_of(lib), reader, file))
+            kinds.append(manifest(els[tag], schema, report, stability_of(lib), reader, file, tags_declared))
         for k in sorted(reader.defs):
             out_defs.setdefault(k, reader.defs[k])
         doc = {"$schema": DIALECT, "$id": f"drishti-elements/{lib}/{SCHEMA_FILE}",
                "$comment": "Generated by tools/elements/option_schemas/option_schemas.py --write from the code and its finish files. Do not edit by hand.",
                "title": f"The options of the custom elements of {lib}", "x-elements": sorted(by_lib[lib]), "$defs": out_defs}
+        check_subset(doc, file)
         files[ROOT / file] = (json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=False) + "\n").encode("utf-8")
     kinds.sort(key=lambda k: k["kind"])
-    files[KINDS_FILE] = (json.dumps({"$comment": "Generated by tools/elements/option_schemas/option_schemas.py --write. Do not edit by hand.",
-                                     "manifestVersion": 1, "kinds": kinds}, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+    hashes = {p.relative_to(ROOT / "elements").as_posix(): hashlib.sha256(b).hexdigest() for p, b in sorted(files.items())}
+    head = {"$comment": "Generated by tools/elements/option_schemas/option_schemas.py --write. Do not edit by hand. Schema pointers are relative to this file.",
+            "manifestVersion": 1, "elementsVersion": elements_version(), "schemaSubset": SCHEMA_SUBSET, "schemas": hashes, "kinds": kinds}
+    files[KINDS_FILE] = (json.dumps(head, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
     return files, reports
+
+
+def finish_overrides(tag: str) -> int:
+    """How many shapes an element's finish file writes by hand (option schemas, named-type properties, named types, event fields): the
+    ceiling of rules.json bounds it; classes and marks (class, host) are not counted."""
+    f = FINISH / f"{tag}.json"
+    if not f.is_file():
+        return 0
+    d = json.loads(f.read_text(encoding="utf-8"))
+    return (sum(1 for o in d.get("options", {}).values() if "schema" in o) + sum(len(v) for v in d.get("def_patch", {}).values())
+            + len(d.get("defs", {})) + sum(len(v) for v in d.get("events", {}).values()))
 
 
 def measure(reports: dict) -> dict:
@@ -554,8 +692,9 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--measure", action="store_true")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--json", action="store_true", help="--measure: print the whole measure as JSON")
+    ap.add_argument("--alone", action="store_true", help="--measure: the generator alone, without the finish files")
     a = ap.parse_args(argv)
-    files, reports = build(a.only)
+    files, reports = build(a.only, finish=not a.alone)
     if a.measure:
         m = measure(reports)
         if a.json:

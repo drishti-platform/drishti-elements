@@ -1420,14 +1420,59 @@
     },
     "cellStyle": {
      "type": "object",
-     "description": "CSS properties of the cell by name (color, background-color, font-weight, font-style)",
-     "additionalProperties": {
-      "type": "string"
-     }
+     "description": "the cell's style, the safe properties only (colour, background, font weight and style, alignment, decoration); a value holds no parentheses, so no url() and no expression",
+     "properties": {
+      "color": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "background-color": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "font-weight": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "font-style": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "text-align": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "text-decoration": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "backgroundColor": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "fontWeight": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "fontStyle": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "textAlign": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      },
+      "textDecoration": {
+       "type": "string",
+       "pattern": "^[#A-Za-z0-9%., -]*$"
+      }
+     },
+     "additionalProperties": false
     },
     "link": {
      "type": "string",
-     "description": "a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a function of the row (only http, https, mailto and relative addresses are drawn as links; others stay text); opens in the same page"
+     "x-host": true,
+     "description": "an address with {FIELD} replaced by the row's value: the host's, never a Sutra's (a generated address would carry row values away)"
     },
     "chips": {
      "type": "object",
@@ -1693,6 +1738,27 @@
     },
     {
      "$ref": "#/$defs/NumberOptions"
+    }
+   ]
+  },
+  "JsonValue": {
+   "description": "any JSON value (no function, no element): what a form's value or a default holds; its shape is set by the element's own schema option",
+   "x-loose": true,
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Scalar"
+    },
+    {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/JsonValue"
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/JsonValue"
+     }
     }
    ]
   },

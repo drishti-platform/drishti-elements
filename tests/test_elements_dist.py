@@ -56,6 +56,7 @@ def built(tmp_path_factory):
 # what only the release tree holds, and why: the ES modules and bundles (the pack is ONE bundled file), declarations and the per-library
 # and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
 DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|drishti_[\w-]+\.min\.js(\.map)?|[^/]+\.d\.ts|[^/]+\.css)"
+                       r"|elements/drishti-[\w-]+/options\.schema\.json|elements/drishti_kinds\.json|option_schema_cases\.json"
                        r"|elements/drishti_(?:elements|train)\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
                        r"|LICENSE|README\.md|CHANGELOG\.md|SECURITY\.md|docs/POLICY\.md|drishti-elements-[\w.+-]+\.tgz|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE|PATCHED\.md))$")
 
@@ -453,6 +454,30 @@ def test_the_release_carries_the_custom_elements_manifest_read_from_the_code(bui
     assert {a["name"] for a in compare["attributes"]} >= {"changes-only", "density"} and "drishti:ready" in {e["name"] for e in compare["events"]}
     page = (dist.ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
     assert all(f"#### `<{t}>`" in page for t in tags)
+
+
+def test_the_release_carries_the_option_schemas_the_kind_manifests_and_their_cases(built):
+    """Each library's options.schema.json beside its modules, elements/drishti_kinds.json (its schema pointers relative to it, each schema
+    file's sha256 in its head) and option_schema_cases.json at the root: all in the signed file list and in the bill of materials."""
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    kinds = json.loads(files["elements/drishti_kinds.json"])
+    assert kinds["schemaSubset"] == 1 and kinds["elementsVersion"] == TRAIN.version and kinds["kinds"]
+    for rel, digest in kinds["schemas"].items():
+        assert hashlib.sha256(files[f"elements/{rel}"]).hexdigest() == digest, rel
+    for k in kinds["kinds"]:
+        assert f"elements/{k['schema'].split('#')[0]}" in files, k["kind"]
+    cases = json.loads(files["option_schema_cases.json"])
+    assert {c["kind"] for c in cases["cases"]} <= {k["kind"] for k in kinds["kinds"]}
+    index = json.loads(files["drishti-elements.json"])["files"]
+    shipped = ["elements/drishti_kinds.json", "option_schema_cases.json"] + [f"elements/{rel}" for rel in kinds["schemas"]]
+    assert all(index[p]["integrity"] == sri(files[p]) for p in shipped)
+    bom = json.loads(files["drishti-elements.cdx.json"])
+    meta = {x["name"]: x["value"] for x in bom["metadata"]["properties"]}
+    assert meta["drishti:kindsSha256"] == hashlib.sha256(files["elements/drishti_kinds.json"]).hexdigest()
+    own = {c["name"]: {x["name"]: x["value"] for x in c["properties"]} for c in bom["components"] if c["bom-ref"].startswith("elements:")}
+    for rel in kinds["schemas"]:
+        lib = rel.split("/")[0]
+        assert own[lib]["drishti:optionSchemaSha256"] == hashlib.sha256(files[f"elements/{rel}"]).hexdigest(), lib
 
 
 # -- the minified bundles (5.0.0) -------------------------------------------------------------------------------------------------------

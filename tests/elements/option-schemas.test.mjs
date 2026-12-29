@@ -22,12 +22,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { checkProps } from '../../tools/elements/option_schemas/check_props.mjs';
+import { createHash } from 'node:crypto';
+import { checkProps, CODES } from '../../tools/elements/option_schemas/check_props.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KINDS = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti_kinds.json'), 'utf8')).kinds;
 const kind = (tag) => KINDS.find((k) => k.tag === tag);
-const docOf = (k) => JSON.parse(readFileSync(join(ROOT, k.schema.split('#')[0]), 'utf8'));
+const docOf = (k) => JSON.parse(readFileSync(join(ROOT, 'elements', k.schema.split('#')[0]), 'utf8'));
 const check = (tag, props) => { const k = kind(tag); return checkProps(k, docOf(k), props); };
 const codes = (problems) => problems.map((p) => p.code + ' ' + p.path);
 
@@ -74,40 +75,44 @@ test('every kind manifest points at a schema of its element, and every option ha
   }
 });
 
-test('a code-only option, a function and rows written by hand are refused', () => {
-  assert.deepEqual(codes(check('drishti-grid', { columns: [{ field: 'a' }], getRowId: 'id' })), ['code-only getRowId']);
-  assert.deepEqual(codes(check('drishti-grid', { columns: [{ field: 'a', valueGetter: 'x' }] })), ['unknown columns[0].valueGetter']);
+test('the shipped cases: each kind\'s properties give exactly the problems expected (schema subset 1, the frozen codes)', () => {
+  const doc = JSON.parse(readFileSync(join(ROOT, 'tests', 'elements', 'option_schema_cases.json'), 'utf8'));
+  assert.equal(doc.schemaSubset, 1);
+  assert.deepEqual(doc.codes, [...CODES]);
+  assert.ok(doc.cases.length >= 20);
+  for (const c of doc.cases) {
+    const k = KINDS.find((x) => x.kind === c.kind);
+    assert.ok(k, c.name + ': no kind ' + c.kind);
+    const got = codes(checkProps(k, docOf(k), c.props));
+    assert.deepEqual(got, c.expect, c.name);
+    c.expect.forEach((e) => assert.ok(CODES.includes(e.split(' ')[0]), c.name + ': ' + e));
+  }
+});
+
+test('a function is refused wherever it stands (JSON cannot hold this case)', () => {
   assert.deepEqual(codes(check('drishti-grid', { columns: [{ field: 'a', format: () => '' }] })), ['code columns[0].format']);
-  assert.deepEqual(codes(check('drishti-grid', { columns: [{ field: 'a' }], rows: [{ a: 1 }] })), ['data rows']);
-  assert.deepEqual(codes(check('drishti-chart', { spec: { kind: 'bar', data: { rows: [] } } })), ['data spec.data']);
-  assert.deepEqual(codes(check('drishti-form', { schema: { type: 'object' }, onSubmit: 'save' })), ['code-only onSubmit']);
-  assert.deepEqual(codes(check('drishti-graph', { data: { nodes: [] } })), ['data data']);
+  assert.deepEqual(codes(check('drishti-chart', { spec: { kind: 'bar', title: () => 'x' } })), ['code spec.title']);
 });
 
-test('unknown keys, values outside their type and missing required options are refused', () => {
-  assert.deepEqual(codes(check('drishti-grid', { columns: [], layout: 'tiles' })), ['value layout']);
-  assert.deepEqual(codes(check('drishti-grid', { columns: [], colour: 'red' })), ['unknown colour']);
-  assert.deepEqual(codes(check('drishti-grid', {})), ['required columns']);
-  assert.deepEqual(codes(check('drishti-grid', { columns: [], headingLines: 9 })), ['range headingLines']);
-  assert.deepEqual(codes(check('drishti-grid', { columns: [], rowRules: [{ when: { field: 'pnl', op: 'below', value: 0 }, class: 'neg' }] })), ['type rowRules[0].when']);
-  assert.deepEqual(codes(check('drishti-chart', { spec: { kind: 'bar', look: 'neon' } })), ['unknown spec.look']);
-  assert.deepEqual(codes(check('drishti-chart', { spec: { kind: 'spiral' } })), ['value spec.kind']);
-  assert.deepEqual(codes(check('drishti-chart', {})), ['required spec']);
+test('the manifest head pins the Elements version, the subset and each schema file\'s hash', () => {
+  const head = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti_kinds.json'), 'utf8'));
+  const train = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti_train.json'), 'utf8'));
+  assert.equal(head.elementsVersion, train.elements);
+  assert.equal(head.schemaSubset, 1);
+  for (const k of head.kinds) {
+    const file = k.schema.split('#')[0];
+    assert.ok(!file.startsWith('elements/') && !file.startsWith('/'), k.kind + ': the pointer is relative to the manifest');
+    const bytes = readFileSync(join(ROOT, 'elements', file));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), head.schemas[file], file);
+  }
 });
 
-test('what a Sutra writes for the four elements is accepted', () => {
-  const rule = { any: [{ field: 'pnl', op: 'lt', value: 0 }, [{ field: 'desk', op: 'in', value: ['FX', 'Rates'] }, { op: 'filled', field: 'note' }]] };
-  assert.deepEqual(check('drishti-grid', {
-    columns: [{ field: 'desk', header: 'Desk' }, { field: 'pnl', type: 'number', format: 'amount0', agg: 'sum', cellRules: [{ when: { op: 'lt', value: 0 }, class: 'neg' }] }],
-    layout: 'panel', density: 'compact', title: 'P&L by desk', rowRules: [{ when: rule, class: 'flag' }], pagination: { pageSize: 50 },
-    pivot: { rows: ['desk'], columns: [], values: [{ colId: 'pnl', agg: 'sum' }], filters: [{ colId: 'desk', filter: { type: 'set', values: ['FX'] } }] },
-    pivotOptions: { subtotals: 'above', top: { desk: { n: 5, by: 'pnl' } } }, editing: { fourEyes: true }
-  }), []);
-  assert.deepEqual(check('drishti-chart', { spec: { kind: 'line', title: 'P&L', x: { field: 'date', type: 'time' }, series: [{ field: 'pnl', tone: 'bad', style: 'dashed' }],
-    marks: [{ when: 'pnl < -var99', as: 'point' }], annotations: [{ type: 'line', axis: 'y', value: 0 }], legend: 'top', export: ['png', 'csv'] }, height: 320 }), []);
-  assert.deepEqual(check('drishti-graph', { layout: 'layered', types: { book: { label: 'Book' } }, measures: [{ field: 'var', format: 'money' }], minimap: false }), []);
-  assert.deepEqual(check('drishti-form', { schema: { type: 'object', properties: { limit: { type: 'number', minimum: 0, when: { field: 'kind', equals: 'hard' } } } }, value: { limit: 5 },
-    submitLabel: 'Propose', fourEyes: { requireComment: true, approvers: ['risk-head', { value: 'cro', label: 'CRO' }] } }), []);
+test('the grid offers every event its view dispatches', () => {
+  const grid = kind('drishti-grid');
+  const ui = readFileSync(join(ROOT, 'elements', 'drishti-grid-view', 'src', 'drishti_grid-ui.js'), 'utf8');
+  const names = /VIEW_EVENTS = Object\.freeze\(\[([^\]]*)\]/.exec(ui)[1].match(/'([A-Za-z]+)'/g).map((x) => x.slice(1, -1).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()));
+  assert.ok(names.length >= 18);
+  for (const n of names) { assert.ok(grid.events.includes(n), 'el.grid does not offer ' + n); }
 });
 
 test('the gallery\'s examples are accepted once their page-script parts and sample rows are out', () => {
@@ -123,7 +128,7 @@ test('the gallery\'s examples are accepted once their page-script parts and samp
       const props = {};
       for (const [n, v] of Object.entries(flat)) {
         const o = k.options[n];
-        if (o && (o.class === 'code-only' || o.class === 'data')) { continue; }
+        if (o && (o.class === 'code-only' || o.class === 'data' || o.host)) { continue; }   // the page's script and the host set these
         const w = writable(v);
         if (w !== undefined) { props[n] = w; }
       }

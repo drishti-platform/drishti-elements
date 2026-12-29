@@ -827,6 +827,16 @@
      "x-jsdoc": "ChartSpec"
     }
    }
+  },
+  "mapsBase": {
+   "host": true
+  }
+ },
+ "events": {
+  "ready": {
+   "chart": {
+    "x-code": "the plain JavaScript Chart (a live object: never read as event.chart)"
+   }
   }
  }
 }
