@@ -23,6 +23,34 @@
    The inputs libraries are separate, so each defines its own elements: it registers them here (registerInputElements, as it loads) and defines them
    on the page in its own install (defineInputElementSet). INPUT_ELEMENTS is the table of every one registered so far, whichever libraries are on the page. */
 
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
+
+/**
+ * A component's value as a surrounding form submits it, the one rule for every form-associated input that has no formValue of its own:
+ * nothing (null, empty text, an empty list, false) is not submitted; true is "on" (as a checkbox); a list is one entry per item under the
+ * name; a picked option ({value, label}) is its value; a range ({from, to}) is "from/to" (an ISO 8601 interval); anything else is its text.
+ * @param {*} v the component's getValue()
+ * @param {string} name the element's name (the entries of a list go under it)
+ * @param {?Function} FormDataCls the page's FormData (a list needs it; none: the items joined by commas)
+ * @returns {(?string|FormData)}
+ */
+export function formEntry(v, name, FormDataCls) {
+  if (v === null || v === undefined || v === '' || v === false) { return null; }
+  if (v === true) { return 'on'; }
+  if (Array.isArray(v)) {
+    if (!v.length) { return null; }
+    if (!FormDataCls) { return v.map(String).join(','); }
+    const f = new FormDataCls();
+    v.forEach((x) => f.append(name, String(x)));
+    return f;
+  }
+  if (typeof v === 'object') {
+    if ('value' in v) { return formEntry(v.value, name, FormDataCls); }
+    if ('from' in v || 'to' in v) { return v.from || v.to ? (v.from || '') + '/' + (v.to || '') : null; }
+  }
+  return String(v);
+}
+
 // each inputs library adds its own elements as it loads, so this is every one of the libraries on the page
 /** Every element of drishti-inputs and the class it draws. */
 export const INPUT_ELEMENTS = {};
@@ -78,16 +106,25 @@ export function defineInputElementSet(registry, win, names) {
         this.component = new Cls(this, flag.native && this.hasAttribute('native') ? Object.assign({ native: true }, o) : o);   // <drishti-select native>: a pick fires change as a native select's did
         if (this.internals) { this.initial = this.component.getValue(); ['change', 'input', 'invalid'].forEach((n) => this.component.on(n, () => this.toForm())); this.toForm(); }
       }
-      /** @private tells the surrounding form the value (text, a FormData of several, or null) and whether it is valid */ toForm() {
+      /** @private tells the surrounding form the value (formValue, or formEntry of getValue) and whether it is valid (validity, the component's own message, or required and empty) */ toForm() {
         const c = this.component, f = this.internals;
         if (!c || !f) { return; }
-        const v = c.formValue ? c.formValue() : c.getValue();
+        const v = c.formValue ? c.formValue() : formEntry(c.getValue(), this.getAttribute('name') || '', this.ownerDocument.defaultView.FormData);
         f.setFormValue(v === null || v === undefined ? null : v);
-        const bad = c.validity ? c.validity() : null;
+        const anchor = c.input || c.button || undefined, said = c.msg && c.msg.textContent;
+        const bad = c.validity ? c.validity() : this.classList.contains('di-invalid') && said ? { flags: { badInput: true }, message: said, anchor: anchor }
+          : c.o && c.o.required && v === null ? { flags: { valueMissing: true }, message: tx('This field is required'), anchor: anchor } : null;
         if (bad && bad.message) { f.setValidity(bad.flags || { customError: true }, bad.message, bad.anchor || undefined); } else { f.setValidity({}); }
       }
-      formResetCallback() { if (this.component) { this.component.setValue(this.initial); this.toForm(); } }
-      formDisabledCallback(off) { if (this.component && this.component.setDisabled) { this.component.setDisabled(!!off); } }
+      formResetCallback() { const c = this.component; if (c) { if (c.clearMsg) { c.clearMsg(); } c.setValue(this.initial); this.toForm(); } }   // a reset clears a refusal too
+      formDisabledCallback(off) {   // a disabled fieldset: the component's own setDisabled, or its native controls turned off (and only those back on)
+        const c = this.component;
+        if (!c) { return; }
+        if (c.setDisabled) { c.setDisabled(!!off); return; }
+        if (off) { this.offByForm = Array.prototype.filter.call(this.querySelectorAll('input, button, select, textarea'), (e) => !e.disabled); this.offByForm.forEach((e) => { e.disabled = true; }); if (c.pop) { c.pop.close(); } }
+        else { (this.offByForm || []).forEach((e) => { e.disabled = false; }); this.offByForm = null; }
+        this.classList.toggle('di-disabled', !!off);
+      }
       formStateRestoreCallback(state) { if (this.component && typeof state === 'string') { this.component.setValue(state); this.toForm(); } }
       set options(o) { this.make(Object.assign(fromAttributes(this), o)); }
       get options() { return this.component ? this.component.o : null; }

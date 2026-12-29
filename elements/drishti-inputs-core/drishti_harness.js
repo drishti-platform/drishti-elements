@@ -228,6 +228,8 @@
     e.preventDefault();
     H.moreSubmitted.push(Array.from(new FormData(e.target).entries()));
   });
+  H.allSubmitted = [];
+  document.getElementById('hx-all-form').addEventListener('submit', (e) => { e.preventDefault(); H.allSubmitted.push(Array.from(new FormData(e.target).entries())); });
   H.accordion = new I.Accordion(document.getElementById('hx-accordion'), { label: 'Trade details', value: ['economics'], sections: [
     { id: 'economics', label: 'Economics', detail: '4 fields', content: 'Economics panel' }, { id: 'parties', label: 'Parties', content: () => { H.accMade = (H.accMade || 0) + 1; return 'Parties panel'; } },
     { id: 'audit', label: 'Audit', disabled: true, content: 'never' }, { id: 'notes', label: 'Notes', content: 'Notes panel' }] });

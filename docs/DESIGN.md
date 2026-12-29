@@ -216,11 +216,18 @@ test, a missing field name or a field that is not in the form is listed at the t
 hidden. A field whose value is restricted is drawn as the one restricted chip (`maskChip`, with its words), never an input; it is left out of `getValue()`, of
 `changes()` and of validation, and `change()` refuses it.
 
-**More controls and form association** (drishti-inputs-more). The number input, the slider, the masked input and the tags input are
-form-associated elements: a surrounding `<form>` submits each under its `name` (the number as plain digits, a range as `low,high`, the masked
-text or its characters alone, one entry per tag), a reset puts back the value the element started with, a disabled fieldset turns it off, and
-`checkValidity()` asks the component (`formValue()` and `validity()`, kept in step on every change by the one element class of the inputs
-libraries). Each follows its WAI-ARIA pattern: spin button, slider and multi-thumb slider, text box with a described shape, a list of tags
+**Form association** (drishti-inputs-core's element class, every inputs library). The value inputs are form-associated elements:
+`<drishti-number>`, `<drishti-slider>`, `<drishti-masked>`, `<drishti-tags>`, `<drishti-select>`, `<drishti-multiselect>`, `<drishti-combobox>`,
+`<drishti-switch>`, `<drishti-tree-picker>`, `<drishti-date>`, `<drishti-date-range>`, `<drishti-time>` and `<drishti-datetime>` (not the file
+drop, the code editor, the form or the filter bar, which are not one value). A surrounding `<form>` submits each under its `name`, a reset
+puts back the value the element started with (and clears a refusal), a disabled fieldset turns it off (the component's `setDisabled`, or its
+native controls), and `checkValidity()` is answered by the component. One rule says what is submitted: a component's own `formValue()`
+(the number as plain digits, a slider's range as `low,high`, the masked text or its characters alone, one entry per tag), else `formEntry`
+of its value (a list is one entry per item, a picked option its value, a date range `from/to`, a switch that is on `on`, nothing is not
+submitted). Validity is the component's `validity()`, else its own refusal in words (a holiday typed in a date picker), else required and
+empty. All of it is kept in step on every change.
+
+**More controls** (drishti-inputs-more). Each follows its WAI-ARIA pattern: spin button, slider and multi-thumb slider, text box with a described shape, a list of tags
 with remove buttons and a combobox for suggestions, accordion, and a wizard whose steps are an ordered list with `aria-current="step"`. Their
 rules (a number on its step without binary drift, a mask over typed text with the caret kept, tags by the rules, a wizard's open steps) live
 in `drishti_more-model.js` and are tested without a page. A number typed is read by `parseNumberText` and written by `formatNumber`

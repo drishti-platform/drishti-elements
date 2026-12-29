@@ -26,7 +26,7 @@ import { DateRangePicker } from './drishti_date-range.js';
 import { TimePicker, DateTimePicker } from './drishti_time-picker.js';
 
 const OWN = registerInputElements({ 'drishti-date': DatePicker, 'drishti-date-range': DateRangePicker, 'drishti-time': TimePicker, 'drishti-datetime': DateTimePicker },
-  { always: ['drishti-date'] });
+  { always: ['drishti-date'], form: ['drishti-date', 'drishti-date-range', 'drishti-time', 'drishti-datetime'] });
 
 /**
  * Starts drishti-inputs-dates in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements.

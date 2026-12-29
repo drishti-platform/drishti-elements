@@ -20,7 +20,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../../elements/drishti-inputs-more/src/drishti_index.js';
-import { INPUT_ELEMENTS, defineInputElements } from '../../elements/drishti-inputs-core/src/drishti_index.js';
+import { INPUT_ELEMENTS, defineInputElements, formEntry } from '../../elements/drishti-inputs-core/src/drishti_index.js';
+import '../../elements/drishti-inputs-dates/src/drishti_index.js';
 
 test('numbers: on the step from min, within the bounds, no binary drift', () => {
   assert.equal(M.decimalsOf(0.25), 2);
@@ -91,13 +92,15 @@ test('a wizard: linear steps open as the ones before are done, back to any, Fini
   assert.equal(free.previousId(), 'a');
 });
 
-test('the elements: six registered, the four value controls form-associated, a form value from each', () => {
+test('the elements: six registered; the value controls and the everyday inputs form-associated, a form value from each', () => {
   ['drishti-number', 'drishti-slider', 'drishti-masked', 'drishti-tags', 'drishti-accordion', 'drishti-wizard'].forEach((t) => assert.equal(typeof INPUT_ELEMENTS[t], 'function', t));
   const defs = new Map();
   class HTMLElement {}
   defineInputElements({ get: (t) => defs.get(t), define: (t, c) => defs.set(t, c) }, { HTMLElement: HTMLElement });
-  assert.deepEqual(['drishti-number', 'drishti-slider', 'drishti-masked', 'drishti-tags', 'drishti-accordion', 'drishti-wizard', 'drishti-select'].map((t) => defs.get(t).formAssociated),
-    [true, true, true, true, false, false, false]);
+  const form = ['drishti-number', 'drishti-slider', 'drishti-masked', 'drishti-tags', 'drishti-select', 'drishti-multiselect', 'drishti-combobox', 'drishti-switch',
+    'drishti-tree-picker', 'drishti-date', 'drishti-date-range', 'drishti-time', 'drishti-datetime'];
+  form.forEach((t) => assert.equal(defs.get(t).formAssociated, true, t));
+  ['drishti-accordion', 'drishti-wizard', 'drishti-file-drop', 'drishti-button', 'drishti-tabs'].forEach((t) => assert.equal(defs.get(t).formAssociated, false, t));
   assert.equal(M.NumberInput.prototype.formValue.call({ value: 1.5 }), '1.5');
   assert.equal(M.NumberInput.prototype.formValue.call({ value: null }), null);
   assert.equal(M.Slider.prototype.formValue.call({ list: () => [10, 20] }), '10,20');
@@ -262,4 +265,33 @@ test('the wizard: a refused step stays with its words, Next moves and focuses th
   assert.equal(await w.finish(), true);
   assert.deepEqual(said(host, 'drishti:step').map((d) => d.value), ['amount', 'note', 'amount']);
   assert.deepEqual(said(host, 'drishti:finish').map((d) => d.value), ['review']);
+});
+
+test('formEntry: the one rule for a form value of the everyday inputs', () => {
+  class FD { constructor() { this.list = []; } append(k, v) { this.list.push([k, v]); } }
+  assert.equal(formEntry(null, 'x', FD), null);
+  assert.equal(formEntry('', 'x', FD), null);
+  assert.equal(formEntry(false, 'live', FD), null);                         // a switch that is off is not submitted, as a checkbox
+  assert.equal(formEntry(true, 'live', FD), 'on');
+  assert.equal(formEntry('USD', 'ccy', FD), 'USD');
+  assert.equal(formEntry(10, 'n', FD), '10');
+  assert.deepEqual(formEntry(['USD', 'EUR'], 'ccys', FD).list, [['ccys', 'USD'], ['ccys', 'EUR']]);
+  assert.equal(formEntry([], 'ccys', FD), null);
+  assert.equal(formEntry(['a', 'b'], 'x', null), 'a,b');
+  assert.equal(formEntry({ value: 'C1', label: 'Acme Bank' }, 'cpty', FD), 'C1');   // a combobox's pick: its value
+  assert.equal(formEntry({ from: '2026-11-02', to: '2026-11-06', preset: null }, 'p', FD), '2026-11-02/2026-11-06');
+  assert.equal(formEntry({ from: null, to: null, preset: null }, 'p', FD), null);
+});
+
+test('a mixed mask: a character removed in the middle moves the rest up, and one that no longer fits its slot is dropped (one rule: applyMask)', () => {
+  const { doc, host } = page();
+  const m = new M.MaskedInput(host, { mask: 'AA-999999', value: 'ab123456' });
+  const f = host.querySelector('.di-masked-field');
+  doc.activeElement = f;
+  f.setSelectionRange = (a) => { f.selectionStart = f.selectionEnd = a; };
+  f.selectionStart = f.selectionEnd = 3;                                    // just after the mark: the b goes, the digits cannot take a letter's slot
+  f.dispatch('keydown', { key: 'Backspace' });
+  assert.equal(f.value, 'a');
+  assert.equal(m.getRaw(), 'a');
+  assert.equal(M.applyMask('AA-999999', 'a123456').text, 'a');
 });

@@ -30,7 +30,7 @@ export { NavList } from './drishti_nav-list.js';
 export { FileDrop, acceptedName } from './drishti_file-drop.js';
 export { Switch } from './drishti_switch.js';
 export { Button, ButtonGroup, button } from './drishti_button.js';
-export { INPUT_ELEMENTS, registerInputElements, installInputElements, defineInputElements } from './drishti_inputs-element.js';
+export { INPUT_ELEMENTS, registerInputElements, installInputElements, defineInputElements, formEntry } from './drishti_inputs-element.js';
 import { TreePicker } from './drishti_tree-picker.js';
 import { MultiSelect } from './drishti_multiselect.js';
 import { Combobox } from './drishti_combobox.js';
@@ -45,7 +45,8 @@ import { registerInputElements, installInputElements } from './drishti_inputs-el
 
 const OWN = registerInputElements({ 'drishti-tree-picker': TreePicker, 'drishti-multiselect': MultiSelect, 'drishti-combobox': Combobox, 'drishti-select': Select,
   'drishti-file-drop': FileDrop, 'drishti-switch': Switch, 'drishti-button': Button, 'drishti-button-group': ButtonGroup, 'drishti-split': SplitPane,
-  'drishti-tabs': Tabs, 'drishti-nav-list': NavList }, { always: ['drishti-select', 'drishti-switch', 'drishti-button'], native: ['drishti-select'] });
+  'drishti-tabs': Tabs, 'drishti-nav-list': NavList }, { always: ['drishti-select', 'drishti-switch', 'drishti-button'], native: ['drishti-select'],
+    form: ['drishti-select', 'drishti-multiselect', 'drishti-combobox', 'drishti-switch', 'drishti-tree-picker'] });
 
 /**
  * Starts drishti-inputs-core in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements.

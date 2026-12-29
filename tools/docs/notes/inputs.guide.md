@@ -16,8 +16,10 @@
 
 ## More controls
 
-[`drishti-inputs-more`](../api/drishti-inputs-more.md) adds six controls to the everyday ones. Each is an element and a class; the four that
-hold a value are form-associated, so a plain `<form>` submits them under their `name`, resets them and asks them whether they are valid.
+[`drishti-inputs-more`](../api/drishti-inputs-more.md) adds six controls to the everyday ones. Each is an element and a class. The four that
+hold a value are form-associated, and so are the everyday value inputs: select, multi-select, combobox, switch, tree picker and the date,
+date range, time and date-and-time pickers. A plain `<form>` submits them under their `name` (a list as one entry per item, a date range
+as `from/to`, a switch that is on as `on`), resets them, turns them off with a disabled fieldset and asks them whether they are valid.
 
 | Element | Class | Value | Keys |
 |---|---|---|---|

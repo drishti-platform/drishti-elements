@@ -210,3 +210,33 @@ def test_the_more_controls_fit_a_phone(browsers):
                                  ".filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map((e) => e.className).slice(0, 5); }")
         assert over == []
     run(browsers, body, width=390, height=844)
+
+
+def test_the_everyday_inputs_are_submitted_checked_and_reset_by_a_native_form(browsers):
+    async def body(pg):
+        tags = ["drishti-select", "drishti-multiselect", "drishti-combobox", "drishti-switch", "drishti-tree-picker", "drishti-date", "drishti-date-range",
+                "drishti-time", "drishti-datetime"]
+        assert await pg.evaluate("(t) => t.every((n) => customElements.get(n).formAssociated)", tags)
+        assert await pg.evaluate("() => ['drishti-file-drop', 'drishti-code', 'drishti-form', 'drishti-filter-bar'].every((n) => !customElements.get(n) || !customElements.get(n).formAssociated)")
+        await pg.click("#hx-all-submit")
+        sent = await h(pg, "window.__harness.allSubmitted[0]")
+        assert sent == [["ccy", "USD"], ["ccys", "USD"], ["ccys", "EUR"], ["cpty", "Acme Bank"], ["live", "on"], ["books", "FX"], ["asof", "2026-11-05"],
+                        ["period", "2026-11-02/2026-11-06"], ["cut", "15:00"], ["at", "2026-11-05T15:00"]]
+        await pg.fill("#hx-f-cut input", "")
+        await pg.keyboard.press("Tab")                                                            # required and emptied: the form refuses
+        assert await h(pg, "document.getElementById('hx-all-form').checkValidity()") is False
+        await pg.fill("#hx-f-asof input", "2026-11-26")                                           # a holiday: the picker's own words
+        await pg.keyboard.press("Tab")
+        assert await h(pg, "document.getElementById('hx-f-asof').matches(':invalid')")
+        await pg.click("#hx-f-live button")
+        await pg.click("#hx-all-reset")
+        assert await h(pg, "document.getElementById('hx-f-live').value") is True
+        assert await h(pg, "document.getElementById('hx-f-cut').value") == "15:00"
+        assert await h(pg, "document.getElementById('hx-all-form').checkValidity()") is True
+        await pg.evaluate("() => { const fs = document.createElement('fieldset'); fs.disabled = true; const f = document.getElementById('hx-all-form');"
+                          " ['hx-f-ccys', 'hx-f-period', 'hx-f-ccy'].forEach((id) => fs.appendChild(document.getElementById(id).parentNode)); f.appendChild(fs); window.__fs = fs; }")
+        assert await h(pg, "document.querySelector('#hx-f-ccys input').disabled && document.querySelector('#hx-f-period button').disabled")   # no setDisabled: its controls
+        assert await h(pg, "document.getElementById('hx-f-ccy').disabled") is True                                                         # its own setDisabled
+        await pg.evaluate("() => { window.__fs.disabled = false; }")
+        assert await h(pg, "!document.querySelector('#hx-f-ccys input').disabled && !document.getElementById('hx-f-ccy').disabled")
+    run(browsers, body)
