@@ -197,3 +197,12 @@ export class Tabs extends InputBase {
     if (badge !== undefined && badge !== null && badge !== '') { t.btn.insertBefore(this.el('span', { cls: 'di-tab-badge', text: String(badge) }), t.btn.querySelector('.di-tab-x')); }
   }
 }
+
+/**
+ * Tabs over panels of your own content.
+ * @element drishti-tabs
+ * @fires drishti:change {{ value: string, previous: string | null }} Another tab is shown.
+ * @fires drishti:close {{ value: string }} The reader closed a tab.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.
+ */

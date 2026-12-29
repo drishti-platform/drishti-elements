@@ -471,3 +471,26 @@ export class CodeDiff extends InputBase {
 
 /* The registry: a cell editor (and any host) asks for this widget by name at inputs.widget. */
 provide('inputs.widget', 'CodeEditor', CodeEditor);
+
+/**
+ * A code editor with completion and checks.
+ * @element drishti-code
+ * @fires drishti:ready {null} The editor is on the page.
+ * @fires drishti:change {{ value: string, origin: string }} The text changed.
+ * @fires drishti:cursor {{ line: number, ch: number }} The cursor moved.
+ * @fires drishti:completed {{ entry: Object }} A completion was taken.
+ * @fires drishti:lint {{ problems: Object[] }} The checks ran.
+ * @attr label The editor's name, read aloud.
+ * @attr value The text when the element joins the page.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @prop value The text; setting it sends no event.
+ */
+
+/**
+ * Two texts side by side with their differences.
+ * @element drishti-code-diff
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @prop value The text of the newer side.
+ * @prop options Every option at once; setting it draws the element again.
+ * @method focus Moves the keyboard focus into the control.
+ */

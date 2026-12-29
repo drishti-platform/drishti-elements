@@ -347,3 +347,14 @@ export class DatePicker extends InputBase {
 
 /* The registry: a cell editor (and any host) asks for this widget by name at inputs.widget. */
 provide('inputs.widget', 'DatePicker', DatePicker);
+
+/**
+ * A date typed or picked from a calendar.
+ * @element drishti-date
+ * @fires drishti:change {{ value: string | null }} A date was chosen or cleared (yyyy-mm-dd).
+ * @fires drishti:invalid {{ text: string, reason: string }} What was typed is not an allowed date.
+ * @fires drishti:open {null} The calendar opened.
+ * @fires drishti:close {null} The calendar closed.
+ * @attr placeholder Words shown while the field is empty.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ */

@@ -195,3 +195,15 @@ export class MultiSelect extends InputBase {
    */
   focus() { this.input.focus(); }
 }
+
+/**
+ * Several choices from a list, shown as chips.
+ * @element drishti-multiselect
+ * @fires drishti:change {{ value: string[], added: string[], removed: string[] }} The set of picked values changed.
+ * @fires drishti:open {null} The list opened.
+ * @fires drishti:close {null} The list closed.
+ * @fires drishti:invalid {{ reason: string }} A pick was refused (the `max` was reached).
+ * @attr label The field's name, shown and read aloud.
+ * @attr placeholder Words shown while nothing is picked.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ */

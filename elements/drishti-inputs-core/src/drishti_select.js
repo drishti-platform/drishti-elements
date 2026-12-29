@@ -317,3 +317,14 @@ export function selectProperties(box) {
 
 /* The registry: a cell editor (and any host) asks for this widget by name at inputs.widget. */
 provide('inputs.widget', 'Select', Select);
+
+/**
+ * One choice from a list, with a search box for long lists.
+ * @element drishti-select
+ * @fires drishti:change {{ value: string | null, option: Object | null }} Another option was picked.
+ * @fires drishti:pick {{ value: string | null, option: Object | null }} Every pick, the same option again too.
+ * @fires drishti:open {null} The list opened.
+ * @fires drishti:close {null} The list closed.
+ * @attr disabled Present: the list cannot be opened.
+ * @prop disabled Turns the control off and on; reads true while it is off.
+ */

@@ -64,3 +64,11 @@ export function defineGridElement(registry, win) {
   reg.define(ELEMENT_NAME, DrishtiGridElement);
   return true;
 }
+
+/**
+ * The data grid as an element: give it `options`; it makes a Grid and reports it.
+ * @element drishti-grid
+ * @fires drishti:ready {{ grid: import("./drishti_grid-view.js").Grid }} The grid was made; detail.grid is its plain API.
+ * @attr density Row height and spacing: comfortable, compact or terminal.
+ * @method mount Draws the grid again from the current options (the element calls it itself when options are set).
+ */

@@ -232,3 +232,13 @@ export class SplitPane extends InputBase {
    */
   destroy() { if (this.watch) { this.watch.disconnect(); } super.destroy(); }
 }
+
+/**
+ * Panes with a divider the reader can drag.
+ * @element drishti-split
+ * @fires drishti:resize {{ sizes: number[], px: number[] }} While the divider moves.
+ * @fires drishti:resized {{ sizes: number[], px: number[] }} When the reader lets go.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @prop value Not used: read the sizes with component.getSizes().
+ * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.
+ */
