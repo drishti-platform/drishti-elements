@@ -13,36 +13,34 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The gallery's demo of the server-side row model, second form (drishti-grid-server): a source of made-up trades answers blocks as a server would (grouped
-   by desk, by currency), the model keeps each block as a frame, reads a small level whole, and carries select-all as "all except". */
+/* The gallery's demo of the server-side row model (drishti-grid-server). */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const DESKS = ['Rates', 'FX', 'Credit', 'Equities'], CCYS = ['USD', 'EUR', 'GBP'];
-  const ROWS = Array.from({ length: 240 }, (_, i) => ({ id: 'T-' + (1000 + i), desk: DESKS[i % 4], ccy: CCYS[Math.floor(i / 4) % 3], qty: (i * 37) % 500 }));
-  const fn = (spec) => Object.assign({ kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
+  const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  demos.push(fn({
-    id: 'server-blocks', library: 'drishti-grid-server', title: 'Server-side rows as frame slices', about: 'drishti_server-blocks.js',
-    summary: 'Blocks held as frames, a small level read whole and sorted here, select-all carried as "all except": deselect two rows and the state says "all except 2" while most rows are not loaded.',
-    extra: [{ name: 'fullBelow', control: { kind: 'select', values: ['0', '100', '2000'] }, desc: 'The most rows a level may have to be read whole (0: every level stays partial).' }],
-    values: { fullBelow: '2000' }, examples: [{ title: 'Small levels read whole', values: {} }, { title: 'Every level partial', values: { fullBelow: '0' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, h = ctx.h, S = ctx.E.grid_server, G = ctx.E.grid_model;
-      const m = new S.BlockServerRowModel({ datasource: G.memoryDatasource(ROWS), blockSize: 50, fullBelow: +values.fullBelow });
-      const box = h(doc, 'div', { class: 'demo-server-blocks' }, [h(doc, 'p', { text: 'Loading...' })]);
-      host.appendChild(box);
-      const ready = m.ensureRange(0, 59).then(() => {
-        m.selectAll();
-        m.setSelected(ROWS[3].id, false);
-        m.setSelected(ROWS[200].id, false);
-        const s = m.selectionState();
-        box.replaceChildren(h(doc, 'p', { text: 'Selection: ' + s.label + ' (' + s.count + ' of ' + m.rowCount() + ' rows). The first level is ' + (m.isFull([]) ? 'read whole.' : 'partial: ' + m.cacheStats().blocks + ' blocks held.') }));
-      });
-      return { target: box, element: box, ready: ready, destroy: () => box.remove() };
-    },
-    code: () => ({ js: "import { memoryDatasource } from '/elements/drishti-grid-model/src/drishti_index.js';\nimport { BlockServerRowModel } from '/elements/drishti-grid-server/src/drishti_index.js';\n\nconst model = new BlockServerRowModel({ datasource: serverSideSource('/api/v1/pivot/blocks', { source: 'trade' }), blockSize: 100, fullBelow: 2000 });\nmodel.selectAll();\nmodel.setSelected('T-1003', false);\nmodel.selectionState().label;   // 'all except 1'" })
-  }));
+  dataset('server-rows', { as: 'rows', words: '240 invented trades standing for what your server holds',
+    make: () => Array.from({ length: 240 }, (x, i) => ({ id: 'T-' + (1000 + i), desk: ['Rates', 'FX', 'Credit', 'Equities'][i % 4], ccy: ['USD', 'EUR', 'GBP'][Math.floor(i / 4) % 3], qty: (i * 37) % 500 })) });
+
+  demos.push({ id: 'server-blocks', library: 'drishti-grid-server', title: 'Server-side rows as blocks', about: 'drishti_server-blocks.js', types: [],
+    summary: 'Rows arrive in blocks; a small level is read whole and sorted here; select-all is carried as "all except": deselect two rows and the state says so while most rows are not loaded.',
+    examples: [{ id: 'server-blocks-select', title: 'Select all but two, without loading all', words: 'memoryDatasource stands in for your server; replace it with a datasource that asks your API.', height: 220,
+      data: ['server-rows'], component: 'drishti-grid-server#BlockServerRowModel',
+      create: function (host, data) {
+        const G = Drishti.elements.grid_model;
+        const model = new Drishti.elements.grid_server.BlockServerRowModel({ datasource: G.memoryDatasource(data.rows), blockSize: 50, fullBelow: 100 });
+        const out = document.createElement('p');
+        out.textContent = 'Loading...';
+        host.appendChild(out);
+        model.ensureRange(0, 59).then(function () {
+          model.selectAll();
+          model.setSelected('T-1003', false);
+          model.setSelected('T-1200', false);
+          const state = model.selectionState();
+          out.textContent = 'Selection: ' + state.label + ' (' + state.count + ' of ' + model.rowCount() + ' rows)';
+        });
+        return { destroy: function () { out.remove(); } };
+      } }] });
 }(typeof window !== 'undefined' ? window : globalThis));

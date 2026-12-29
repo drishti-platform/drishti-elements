@@ -13,69 +13,61 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The gallery's demos of the grid's lazy parts that have no page of their own: the fill handle (drishti-grid-fill), the clipboard's HTML form and cut
-   (drishti-grid-clipboard) and the workbook export (drishti-grid-export) the headings' drag (drishti-grid-headings) and the chrome (drishti-grid-chrome). Each part loads on first use; the grids here are the ordinary <drishti-grid>. */
+/* The gallery's demos of the grid's parts that load on first use: fill handle, clipboard, export, headings and the side panel chrome. */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const ROWS = [];
-  for (let i = 1; i <= 12; i++) { ROWS.push({ id: 'T' + i, desk: ['Rates', 'FX', 'Credit'][i % 3], qty: i * 10, day: '2026-01-' + String(i).padStart(2, '0'), note: 'trade ' + i }); }
-  const COLUMNS = [{ field: 'id', header: 'Trade', width: 80 }, { field: 'desk', header: 'Desk', editable: true, width: 100 }, { field: 'qty', header: 'Qty', type: 'number', editable: true, width: 90 },
-    { field: 'day', header: 'Day', editable: true, width: 110 }, { field: 'note', header: 'Note', editable: true, width: 120 }];
-  const fn = (spec) => Object.assign({ kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
-  const mountGrid = (extra) => function (host, values) {
-    const g = host.ownerDocument.createElement('drishti-grid');
-    g.style.height = '300px';
-    host.appendChild(g);
-    g.options = Object.assign({ columns: COLUMNS, rows: ROWS.map((r) => Object.assign({}, r)), getRowId: (r) => r.id, layout: 'terminal', density: 'compact', checkboxes: false }, extra(values));
-    return { target: g, element: g, ready: Promise.resolve(), destroy: () => { g.grid.destroy(); g.remove(); } };
-  };
-  const code = (opts) => () => ({ js: "import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)\n\nconst grid = document.createElement('drishti-grid');\ndocument.body.appendChild(grid);\ngrid.options = {\n  columns, rows,\n" + opts + "\n};" });
+  const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  demos.push(fn({
-    id: 'grid-fill', library: 'drishti-grid-fill', title: 'The fill handle', about: 'drishti_series.js',
-    summary: 'Select cells of the Qty or Day column and drag the handle at the corner of the range: the cells continue as a series (10, 20 gives 30, 40; a date steps by its difference). Ctrl+D and Ctrl+R copy the first row or column through the range. One undo step.',
-    extra: [{ name: 'fillHandle', control: { kind: 'select', values: ['on', 'off'] }, desc: 'Show the fill handle on a selected range (loads drishti-grid-fill on first use).' }],
-    values: { fillHandle: 'on' }, examples: [{ title: 'With the handle', values: {} }, { title: 'Without it', values: { fillHandle: 'off' } }],
-    mount: mountGrid((v) => ({ fillHandle: v.fillHandle !== 'off' })),
-    code: code('  fillHandle: true,                                // loads drishti-grid-fill on first use')
-  }));
+  dataset('lazy-trades', { as: 'rows', words: '24 invented trades (id, desk, qty, day, note) to select, drag and paste',
+    make: () => Array.from({ length: 24 }, (x, i) => ({ id: 'T' + (i + 1), desk: ['Rates', 'FX', 'Credit'][i % 3], qty: (i + 1) * 10, day: '2026-01-' + String(i + 1).padStart(2, '0'), note: 'trade ' + (i + 1) })) });
+  dataset('lazy-columns', { as: 'columns', words: 'editable desk, quantity, day and note columns beside the trade id',
+    make: () => [{ field: 'id', header: 'Trade', width: 90 }, { field: 'desk', header: 'Desk', editable: true, width: 100 }, { field: 'qty', header: 'Qty', type: 'number', editable: true, width: 90 },
+      { field: 'day', header: 'Day', editable: true, width: 110 }, { field: 'note', header: 'Note', editable: true, width: 140 }] });
+  dataset('lazy-row-id', { as: 'getRowId', words: 'a stable row id (your key)', make: () => (row) => row.id });
 
-  demos.push(fn({
-    id: 'grid-clipboard', library: 'drishti-grid-clipboard', title: 'Clipboard: cut, repeat-paste, spreadsheet tables', about: 'drishti_html.js',
-    summary: 'Select cells and press Ctrl+X to cut (the editable cells empty as one undo step), Ctrl+C and Ctrl+V to copy. A block pasted into a larger range repeats over it; a table copied from a spreadsheet keeps its types.',
-    extra: [{ name: 'masked', control: { kind: 'select', values: ['off', 'on'] }, desc: 'Mask the Note column: a masked cell is copied as its words, never its value.' }],
-    values: { masked: 'off' }, examples: [{ title: 'Plain', values: {} }, { title: 'A masked column', values: { masked: 'on' } }],
-    mount: mountGrid((v) => ({ clipboard: { processCellForClipboard: v.masked === 'on' ? (p) => (p.columnId === 'note' ? '(masked)' : p.text) : undefined } })),
-    code: code("  clipboard: { processCellForClipboard: (p) => p.text },   // each text on its way out; processCellFromClipboard on its way in")
-  }));
+  const grid = (options) => ({ tag: 'drishti-grid', props: { options: Object.assign({ columns: { $data: 'lazy-columns' }, rows: { $data: 'lazy-trades' }, getRowId: { $data: 'lazy-row-id' },
+    layout: 'terminal', density: 'compact', checkboxes: false }, options) } });
+  const data = ['lazy-columns', 'lazy-trades', 'lazy-row-id'];
 
-  demos.push(fn({
-    id: 'grid-export', library: 'drishti-grid-export', title: 'Workbook and CSV export', about: 'drishti_workbook.js',
-    summary: 'The grid\'s Export menu (the column menu button, or the context menu) writes the grid as a styled workbook, with a title row, group headings, a totals row of formulas and a list validation, or as CSV with the quoting, line ending and decimal mark you choose.',
-    extra: [], values: {}, examples: [{ title: 'The Export menu', values: {} }],
-    mount: mountGrid(() => ({ title: 'Trades' })),
-    code: code("  title: 'Trades',\n};\nconst bytes = await grid.grid.model.exportWorkbook({ header: true, totals: true });   // the part loads here")
-  }));
-  demos.push(fn({
-    id: 'grid-headings', library: 'drishti-grid-headings', title: 'Headings: drag, pin zones, group well, locks', about: 'drishti_plan.js',
-    summary: 'Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (fixedPlace), Desk keeps its pin (fixedPin). Alt+Shift+Left or Right moves the focused cell\'s column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.',
-    extra: [{ name: 'groupWell', control: { kind: 'select', values: ['on', 'off'] }, desc: 'Show the group well above the grid (a heading dropped on it groups the rows).' }],
-    values: { groupWell: 'on' }, examples: [{ title: 'With the group well', values: {} }, { title: 'Without it', values: { groupWell: 'off' } }],
-    mount: mountGrid((v) => ({ headingDrag: true, groupWell: v.groupWell !== 'off', columns: COLUMNS.map((c) => (c.field === 'id' ? Object.assign({ fixedPlace: true }, c) : c.field === 'desk' ? Object.assign({ fixedPin: true }, c) : c)) })),
-    code: code("  headingDrag: true,                               // loads drishti-grid-headings on first use\n  groupWell: true,                                 // the bar above the grid\n  // a column: { field: 'id', fixedPlace: true }, { field: 'desk', fixedPin: true }, { field: 'note', movable: false }")
-  }));
-  demos.push(fn({
-    id: 'grid-chrome', library: 'drishti-grid-chrome', title: 'Side panel, status items, menus, overlays, tooltips and notes', about: 'drishti_sidebar.js',
-    summary: 'The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status items. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host\'s item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host\'s own items.',
-    extra: [{ name: 'sidePanel', control: { kind: 'select', values: ['on', 'off'] }, desc: 'Show the side panel (loads drishti-grid-chrome on first use).' }],
-    values: { sidePanel: 'on' }, examples: [{ title: 'With the side panel', values: {} }, { title: 'Without it', values: { sidePanel: 'off' } }],
-    mount: mountGrid((v) => ({ sidePanel: v.sidePanel !== 'off' ? { panes: ['columns', 'filters', { id: 'host', label: 'Help', icon: '?', render: (el) => { el.textContent = 'The host draws what it likes here.'; } }] } : undefined,
-      statusItems: ['rows', 'selected', 'filtered'], cellNotes: { T1: { qty: 'Check the size' } }, rowDrag: true,
-      menuItems: { column: [{ label: 'More', items: [{ label: 'Say the column', run: (c) => { /* the host's action */ void c; } }] }], cell: [{ label: 'Host action', run: () => {} }] },
-      columns: COLUMNS.map((c) => (c.field === 'qty' ? Object.assign({ tooltip: (val) => (val > 60 ? 'Large' : null) }, c) : c)) })),
-    code: code("  sidePanel: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use\n  statusItems: ['rows', 'selected', 'filtered'],\n  cellNotes: true,\n  rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone\n  menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },\n  overlay: 'loading',                               // or grid.setOverlay('error', { text })")
-  }));
+  demos.push({ id: 'grid-fill', library: 'drishti-grid-fill', title: 'The fill handle', about: 'drishti_series.js', types: [],
+    summary: 'Select cells and drag the handle at the corner of the range: the cells continue as a series (10, 20 gives 30, 40; a date steps by its difference). Ctrl+D and Ctrl+R copy the first row or column through the range, as one undo step.',
+    examples: [
+      { id: 'fill-handle', title: 'Drag to continue a series', words: 'Select two Qty or Day cells, then drag the corner handle down.', data: data, element: grid({ fillHandle: true }) },
+      { id: 'fill-handle-off', title: 'Without the handle', words: 'fillHandle is off by default.', data: data, element: grid({ fillHandle: false }) }
+    ] });
+
+  demos.push({ id: 'grid-clipboard', library: 'drishti-grid-clipboard', title: 'Clipboard: cut, repeat-paste, spreadsheet tables', about: 'drishti_html.js', types: [],
+    summary: 'Ctrl+X cuts (the editable cells empty as one undo step), Ctrl+C and Ctrl+V copy. A block pasted into a larger range repeats over it; a table copied from a spreadsheet keeps its types.',
+    examples: [
+      { id: 'clipboard-copy-paste', title: 'Copy, cut and paste', words: 'Select cells, copy them, select a larger range and paste.', data: data, element: grid({ clipboard: {} }) },
+      { id: 'clipboard-masked', title: 'A column that never leaves the page', words: 'processCellForClipboard decides what each cell gives away; here the Note column gives only the word "(masked)".', data: data,
+        element: grid({ clipboard: { processCellForClipboard: function (p) { return p.columnId === 'note' ? '(masked)' : p.text; } } }) }
+    ] });
+
+  demos.push({ id: 'grid-export', library: 'drishti-grid-export', title: 'Workbook and CSV export', about: 'drishti_workbook.js', types: [],
+    summary: 'The Export menu writes the grid as a styled workbook (title row, group headings, a totals row of formulas, list validation) or as CSV with the quoting, line ending and decimal mark you choose.',
+    examples: [{ id: 'export-menu', title: 'Export what you see', words: 'Press Export, or call grid.grid.model.exportWorkbook() in code; the export part loads at that moment.', data: data, element: grid({ title: 'Trades' }) }] });
+
+  demos.push({ id: 'grid-headings', library: 'drishti-grid-headings', title: 'Headings: drag, pin zones, group well, locks', about: 'drishti_plan.js', types: [],
+    summary: 'Drag a heading to move it, to an edge to pin it, or onto the bar above the grid to group by it. Alt+Shift+Left or Right moves the focused column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins.',
+    examples: [
+      { id: 'headings-group-well', title: 'Group by dragging a heading', words: 'Drop the Desk heading on the bar above the grid.', data: data, element: grid({ headingDrag: true, groupWell: true }) },
+      { id: 'headings-locks', title: 'Columns that stay put', words: 'fixedPlace keeps a column where it is, fixedPin keeps its pin, movable: false stops dragging.', data: ['lazy-trades', 'lazy-row-id'],
+        element: { tag: 'drishti-grid', props: { options: { rows: { $data: 'lazy-trades' }, getRowId: { $data: 'lazy-row-id' }, headingDrag: true, layout: 'terminal',
+          columns: [{ field: 'id', header: 'Trade', pinned: 'left', fixedPin: true, fixedPlace: true }, { field: 'desk', header: 'Desk' }, { field: 'qty', header: 'Qty', type: 'number' }, { field: 'note', header: 'Note', movable: false }] } } } }
+    ] });
+
+  demos.push({ id: 'grid-chrome', library: 'drishti-grid-chrome', title: 'Side panel, status items, menus, tooltips and notes', about: 'drishti_sidebar.js', types: [],
+    summary: 'Tabs at the right edge open Columns, Filters and a pane of your own; under the grid are status items; rows drag by a grip; cells carry tooltips and notes; the menus take your items.',
+    examples: [
+      { id: 'chrome-side-panel', title: 'Side panel, status bar and notes', words: 'Open the tabs on the right; hover a Qty above 100; right-click a cell to add a note.', height: 420, data: ['lazy-trades', 'lazy-row-id'],
+        element: { tag: 'drishti-grid', props: { options: { rows: { $data: 'lazy-trades' }, getRowId: { $data: 'lazy-row-id' }, layout: 'terminal', rowDrag: true,
+          columns: [{ field: 'id', header: 'Trade' }, { field: 'desk', header: 'Desk' }, { field: 'qty', header: 'Qty', type: 'number', tooltip: function (value) { return value > 100 ? 'Large' : null; } }, { field: 'note', header: 'Note' }],
+          sidePanel: { panes: ['columns', 'filters', { id: 'help', label: 'Help', icon: '?', render: function (el) { el.textContent = 'Your own words go here.'; } }] },
+          statusItems: ['rows', 'selected', 'filtered'], cellNotes: { T1: { qty: 'Check the size' } },
+          menuItems: { cell: [{ label: 'Open the trade', run: function () { console.log('open'); } }] } } } } }
+    ] });
 }(typeof window !== 'undefined' ? window : globalThis));
