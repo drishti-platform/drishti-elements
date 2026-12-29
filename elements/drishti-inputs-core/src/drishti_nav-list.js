@@ -19,6 +19,7 @@
    and opens them); the original order stays. Keyboard: the focus stays in the search field (or on the list when there is none) and
    the arrows move the active row (aria-activedescendant); Right and Left open and close a branch (in the search field only while it is empty), Enter picks, Home and End go to the
    first and last (on the list). A printable key typed on the list goes to the search field. Roles: tree, treeitem, group. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
 /**
@@ -63,9 +64,9 @@ export class NavList extends InputBase {
     if (o.expanded) { this.flat.forEach((n) => { if (n.item.children && n.item.children.length) { this.open.add(n.item.id); } }); }
     this.active = -1;
     this.rows = [];
-    this.query = this.el('input', { cls: 'di-field di-nav-search', attrs: { type: 'search', placeholder: o.placeholder || 'Search', 'aria-label': (o.label || 'List') + ': search',
+    this.query = this.el('input', { cls: 'di-field di-nav-search', attrs: { type: 'search', placeholder: o.placeholder || tx('Search'), 'aria-label': (o.label || tx('List')) + tx(': search'),
       role: 'searchbox', autocomplete: 'off', spellcheck: 'false', 'aria-controls': this.id } });
-    this.tree = this.el('div', { cls: 'di-nav-tree', attrs: { role: 'tree', id: this.id, tabindex: o.search === false ? '0' : '-1', 'aria-label': o.label || 'List' } });
+    this.tree = this.el('div', { cls: 'di-nav-tree', attrs: { role: 'tree', id: this.id, tabindex: o.search === false ? '0' : '-1', 'aria-label': o.label || tx('List') } });
     if (o.search !== false) { host.appendChild(this.query); }
     host.appendChild(this.tree);
     this.keyed = o.search === false ? this.tree : this.query;
@@ -129,7 +130,7 @@ export class NavList extends InputBase {
       }
       walk(n);
     });
-    if (!this.rows.length) { t.appendChild(this.el('div', { cls: 'di-nav-empty', text: this.o.empty || 'Nothing matches', attrs: { role: 'presentation' } })); }
+    if (!this.rows.length) { t.appendChild(this.el('div', { cls: 'di-nav-empty', text: this.o.empty || tx('Nothing matches'), attrs: { role: 'presentation' } })); }
     const keepActive = this.rows.findIndex((r) => r.n.item.id === this.value);
     this.active = this.rows.length ? Math.max(0, Math.min(this.active < 0 ? (keepActive >= 0 ? keepActive : 0) : this.active, this.rows.length - 1)) : -1;
     this.markActive(false);

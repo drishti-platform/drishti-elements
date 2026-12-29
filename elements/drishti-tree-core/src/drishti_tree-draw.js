@@ -18,7 +18,7 @@
    the focus) and the icicle (rows of the same partition). Colours are the theme's values (drishti-core's visualTheme), so a drawing
    exported as SVG keeps them; states (selected, found, proposed, a drop target) are classes the style sheet draws. Each node is a
    focusable treeitem (org) or a labelled slice; the sunburst and icicle also give a table of the same figures (the text alternative). */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { toneColour } from '../../drishti-visual/src/drishti_index.js';
 import { orgLayout, partition, arcPath, statusTone, nodeStatus } from './drishti_tree-layout.js';
 import { SVG_NS as NS } from '../../drishti-kernel/src/drishti_index.js';
@@ -87,7 +87,7 @@ function cut(t, k) { t = String(t); return t.length > k ? t.slice(0, k - 1) + 'â
  */
 export function drawOrg(doc, c) {
   const L = orgLayout(c.model, c.sizes), t = c.theme, pad = 16;
-  const layer = svg(doc, 'g', { class: 'dt-layer', role: 'tree', 'aria-label': 'Hierarchy' });
+  const layer = svg(doc, 'g', { class: 'dt-layer', role: 'tree', 'aria-label': tx('Hierarchy') });
   const links = svg(doc, 'g', { class: 'dt-links', 'aria-hidden': 'true' });
   L.links.forEach((l) => links.appendChild(svg(doc, 'path', { class: 'dt-lnk' + (l.shared ? ' dt-lnk-shared' : ''), d: l.d, fill: 'none', stroke: l.shared ? t.tones.accent : t.border, 'stroke-width': 1.4,
     'stroke-dasharray': l.shared ? '4 3' : null })));
@@ -141,7 +141,7 @@ export function drawOrg(doc, c) {
 export function drawPartition(doc, c, shape, size) {
   const P = partition(c.model, { sizeBy: c.sizeBy, focus: c.focus, depth: 4 }), t = c.theme, W = Math.max(200, size.width), H = Math.max(200, size.height);
   const rings = Math.max(1, P.reduce((a, s) => Math.max(a, s.depth), 0) + 1);
-  const layer = svg(doc, 'g', { class: 'dt-layer', role: 'group', 'aria-label': (shape === 'sunburst' ? 'Sunburst' : 'Icicle') + ' sized by ' + c.model.measure(c.sizeBy).label });
+  const layer = svg(doc, 'g', { class: 'dt-layer', role: 'group', 'aria-label': (shape === 'sunburst' ? tx('Sunburst') : tx('Icicle')) + tx(' sized by ') + c.model.measure(c.sizeBy).label });
   const R = Math.min(W, H) / 2 - 10, ring = R / rings, cx = W / 2, cy = H / 2, rowH = H / rings;
   P.forEach((s) => {
     if (s.a1 - s.a0 < 0.0005) { return; }
@@ -180,7 +180,7 @@ export function drawPartition(doc, c, shape, size) {
  */
 export function partitionTable(doc, c, slices) {
   const ms = c.model.measures, total = slices.length ? slices[0].value : 0;
-  const head = h(doc, 'tr', {}, [h(doc, 'th', { text: 'Node', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'Share', attrs: { scope: 'col' } })]
+  const head = h(doc, 'tr', {}, [h(doc, 'th', { text: tx('Node'), attrs: { scope: 'col' } }), h(doc, 'th', { text: tx('Share'), attrs: { scope: 'col' } })]
     .concat(ms.map((m) => h(doc, 'th', { text: m.label + (m.additive === false ? ' â—†' : ''), attrs: { scope: 'col' } }))));
   const rows = slices.map((s) => {
     const n = c.model.node(s.id);
@@ -188,5 +188,5 @@ export function partitionTable(doc, c, slices) {
       h(doc, 'td', { cls: 'dt-n', text: total ? (Math.round((s.value / total) * 1000) / 10) + '%' : '' })]
       .concat(ms.map((m) => h(doc, 'td', { cls: 'dt-n', text: n.values[m.field] === undefined || n.values[m.field] === null ? '' : c.text(m.field, n.values[m.field]) }))));
   });
-  return h(doc, 'table', { cls: 'dt-alt' }, [h(doc, 'caption', { text: 'The figures drawn, as a table' }), h(doc, 'thead', {}, [head]), h(doc, 'tbody', {}, rows)]);
+  return h(doc, 'table', { cls: 'dt-alt' }, [h(doc, 'caption', { text: tx('The figures drawn, as a table') }), h(doc, 'thead', {}, [head]), h(doc, 'tbody', {}, rows)]);
 }

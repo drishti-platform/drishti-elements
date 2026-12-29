@@ -18,7 +18,9 @@ MOUNT = """() => {
   return true;
 }"""
 PASTE = """(html) => { const g = document.getElementById('clip-grid').grid, dt = new DataTransfer(); dt.setData('text/html', html); dt.setData('text/plain', 'ignored');
-  const e = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); g.body.scroller.dispatchEvent(e); return e.defaultPrevented; }"""
+  const e = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+  Object.defineProperty(e, 'clipboardData', { value: dt });          // Firefox's constructor takes no clipboardData
+  g.body.scroller.dispatchEvent(e); return e.defaultPrevented; }"""
 VAL = "(rc) => { const m = document.getElementById('clip-grid').grid.model; return m.cellValue(rc[0], rc[1]); }"
 
 

@@ -19,7 +19,7 @@
    {value, previous, live, historical, actionsDisabled}: a screen listens, asks its server for the past and disables what writes
    (actionsDisabled: a past view is read only). The host names the headers a call sends (asOfHeaders); nothing here names one. Colours and
    spacing are css/drishti_asof.css (tokens only). */
-import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { bus as defaultBus } from '../../drishti-kernel/src/drishti_index.js';
 import { ASOF_TOPIC, LIVE, normalizeAsOf, asOfEquals, asOfLabel, asOfWords } from '../../drishti-values/src/drishti_index.js';
@@ -56,7 +56,7 @@ export class AsOf {
   /** @param {Document} doc @param {AsOfOptions} [o] */
   constructor(doc, o) {
     this.doc = doc;
-    this.o = Object.assign({ kind: 'date', step: 'day', playMs: 1000, label: 'As of' }, o);
+    this.o = Object.assign({ kind: 'date', step: 'day', playMs: 1000, label: tx('As of') }, o);
     if (['date', 'instant', 'position'].indexOf(this.o.kind) < 0) { throw new Error('asOf: kind is date, instant or position'); }
     if (this.o.kind === 'position' && !(this.o.positions && this.o.positions.length)) { throw new Error('asOf: kind position needs positions'); }
     this.bus = this.o.bus || defaultBus;
@@ -86,11 +86,11 @@ export class AsOf {
   /** @private */
   build() {
     const doc = this.doc, o = this.o, g = this.grid();
-    this.live = buttonEl(doc, { cls: 'drishti-asof-live', text: 'Live', attrs: { type: 'button', 'aria-pressed': 'true' }, on: { click: () => this.set(this.value === LIVE ? this.lastPast() : LIVE, 'live') } });
+    this.live = buttonEl(doc, { cls: 'drishti-asof-live', text: tx('Live'), attrs: { type: 'button', 'aria-pressed': 'true' }, on: { click: () => this.set(this.value === LIVE ? this.lastPast() : LIVE, 'live') } });
     const fieldType = o.kind === 'date' ? 'date' : o.kind === 'instant' ? 'datetime-local' : 'text';
     this.field = o.kind === 'position' ? h(doc, 'select', { cls: 'drishti-asof-field', attrs: { 'aria-label': o.label + ' position' },
       on: { change: () => this.set({ position: this.field.value }, 'field') } }, o.positions.map((p) => h(doc, 'option', { text: p.label, attrs: { value: p.id } })))
-      : h(doc, 'input', { cls: 'drishti-asof-field', attrs: { type: fieldType, 'aria-label': o.label + (o.kind === 'instant' ? ' (UTC)' : ' date'), min: o.min ? fieldText(o.kind, o.kind === 'date' ? { date: o.min } : { instant: o.min }) : null,
+      : h(doc, 'input', { cls: 'drishti-asof-field', attrs: { type: fieldType, 'aria-label': o.label + (o.kind === 'instant' ? ' (UTC)' : tx(' date')), min: o.min ? fieldText(o.kind, o.kind === 'date' ? { date: o.min } : { instant: o.min }) : null,
         max: o.max ? fieldText(o.kind, o.kind === 'date' ? { date: o.max } : { instant: o.max }) : null }, on: { change: () => this.fromField() } });
     this.slider = h(doc, 'input', { cls: 'drishti-asof-slider', attrs: { type: 'range', min: 0, max: g.n - 1, step: 1, value: g.n - 1, 'aria-label': o.label + ' slider', list: this.id + '-marks' },
       on: o.strip ? {} : { input: () => this.set(this.grid().at(Number(this.slider.value)), 'slider') } });      // the strip reads on release (change), see buildStrip
@@ -103,7 +103,7 @@ export class AsOf {
     const btn = (cls, text, label, fn) => buttonEl(doc, { cls: 'drishti-asof-btn ' + cls, text: text, attrs: { type: 'button', 'aria-label': label, title: label }, on: { click: fn } });
     this.back = btn('drishti-asof-back', '◀', 'One step back', () => this.step(-1));
     this.fwd = btn('drishti-asof-fwd', '▶', 'One step forward', () => this.step(1));
-    this.playBtn = buttonEl(doc, { cls: 'drishti-asof-btn drishti-asof-play', text: 'Play', attrs: { type: 'button', 'aria-pressed': 'false' }, on: { click: () => this.toggle() } });
+    this.playBtn = buttonEl(doc, { cls: 'drishti-asof-btn drishti-asof-play', text: tx('Play'), attrs: { type: 'button', 'aria-pressed': 'false' }, on: { click: () => this.toggle() } });
     this.words = h(doc, 'span', { cls: 'drishti-asof-words', attrs: { role: 'status', 'aria-live': 'polite' } });
     this.el = h(doc, 'div', { cls: 'drishti-asof', attrs: { role: 'group', 'aria-label': o.label }, data: { kind: o.kind } },
       [this.live, this.back, this.field, this.fwd, this.slider, this.marks, this.playBtn, this.words]);
@@ -116,15 +116,15 @@ export class AsOf {
     this.optLive = seg('drishti-asof-live', 'Live', () => this.goLive());
     this.optPause = seg('drishti-asof-paused', 'Paused', () => this.setPaused(!this.paused));
     this.optDate = seg('drishti-asof-date', 'Date', () => this.set(this.lastPast(), 'date'));
-    this.toLive = buttonEl(doc, { cls: 'drishti-asof-btn drishti-asof-tolive', text: 'Back to live', attrs: { type: 'button' }, on: { click: () => this.goLive() } });
+    this.toLive = buttonEl(doc, { cls: 'drishti-asof-btn drishti-asof-tolive', text: tx('Back to live'), attrs: { type: 'button' }, on: { click: () => this.goLive() } });
     this.icon = h(doc, 'span', { cls: 'drishti-asof-icon', attrs: { 'aria-hidden': 'true' } });
     this.seg = h(doc, 'span', { cls: 'drishti-asof-seg', attrs: { role: 'group', 'aria-label': o.label + ' mode' } }, [this.optLive, this.optPause, this.optDate]);
     this.slider.addEventListener('input', () => this.draft(Number(this.slider.value)));
     this.slider.addEventListener('change', () => this.set(this.grid().at(Number(this.slider.value)), 'slider'));
     this.slider.addEventListener('keydown', (e) => { if (e.key === 'End') { e.preventDefault(); this.goLive(); } });
     this.back.textContent = '‹'; this.fwd.textContent = '›';
-    this.back.setAttribute('aria-label', 'Earlier'); this.fwd.setAttribute('aria-label', 'Later');
-    this.back.title = 'Earlier'; this.fwd.title = 'Later';
+    this.back.setAttribute('aria-label', tx('Earlier')); this.fwd.setAttribute('aria-label', tx('Later'));
+    this.back.title = tx('Earlier'); this.fwd.title = tx('Later');
     Array.from(this.el.children).forEach((c) => { if (c !== this.slider && c !== this.back && c !== this.fwd && c !== this.field && c !== this.marks && c !== this.words) { c.remove(); } });
     this.el.className = 'drishti-asof drishti-asof-strip';
     this.el.setAttribute('data-mode', 'live');
@@ -135,7 +135,7 @@ export class AsOf {
   }
 
   /** @private while the scrubber is dragged: the date shows, nothing is read until release */
-  draft(i) { const v = this.grid().at(i); this.slider.setAttribute('aria-valuetext', asOfWords(v)); this.words.textContent = asOfWords(v) + ' (release to read)'; if (this.o.kind !== 'position') { this.field.value = fieldText(this.o.kind, v); } }
+  draft(i) { const v = this.grid().at(i); this.slider.setAttribute('aria-valuetext', asOfWords(v)); this.words.textContent = asOfWords(v) + tx(' (release to read)'); if (this.o.kind !== 'position') { this.field.value = fieldText(this.o.kind, v); } }
 
   /** @private back to live (and out of Paused) */
   goLive() { const was = this.paused; this.paused = false; if (!this.set(LIVE, 'live') && was) { this.say('pause'); } }
@@ -201,7 +201,7 @@ export class AsOf {
     this.toLive.disabled = m === 'live';
     this.slider.setAttribute('aria-valuetext', asOfWords(live ? shown : this.value));
     this.icon.textContent = m === 'date' ? '◷' : m === 'paused' ? '⏸' : '●';
-    this.words.textContent = m === 'date' ? 'Viewing ' + at + '. Figures are as of then; writes are off.' : m === 'paused' ? 'Paused. New changes are not shown.' : 'Live';
+    this.words.textContent = m === 'date' ? tx('Viewing ') + at + '. Figures are as of then; writes are off.' : m === 'paused' ? tx('Paused. New changes are not shown.') : tx('Live');
   }
 
   /**
@@ -258,7 +258,7 @@ export class AsOf {
     const g = this.grid();
     if (this.value === LIVE || g.index(this.value) >= g.n - 1) { this.set(g.at(0), 'play'); }
     this.playBtn.setAttribute('aria-pressed', 'true');
-    this.playBtn.textContent = 'Pause';
+    this.playBtn.textContent = tx('Pause');
     this.timer = setInterval(() => {
       if (g.index(this.value) >= g.n - 1) { this.pause(); return; }
       this.set(g.at(g.index(this.value) + 1), 'play');
@@ -273,7 +273,7 @@ export class AsOf {
     clearInterval(this.timer);
     this.timer = 0;
     this.playBtn.setAttribute('aria-pressed', 'false');
-    this.playBtn.textContent = 'Play';
+    this.playBtn.textContent = tx('Play');
   }
 
   /**

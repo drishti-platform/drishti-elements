@@ -14,7 +14,8 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The gallery's demos of drishti-inputs (every input: the date and range pickers, the tree picker, the multi-select, the combobox, the
-   form from a schema with four eyes, the filter bar with a grid following it, the code editor and the diff) and of drishti-data (a
+   form from a schema with four eyes, the filter bar with a grid following it, the code editor and the diff; the number input, slider, masked
+   text, tags input, accordion and wizard of drishti-inputs-more) and of drishti-data (a
    memory source paged into a grid, a JSON frame as grid columns). The gallery
    shows a demo only when its library is in the manifest, so these appear with the libraries (drishti-inputs and drishti-data). */
 (function (root) {
@@ -22,7 +23,7 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const INPUT_EVENTS = ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'];
+  const INPUT_EVENTS = ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed', 'input', 'step', 'refused', 'finish', 'cancel'];
   const later = (v, ms) => new Promise((resolve) => setTimeout(() => resolve(v), ms === undefined ? 30 : ms));
 
   function typed(values, names) {
@@ -53,7 +54,8 @@
     }, spec);
   }
   /* the library that holds each class (the code, dates, forms and filters libraries beside the core of the inputs) */
-  const HOME = { DatePicker: 'dates', DateRangePicker: 'dates', CodeEditor: 'code', CodeDiff: 'code', Form: 'forms', ColumnMap: 'forms', FilterBar: 'filters' };
+  const HOME = { DatePicker: 'dates', DateRangePicker: 'dates', CodeEditor: 'code', CodeDiff: 'code', Form: 'forms', ColumnMap: 'forms', FilterBar: 'filters',
+    NumberInput: 'more', Slider: 'more', MaskedInput: 'more', TagsInput: 'more', Accordion: 'more', Wizard: 'more' };
   function build(tag, ctor, options, names) {
     return { tag: tag, ctor: ctor, library: 'drishti-inputs-' + (HOME[ctor] || 'core'), attrs: {}, options: options, names: names || new Map(), given: Array.from((names || new Map()).values()) };
   }
@@ -140,6 +142,76 @@
     examples: [{ title: 'Horizontal', values: {} }, { title: 'Vertical, Enter or Space opens', values: { orientation: 'vertical', manual: true } }],
     build: (values) => build('drishti-tabs', 'Tabs', Object.assign({ tabs: [{ id: 'overview', label: 'Overview', content: 'The overview panel.' }, { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
       { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' }, { id: 'history', label: 'History', closable: true, content: 'The history panel.' }] }, typed(values, ['orientation', 'manual', 'label', 'value'])))
+  }));
+
+  /* ---- drishti-inputs-more: number, slider, masked text, tags, accordion, wizard ---------------------------------------------------- */
+  demos.push(inputDemo({
+    id: 'number-input', library: 'drishti-inputs-more', title: 'Number input', about: 'drishti_number-input.js', keys: ['drishti_number-input.js'], types: ['NumberInputOptions'],
+    summary: 'A figure typed or stepped (the spin button pattern): Up and Down a step, Page keys a big step, Home and End the bounds; 1.5m, 300k and (2,000) read as typed; kept on its step and within its bounds; submitted by a surrounding form.',
+    values: { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' },
+    examples: [{ title: 'A notional in steps of 100,000', values: {} }, { title: 'A shock in basis points, −200 to +200', values: { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, prefix: '', suffix: ' bp' } },
+      { title: 'A rate with two decimals, required', values: { label: 'Rate', value: 4.25, min: 0, max: 20, step: 0.05, decimals: 2, prefix: '', suffix: '%', required: true } }],
+    build: (values) => build('drishti-number', 'NumberInput', typed(values, ['label', 'value', 'min', 'max', 'step', 'bigStep', 'decimals', 'prefix', 'suffix', 'placeholder', 'help', 'required', 'disabled', 'readOnly', 'buttons']))
+  }));
+
+  demos.push(inputDemo({
+    id: 'slider', library: 'drishti-inputs-more', title: 'Slider', about: 'drishti_slider.js', keys: ['drishti_slider.js'], types: ['SliderOptions'],
+    summary: 'One value or a range on a track (the slider and multi-thumb slider patterns): arrows a step, Page keys a big step, Home and End the bounds, a press or a drag on the track; ticks with their words; the thumbs of a range never cross.',
+    values: { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' },
+    examples: [{ title: 'A confidence level', values: {} }, { title: 'A range of tenors, in years, with ticks', values: { label: 'Tenor', min: 0, max: 30, step: 1, value: [2, 10], range: true, suffix: 'y', ticks: true } }],
+    build: (values) => build('drishti-slider', 'Slider', Object.assign(values.ticks ? { ticks: [0, 2, 5, 10, 20, 30].map((v) => ({ value: v, label: v + 'y' })) } : {},
+      typed(values, ['label', 'min', 'max', 'step', 'bigStep', 'value', 'range', 'decimals', 'prefix', 'suffix', 'showValue', 'help', 'disabled', 'readOnly'])))
+  }));
+
+  demos.push(inputDemo({
+    id: 'masked-input', library: 'drishti-inputs-more', title: 'Masked input', about: 'drishti_masked-input.js', keys: ['drishti_masked-input.js'], types: ['MaskedInputOptions'],
+    summary: 'A fixed shape (9 a digit, A a letter, * either): the marks are put in as a person types or pastes, the caret stays after the same character, Backspace over a mark removes the character before it, an incomplete value is named in words.',
+    values: { label: 'Account', mask: 'AA-999999', upper: true },
+    examples: [{ title: 'An account code, letters in capitals', values: {} }, { title: 'A phone number', values: { label: 'Desk phone', mask: '(999) 999-9999', upper: false } },
+      { title: 'A date as digits, the characters alone as the value', values: { label: 'Settlement date', mask: '9999-99-99', valueAs: 'raw', upper: false } }],
+    build: (values) => build('drishti-masked', 'MaskedInput', typed(values, ['label', 'mask', 'value', 'valueAs', 'upper', 'placeholder', 'help', 'required', 'disabled', 'readOnly']))
+  }));
+
+  demos.push(inputDemo({
+    id: 'tags-input', library: 'drishti-inputs-more', title: 'Tags input', about: 'drishti_tags-input.js', keys: ['drishti_tags-input.js'], types: ['TagsInputOptions'],
+    summary: 'Free words kept as tags: Enter or a comma adds, a paste of several adds each, a duplicate or a tag past the most is said and refused; Backspace and the arrows move through the tags, Delete removes one; suggestions as a listbox.',
+    values: { label: 'Desks', value: ['Rates', 'FX'], max: 6 },
+    examples: [{ title: 'Desks, with suggestions, at most six', values: {} }, { title: 'Ticket ids that must match a pattern', values: { label: 'Tickets', value: [], pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123', plain: true } }],
+    build: function (values, ctx) {
+      const suggestions = values.plain ? undefined : ctx.memo('tag-desks', () => Object.keys(DESKS).concat(['Commodities', 'Treasury', 'Repo', 'Munis']));
+      return build('drishti-tags', 'TagsInput', Object.assign(suggestions ? { suggestions: suggestions } : {}, typed(values, ['label', 'value', 'max', 'pattern', 'only', 'placeholder', 'help', 'required', 'disabled', 'readOnly'])),
+        suggestions ? new Map([[suggestions, 'suggestions']]) : undefined);
+    }
+  }));
+
+  demos.push(inputDemo({
+    id: 'accordion', library: 'drishti-inputs-more', title: 'Accordion', about: 'drishti_accordion.js', keys: ['drishti_accordion.js'], types: ['AccordionOptions', 'AccordionSection'],
+    summary: 'Sections under headings (the accordion pattern): Enter or Space opens and closes, Down and Up move between headings, Home and End; several open or one at a time; a panel made the first time it opens.',
+    values: { label: 'Trade details', value: ['economics'] },
+    examples: [{ title: 'Several open', values: {} }, { title: 'One at a time, never none', values: { single: true, collapsible: false } }],
+    build: (values) => build('drishti-accordion', 'Accordion', Object.assign({ sections: [
+      { id: 'economics', label: 'Economics', detail: '4 fields', content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.' },
+      { id: 'parties', label: 'Parties', content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.' },
+      { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
+      { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }] }, typed(values, ['label', 'value', 'single', 'collapsible', 'level'])))
+  }));
+
+  demos.push(inputDemo({
+    id: 'wizard', library: 'drishti-inputs-more', title: 'Wizard', about: 'drishti_wizard.js', keys: ['drishti_wizard.js'], types: ['WizardOptions', 'WizardStep'],
+    summary: 'Steps in order, one at a time: each step checked before Next (it may answer later), a refusal said under the step, done steps gone back to, the focus on the new step\'s heading; Finish waits for every step that is not optional.',
+    values: { label: 'New limit', linear: true },
+    examples: [{ title: 'Linear: a later step opens when the ones before are done', values: {} }, { title: 'Any step in any order', values: { linear: false } }],
+    build: function (values, ctx) {
+      const steps = ctx.memo('wiz-steps', () => {
+        const field = (label, id) => { const doc = root.document, l = doc.createElement('label'); l.textContent = label + ' '; const i = doc.createElement('input'); i.id = id; i.type = 'text'; l.appendChild(i); return l; };   // made when the step opens, in a page
+        let desk = null;
+        return [{ id: 'desk', label: 'Desk', content: () => (desk = field('Desk', 'gx-wiz-desk')), check: () => (desk && desk.querySelector('input').value.trim() ? null : 'Name the desk') },
+          { id: 'amount', label: 'Amount', content: 'The limit: 50,000,000 USD (fixed for the example).', check: () => later(null, 150) },
+          { id: 'note', label: 'Note', optional: true, content: 'Anything the approver should read.' },
+          { id: 'review', label: 'Review', content: 'Finish sends the limit for approval.' }];
+      });
+      return build('drishti-wizard', 'Wizard', Object.assign({ steps: steps, cancel: true }, typed(values, ['label', 'linear', 'level'])), new Map([[steps, 'steps']]));
+    }
   }));
 
   demos.push(inputDemo({

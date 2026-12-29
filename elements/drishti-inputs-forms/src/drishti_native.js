@@ -21,6 +21,7 @@
    the checkboxes stay in their group, hidden, ticked and unticked by the multi-select with a `change` event each. Attributes the page
    changes later follow: `hidden`, `disabled`, `min` and `max` on the date; on a checkbox's label a class that takes the option away
    (a dependent list's `offClass`), and ticks made by the page. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { HolidayCalendar } from '../../drishti-inputs-dates/src/drishti_index.js';
 import { DatePicker } from '../../drishti-inputs-dates/src/drishti_index.js';
 import { TimePicker, DateTimePicker } from '../../drishti-inputs-dates/src/drishti_index.js';
@@ -80,7 +81,7 @@ export function upgradeTimeInput(input, options) {
  * @returns {?DateTimePicker}
  */
 export function upgradeDateTimeInput(input, options) {
-  return upgrade(input, options, (o, ds, start, cal, business) => ({ Cls: DateTimePicker, opts: { value: start || null, required: input.required, label: o.label || labelOf(input, 'Date and time'),
+  return upgrade(input, options, (o, ds, start, cal, business) => ({ Cls: DateTimePicker, opts: { value: start || null, required: input.required, label: o.label || labelOf(input, tx('Date and time')),
     timeZone: o.timeZone || ds.timeZone || undefined, calendar: cal || undefined, businessOnly: business, min: input.getAttribute('min') || undefined, max: input.getAttribute('max') || undefined } }));
 }
 
@@ -161,7 +162,7 @@ export function upgradeCheckboxes(group, options) {
   host.className = 'di-upgraded di-upgraded-checks';
   if (group.id) { host.setAttribute('data-for', group.id); }
   group.insertAdjacentElement('beforebegin', host);
-  const picker = new MultiSelect(host, { options: opts(), value: ticked(), label: o.label || group.getAttribute('aria-label') || 'Options', maxChips: o.maxChips || 3, placeholder: o.placeholder || 'Any' });
+  const picker = new MultiSelect(host, { options: opts(), value: ticked(), label: o.label || group.getAttribute('aria-label') || tx('Options'), maxChips: o.maxChips || 3, placeholder: o.placeholder || tx('Any') });
   group.hidden = true;
   let writing = false;
   picker.on('change', (e) => {

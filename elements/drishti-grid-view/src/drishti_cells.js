@@ -19,7 +19,7 @@
    formatted figure (the copy, the export, the sort and the table of a screen reader's alternative); the drawing carries its words as
    its label. Colours: drishti_grid.css and drishti_chart.css, tokens only. */
 import { sparkline } from '../../drishti-visual/src/drishti_index.js';
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { bullet } from '../../drishti-visual/src/drishti_index.js';
 import { SVG_NS } from '../../drishti-kernel/src/drishti_index.js';
 
@@ -46,7 +46,7 @@ const svgEl = (doc, name, attrs, title) => {
  */
 function drawSpark(doc, nums, o, lim, fmt) {
   const w = 280, ht = 90, pad = 8, n = nums.length, kind = o.kind || 'line';
-  const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + w + ' ' + ht, class: 'dg-cell-spark dg-cell-spark-' + kind, role: 'img', 'aria-label': 'trend of ' + n + ' points, last ' + fmt(nums[n - 1]) });
+  const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + w + ' ' + ht, class: 'dg-cell-spark dg-cell-spark-' + kind, role: 'img', 'aria-label': tg('trend of {n} points, last {last}', { n, last: fmt(nums[n - 1]) }) });
   const lo0 = Math.min.apply(null, nums), hi0 = Math.max.apply(null, nums);
   const zeroBased = kind === 'column' || kind === 'winloss' || kind === 'area';
   const all = nums.concat(typeof lim === 'number' ? [lim] : [], zeroBased ? [0] : []);

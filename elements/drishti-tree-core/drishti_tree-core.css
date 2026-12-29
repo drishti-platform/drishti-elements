@@ -42,8 +42,8 @@
 .dt-btn.dt-pri { border-color: var(--d-accent); color: var(--d-accent); }
 .dt-btn.dt-on, .dt-btn[aria-pressed="true"] { background: var(--d-accent-tint); border-color: var(--d-accent); color: var(--d-accent); }
 .dt-seg { display: inline-flex; border: 1px solid var(--d-border); border-radius: var(--d-radius-8); overflow: hidden; }
-.dt-seg button { background: transparent; border: 0; border-right: 1px solid var(--d-border); padding: 3px 9px; cursor: pointer; color: var(--d-muted); white-space: nowrap; }
-.dt-seg button:last-child { border-right: 0; }
+.dt-seg button { background: transparent; border: 0; border-inline-end: 1px solid var(--d-border); padding: 3px 9px; cursor: pointer; color: var(--d-muted); white-space: nowrap; }
+.dt-seg button:last-child { border-inline-end: 0; }
 .dt-seg button[aria-pressed="true"] { background: var(--d-accent-tint); color: var(--d-accent); font-weight: 600; }
 .dt-sizebox { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -60,8 +60,8 @@
 .dt-gridbox { height: 100%; }
 .dt-canvas { min-height: 100%; }
 .dt-svg { display: block; }
-.dt-side { border-left: 1px solid var(--d-border); background: var(--d-surface-2); overflow: auto; max-height: var(--dt-height, 560px); }
-.dt-zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.dt-side { border-inline-start: 1px solid var(--d-border); background: var(--d-surface-2); overflow: auto; max-height: var(--dt-height, 560px); }
+.dt-zoom { position: absolute; inset-inline-end: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .dt-zoom .dt-btn { background: var(--d-surface); padding: 2px 8px; }
 
 /* the side panel */
@@ -69,7 +69,7 @@
 .dt-subt { padding: 0 12px 6px; color: var(--d-faint); font-size: 0.92em; }
 .dt-kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; padding: 4px 12px 8px; }
 .dt-k { color: var(--d-faint); }
-.dt-v { text-align: right; font-family: var(--d-font-mono); }
+.dt-v { text-align: end; font-family: var(--d-font-mono); }
 .dt-dim { color: var(--d-faint); }
 .dt-dia { color: var(--d-accent); font-size: 0.85em; }
 .dt-acts { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 12px 10px; }
@@ -77,7 +77,7 @@
 .dt-prop { margin: 8px 12px; border: 1px dashed var(--d-link); border-radius: var(--d-radius-8); padding: 8px 10px; line-height: 1.5; }
 .dt-prop h4 { margin: 0 0 4px; color: var(--d-link); font-size: 1em; }
 .dt-prop p { margin: 0; }
-.dt-prop ol { margin: 4px 0 4px 18px; padding: 0; }
+.dt-prop ol { margin-block: 4px 4px; margin-inline: 18px 0; padding: 0; }
 .dt-prop .dt-acts { padding: 6px 0 0; }
 .dt-who { color: var(--d-faint); font-size: 0.9em; }
 .dt-explain { margin: 4px 12px 10px; }
@@ -90,7 +90,7 @@
 .dt-status { display: flex; gap: 16px; flex-wrap: wrap; padding: 5px 12px; border-top: 1px solid var(--d-border); background: var(--d-surface-2); color: var(--d-faint); font-size: 0.92em; }
 .dt[data-density="terminal"] .dt-status { padding: 2px 8px; gap: 12px; }
 .dt-warn { color: var(--d-warn); }
-.dt-right { margin-left: auto; }
+.dt-right { margin-inline-start: auto; }
 
 /* the org chart */
 .dt-box { cursor: pointer; }
@@ -117,8 +117,8 @@
 .dt-slice.dt-hit { stroke: var(--d-link); stroke-width: 2; }
 .dt-sl { font-size: 10.5px; font-weight: 600; pointer-events: none; }
 .dt-alt { width: 100%; border-collapse: collapse; background: var(--d-surface); font-variant-numeric: tabular-nums; }
-.dt-alt caption { text-align: left; padding: 6px 10px; color: var(--d-faint); }
-.dt-alt th, .dt-alt td { padding: 2px 10px; border-bottom: 1px solid var(--d-border); text-align: left; white-space: nowrap; font-weight: normal; }
+.dt-alt caption { text-align: start; padding: 6px 10px; color: var(--d-faint); }
+.dt-alt th, .dt-alt td { padding: 2px 10px; border-bottom: 1px solid var(--d-border); text-align: start; white-space: nowrap; font-weight: normal; }
 .dt-alt thead th { color: var(--d-muted); font-weight: 600; }
-.dt-alt .dt-n { text-align: right; font-family: var(--d-font-mono); }
+.dt-alt .dt-n { text-align: end; font-family: var(--d-font-mono); }
 

@@ -18,6 +18,7 @@
    time; a drill shows one level at a time with its breadcrumb (Up, Esc or Backspace go up). Every element is enhanced once. A tree
    table (table.tbl-tree) is drishti-tree's (treeTables: the tree grid or the org chart), not this file's. The pager's words are exported
    for tests. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { textSortKey, compareTextKeys } from '../../drishti-values/src/drishti_index.js';
 
 /**
@@ -30,7 +31,7 @@ import { textSortKey, compareTextKeys } from '../../drishti-values/src/drishti_i
 export function pageInfo(total, page, size) {
   const pages = Math.max(1, Math.ceil(total / size)), p = Math.max(0, Math.min(page, pages - 1));
   const first = p * size, last = Math.min(total, first + size);
-  return { page: p, pages, first, last, text: total ? (first + 1) + '–' + last + ' of ' + total : 'No rows match' };
+  return { page: p, pages, first, last, text: total ? (first + 1) + '–' + last + tx(' of ') + total : tx('No rows match') };
 }
 
 const mark = (x) => { if (x.__dgDoc) { return false; } x.__dgDoc = true; return true; };
@@ -38,7 +39,7 @@ const cellText = (r, i) => (r.cells[i] ? r.cells[i].textContent.replace(/[▸▾
 function make(doc, tag, cls, text) { const e = doc.createElement(tag); if (cls) { e.className = cls; } if (text !== undefined && text !== null) { e.textContent = text; } return e; }
 function searchBox(doc, cls) {
   const box = make(doc, 'input', cls);
-  box.type = 'search'; box.placeholder = 'Filter rows'; box.setAttribute('aria-label', 'Filter rows');
+  box.type = 'search'; box.placeholder = 'Filter rows'; box.setAttribute('aria-label', tx('Filter rows'));
   return box;
 }
 
@@ -70,7 +71,7 @@ function sortable(t, o) {
     const b = make(doc, 'button', 'tbl-sort');
     b.type = 'button';
     while (th.firstChild) { b.appendChild(th.firstChild); }
-    b.title = 'Sort by ' + b.textContent.trim();
+    b.title = tx('Sort by ') + b.textContent.trim();
     th.appendChild(b);
     b.addEventListener('click', () => {
       if (st.col !== i) { st.col = i; st.dir = 1; } else { st.dir = st.dir === 1 ? -1 : st.dir === -1 ? 0 : 1; if (!st.dir) { st.col = -1; } }
@@ -84,8 +85,8 @@ function sortable(t, o) {
       q.addEventListener('input', () => { st.q = q.value.trim().toLowerCase(); st.page = 0; apply(); });
       pager.appendChild(q);
     }
-    prev = make(doc, 'button', 'fk tbl-pg-b', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous page');
-    next = make(doc, 'button', 'fk tbl-pg-b', '›'); next.type = 'button'; next.setAttribute('aria-label', 'Next page');
+    prev = make(doc, 'button', 'fk tbl-pg-b', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', tx('Previous page'));
+    next = make(doc, 'button', 'fk tbl-pg-b', '›'); next.type = 'button'; next.setAttribute('aria-label', tx('Next page'));
     info = make(doc, 'span', 'tbl-pg-i mono'); info.setAttribute('aria-live', 'polite');
     prev.addEventListener('click', () => { st.page--; apply(); });
     next.addEventListener('click', () => { st.page++; apply(); });

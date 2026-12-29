@@ -17,7 +17,7 @@
    the times of the day by a step (every 15 minutes by default) as a listbox, the nearest one active: the arrows move, Enter picks,
    Escape closes. The value is "HH:MM" (24 hours). DateTimePicker: the business-date picker and the time picker side by side, with the
    time zone named beside them; the value is "YYYY-MM-DDTHH:MM" (a date with no time yet reads as midnight). */
-import { announce, pad } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, pad, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isoDate } from '../../drishti-values/src/drishti_index.js';
 import { InputBase, Listbox, Popover, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { DatePicker } from './drishti_date-picker.js';
@@ -94,11 +94,11 @@ export class TimePicker extends InputBase {
     const o = this.o = Object.assign({ step: 15 }, this.o);
     this.value = parseTime(o.value) || null;
     const id = uid('time');
-    this.list = new Listbox(this.doc, { label: (o.label || 'Time') + ': times', onPick: (it) => { this.clearMsg(); this.setValue(it.value, true); this.pop.close(); this.input.focus(); } });
+    this.list = new Listbox(this.doc, { label: (o.label || tx('Time')) + tx(': times'), onPick: (it) => { this.clearMsg(); this.setValue(it.value, true); this.pop.close(); this.input.focus(); } });
     this.pop = new Popover(this.doc, { cls: 'di-time-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); } });
     this.input = this.el('input', { cls: 'di-field di-time-field', attrs: { type: 'text', id: id, role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list', autocomplete: 'off',
-      spellcheck: 'false', inputmode: 'numeric', 'aria-label': o.label || 'Time', placeholder: o.placeholder || '14:05 or 2pm', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
-    this.button = this.el('button', { cls: 'di-icon-btn', text: '◷', attrs: { type: 'button', 'aria-label': 'Choose a time', tabindex: '-1' } });
+      spellcheck: 'false', inputmode: 'numeric', 'aria-label': o.label || tx('Time'), placeholder: o.placeholder || '14:05 or 2pm', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
+    this.button = this.el('button', { cls: 'di-icon-btn', text: '◷', attrs: { type: 'button', 'aria-label': tx('Choose a time'), tabindex: '-1' } });
     this.msg = this.el('div', { cls: 'di-msg', attrs: { id: id + '-msg', 'aria-live': 'polite' } });
     this.control = this.el('div', { cls: 'di-control' }, [this.input, this.button]);
     host.append(this.control, this.msg);
@@ -120,9 +120,9 @@ export class TimePicker extends InputBase {
   /** @private */
   commitText() {
     const text = this.input.value.trim();
-    if (!text) { if (this.o.required) { this.fail(text, 'A time is required'); return; } this.clearMsg(); if (this.value !== null) { this.setValue(null, true); } return; }
+    if (!text) { if (this.o.required) { this.fail(text, tx('A time is required')); return; } this.clearMsg(); if (this.value !== null) { this.setValue(null, true); } return; }
     const t = parseTime(text);
-    if (!t) { this.fail(text, 'Not a time: write 14:05, 1405 or 2pm'); return; }
+    if (!t) { this.fail(text, tx('Not a time: write 14:05, 1405 or 2pm')); return; }
     if ((this.o.min && t < this.o.min) || (this.o.max && t > this.o.max)) { this.fail(text, t + ' is outside ' + (this.o.min || '00:00') + '–' + (this.o.max || '23:59')); return; }
     this.clearMsg();
     this.setValue(t, true);
@@ -173,7 +173,7 @@ export class TimePicker extends InputBase {
     const changed = t !== this.value;
     this.value = t;
     this.show();
-    if (changed && emit) { this.emit('change', { value: t }); announce(t ? 'Time ' + t : 'Time cleared'); }
+    if (changed && emit) { this.emit('change', { value: t }); announce(t ? tx('Time ') + t : tx('Time cleared')); }
   }
 
   /**
@@ -222,7 +222,7 @@ export class DateTimePicker extends InputBase {
     this.value = parseDateTime(o.value) || null;
     const L = o.label || 'Date and time', d = this.value ? this.value.slice(0, 10) : null, t = this.value ? this.value.slice(11) : null;
     const dh = this.el('div', { cls: 'di-datetime-date' }), th = this.el('div', { cls: 'di-datetime-time' });
-    this.zone = this.el('span', { cls: 'di-zone', text: o.timeZone || '', attrs: { title: 'Time zone' } });
+    this.zone = this.el('span', { cls: 'di-zone', text: o.timeZone || '', attrs: { title: tx('Time zone') } });
     this.zone.hidden = !o.timeZone;
     host.appendChild(this.el('div', { cls: 'di-datetime-row', attrs: { role: 'group', 'aria-label': L } }, [dh, th, this.zone]));
     this.date = new DatePicker(dh, { value: d, label: L + ': date', calendar: o.calendar, businessOnly: o.businessOnly, shortcuts: false, required: o.required,

@@ -49,7 +49,7 @@
   /* ---- src/drishti_live-model.js ---- */
   __m["src/drishti_live-model.js"] = (function () {
     var __i = __lib("drishti-values"), MASK = __i.MASK, hasFormat = __i.hasFormat;
-    var __i = __lib("drishti-kernel"), endpoint = __i.endpoint, drishtiUrl = __i.url, fetcher = __i.fetcher;
+    var __i = __lib("drishti-kernel"), endpoint = __i.endpoint, drishtiUrl = __i.url, fetcher = __i.fetcher, tg = __i.tg;
     var nestedText = __lib("drishti-grid-model").nestedText;
     var __i = __lib("drishti-grid-window"), mergeWindow = __i.mergeWindow, windowIdsOf = __i.windowIdsOf;
     const ROW_KEY = '__id';
@@ -151,7 +151,7 @@
         const v = record[f.bind];
         if (v !== undefined && v !== null) { value[f.id] = v; }
       });
-      props.reason = { type: 'string', title: 'Reason', widget: 'textarea', hook: 'live-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'Optional: it goes in the audit.' };
+      props.reason = { type: 'string', title: tg('Reason'), widget: 'textarea', hook: 'live-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'Optional: it goes in the audit.' };
       if (spec.reason === 'required') { required.push('reason'); }
       return { schema: { type: 'object', properties: props, required: required, order: Object.keys(props) }, value: value };
     }
@@ -245,7 +245,7 @@
   })();
   /* ---- src/drishti_live-panel.js ---- */
   __m["src/drishti_live-panel.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, drishtiUrl = __i.url, foreignAttrs = __i.foreignAttrs;
+    var __i = __lib("drishti-kernel"), h = __i.h, drishtiUrl = __i.url, foreignAttrs = __i.foreignAttrs, tg = __i.tg;
     var MASK = __lib("drishti-values").MASK;
     var Form = __lib("drishti-inputs-forms").Form;
     var nestedText = __lib("drishti-grid-model").nestedText;
@@ -291,9 +291,9 @@
         this.body = h(d, 'div', { cls: 'dg-live-tabbody', attrs: { role: 'tabpanel' } });
         this.host.append(
           h(d, 'header', { cls: 'dg-live-phead' }, [
-            h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: 'Row ' + this.id, cls: 'dg-live-pkey' })]
+            h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: tg('Row {name}', { name: this.id }), cls: 'dg-live-pkey' })]
               : [h(d, 'span', { text: this.id, cls: 'dg-live-pkey' }), ' ', h(d, 'span', { text: 'v' + this.row[ROW_VERSION], cls: 'dg-live-pver', data: { version: this.row[ROW_VERSION] } })]),
-            h(d, 'button', { cls: 'dg-live-close', text: '×', attrs: { type: 'button', 'aria-label': 'Close the panel' }, on: { click: () => this.o.onClose() } })]),
+            h(d, 'button', { cls: 'dg-live-close', text: '×', attrs: { type: 'button', 'aria-label': tg('Close the panel') }, on: { click: () => this.o.onClose() } })]),
           this.links(), tabs, this.banner, this.body);
         ({ record: () => this.drawRecord(), history: () => this.drawHistory(), raw: () => this.drawRaw() })[this.tab]();
         this.noteChange();
@@ -302,7 +302,7 @@
         const d = this.doc;
         const links = (this.spec.links || []).map((l) => linkFor(l, this.row));
         const open = this.spec.kind && !this.spec.static && !links.some((l) => l.label === 'Open') && typeof this.o.hrefOf === 'function' ? this.o.hrefOf({ kind: this.spec.kind, id: this.id }) : null;
-        if (typeof open === 'string' && open) { links.unshift({ label: 'Open', href: open }); }      // the host's link hook decides where a record of a kind opens; none, no link: the library holds no address
+        if (typeof open === 'string' && open) { links.unshift({ label: tg('Open'), href: open }); }      // the host's link hook decides where a record of a kind opens; none, no link: the library holds no address
         return h(d, 'div', { cls: 'dg-live-links' }, links.map((x) => h(d, 'a', { cls: 'dg-live-link', text: x.label, attrs: Object.assign({ href: drishtiUrl(x.href) }, foreignAttrs(d, drishtiUrl(x.href))), data: { link: x.label } })).concat(
           (this.o.actions || []).map((a) => h(d, 'button', { cls: 'dg-live-link', text: a.label, attrs: { type: 'button' }, data: { action: a.label }, on: { click: () => a.run(this.row) } }))));
       }
@@ -318,7 +318,7 @@
         this.status = h(d, 'p', { cls: 'dg-live-status', attrs: { role: 'status', 'aria-live': 'polite' } });
         this.body.append(host, this.status, h(d, 'p', { cls: 'dg-live-note', text: this.approvalNote() }));
         const s = editSchema(spec, this.opened);
-        this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: 'Edit ' + this.id,
+        this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: tg('Edit {name}', { name: this.id }),
           onSubmit: (values) => this.submit(values) });
       }
       cell(d, v) {
@@ -341,7 +341,7 @@
         if (reason) { body.reason = reason; }
         return this.api.edit(body).then((res) => {
           const ch = (res.changes || [])[0] || {};
-          this.say('Submitted: ' + stateWords(ch.state, ch.needed), 'ok');
+          this.say(tg('Submitted: {state}', { state: stateWords(ch.state, ch.needed) }), 'ok');
           this.o.onSaved(res);
           return res;
         }, (e) => {
@@ -353,11 +353,11 @@
       drawHistory() {
         const d = this.doc, list = h(d, 'div', { cls: 'dg-live-tl', data: { history: 'true' } });
         this.body.append(list);
-        list.append(h(d, 'p', { cls: 'dg-live-note', text: 'Loading…' }));
+        list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Loading…') }));
         this.api.history(this.spec.kind, this.id).then((r) => {
           list.textContent = '';
           const rows = r.changes || [];
-          if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: 'No change made here yet. The record is at version ' + this.row[ROW_VERSION] + '.' })); return; }
+          if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('No change made here yet. The record is at version {n}.', { n: this.row[ROW_VERSION] }) })); return; }
           rows.forEach((c) => list.append(h(d, 'p', { cls: 'dg-live-hrow', data: { state: c.state } }, [
             h(d, 'b', { text: String(c.at || '').replace('T', ' ').slice(0, 19) }), ' ', String(c.by || ''), ' · ', itemsText(c),
             c.reason ? h(d, 'span', { cls: 'dg-live-reason', text: ' · “' + c.reason + '”' }) : null,
@@ -365,16 +365,16 @@
         }, (e) => { list.textContent = ''; list.append(h(d, 'p', { cls: 'dg-live-note', text: e.message })); });
       }
       drawRaw() {
-        const d = this.doc, tree = h(d, 'div', { cls: 'dg-live-json', data: { raw: 'true' }, attrs: { role: 'tree', 'aria-label': 'The stored record' } });
+        const d = this.doc, tree = h(d, 'div', { cls: 'dg-live-json', data: { raw: 'true' }, attrs: { role: 'tree', 'aria-label': tg('The stored record') } });
         const meta = h(d, 'span', { cls: 'dg-live-rawmeta', data: { rawVersion: '' } });
         const bar = h(d, 'div', { cls: 'dg-live-rawbar' }, [meta,
-          h(d, 'button', { cls: 'dg-live-btn', text: 'Copy', data: { act: 'copy' }, attrs: { type: 'button' }, on: { click: () => this.copyRaw() } }),
-          h(d, 'button', { cls: 'dg-live-btn', text: 'Expand all', attrs: { type: 'button' }, on: { click: () => this.fold(tree, true) } }),
-          h(d, 'button', { cls: 'dg-live-btn', text: 'Collapse all', attrs: { type: 'button' }, on: { click: () => this.fold(tree, false) } })]);
+          h(d, 'button', { cls: 'dg-live-btn', text: tg('Copy'), data: { act: 'copy' }, attrs: { type: 'button' }, on: { click: () => this.copyRaw() } }),
+          h(d, 'button', { cls: 'dg-live-btn', text: tg('Expand all'), attrs: { type: 'button' }, on: { click: () => this.fold(tree, true) } }),
+          h(d, 'button', { cls: 'dg-live-btn', text: tg('Collapse all'), attrs: { type: 'button' }, on: { click: () => this.fold(tree, false) } })]);
         this.body.append(bar, tree);
         this.rawTree = tree;
         this.rawMeta = meta;
-        tree.append(h(d, 'p', { cls: 'dg-live-note', text: 'Loading the stored record…' }));
+        tree.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Loading the stored record…') }));
         this.loadRaw();
       }
       loadRaw() {
@@ -383,7 +383,7 @@
           this.rawVersion = r.version;
           this.rawTree.textContent = '';
           this.rawTree.append(this.node(this.doc, r.doc, '', 0));
-          this.rawMeta.textContent = 'version ' + r.version + ' · seq ' + r.seq + ' · ' + Object.keys(r.doc || {}).length + ' fields';
+          this.rawMeta.textContent = tg('version {version} · seq {seq} · {n} fields', { version: r.version, seq: r.seq, n: Object.keys(r.doc || {}).length });
           this.rawMeta.setAttribute('data-raw-version', r.version);
           this.noteChange();
         }, (e) => { this.rawTree.textContent = ''; this.rawTree.append(h(this.doc, 'p', { cls: 'dg-live-note', text: e.message })); });
@@ -424,7 +424,7 @@
         if (!moved) { return; }
         const d = this.doc;
         this.banner.append('Changed since you opened it: now version ' + this.row[ROW_VERSION] + (this.row[ROW_VERSION] === this.openedVersion ? '' : ' (you opened ' + this.openedVersion + ')') + '. ',
-          h(d, 'button', { cls: 'dg-live-btn', text: 'Reload', data: { act: 'reload' }, attrs: { type: 'button' }, on: { click: () => this.reload() } }));
+          h(d, 'button', { cls: 'dg-live-btn', text: tg('Reload'), data: { act: 'reload' }, attrs: { type: 'button' }, on: { click: () => this.reload() } }));
       }
       reload() {
         this.opened = Object.assign({}, this.row);
@@ -438,7 +438,7 @@
   })();
   /* ---- src/drishti_live-set.js ---- */
   __m["src/drishti_live-set.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, drishtiUrl = __i.url;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, drishtiUrl = __i.url, tg = __i.tg;
     var formatCount = __lib("drishti-values").formatCount;
     var selectElement = __lib("drishti-inputs-core").selectElement;
     var Grid = __lib("drishti-grid-view").Grid;
@@ -481,23 +481,23 @@
         this.host.setAttribute('data-live-set', spec.id);
         this.status = h(d, 'span', { cls: 'dg-live-chip', attrs: { role: 'status', 'aria-live': 'polite' }, data: { state: this.state } });
         this.newRows = 0;
-        this.newBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn dg-live-new', text: '0 new', data: { act: 'new' },
-          attrs: { type: 'button', hidden: true, title: 'Rows that arrived outside this page: go to the newest' }, on: { click: () => this.toNew() } });
-        this.pauseBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: 'Pause', data: { act: 'pause' }, attrs: { type: 'button' }, on: { click: () => this.pause(!this.paused) } });
-        this.pivotBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: 'Pivot ›', data: { act: 'pivot' }, attrs: { type: 'button', title: 'The same rows, filters and grouping in the Pivot' }, on: { click: () => this.toPivot() } });
-        this.chartBtn = this.o.onChart ? h(d, 'button', { cls: 'dg-live-btn', text: 'Chart', data: { act: 'chart' }, attrs: { type: 'button', title: 'Chart these rows' },
+        this.newBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn dg-live-new', text: tg('0 new'), data: { act: 'new' },
+          attrs: { type: 'button', hidden: true, title: tg('Rows that arrived outside this page: go to the newest') }, on: { click: () => this.toNew() } });
+        this.pauseBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: tg('Pause'), data: { act: 'pause' }, attrs: { type: 'button' }, on: { click: () => this.pause(!this.paused) } });
+        this.pivotBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: tg('Pivot ›'), data: { act: 'pivot' }, attrs: { type: 'button', title: tg('The same rows, filters and grouping in the Pivot') }, on: { click: () => this.toPivot() } });
+        this.chartBtn = this.o.onChart ? h(d, 'button', { cls: 'dg-live-btn', text: tg('Chart'), data: { act: 'chart' }, attrs: { type: 'button', title: tg('Chart these rows') },
           on: { click: () => this.o.onChart({ title: spec.title || spec.id, columns: spec.columns || [], rows: Array.from(this.rows.byId.values()) }) } }) : null;
-        this.trayBtn = spec.tray ? h(d, 'button', { cls: 'dg-live-btn', text: 'My changes (0)', data: { act: 'tray' }, attrs: { type: 'button', 'aria-expanded': 'false' }, on: { click: () => this.toggleTray() } }) : null;
+        this.trayBtn = spec.tray ? h(d, 'button', { cls: 'dg-live-btn', text: tg('My changes (0)'), data: { act: 'tray' }, attrs: { type: 'button', 'aria-expanded': 'false' }, on: { click: () => this.toggleTray() } }) : null;
         const groupable = (spec.columns || []).filter((c) => c.type !== 'number' && c.type !== 'amount' && c.type !== 'list' && c.type !== 'datetime');
-        this.groupSel = selectElement(d, { options: [{ value: '', label: 'No grouping' }].concat(groupable.map((c) => ({ value: c.field, label: c.label || c.field }))), value: (spec.groupBy || [])[0] || '',
-          label: 'Group by', search: false }, { class: 'dg-live-group' });
+        this.groupSel = selectElement(d, { options: [{ value: '', label: tg('No grouping') }].concat(groupable.map((c) => ({ value: c.field, label: c.label || c.field }))), value: (spec.groupBy || [])[0] || '',
+          label: tg('Group by'), search: false }, { class: 'dg-live-group' });
         this.groupSel.component.on('change', (e) => this.group(e.value));
         this.items = [this.status, this.newBtn, h(d, 'label', { cls: 'dg-live-lbl' }, ['Group by ', this.groupSel]), this.chartBtn, this.pauseBtn, this.pivotBtn, this.trayBtn].filter(Boolean);
         this.bar = h(d, 'div', { cls: 'dg-live-bar', attrs: { role: 'toolbar', 'aria-label': (spec.title || spec.id) + ' controls' } },
           [h(d, 'strong', { cls: 'dg-live-title', text: spec.title || spec.id }), h(d, 'span', { cls: 'dg-sp' })].concat(this.items));
         this.gridHost = h(d, 'div', { cls: 'dg-live-grid' });
-        this.panelHost = h(d, 'aside', { cls: 'dg-live-panel', attrs: { hidden: true, 'aria-label': 'Record' } });
-        this.trayHost = h(d, 'section', { cls: 'dg-live-tray', attrs: { hidden: true, 'aria-label': 'My pending changes' }, data: { tray: 'true' } });
+        this.panelHost = h(d, 'aside', { cls: 'dg-live-panel', attrs: { hidden: true, 'aria-label': tg('Record') } });
+        this.trayHost = h(d, 'section', { cls: 'dg-live-tray', attrs: { hidden: true, 'aria-label': tg('My pending changes') }, data: { tray: 'true' } });
         this.banner = spec.banner ? h(d, 'div', { cls: 'dg-live-banner', attrs: { role: 'status' }, data: { excludes: (spec.excludes || []).join(',') }, text: spec.banner }) : null;
         this.host.append(...[this.bar, this.banner, h(d, 'div', { cls: 'dg-live-split' }, [this.gridHost, this.panelHost]), this.trayHost].filter(Boolean));
       }
@@ -595,9 +595,9 @@
       }
       pause(on) {
         this.paused = !!on;
-        this.pauseBtn.textContent = on ? 'Resume' : 'Pause';
+        this.pauseBtn.textContent = on ? tg('Resume') : tg('Pause');
         this.pauseBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        if (on) { this.setState('paused'); announce('Live updates paused'); } else { this.resync(); announce('Live updates resumed'); }
+        if (on) { this.setState('paused'); announce(tg('Live updates paused')); } else { this.resync(); announce(tg('Live updates resumed')); }
       }
       windowSoon() {
         if (!this.paged) { return; }
@@ -718,9 +718,9 @@
       }
       drawTray() {
         const d = this.doc;
-        this.trayBtn.textContent = 'My changes (' + this.pending.length + ')';
+        this.trayBtn.textContent = tg('My changes ({n})', { n: this.pending.length });
         this.trayHost.textContent = '';
-        if (!this.pending.length) { this.trayHost.append(h(d, 'p', { cls: 'dg-live-note', text: 'Nothing of yours is waiting.' })); return; }
+        if (!this.pending.length) { this.trayHost.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Nothing of yours is waiting.') })); return; }
         this.pending.forEach((c) => this.trayHost.append(h(d, 'p', { cls: 'dg-live-hrow', data: { change: c.id, state: c.state } }, [
           h(d, 'button', { cls: 'dg-live-link', text: c.entity, attrs: { type: 'button' }, on: { click: () => { const r = this.rows.byId.get(String(c.entity)); if (r) { this.open(r); } } } }),
           ' · ', itemsText(c), h(d, 'span', { cls: 'dg-live-state', text: ' (' + stateWords(c.state, c.needed) + ')' })])));
@@ -855,7 +855,7 @@
   })();
   /* ---- src/drishti_live-edit.js ---- */
   __m["src/drishti_live-edit.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, tg = __i.tg;
     var noticeSlot = __lib("drishti-values").noticeSlot;
     var Form = __lib("drishti-inputs-forms").Form;
     var __i = __m["src/drishti_live-edit-model.js"], editorFor = __i.editorFor, checkRule = __i.checkRule, checkChange = __i.checkChange, buildChange = __i.buildChange, mayEdit = __i.mayEdit, outcome = __i.outcome, changedWords = __i.changedWords, reasonMode = __i.reasonMode, PendingChanges = __i.PendingChanges;
@@ -880,9 +880,9 @@
         this.status = h(d, 'p', { cls: 'dg-le-status', attrs: { role: 'status', 'aria-live': 'polite' }, data: { liveEditStatus: '' } });
         this.alert = h(d, 'div', { cls: 'dg-le-alert', attrs: { role: 'alert', hidden: true }, data: { liveEditAlert: '' } });
         this.reasonBox = h(d, 'div', { cls: 'dg-le-reason', attrs: { hidden: !mode || !this.cells } });
-        this.reasonIn = h(d, 'input', { cls: 'dg-le-reason-in', attrs: { type: 'text', 'aria-label': 'Reason for the change', placeholder: this.spec.reason === 'required' ? 'Reason (required)' : 'Reason' }, data: { liveEditReason: '' },
+        this.reasonIn = h(d, 'input', { cls: 'dg-le-reason-in', attrs: { type: 'text', 'aria-label': tg('Reason for the change'), placeholder: this.spec.reason === 'required' ? tg('Reason (required)') : tg('Reason') }, data: { liveEditReason: '' },
           on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.sendStaged(); } } } });
-        this.reasonBox.append(h(d, 'label', { text: 'Reason ' }, []), this.reasonIn);
+        this.reasonBox.append(h(d, 'label', { text: tg('Reason ') }, []), this.reasonIn);
         this.panelHost = h(d, 'div', { cls: 'dg-le-panel', attrs: { hidden: true }, data: { liveEditPanel: '' } });
         this.host.append(this.status, this.alert, this.reasonBox, this.panelHost);
       }
@@ -930,16 +930,16 @@
         this.alert.textContent = '';
         this.alert.setAttribute('data-kind', 'reason');
         this.alert.append('A reason is needed to send ' + n + (n === 1 ? ' change' : ' changes') + '. ',
-          h(d, 'button', { cls: 'dg-le-btn', text: 'Send', attrs: { type: 'button' }, data: { act: 'send-staged' }, on: { click: () => this.sendStaged() } }), ' ',
-          h(d, 'button', { cls: 'dg-le-btn', text: 'Discard', attrs: { type: 'button' }, data: { act: 'discard-staged' }, on: { click: () => this.discardStaged() } }));
+          h(d, 'button', { cls: 'dg-le-btn', text: tg('Send'), attrs: { type: 'button' }, data: { act: 'send-staged' }, on: { click: () => this.sendStaged() } }), ' ',
+          h(d, 'button', { cls: 'dg-le-btn', text: tg('Discard'), attrs: { type: 'button' }, data: { act: 'discard-staged' }, on: { click: () => this.discardStaged() } }));
         this.reasonBox.hidden = false;
         this.reasonIn.focus();
-        announce('A reason is needed to send the change');
+        announce(tg('A reason is needed to send the change'));
       }
       sendStaged() {
         if (!this.staged.length) { return; }
         const reason = this.reasonIn.value.trim();
-        if (!reason) { this.reasonIn.setAttribute('aria-invalid', 'true'); this.reasonIn.focus(); announce('A reason is required'); return; }
+        if (!reason) { this.reasonIn.setAttribute('aria-invalid', 'true'); this.reasonIn.focus(); announce(tg('A reason is required')); return; }
         this.reasonIn.removeAttribute('aria-invalid');
         const jobs = this.staged;
         this.staged = [];
@@ -972,7 +972,7 @@
         if (out.kind === 'queued' || out.kind === 'held' || out.kind === 'applied') {
           this.pending.mark(rowId, { id: change.id, state: out.kind, message: out.message, columns: field });
           this.mark(rowId, cols, out.kind, out.message || out.kind);
-          this.say(this.describe(row, j.set) + ': ' + (out.kind === 'held' ? 'held' + (out.message ? ', ' + out.message : '') : out.kind === 'queued' ? 'queued' + (out.message ? ', ' + out.message : '') : 'applied, waiting for the table'));
+          { const what = this.describe(row, j.set), why = out.message; this.say(out.kind === 'held' ? tg(why ? '{what}: held, {why}' : '{what}: held', { what, why }) : out.kind === 'queued' ? tg(why ? '{what}: queued, {why}' : '{what}: queued', { what, why }) : tg('{what}: applied, waiting for the table', { what })); }
           return;
         }
         clear();
@@ -990,7 +990,7 @@
           this.afterChange();
           return;
         }
-        if (out.kind === 'gone') { this.say(this.describe(row, j.set) + ': the row is gone'); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
+        if (out.kind === 'gone') { this.say(tg('{what}: the row is gone', { what: this.describe(row, j.set) })); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
         this.failed.push({ j: j, reason: reason });                                  // the network: the same change id goes again
         this.fail(out.message + ' ', rowId, true);
       }
@@ -1004,9 +1004,9 @@
         this.alert.textContent = '';
         this.alert.setAttribute('data-kind', 'conflict');
         this.alert.append(changedWords(out.current) + '. ' + now + '. ',
-          h(d, 'button', { cls: 'dg-le-btn', text: 'Edit again', attrs: { type: 'button' }, data: { act: 'edit-again' }, on: { click: () => this.editAgain(rowId, cols[0]) } }));
+          h(d, 'button', { cls: 'dg-le-btn', text: tg('Edit again'), attrs: { type: 'button' }, data: { act: 'edit-again' }, on: { click: () => this.editAgain(rowId, cols[0]) } }));
         this.say('Not saved: the row was changed by someone else');
-        announce('Not saved: the row was changed by someone else');
+        announce(tg('Not saved: the row was changed by someone else'));
       }
       editAgain(rowId, column) {
         this.clearAlert();
@@ -1022,9 +1022,9 @@
         this.alert.textContent = '';
         this.alert.setAttribute('data-kind', retry ? 'failed' : 'refused');
         this.alert.append(message);
-        if (retry) { this.alert.append(h(d, 'button', { cls: 'dg-le-btn', text: 'Try again', attrs: { type: 'button' }, data: { act: 'retry' }, on: { click: () => this.retry() } })); }
-        this.say('Not saved: ' + message);
-        announce('Not saved: ' + message);
+        if (retry) { this.alert.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Try again'), attrs: { type: 'button' }, data: { act: 'retry' }, on: { click: () => this.retry() } })); }
+        this.say(tg('Not saved: {why}', { why: message }));
+        announce(tg('Not saved: {why}', { why: message }));
       }
       retry() {
         const jobs = this.failed;
@@ -1095,13 +1095,13 @@
           if (this.opened[k] !== undefined && this.opened[k] !== null) { value[k] = this.opened[k]; }
         });
         if (spec.reason !== 'none' || spec.decides) {
-          props.reason = { type: 'string', title: 'Reason', widget: 'textarea', hook: 'live-edit-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'It goes in the audit.' };
+          props.reason = { type: 'string', title: tg('Reason'), widget: 'textarea', hook: 'live-edit-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'It goes in the audit.' };
           if (spec.reason === 'required') { required.push('reason'); }
         }
         const fh = h(d, 'div', { cls: 'dg-le-form' });
         this.host.append(fh, this.note);
         this.form = new Form(fh, { schema: { type: 'object', properties: props, required: required, order: Object.keys(props) }, value: value, submitLabel: 'Save', doneText: '', resetButton: false,
-          cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: 'Edit ' + this.rowId, onSubmit: (v) => this.save(v) });
+          cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: tg('Edit {name}', { name: this.rowId }), onSubmit: (v) => this.save(v) });
       }
       save(values) {
         const c = this.ctl, set = {};
@@ -1117,10 +1117,10 @@
         Object.keys(set).forEach((k) => { cols[k] = c.colId(k); });
         this.say('Sending…');
         return c.send({ rowId: this.rowId, set: set, cols: cols }, reason).then((out) => {
-          if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(changedWords(out.current) + ': edit again on the new version'); }
+          if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(tg('{what}: edit again on the new version', { what: changedWords(out.current) })); }
           if (out.kind === 'invalid') { this.invalid(out); throw new Error(out.message); }
           if (['forbidden', 'unsupported', 'refused', 'failed'].indexOf(out.kind) >= 0) { throw new Error(out.message); }
-          this.say(out.kind === 'held' ? 'Held' + (out.message ? ': ' + out.message : '') : out.kind === 'queued' ? 'Queued' + (out.message ? ': ' + out.message : '') : 'Applied, waiting for the table');
+          this.say(out.kind === 'held' ? (out.message ? tg('Held: {why}', { why: out.message }) : tg('Held')) : out.kind === 'queued' ? (out.message ? tg('Queued: {why}', { why: out.message }) : tg('Queued')) : tg('Applied, waiting for the table'));
           return out;
         });
       }
@@ -1138,8 +1138,8 @@
         if (v === this.version) { return; }
         const d = this.doc;
         this.banner.hidden = false;
-        this.banner.textContent = 'Changed since you opened it: now version ' + v + '. ';
-        this.banner.append(h(d, 'button', { cls: 'dg-le-btn', text: 'Reload', attrs: { type: 'button' }, data: { act: 'reload' }, on: { click: () => { this.opened = Object.assign({}, row); this.version = v; this.draw(); } } }));
+        this.banner.textContent = tg('Changed since you opened it: now version {n}. ', { n: v });
+        this.banner.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Reload'), attrs: { type: 'button' }, data: { act: 'reload' }, on: { click: () => { this.opened = Object.assign({}, row); this.version = v; this.draw(); } } }));
       }
       destroy() { if (this.form) { this.form.destroy(); this.form = null; } this.host.textContent = ''; this.host.removeAttribute('data-record'); }
     }

@@ -1731,7 +1731,7 @@
   })();
   /* ---- src/drishti_status.js ---- */
   __m["src/drishti_status.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var __i = __lib("drishti-values"), showState = __i.showState, formatCount = __i.formatCount;
     var hlcWall = __lib("drishti-events-core").hlcWall;
     const ANNOUNCE_EVERY_MS = 5000;
@@ -1745,27 +1745,27 @@
     function fidelityNotice(reduced, fmt) {
       if (!reduced || !reduced.count) { return null; }
       const t = reduced.since != null ? (fmt || timeWords)(reduced.since) : null;
-      return { id: 'events.fidelity', text: 'Reduced detail: the latest value per item, not every change' + (t ? ' (since ' + t + ')' : ''), tone: 'warn' };
+      return { id: 'events.fidelity', text: tx('Reduced detail: the latest value per item, not every change{x}', { x: (t ? ' (since ' + t + ')' : '') }), tone: 'warn' };
     }
     function badgeView(st, f) {
       const s = (st && st.state) || 'idle';
       const waiting = f.waiting ? ': ' + f.waiting + (f.waiting === 1 ? ' change waiting' : ' changes waiting') : '';
-      if (!f.server) { return { kind: 'empty', text: 'This page only', detail: null, fix: null, tone: 'muted' }; }
+      if (!f.server) { return { kind: 'empty', text: tx('This page only'), detail: null, fix: null, tone: 'muted' }; }
       if (s === 'reconnecting') {
         const left = st.waitMs == null ? null : Math.max(0, Math.ceil((st.at + st.waitMs - f.now) / 1000));
-        return { kind: 'stale', text: left ? 'Reconnecting in ' + left + ' s' : 'Reconnecting', detail: (st.reason || null), fix: 'reconnect', tone: 'warn' };
+        return { kind: 'stale', text: left ? tx('Reconnecting in ') + left + ' s' : tx('Reconnecting'), detail: (st.reason || null), fix: 'reconnect', tone: 'warn' };
       }
-      if (s === 'offline') { return { kind: 'stale', text: 'Offline' + waiting, detail: null, fix: null, tone: 'warn' }; }
-      if (s === 'refused') { return { kind: 'error', text: 'Refused', detail: st.reason || null, fix: 'reconnect', tone: 'bad' }; }
-      if (s === 'closed') { return { kind: 'stale', text: st.suspended ? 'Paused' + waiting : 'Closed' + waiting, detail: null, fix: 'reconnect', tone: 'muted' }; }
-      if (s === 'connecting' || s === 'idle') { return { kind: 'empty', text: 'Connecting' + waiting, detail: null, fix: null, tone: 'muted' }; }
-      if (f.missed) { return { kind: 'stale', text: 'Missed ' + formatCount(f.missed) + (f.missed === 1 ? ' update' : ' updates'), detail: null, fix: 'refresh', tone: 'warn' }; }
+      if (s === 'offline') { return { kind: 'stale', text: tx('Offline{waiting}', { waiting }), detail: null, fix: null, tone: 'warn' }; }
+      if (s === 'refused') { return { kind: 'error', text: tx('Refused'), detail: st.reason || null, fix: 'reconnect', tone: 'bad' }; }
+      if (s === 'closed') { return { kind: 'stale', text: st.suspended ? tx('Paused') + waiting : tx('Closed') + waiting, detail: null, fix: 'reconnect', tone: 'muted' }; }
+      if (s === 'connecting' || s === 'idle') { return { kind: 'empty', text: tx('Connecting{waiting}', { waiting }), detail: null, fix: null, tone: 'muted' }; }
+      if (f.missed) { return { kind: 'stale', text: tx('Missed {missed}{x}', { missed: formatCount(f.missed), x: (f.missed === 1 ? ' update' : ' updates') }), detail: null, fix: 'refresh', tone: 'warn' }; }
       if (f.reduced && f.reduced.count) {
         const t = f.reduced.since != null ? timeWords(f.reduced.since) : null;
-        return { kind: 'stale', text: 'Reduced detail' + waiting, detail: t ? 'Since ' + t : null, fix: null, tone: 'warn' };
+        return { kind: 'stale', text: tx('Reduced detail{waiting}', { waiting }), detail: t ? 'Since ' + t : null, fix: null, tone: 'warn' };
       }
       if (f.note) { return { kind: 'empty', text: f.note.text + waiting, detail: null, fix: null, tone: 'good' }; }
-      return { kind: 'empty', text: 'Live' + waiting, detail: null, fix: null, tone: 'good' };
+      return { kind: 'empty', text: tx('Live{waiting}', { waiting }), detail: null, fix: null, tone: 'good' };
     }
     function statusBadge(el, events, o) {
       const opts = Object.assign({ tickMs: 1000, noteMs: NOTE_SHOWN_MS }, o);
@@ -1795,8 +1795,8 @@
         const notice = fidelityNotice(reduced), key = notice ? notice.text : null;
         if (key !== noticeKey) { noticeKey = key; if (opts.onNotice) { opts.onNotice(notice); } }
         const v = badgeView(st, { missed: missed, waiting: waitingNow(), now: clock.now(), server: !!events._adapter('server'), reduced: reduced, note: note });
-        const fix = v.fix === 'reconnect' ? { label: 'Reconnect now', run: () => events.reconnect() }
-          : v.fix === 'refresh' ? { label: 'Refresh', run: () => { missed = 0; if (opts.refresh) { opts.refresh(); } draw(); } } : undefined;
+        const fix = v.fix === 'reconnect' ? { label: tx('Reconnect now'), run: () => events.reconnect() }
+          : v.fix === 'refresh' ? { label: tx('Refresh'), run: () => { missed = 0; if (opts.refresh) { opts.refresh(); } draw(); } } : undefined;
         showState(box, v.kind, { text: v.text, detail: v.detail || undefined, fix: fix, compact: true, role: 'presentation' });
         box.setAttribute('data-tone', v.tone);
         el.setAttribute('data-state', st.state);

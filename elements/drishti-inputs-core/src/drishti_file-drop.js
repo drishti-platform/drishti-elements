@@ -16,6 +16,7 @@
 /* A file to send: a drop zone (drag a file on it, or click or press Enter to choose), the accepted types said in words and checked, then
    the file's name with a progress bar while it goes up and Cancel. send() streams the file itself as the request's body, with progress:
    nothing is held in memory. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from './drishti_inputs-dom.js';
 
 /**
@@ -75,21 +76,21 @@ export class FileDrop extends InputBase {
     if (o.multiple) {                                               // a folder too: its files with their relative paths
       this.folder = this.el('input', { attrs: { type: 'file', tabindex: '-1', 'aria-hidden': 'true', webkitdirectory: '', multiple: '' } });
       this.folder.hidden = true;
-      this.folderBtn = this.el('button', { cls: 'di-btn di-drop-folder', text: 'Choose a folder', attrs: { type: 'button' } });
+      this.folderBtn = this.el('button', { cls: 'di-btn di-drop-folder', text: tx('Choose a folder'), attrs: { type: 'button' } });
       this.folderBtn.addEventListener('click', () => { if (!this.o.disabled) { this.folder.click(); } });
       this.folder.addEventListener('change', () => { this.takeMany(Array.from(this.folder.files || []).map((f) => ({ file: f, path: f.webkitRelativePath || f.name }))); this.folder.value = ''; });
     }
-    this.zone = this.el('div', { cls: 'di-drop-zone', attrs: { role: 'button', tabindex: '0', 'aria-label': o.label || 'Drop a file here' } });
-    this.title = this.el('b', { text: o.label || 'Drop a file here' });
-    this.note = this.el('div', { cls: 'di-drop-note', text: o.hint || (o.accept && o.accept.length ? 'or click to choose: ' + o.accept.join(' ') : 'or click to choose') });
+    this.zone = this.el('div', { cls: 'di-drop-zone', attrs: { role: 'button', tabindex: '0', 'aria-label': o.label || tx('Drop a file here') } });
+    this.title = this.el('b', { text: o.label || tx('Drop a file here') });
+    this.note = this.el('div', { cls: 'di-drop-note', text: o.hint || (o.accept && o.accept.length ? tx('or click to choose: ') + o.accept.join(' ') : tx('or click to choose')) });
     this.zone.appendChild(this.title);
     this.zone.appendChild(this.note);
     this.line = this.el('div', { cls: 'di-drop-file' });
     this.line.hidden = true;
     this.name = this.el('span', { cls: 'di-drop-name' });
     this.said = this.el('span', { cls: 'di-drop-said' });
-    this.cancelBtn = this.el('button', { cls: 'di-btn', text: 'Cancel', attrs: { type: 'button' } });
-    this.bar = this.el('div', { cls: 'di-drop-bar', attrs: { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': 'Upload' } });
+    this.cancelBtn = this.el('button', { cls: 'di-btn', text: tx('Cancel'), attrs: { type: 'button' } });
+    this.bar = this.el('div', { cls: 'di-drop-bar', attrs: { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': tx('Upload') } });
     this.fill = this.el('i', {});
     this.bar.appendChild(this.fill);
     [this.name, this.said, this.cancelBtn, this.bar].forEach((e) => this.line.appendChild(e));

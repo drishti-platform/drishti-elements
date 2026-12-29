@@ -90,6 +90,7 @@
   })();
   /* ---- src/drishti_range-chart.js ---- */
   __m["src/drishti_range-chart.js"] = (function () {
+    var tg = __lib("drishti-kernel").tg;
     var tableChartSpec = __lib("drishti-chart-core").tableChartSpec;
     const RANGE_CHART_ROWS = 500;
     function lastRange(model) {
@@ -111,14 +112,14 @@
     }
     function rangeChartSpec(model, range, choice) {
       const table = rangeTable(model, range);
-      table.title = 'Range ' + table.columns[0] + (table.columns.length > 1 ? ' to ' + table.columns[table.columns.length - 1] : '');
+      table.title = table.columns.length > 1 ? tg('Range {first} to {last}', { first: table.columns[0], last: table.columns[table.columns.length - 1] }) : tg('Range {first}', { first: table.columns[0] });
       return Object.assign(tableChartSpec(table, choice), { table: table });
     }
     return { RANGE_CHART_ROWS, lastRange, rangeTable, rangeChartSpec };
   })();
   /* ---- src/drishti_chart-dock.js ---- */
   __m["src/drishti_chart-dock.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tg = __i.tg;
     var button = __lib("drishti-inputs-core").button;
     var __i = __lib("drishti-chart-core"), Chart = __i.Chart, TABLE_CHART_KINDS = __i.TABLE_CHART_KINDS;
     var __i = __m["src/drishti_pivot-chart.js"], PIVOT_CHART_KINDS = __i.PIVOT_CHART_KINDS, pivotChartSpec = __i.pivotChartSpec, markFilters = __i.markFilters;
@@ -157,13 +158,13 @@
         host.parentNode.insertBefore(this.wrap, host);
         this.wrap.appendChild(host);
         host.classList.add('dgc-grid');
-        this.title = h(doc, 'h3', { cls: 'dgc-title', text: 'Chart' });
+        this.title = h(doc, 'h3', { cls: 'dgc-title', text: tg('Chart') });
         this.status = h(doc, 'div', { cls: 'dgc-status', attrs: { role: 'status', 'aria-live': 'polite' } });
-        this.settings = h(doc, 'div', { cls: 'dgc-settings', attrs: { role: 'group', 'aria-label': 'Chart settings' } });
+        this.settings = h(doc, 'div', { cls: 'dgc-settings', attrs: { role: 'group', 'aria-label': tg('Chart settings') } });
         const bar = (label, act, fn) => button(doc, { label: label, variant: 'bare', cls: 'dgc-btn', data: { act: act }, onClick: fn });
         this.where = bar('Move', 'move', () => this.dockAt(this.o.dock === 'right' ? 'bottom' : 'right'));
         this.chartHost = h(doc, 'div', { cls: 'dgc-chart' });
-        this.root = h(doc, 'section', { cls: 'dgc-panel', attrs: { 'aria-label': 'Grid chart', id: this.id, tabindex: '-1' } }, [
+        this.root = h(doc, 'section', { cls: 'dgc-panel', attrs: { 'aria-label': tg('Grid chart'), id: this.id, tabindex: '-1' } }, [
           h(doc, 'div', { cls: 'dgc-head' }, [this.title, bar('Image', 'image', () => this.chart && this.chart.export('png')), this.where, bar('Close', 'close', () => this.close())]),
           this.settings, this.status, this.chartHost]);
         this.wrap.appendChild(this.root);
@@ -188,15 +189,15 @@
           s.appendChild(this.field('Kind', PIVOT_CHART_KINDS.slice(), c.kind, (v) => this.set({ kind: v }), (v) => WORDS[v]));
           s.appendChild(this.field('Value', built.measures, c.measure, (v) => this.set({ measure: v })));
           s.appendChild(this.field('Level', Array.from({ length: built.levels }, (_, i) => String(i + 1)), String(c.level), (v) => this.set({ level: +v })));
-          const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': 'A mark filters the grid' } });
+          const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': tg('A mark filters the grid') } });
           box.checked = !!this.o.crossFilter;
           box.addEventListener('change', () => { this.o.crossFilter = box.checked; if (!box.checked) { this.clearFilter(); } });
-          s.appendChild(h(doc, 'label', { cls: 'dgc-field dgc-check' }, [box, h(doc, 'span', { text: 'A mark filters the grid' })]));
+          s.appendChild(h(doc, 'label', { cls: 'dgc-field dgc-check' }, [box, h(doc, 'span', { text: tg('A mark filters the grid') })]));
         } else {
           s.appendChild(this.field('Kind', TABLE_CHART_KINDS.slice(), c.kind, (v) => this.set({ kind: v }), (v) => WORDS[v]));
           const names = built.fields.map((f) => f.name);
           s.appendChild(this.field('Across', names, c.x, (v) => this.set({ x: v, series: undefined })));
-          const box = h(doc, 'div', { cls: 'dgc-series', attrs: { role: 'group', 'aria-label': 'Series' } });
+          const box = h(doc, 'div', { cls: 'dgc-series', attrs: { role: 'group', 'aria-label': tg('Series') } });
           built.fields.filter((f) => f.type === 'number' && f.name !== c.x).forEach((f) => {
             const cb = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': f.name } });
             cb.checked = c.series.indexOf(f.name) >= 0;
@@ -218,7 +219,7 @@
           if (!built.spec) { note = m.pivotMode ? 'The pivot has nothing to draw yet.' : 'Turn pivot mode on to chart the pivot.'; }
         } else {
           const r = lastRange(m);
-          if (!r) { built = null; note = 'Select a range of cells to chart it.'; this.title.textContent = 'Range chart'; } else {
+          if (!r) { built = null; note = 'Select a range of cells to chart it.'; this.title.textContent = tg('Range chart'); } else {
             built = rangeChartSpec(m, r, this.choice);
             this.title.textContent = built.spec.title;
             if (built.table.truncated) { note = 'The first ' + built.table.rows.length + ' rows are drawn; ' + built.table.truncated + ' more are in the range.'; }

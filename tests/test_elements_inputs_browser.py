@@ -387,7 +387,8 @@ def test_the_filter_bar_drives_an_editable_grid_and_every_editor_undo_paste_and_
         # a paste from Excel at the focus: one transaction
         await cell(pg, "T1010", "BOOK")
         await pg.evaluate("() => { const dt = new DataTransfer(); dt.setData('text/plain', 'Swaps\\tGBP\\t\"1,500,000\"\\nBonds\\tJPY\\tnope\\n');"
-                          " document.querySelector('#hx-grid .dg-scroll').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }")
+                          " const e = new ClipboardEvent('paste', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'clipboardData', { value: dt });"
+                          " document.querySelector('#hx-grid .dg-scroll').dispatchEvent(e); }")
         await pg.wait_for_function("() => window.__harness.writes.length === 8")
         tx = await h(pg, "window.__harness.writes[7]")
         assert tx["source"] == "paste" and len(tx["edits"]) >= 4

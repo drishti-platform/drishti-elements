@@ -8,7 +8,8 @@
     "drishti-kernel",
     "drishti-values",
     "drishti-inputs-core",
-    "drishti-inputs-dates"
+    "drishti-inputs-dates",
+    "drishti-inputs-more"
   ],
   "css": [
     "elements/drishti-inputs-filters/drishti_inputs-filters.css",

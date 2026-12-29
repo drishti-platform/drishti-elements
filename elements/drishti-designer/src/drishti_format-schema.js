@@ -21,7 +21,7 @@
    turn the format a panel holds into the form's values and back, so that nothing but a change of the person's reaches the text: an empty field removes its
    key, an object whose keys are all removed goes with them. The two rule controls (rules, conditional) are not JSON text: their field is the rules editor
    (drishti-designer-rules, a lazy part loaded the first time one is drawn), whose value in and out is the list the key holds. */
-import { need, h } from '../../drishti-kernel/src/drishti_index.js';
+import { need, h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { defineWidget } from '../../drishti-inputs-forms/src/drishti_index.js';
 
 /** The x-control words whose value has no plain form control: their JSON text is edited in a code field. */
@@ -145,7 +145,7 @@ function rulesWidget(ctx) {
   const doc = ctx.form.doc, o = ctx.field.options || {}, el = h(doc, 'div', { cls: 'dr-holder', data: { rulesHolder: '' } });
   let editor = null, value = Array.isArray(ctx.value) ? ctx.value : [], gone = false;
   const out = { el: el, input: null, setValue: (v) => { value = Array.isArray(v) ? v : []; if (editor) { editor.setValue(value); } }, focus: () => { if (editor) { editor.focus(); } }, destroy: () => { gone = true; if (editor) { editor.destroy(); } } };
-  el.textContent = 'Loading the rules editor...';
+  el.textContent = tx('Loading the rules editor...');
   need('designer.control', 'rules').then((part) => {
     if (gone) { return; }
     el.textContent = '';
@@ -154,10 +154,10 @@ function rulesWidget(ctx) {
   }, () => {
     if (gone) { return; }
     el.textContent = '';
-    const t = h(doc, 'textarea', { cls: 'di-code', attrs: { rows: 5, 'aria-label': (o.label || 'Rules') + ' as JSON', disabled: ctx.readOnly || null } });
+    const t = h(doc, 'textarea', { cls: 'di-code', attrs: { rows: 5, 'aria-label': (o.label || tx('Rules')) + tx(' as JSON'), disabled: ctx.readOnly || null } });
     t.value = JSON.stringify(value, null, 1);
     t.addEventListener('change', () => { try { const v = JSON.parse(t.value || '[]'); if (Array.isArray(v)) { value = v; ctx.set(v); } } catch (e) { /* not JSON yet: nothing written */ } });
-    el.appendChild(h(doc, 'p', { text: 'The rules editor could not load; the rules are shown as JSON.' }));
+    el.appendChild(h(doc, 'p', { text: tx('The rules editor could not load; the rules are shown as JSON.') }));
     el.appendChild(t);
   });
   return out;

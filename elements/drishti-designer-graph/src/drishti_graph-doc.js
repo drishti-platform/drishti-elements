@@ -20,7 +20,7 @@
    the yaml-write patch primitives of drishti-designer (setKey, removeKey, insertItem, removeItem: path, key, at, value), so a host patches
    the text of the unedited document minimally (applyOps) and comments, key order and unknown keys survive. Undo and redo tell the inverse
    operations the same way. No DOM here: the canvas (drishti_graph-canvas.js) draws it, the tests run it under Node. */
-import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { alignRects } from '../../drishti-designer/src/drishti_index.js';
 import { layout } from '../../drishti-graph-core/src/drishti_index.js';
 
@@ -435,6 +435,6 @@ export class GraphDoc {
    */
   outline() {
     return this.nodes.map((n) => ({ id: n.id, label: n.label, detail: (this.kinds[n.kind] || {}).label || n.kind,
-      children: this.edges.filter((e) => splitEnd(e.from).node === n.id).map((e) => { const t = this.node(splitEnd(e.to).node); return { id: e.id, label: '→ ' + (t ? t.label : e.to), detail: e.from.slice(n.id.length + 1) + ' to ' + e.to.slice((t ? t.id : '').length + 1) }; }) }));
+      children: this.edges.filter((e) => splitEnd(e.from).node === n.id).map((e) => { const t = this.node(splitEnd(e.to).node); return { id: e.id, label: '→ ' + (t ? t.label : e.to), detail: e.from.slice(n.id.length + 1) + tx(' to ') + e.to.slice((t ? t.id : '').length + 1) }; }) }));
   }
 }

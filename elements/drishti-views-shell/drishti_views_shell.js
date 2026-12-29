@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_shell-bar.js ---- */
   __m["src/drishti_shell-bar.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var list = __lib("drishti-kernel").asList;
     function brand(sh) {
       const doc = sh.doc, b = sh.m.brand || {}, u = sh.m.user || {}, path = sh.m.path || '';
@@ -399,7 +399,7 @@
   })();
   /* ---- src/drishti_shell-view.js ---- */
   __m["src/drishti_shell-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl, url = __i.url, setTheme = __i.setTheme, chooseTheme = __i.chooseTheme, themes = __i.themes, openDialog = __i.openDialog, closeDialog = __i.closeDialog, need = __i.need, loaded = __i.loaded;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl, url = __i.url, setTheme = __i.setTheme, chooseTheme = __i.chooseTheme, themes = __i.themes, openDialog = __i.openDialog, closeDialog = __i.closeDialog, need = __i.need, loaded = __i.loaded, tx = __i.tx;
     var say = __lib("drishti-views-core").say;
     var Menus = __m["src/drishti_shell-menus.js"].Menus;
     var __i = __m["src/drishti_shell-icons.js"], slotIcon = __i.slotIcon, fillIcons = __i.fillIcons;

@@ -17,7 +17,30 @@
 /* The Vue 3 kit: vueKit(Vue) gives a component per custom element. Vue is the application's own (a peer): these types read its types. */
 import type * as Vue from 'vue';
 import type { DefineComponent } from 'vue';
-import type { DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
+import type { DrishtiAccordionElement, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
+
+/** The props of <drishti-accordion> (drishti-inputs-more). */
+export interface DrishtiAccordionVueProps {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiAccordionElement['disabled'];
+  options?: DrishtiAccordionElement['options'];
+  value?: DrishtiAccordionElement['value'];
+}
 
 /** The props of <drishti-board> (drishti-views-board). */
 export interface DrishtiBoardVueProps {
@@ -33,11 +56,16 @@ export interface DrishtiButtonVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiButtonElement['disabled'];
   options?: DrishtiButtonElement['options'];
@@ -51,11 +79,16 @@ export interface DrishtiButtonGroupVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiButtonGroupElement['disabled'];
   options?: DrishtiButtonGroupElement['options'];
@@ -78,11 +111,16 @@ export interface DrishtiCodeVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiCodeElement['disabled'];
   options?: DrishtiCodeElement['options'];
@@ -96,11 +134,16 @@ export interface DrishtiCodeDiffVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiCodeDiffElement['disabled'];
   options?: DrishtiCodeDiffElement['options'];
@@ -114,11 +157,16 @@ export interface DrishtiColumnMapVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiColumnMapElement['disabled'];
   options?: DrishtiColumnMapElement['options'];
@@ -132,11 +180,16 @@ export interface DrishtiComboboxVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiComboboxElement['disabled'];
   options?: DrishtiComboboxElement['options'];
@@ -150,11 +203,16 @@ export interface DrishtiDateVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiDateElement['disabled'];
   options?: DrishtiDateElement['options'];
@@ -168,11 +226,16 @@ export interface DrishtiDateRangeVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiDateRangeElement['disabled'];
   options?: DrishtiDateRangeElement['options'];
@@ -186,11 +249,16 @@ export interface DrishtiDatetimeVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiDatetimeElement['disabled'];
   options?: DrishtiDatetimeElement['options'];
@@ -209,11 +277,16 @@ export interface DrishtiFileDropVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiFileDropElement['disabled'];
   options?: DrishtiFileDropElement['options'];
@@ -227,11 +300,16 @@ export interface DrishtiFilterBarVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiFilterBarElement['disabled'];
   options?: DrishtiFilterBarElement['options'];
@@ -245,11 +323,16 @@ export interface DrishtiFormVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiFormElement['disabled'];
   options?: DrishtiFormElement['options'];
@@ -291,6 +374,29 @@ export interface DrishtiLayoutCanvasVueProps {
   options?: DrishtiLayoutCanvasElement['options'];
 }
 
+/** The props of <drishti-masked> (drishti-inputs-more). */
+export interface DrishtiMaskedVueProps {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiMaskedElement['disabled'];
+  options?: DrishtiMaskedElement['options'];
+  value?: DrishtiMaskedElement['value'];
+}
+
 /** The props of <drishti-multiselect> (drishti-inputs-core). */
 export interface DrishtiMultiselectVueProps {
   action?: string | number | boolean | null;
@@ -298,11 +404,16 @@ export interface DrishtiMultiselectVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiMultiselectElement['disabled'];
   options?: DrishtiMultiselectElement['options'];
@@ -316,15 +427,43 @@ export interface DrishtiNavListVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiNavListElement['disabled'];
   options?: DrishtiNavListElement['options'];
   value?: DrishtiNavListElement['value'];
+}
+
+/** The props of <drishti-number> (drishti-inputs-more). */
+export interface DrishtiNumberVueProps {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiNumberElement['disabled'];
+  options?: DrishtiNumberElement['options'];
+  value?: DrishtiNumberElement['value'];
 }
 
 /** The props of <drishti-outline> (drishti-designer). */
@@ -344,12 +483,17 @@ export interface DrishtiSelectVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   native?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiSelectElement['disabled'];
   options?: DrishtiSelectElement['options'];
@@ -363,6 +507,29 @@ export interface DrishtiSequenceVueProps {
   events?: DrishtiSequenceElement['events'];
   options?: DrishtiSequenceElement['options'];
   participants?: DrishtiSequenceElement['participants'];
+}
+
+/** The props of <drishti-slider> (drishti-inputs-more). */
+export interface DrishtiSliderVueProps {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiSliderElement['disabled'];
+  options?: DrishtiSliderElement['options'];
+  value?: DrishtiSliderElement['value'];
 }
 
 /** The props of <drishti-spans> (drishti-tree-spans). */
@@ -390,11 +557,16 @@ export interface DrishtiSplitVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiSplitElement['disabled'];
   options?: DrishtiSplitElement['options'];
@@ -408,11 +580,16 @@ export interface DrishtiSwitchVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiSwitchElement['disabled'];
   options?: DrishtiSwitchElement['options'];
@@ -426,15 +603,43 @@ export interface DrishtiTabsVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiTabsElement['disabled'];
   options?: DrishtiTabsElement['options'];
   value?: DrishtiTabsElement['value'];
+}
+
+/** The props of <drishti-tags> (drishti-inputs-more). */
+export interface DrishtiTagsVueProps {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiTagsElement['disabled'];
+  options?: DrishtiTagsElement['options'];
+  value?: DrishtiTagsElement['value'];
 }
 
 /** The props of <drishti-threads> (drishti-views-threads). */
@@ -451,11 +656,16 @@ export interface DrishtiTimeVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiTimeElement['disabled'];
   options?: DrishtiTimeElement['options'];
@@ -477,11 +687,16 @@ export interface DrishtiTreePickerVueProps {
   calendar?: string | number | boolean | null;
   help?: string | number | boolean | null;
   label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
   mode?: string | number | boolean | null;
   name?: string | number | boolean | null;
   optionsJson?: string | number | boolean | null;
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
   variant?: string | number | boolean | null;
   disabled?: DrishtiTreePickerElement['disabled'];
   options?: DrishtiTreePickerElement['options'];
@@ -493,6 +708,29 @@ export interface DrishtiTurnVueProps {
   label?: string | number | boolean | null;
   options?: DrishtiTurnElement['options'];
   reducer?: DrishtiTurnElement['reducer'];
+}
+
+/** The props of <drishti-wizard> (drishti-inputs-more). */
+export interface DrishtiWizardVueProps {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiWizardElement['disabled'];
+  options?: DrishtiWizardElement['options'];
+  value?: DrishtiWizardElement['value'];
 }
 
 /** The props of <drishti-yaml-pane> (drishti-designer). */
@@ -530,6 +768,7 @@ export interface VueComponentOptions { events?: string[]; contractOf?: string }
 
 /** Every custom element as a Vue component, and component(tag, opts) for another tag or another event list. */
 export interface VueKit {
+  readonly DrishtiAccordion: DefineComponent<DrishtiAccordionVueProps>;
   readonly DrishtiBoard: DefineComponent<DrishtiBoardVueProps>;
   readonly DrishtiButton: DefineComponent<DrishtiButtonVueProps>;
   readonly DrishtiButtonGroup: DefineComponent<DrishtiButtonGroupVueProps>;
@@ -550,22 +789,27 @@ export interface VueKit {
   readonly DrishtiInert: DefineComponent<DrishtiInertVueProps>;
   readonly DrishtiInspector: DefineComponent<DrishtiInspectorVueProps>;
   readonly DrishtiLayoutCanvas: DefineComponent<DrishtiLayoutCanvasVueProps>;
+  readonly DrishtiMasked: DefineComponent<DrishtiMaskedVueProps>;
   readonly DrishtiMultiselect: DefineComponent<DrishtiMultiselectVueProps>;
   readonly DrishtiNavList: DefineComponent<DrishtiNavListVueProps>;
+  readonly DrishtiNumber: DefineComponent<DrishtiNumberVueProps>;
   readonly DrishtiOutline: DefineComponent<DrishtiOutlineVueProps>;
   readonly DrishtiPalette: DefineComponent<DrishtiPaletteVueProps>;
   readonly DrishtiSelect: DefineComponent<DrishtiSelectVueProps>;
   readonly DrishtiSequence: DefineComponent<DrishtiSequenceVueProps>;
+  readonly DrishtiSlider: DefineComponent<DrishtiSliderVueProps>;
   readonly DrishtiSpans: DefineComponent<DrishtiSpansVueProps>;
   readonly DrishtiSpansCompare: DefineComponent<DrishtiSpansCompareVueProps>;
   readonly DrishtiSplit: DefineComponent<DrishtiSplitVueProps>;
   readonly DrishtiSwitch: DefineComponent<DrishtiSwitchVueProps>;
   readonly DrishtiTabs: DefineComponent<DrishtiTabsVueProps>;
+  readonly DrishtiTags: DefineComponent<DrishtiTagsVueProps>;
   readonly DrishtiThreads: DefineComponent<DrishtiThreadsVueProps>;
   readonly DrishtiTime: DefineComponent<DrishtiTimeVueProps>;
   readonly DrishtiTree: DefineComponent<DrishtiTreeVueProps>;
   readonly DrishtiTreePicker: DefineComponent<DrishtiTreePickerVueProps>;
   readonly DrishtiTurn: DefineComponent<DrishtiTurnVueProps>;
+  readonly DrishtiWizard: DefineComponent<DrishtiWizardVueProps>;
   readonly DrishtiYamlPane: DefineComponent<DrishtiYamlPaneVueProps>;
   readonly ElementsShell: DefineComponent<ElementsShellVueProps>;
   readonly ElementsView: DefineComponent<ElementsViewVueProps>;

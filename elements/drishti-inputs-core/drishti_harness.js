@@ -19,7 +19,7 @@
    browser test drives. */
 (function () {
   'use strict';
-  const E = window.Drishti.elements, core = Object.assign({}, E.kernel, E.values, E.visual, E.keys, E.resize, E.app), G = Object.assign({}, E.tables, E.grid_model, E.grid_window, E.grid_view, E.grid_live), I = Object.assign({}, E.inputs_core, E.inputs_dates, E.inputs_code, E.inputs_forms, E.inputs_filters), D = E.data_core, EV = E.events_link;
+  const E = window.Drishti.elements, core = Object.assign({}, E.kernel, E.values, E.visual, E.keys, E.resize, E.app), G = Object.assign({}, E.tables, E.grid_model, E.grid_window, E.grid_view, E.grid_live), I = Object.assign({}, E.inputs_core, E.inputs_dates, E.inputs_code, E.inputs_forms, E.inputs_filters, E.inputs_more), D = E.data_core, EV = E.events_link;
   const q = new URLSearchParams(location.search);
   const H = window.__harness = { events: [], asked: 0, treeAsked: 0, writes: [], proposals: [], submitted: [], live: {} };
   const log = document.getElementById('hx-log');
@@ -215,6 +215,30 @@
   H.colform = new I.Form(document.getElementById('hx-colform'), { schema: { type: 'object', required: ['map', 'kind'], properties: {
     map: { type: 'columnmap', title: 'Columns', options: { targets: LOCAL, columns: CALLER, unique: true } },
     kind: { type: 'string', title: 'Kind', enum: ['a', 'b'], widget: 'select', hook: 'kind' } } }, label: 'Column form' });
+
+  /* ---- drishti-inputs-more: the value controls in a native form (form-associated), the accordion and the wizard ---------------------- */
+  H.slider = new I.Slider(document.getElementById('hx-slider'), { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' });
+  H.range2 = new I.Slider(document.getElementById('hx-range2'), { label: 'Tenor', min: 0, max: 30, step: 1, value: [2, 10], suffix: 'y', ticks: [0, 5, 10, 20, 30] });
+  const tagsEl = document.createElement('drishti-tags');
+  tagsEl.setAttribute('name', 'desks');
+  document.getElementById('hx-tags-box').appendChild(tagsEl);
+  tagsEl.options = { label: 'Desks', value: ['Rates'], max: 4, suggestions: Object.keys(DESKS) };
+  H.moreSubmitted = [];
+  document.getElementById('hx-more-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    H.moreSubmitted.push(Array.from(new FormData(e.target).entries()));
+  });
+  H.allSubmitted = [];
+  document.getElementById('hx-all-form').addEventListener('submit', (e) => { e.preventDefault(); H.allSubmitted.push(Array.from(new FormData(e.target).entries())); });
+  H.accordion = new I.Accordion(document.getElementById('hx-accordion'), { label: 'Trade details', value: ['economics'], sections: [
+    { id: 'economics', label: 'Economics', detail: '4 fields', content: 'Economics panel' }, { id: 'parties', label: 'Parties', content: () => { H.accMade = (H.accMade || 0) + 1; return 'Parties panel'; } },
+    { id: 'audit', label: 'Audit', disabled: true, content: 'never' }, { id: 'notes', label: 'Notes', content: 'Notes panel' }] });
+  H.wizardChecks = 0;
+  H.wizard = new I.Wizard(document.getElementById('hx-wizard'), { label: 'New limit', cancel: true, steps: [
+    { id: 'desk', label: 'Desk', content: 'Desk step', check: () => { H.wizardChecks++; return H.wizardOk ? null : 'Name the desk'; } },
+    { id: 'amount', label: 'Amount', content: 'Amount step', check: () => later(null, 40) },
+    { id: 'note', label: 'Note', optional: true, content: 'Note step' }, { id: 'review', label: 'Review', content: 'Review step' }] });
+  document.getElementById('hx-wizard').addEventListener('drishti:finish', (e) => { H.wizardFinished = e.detail.value; });
 
   document.getElementById('hx-theme').addEventListener('click', () => {
     core.setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'terminal' : 'light', { persist: false });

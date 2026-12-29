@@ -22,7 +22,7 @@
    (TreeOptions.grid, drishti_tree-hooks.js: the node's cell, a measure's column, more columns, a row's class and data, the widths kept)
    and children that come later: a lazy node has a waiting row under it ("loading…", or why they did not come) until they do. Each row
    carries its node's own row's fields, so a host's columns read them as they would in a plain grid. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { toneColour } from '../../drishti-visual/src/drishti_index.js';
 import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
 import { statusTone, nodeStatus } from '../../drishti-tree-core/src/drishti_index.js';
@@ -90,7 +90,7 @@ export class TreeGrid {
     if (hk.widths) { cols.forEach((c) => { const w = hk.widths[c.id || c.field]; if (w > 0) { c.width = w; } }); }
     this.grid = new Grid(host, {
       columns: cols, rows: this.data.rows, treeData: true, getTreePath: (r) => r.__keys, getRowId: (r) => (r.__wait ? WAIT + r.__wait : r.__id), clientAggregation: false,
-      layout: o.gridLayout || 'wells', density: tree.density, chrome: false, checkboxes: false, rowSelection: 'single', label: o.label || o.title || 'Hierarchy',
+      layout: o.gridLayout || 'wells', density: tree.density, chrome: false, checkboxes: false, rowSelection: 'single', label: o.label || o.title || tx('Hierarchy'),
       explain: o.explain || o.chrome !== false ? (ctx) => tree.explainNode(this.idOfRow(ctx.row), ctx.columnId && ctx.columnId !== LABEL ? ctx.columnId.replace(/^__sum_/, '') : null, true) : undefined,
       decorateCell: (ctx) => this.decorate(ctx), fitRows: hk.fitRows, phoneWidth: hk.phoneWidth,
       getRowClass: hk.rowClass ? (r) => (r.__wait ? null : hk.rowClass(r)) : undefined, getRowData: hk.rowData ? (r) => (r.__wait ? null : hk.rowData(r)) : undefined
@@ -114,13 +114,13 @@ export class TreeGrid {
     const n = p.row && p.row.__id ? tree.model.node(p.row.__id) : null, st = n ? nodeStatus(n, tree.o.statusField, tree.o.statusTones) : null;
     if (!st) { return null; }
     return h(p.doc, 'span', { cls: 'dg-text dt-statusline' }, [h(p.doc, 'span', { cls: 'dt-oname dt-plain', text: n.label }),
-      h(p.doc, 'span', { cls: 'dt-mark dt-badge dt-tone-' + (st.tone || 'muted'), text: st.word, attrs: { title: 'Status: ' + st.word } })]);
+      h(p.doc, 'span', { cls: 'dt-mark dt-badge dt-tone-' + (st.tone || 'muted'), text: st.word, attrs: { title: tx('Status: {word}', { word: st.word }) } })]);
   }
 
   /** @private a measure's cell: "…" while the host's figure waits, a bar for a ratio */
   cell(m, p) {
     const doc = p.doc, row = p.row;
-    if ((p.value === null || p.value === undefined) && m.additive === false && row && this.tree.model.isPending(row.__id, m.field)) { return h(doc, 'span', { cls: 'dg-text dt-wait', text: '…', attrs: { title: 'asked of the server' } }); }
+    if ((p.value === null || p.value === undefined) && m.additive === false && row && this.tree.model.isPending(row.__id, m.field)) { return h(doc, 'span', { cls: 'dg-text dt-wait', text: '…', attrs: { title: tx('asked of the server') } }); }
     if (!m.bar || typeof p.value !== 'number') { return null; }
     const max = m.bar.max || 1, tone = statusTone(row && this.tree.model.node(row.__id), m.bar);
     const fill = h(doc, 'i', { style: { width: Math.round(Math.max(0, Math.min(1, p.value / max)) * 100) + '%', 'background-color': toneColour(this.tree.theme, tone || 'faint') } });
@@ -134,7 +134,7 @@ export class TreeGrid {
     if (!id) { return null; }
     const n = this.tree.model.node(id), t = this.tree;
     const cls = (t.hits.has(id) ? 'dt-hit ' : '') + (n && n.moved ? 'dt-moved ' : '') + (t.selected === id ? 'dt-rowsel' : '');
-    return { cls: cls.trim() || null, after: n && n.moved ? h(this.doc, 'span', { cls: 'dt-tag', text: 'proposed' }) : n && n.also.length ? h(this.doc, 'span', { cls: 'dt-tag dt-shared', text: '⧉ ' + (n.also.length + 1) + ' parents' }) : null };
+    return { cls: cls.trim() || null, after: n && n.moved ? h(this.doc, 'span', { cls: 'dt-tag', text: 'proposed' }) : n && n.also.length ? h(this.doc, 'span', { cls: 'dt-tag dt-shared', text: tx('⧉ {x} parents', { x: (n.also.length + 1) }) }) : null };
   }
 
   /**

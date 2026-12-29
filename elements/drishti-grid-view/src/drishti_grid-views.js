@@ -17,7 +17,7 @@
    (a preset's views:), then My views and Shared with me (the saved and shared views), and Save view as… (Personal or Shared). The grid
    draws it; the host's views hook lists, opens and saves (GridOptions.views): no store of the grid's own. A layout changed since its view
    was opened shows a dot, with Revert. Keys: Shift+V opens it, 1–9 pick a ready-made view, Enter opens the active one, Ctrl+S saves. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { Popover, Listbox } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**
@@ -48,7 +48,7 @@ export class ViewPicker {
   constructor(v) {
     this.v = v;
     this.doc = v.doc;
-    this.pop = new Popover(this.doc, { cls: 'dg-views-pop', label: 'Views', theme: v.host });
+    this.pop = new Popover(this.doc, { cls: 'dg-views-pop', label: tg('Views'), theme: v.host });
     this.entries = { ready: [], mine: [], shared: [] };
     this.scope = 'personal';
   }
@@ -66,8 +66,8 @@ export class ViewPicker {
   button() {
     const cur = this.hook().current ? this.hook().current() : null;
     return h(this.doc, 'button', { cls: 'dg-viewbtn' + (cur && cur.dirty ? ' dg-dirty' : ''), attrs: { type: 'button', 'aria-haspopup': 'dialog',
-      'aria-label': 'View: ' + (cur ? cur.name : 'none') + (cur && cur.dirty ? ' (changed)' : '') + '. Shift+V', title: 'Views (Shift+V)' }, data: { act: 'views' } },
-    [h(this.doc, 'span', { cls: 'dg-zl', text: 'View' }), h(this.doc, 'b', { text: cur ? cur.name : 'Choose…' }), cur && cur.dirty ? h(this.doc, 'span', { cls: 'dg-dot', text: '●', attrs: { 'aria-hidden': 'true' } }) : null,
+      'aria-label': !cur ? tg('View: none. Shift+V') : cur.dirty ? tg('View: {name} (changed). Shift+V', { name: cur.name }) : tg('View: {name}. Shift+V', { name: cur.name }), title: tg('Views (Shift+V)') }, data: { act: 'views' } },
+    [h(this.doc, 'span', { cls: 'dg-zl', text: tg('View') }), h(this.doc, 'b', { text: cur ? cur.name : 'Choose…' }), cur && cur.dirty ? h(this.doc, 'span', { cls: 'dg-dot', text: '●', attrs: { 'aria-hidden': 'true' } }) : null,
       h(this.doc, 'span', { cls: 'dg-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
   }
 
@@ -84,25 +84,25 @@ export class ViewPicker {
    */
   open(anchor) {
     const doc = this.doc, hk = this.hook();
-    const search = this.search = h(doc, 'input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: 'Find a view', 'aria-label': 'Find a view', autocomplete: 'off' } });
-    const list = this.list = new Listbox(doc, { label: 'Views', followActive: true, onPick: (it) => this.pick(it.value),
+    const search = this.search = h(doc, 'input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: tg('Find a view'), 'aria-label': tg('Find a view'), autocomplete: 'off' } });
+    const list = this.list = new Listbox(doc, { label: tg('Views'), followActive: true, onPick: (it) => this.pick(it.value),
       render: (it, el) => {
         el.append(h(doc, 'span', { cls: 'dg-vp-name' }, [h(doc, 'b', { text: it.label }), it.detail ? h(doc, 'span', { cls: 'dg-vp-detail', text: it.detail }) : null]));
         if (it.badge) { el.append(h(doc, 'span', { cls: 'dg-vp-badge', text: it.badge })); }
         if (it.key) { el.append(h(doc, 'kbd', { cls: 'dg-vp-key', text: it.key })); }
       } });
-    const name = this.name = h(doc, 'input', { cls: 'di-field dg-vp-save-name', attrs: { type: 'text', placeholder: 'Name of the view', 'aria-label': 'Save the view as' } });
-    const who = this.who = h(doc, 'input', { cls: 'di-field dg-vp-share', attrs: { type: 'text', placeholder: 'people or role:risk', 'aria-label': 'Share with', hidden: true } });
-    const seg = h(doc, 'span', { cls: 'dg-seg', attrs: { role: 'radiogroup', 'aria-label': 'Who sees it' } }, ['personal', 'shared'].map((s) =>
-      h(doc, 'button', { cls: 'dg-seg-b' + (this.scope === s ? ' on' : ''), text: s === 'personal' ? 'Personal' : 'Shared', attrs: { type: 'button', role: 'radio', 'aria-checked': String(this.scope === s) }, data: { scope: s } })));
+    const name = this.name = h(doc, 'input', { cls: 'di-field dg-vp-save-name', attrs: { type: 'text', placeholder: tg('Name of the view'), 'aria-label': tg('Save the view as') } });
+    const who = this.who = h(doc, 'input', { cls: 'di-field dg-vp-share', attrs: { type: 'text', placeholder: tg('people or role:risk'), 'aria-label': tg('Share with'), hidden: true } });
+    const seg = h(doc, 'span', { cls: 'dg-seg', attrs: { role: 'radiogroup', 'aria-label': tg('Who sees it') } }, ['personal', 'shared'].map((s) =>
+      h(doc, 'button', { cls: 'dg-seg-b' + (this.scope === s ? ' on' : ''), text: s === 'personal' ? tg('Personal') : tg('Shared'), attrs: { type: 'button', role: 'radio', 'aria-checked': String(this.scope === s) }, data: { scope: s } })));
     const cur = hk.current ? hk.current() : null;
     const box = h(doc, 'div', { cls: 'dg-vp' }, [
-      h(doc, 'div', { cls: 'dg-vp-head' }, [h(doc, 'b', { text: 'Views' }), h(doc, 'span', { cls: 'dg-vp-detail', text: hk.title || 'the layouts for this pivot' })]),
+      h(doc, 'div', { cls: 'dg-vp-head' }, [h(doc, 'b', { text: tg('Views') }), h(doc, 'span', { cls: 'dg-vp-detail', text: hk.title || 'the layouts for this pivot' })]),
       search, list.el,
-      cur && cur.dirty && hk.revert ? h(doc, 'button', { cls: 'di-btn dg-vp-revert', text: 'Revert to ' + cur.name, attrs: { type: 'button' }, data: { act: 'revert' } }) : null,
-      h(doc, 'div', { cls: 'dg-vp-save' }, [h(doc, 'span', { text: 'Save view as…' }), name, seg, who,
+      cur && cur.dirty && hk.revert ? h(doc, 'button', { cls: 'di-btn dg-vp-revert', text: tg('Revert to {name}', { name: cur.name }), attrs: { type: 'button' }, data: { act: 'revert' } }) : null,
+      h(doc, 'div', { cls: 'dg-vp-save' }, [h(doc, 'span', { text: tg('Save view as…') }), name, seg, who,
         h(doc, 'button', { cls: 'di-btn dg-vp-save-btn', attrs: { type: 'button', 'aria-keyshortcuts': 'Control+S' }, data: { act: 'save' } }, ['Save ', h(doc, 'kbd', { text: 'Ctrl+S' })])]),
-      h(doc, 'div', { cls: 'dg-vp-foot', text: '1–9 a ready-made view · Enter open · Esc close' })]);
+      h(doc, 'div', { cls: 'dg-vp-foot', text: tg('1–9 a ready-made view · Enter open · Esc close') })]);
     box.addEventListener('click', (e) => {
       const s = e.target.closest('[data-scope]');
       if (s) { this.scope = s.dataset.scope; box.querySelectorAll('[data-scope]').forEach((b) => { const on = b.dataset.scope === this.scope; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); who.hidden = this.scope !== 'shared'; return; }
@@ -155,9 +155,9 @@ export class ViewPicker {
     if (!name) { this.name.focus(); this.v.say('Name the view first'); return; }
     Promise.resolve(this.hook().save(name, this.scope, (this.who.value || '').trim())).then((saved) => {
       this.close();
-      this.v.say('Saved ' + (saved && saved.name ? saved.name : name) + (this.scope === 'shared' ? ', shared' : ''));
+      this.v.say(this.scope === 'shared' ? 'Saved {name}, shared' : 'Saved {name}', { name: saved && saved.name ? saved.name : name });
       this.v.renderChrome();
-    }).catch((err) => this.v.say('Not saved: ' + (err && err.message ? err.message : err)));
+    }).catch((err) => this.v.say('Not saved: {why}', { why: err && err.message ? err.message : err }));
   }
 
   /**

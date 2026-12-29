@@ -19,7 +19,7 @@
    types drawn or not, the encodings, the layout, the mode and the density, Explain (the host's hook, drawn by drishti-core's
    renderExplain), export (PNG, SVG, CSV, JSON), the adjacency table, live changes drawn at most once a throttle window, the terminal's
    command line, and the state for a host to keep. */
-import { h, announce, selectionTopic, bus as sharedBus } from '../../drishti-kernel/src/drishti_index.js';
+import { h, announce, selectionTopic, bus as sharedBus, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { renderExplain, DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { download as saveFile } from '../../drishti-values/src/drishti_index.js';
 import { GraphBase } from './drishti_graph-base.js';
@@ -89,7 +89,7 @@ export class Graph extends GraphBase {
     const card = this.P.card;
     if (!id) { card.hidden = true; return; }
     const s = this.toScreen(id);
-    card.replaceChildren(h(this.doc, 'button', { cls: 'dn-x', text: '×', attrs: { type: 'button', 'aria-label': 'Close' }, on: { click: () => this.clearSelection() } }), this.inspector());
+    card.replaceChildren(h(this.doc, 'button', { cls: 'dn-x', text: '×', attrs: { type: 'button', 'aria-label': tx('Close') }, on: { click: () => this.clearSelection() } }), this.inspector());
     card.hidden = false;
     if (s) { card.style.setProperty('left', Math.max(8, Math.min(this.size.w - 310, s.x + 16)) + 'px'); card.style.setProperty('top', Math.max(8, Math.min(this.size.h - 200, s.y - 30)) + 'px'); }
   }
@@ -121,7 +121,7 @@ export class Graph extends GraphBase {
     this.focusId = id;
     const n = this.byId.get(id), s = this.toScreen(id);
     if (s && (s.x < 20 || s.y < 20 || s.x > this.size.w - 20 || s.y > this.size.h - 20)) { this.centerOn(id); }
-    if (n && !(o && o.quiet)) { announce(n.label + ', ' + (this.typeLabel(n.type) || 'node') + ', ' + this.neighbourList(id).length + ' neighbours' + (this.selected.has(id) ? ', selected' : '')); }
+    if (n && !(o && o.quiet)) { announce(n.label + ', ' + (this.typeLabel(n.type) || 'node') + ', ' + this.neighbourList(id).length + tx(' neighbours') + (this.selected.has(id) ? tx(', selected') : '')); }
     this.emit('focusChanged', { id });
     this.draw();
   }
@@ -136,12 +136,12 @@ export class Graph extends GraphBase {
     this.highlighted = ids && ids.length !== 0 ? new Set(ids) : null;
     this.highlightDim = !(o && o.dim === false);
     this.highlightLabel = this.highlighted && o && o.label ? String(o.label) : '';
-    if (this.highlighted && this.highlightLabel) { announce(this.highlightLabel + ': ' + this.highlighted.size + ' nodes'); }
+    if (this.highlighted && this.highlightLabel) { announce(this.highlightLabel + ': ' + this.highlighted.size + tx(' nodes')); }
     this.draw();
   }
 
   /** @private the toolbar's Find */
-  findAndShow(words) { const n = this.model.find(words, 1)[0]; if (!n || !this.byId.has(n.id)) { announce('No node matches ' + words); return null; } this.select([n.id]); this.centerOn(n.id); this.setFocus(n.id); return n.id; }
+  findAndShow(words) { const n = this.model.find(words, 1)[0]; if (!n || !this.byId.has(n.id)) { announce(tx('No node matches {words}', { words })); return null; } this.select([n.id]); this.centerOn(n.id); this.setFocus(n.id); return n.id; }
 
   // ---- the path ----------------------------------------------------------------------------------------------------------------------
   /**
@@ -155,8 +155,8 @@ export class Graph extends GraphBase {
     this.path = p;
     if (this.tables) { this.tables.refresh(false); }
     this.draw();
-    if (p) { this.fit(p.nodes); this.emit('pathFound', Object.assign({ from, to }, p)); announce('Path of ' + (p.nodes.length - 1) + ' hops: ' + p.nodes.map((id) => this.nodeOrGroup(id).label).join(', ')); }
-    else { announce('No path between them'); this.emit('pathFound', { from, to, nodes: [], edges: [], cost: null }); }
+    if (p) { this.fit(p.nodes); this.emit('pathFound', Object.assign({ from, to }, p)); announce(tx('Path of {x} hops: {x2}', { x: (p.nodes.length - 1), x2: p.nodes.map((id) => this.nodeOrGroup(id).label).join(', ') })); }
+    else { announce(tx('No path between them')); this.emit('pathFound', { from, to, nodes: [], edges: [], cost: null }); }
     return p;
   }
 
@@ -181,14 +181,14 @@ export class Graph extends GraphBase {
     this.draw();
     this.fit(nodes);
     this.emit('pathFound', { from: nodes[0], to: nodes[nodes.length - 1], nodes, edges, cost: null, label, host: true });
-    announce((label ? label + ': ' : 'Path: ') + nodes.length + ' nodes');
+    announce((label ? label + ': ' : tx('Path: ')) + nodes.length + tx(' nodes'));
     return this.path;
   }
 
   /** @private the toolbar's Path: the two ends by id or words */
   pathFromInputs() {
     const a = this.model.find(this.P.from.value, 1)[0], b = this.model.find(this.P.to.value, 1)[0];
-    return a && b ? this.findPath(a.id, b.id) : (announce('Give two nodes for the path'), null);
+    return a && b ? this.findPath(a.id, b.id) : (announce(tx('Give two nodes for the path')), null);
   }
 
   /** @private "Path from here" */
@@ -220,7 +220,7 @@ export class Graph extends GraphBase {
         if (nodes.length || edges.length) { this.model.applyTransaction({ addNodes: nodes, addEdges: edges }); added += nodes.length; }
         if (typeof got.hidden === 'number') { this.setCaption({ hidden: got.hidden }, { silent: true }); }
         this.lastExpand = { id, nodes: nodes.length, edges: edges.length, hidden: typeof got.hidden === 'number' ? got.hidden : null };
-      } catch (e) { this.emit('error', { action: 'expand', id, error: e }); announce('Could not expand ' + n.label); }
+      } catch (e) { this.emit('error', { action: 'expand', id, error: e }); announce(tx('Could not expand {label}', { label: n.label })); }
     }
     await this.recompute(true);
     this.emit('expanded', { id, added });
@@ -239,7 +239,7 @@ export class Graph extends GraphBase {
     if (!n || !this.o.expand) { return { added: 0, hidden: null }; }
     this.lastExpand = null;
     const r = await this.expand(id), x = this.lastExpand || { nodes: 0, edges: 0, hidden: null };
-    announce('Expanded around ' + n.label + ': ' + x.nodes + ' nodes and ' + x.edges + ' edges added' + (x.hidden ? '; ' + x.hidden + ' edges still hidden' : ''));
+    announce(tx('Expanded around {label}: {nodes} nodes and {edges} edges added{x}', { label: n.label, nodes: x.nodes, edges: x.edges, x: (x.hidden ? '; ' + x.hidden + ' edges still hidden' : '') }));
     return { added: r.added, hidden: x.hidden };
   }
 
@@ -529,7 +529,7 @@ export class Graph extends GraphBase {
       } else if (/^F\d+$/.test(e.key)) { e.preventDefault(); this.functionKey(e.key); }
     });
     this.host.addEventListener('keydown', (e) => { if (e.key === '/' && e.target !== inp && this.st.mode === 'terminal') { e.preventDefault(); inp.focus(); } });
-    if (!this.answered) { this.answer([{ text: 'drishti-graph · ' + this.model.nodes.size + ' nodes, ' + this.model.edges.size + ' edges', tone: 'dim' }, { text: 'type help for the commands; click a node, or a node in these answers', tone: 'dim' }]); }
+    if (!this.answered) { this.answer([{ text: tx('drishti-graph · {size} nodes, {size2} edges', { size: this.model.nodes.size, size2: this.model.edges.size }), tone: 'dim' }, { text: tx('type help for the commands; click a node, or a node in these answers'), tone: 'dim' }]); }
   }
 
   /**
@@ -539,7 +539,7 @@ export class Graph extends GraphBase {
    */
   async command(line) {
     if (line.trim()) { this.history = (this.history || []).concat([line]).slice(-100); this.hi = this.history.length; }
-    const out = [{ text: 'GRAPH> ' + line, tone: 'echo' }].concat(await runCommand(this, line));
+    const out = [{ text: tx('GRAPH> {line}', { line }), tone: 'echo' }].concat(await runCommand(this, line));
     this.answer(out);
     this.emit('command', { line, lines: out });
     return out;

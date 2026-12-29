@@ -25,7 +25,7 @@ import { aggFunc } from '../../drishti-grid-model/src/drishti_index.js';
 import { XLSX_TYPE } from '../../drishti-grid-model/src/drishti_index.js';
 import { columnMenuItems, cellMenuItems, FUNCTION_KEYS, parseCondition, parseValueList, pivotMeasures } from './drishti_grid-ui.js';
 import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
-import { openDialog, h, url as drishtiUrl, copyText, need, provided } from '../../drishti-kernel/src/drishti_index.js';
+import { openDialog, h, url as drishtiUrl, copyText, need, provided, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { editorOf } from '../../drishti-grid-model/src/drishti_index.js';
 
 /**
@@ -108,7 +108,7 @@ function copied(v, text, headers, html) {
   } catch (err) { rich = false; }
   if (!rich) { copyText(win, text); }                // a refusal leaves the text in lastCopy
   const lines = text ? text.split('\n').length : 0;
-  v.say('Copied ' + lines + (lines === 1 ? ' line' : ' lines') + (headers ? ' with headers' : '') + ' as tab-separated text');
+  v.say(lines === 1 ? (headers ? 'Copied {n} line with headers as tab-separated text' : 'Copied {n} line as tab-separated text') : (headers ? 'Copied {n} lines with headers as tab-separated text' : 'Copied {n} lines as tab-separated text'), { n: lines });
   v.emitView('copied', { text: text, headers: !!headers });
 }
 
@@ -120,10 +120,10 @@ function cutCells(v) {
   if (!ranges.length || m.pivotMode) { return Promise.resolve(null); }
   return m.editing.clearRanges(ranges, 'clear').then((res) => {
     const n = res.transaction ? res.transaction.edits.length : 0;
-    v.say('Cut ' + n + (n === 1 ? ' cell' : ' cells') + (res.problems.length ? '; ' + res.problems.length + ' kept: ' + res.problems[0].message : ''));
+    v.say(res.problems.length ? (n === 1 ? 'Cut {n} cell; {kept} kept: {why}' : 'Cut {n} cells; {kept} kept: {why}') : (n === 1 ? 'Cut {n} cell' : 'Cut {n} cells'), { n, kept: res.problems.length, why: res.problems.length ? res.problems[0].message : '' });
     v.emitView('cut', { cells: n, text: v.lastCopy });
     return res;
-  }, (e) => { v.say('Not cut: ' + e.message); return null; });
+  }, (e) => { v.say('Not cut: {why}', { why: e.message }); return null; });
 }
 
 /** @private a file for the person: the host's download hook, or a link clicked */
@@ -154,7 +154,7 @@ export function openColumnMenu(v, c, anchor) {
     pinned: col.pinned, pinTotals: v.ui.pinTotals, explain: !!v.o.explain, rowHeader: !!col.rowHeader, list: col.type === 'list' });
   if (piv && col.additive === false) { items.forEach((it) => { if (it.id === 'agg:server') { it.label = col.measure; } }); }
   (v.menuHooks || []).forEach((f) => f('column', { column: col.id, header: col.header }, items));      // the host's items and a part's (E35)
-  v.menu.open(items, { anchor: anchor, label: 'Column menu: ' + col.header, theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
+  v.menu.open(items, { anchor: anchor, label: tg('Column menu: {name}', { name: col.header }), theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
   v.emitView('menuOpened', { menu: 'column', column: col.id });
 }
 
@@ -180,13 +180,13 @@ function columnAction(v, c, id, val, anchor) {
     if (xs.length) {
       m.setSortModel([{ colId: col.id, sort: 'desc' }]);
       m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: { type: 'number', op: 'gte', value: xs[Math.min(n, xs.length) - 1] } }));
-      v.say('Top ' + n + ' by ' + col.header);
+      v.say('Top {n} by {name}', { n, name: col.header });
     }
     return;
   }
   if (id === 'value-filter') {
     if (piv) { v.wells.valueFilterMenu(-1, anchor); return; }
-    v.menu.open([{ heading: 'Filter ' + col.header }, { id: 'cond', label: col.header, input: { placeholder: '> 400k' } }], { anchor: anchor, label: 'Value filter', theme: v.host, run: (x, text) => {
+    v.menu.open([{ heading: tg('Filter {name}', { name: col.header }) }, { id: 'cond', label: col.header, input: { placeholder: '> 400k' } }], { anchor: anchor, label: 'Value filter', theme: v.host, run: (x, text) => {
       const cnd = parseCondition(text);
       if (!cnd) { v.say('Write a condition such as > 400k or < 0'); return; }
       m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: { type: 'number', op: cnd.op, value: cnd.value } }));
@@ -200,7 +200,7 @@ function columnAction(v, c, id, val, anchor) {
     v.menu.open([{ heading: col.header + (op === 'has' ? ' contains' : op === 'anyOf' ? ' has any of' : ' has all of') }, { id: 'cond', label: col.header, input: { placeholder: op === 'has' ? 'fx' : 'fx, rates' } }],
       { anchor: anchor, label: 'List filter', theme: v.host, run: (x, text) => {
         const vs = String(text || '').split(',').map((t) => t.trim()).filter(Boolean);
-        if (!vs.length) { v.say('Write a value' + (op === 'has' ? '' : 's, separated by commas')); return; }
+        if (!vs.length) { v.say(op === 'has' ? 'Write a value' : 'Write values, separated by commas'); return; }
         m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: { type: 'list', op: op, values: op === 'has' ? vs.slice(0, 1) : vs } }));
       } });
     return;
@@ -208,7 +208,7 @@ function columnAction(v, c, id, val, anchor) {
   if (id === 'clear-filter') { if (piv) { v.setPivotOptions({ valueFilters: [], top: {} }, 'Filters cleared'); } else { m.setFilterModel({}); m.setQuickFilter(''); v.say('Filters cleared'); } return; }
   if (id.indexOf('agg:') === 0) {
     const f = id.slice(4);
-    if (piv) { const r = v.activeWells().setAggregation(valueIndex(v, col.measure), f); if (!r.ok) { v.say(r.why); } else { v.wellsChanged(col.measure + ': ' + v.activeWells().funcLabel(f)); } return; }
+    if (piv) { const r = v.activeWells().setAggregation(valueIndex(v, col.measure), f); if (!r.ok) { v.say(r.why); } else { v.wellsChanged('{name}: {func}', { name: col.measure, func: v.activeWells().funcLabel(f) }); } return; }
     col.agg = f;
     m.setRowGroups(m.rowModel.groupBy ? m.rowModel.groupBy.slice() : []);
     return;
@@ -217,7 +217,7 @@ function columnAction(v, c, id, val, anchor) {
   if (id === 'show-all') { if (piv) { v.ui.hidden.clear(); v.refresh(); } else { m.columns.all().forEach((x) => { if (x.hidden) { m.columns.setVisible(x.id, true); } }); } return; }
   if (id === 'autosize') { v.autosize(c); return; }
   if (id === 'autosize-all') { v.autosize(-1); return; }
-  if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { if (col.fixedPin || col.fixedPlace) { v.say(col.header + ' stays ' + (col.pinned ? 'pinned ' + col.pinned : 'unpinned')); return; } m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
+  if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { if (col.fixedPin || col.fixedPlace) { v.say(col.pinned === 'left' ? '{name} stays pinned left' : col.pinned === 'right' ? '{name} stays pinned right' : '{name} stays unpinned', { name: col.header }); return; } m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
   if (id === 'pin-totals') { runAction(v, 'pin-totals'); return; }
   if (id === 'explain-column') {
     let r = 0;
@@ -237,7 +237,7 @@ function listMenu(v, col, anchor, inList) {
     const vs = parseValueList(text);
     if (!vs.length) { v.say('Write or paste at least one value, separated by commas or new lines'); return; }
     m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: inList ? { type: 'set', values: vs } : { type: 'set', excluded: vs } }));
-    v.say(col.header + (inList ? ' is in ' : ' is not in ') + vs.length + (vs.length === 1 ? ' value' : ' values'));
+    v.say(inList ? (vs.length === 1 ? '{name} is in {n} value' : '{name} is in {n} values') : (vs.length === 1 ? '{name} is not in {n} value' : '{name} is not in {n} values'), { name: col.header, n: vs.length });
   } });
 }
 
@@ -260,7 +260,7 @@ export function openCellMenu(v, r, c, at) {
     items.push({ sep: true }, { id: 'edit', label: 'Edit the cell', key: 'F2', icon: '✎', disabled: !can, why: can ? null : 'this cell cannot be edited' },
       { id: 'undo', label: 'Undo the last edit', key: 'Ctrl+Z', disabled: !hist.undo, why: hist.undo ? null : 'nothing to undo' },
       { id: 'redo', label: 'Redo', key: 'Ctrl+Y', disabled: !hist.redo, why: hist.redo ? null : 'nothing to redo' },
-      { id: 'clear-cells', label: 'Clear ' + (cells > 1 ? 'the ' + cells + ' cells' : 'the cell'), key: 'Delete' });
+      { id: 'clear-cells', label: cells > 1 ? tg('Clear the {n} cells', { n: cells }) : tg('Clear the cell'), key: 'Delete' });
   }
   (v.menuHooks || []).forEach((f) => f('cell', { row: r, rowId: m.idAt(r), column: col.id, at: at }, items));
   v.menu.open(items, { x: at.x, y: at.y, label: 'Cell menu', theme: v.host, run: (id) => { if (v.hostRun && v.hostRun(id)) { return; } v.emitView('menuAction', { menu: 'cell', action: id, row: r, column: col.id }); runAction(v, id, { row: r, col: c }); } });
@@ -311,12 +311,12 @@ function drill(v, at) {
     v.emitView('drillThrough', { context: ctx, rows: rows.length });
     const doc = v.doc, place = h(doc, 'div', { cls: 'dg-dialog-grid' });
     const scope = ctx.coords ? Object.keys(ctx.coords).map((k) => k + ' = ' + ctx.coords[k]).join(', ') : ctx.path ? ctx.path.join(' › ') : ctx.header;
-    const dlg = h(doc, 'dialog', { cls: 'dg-dialog', attrs: { 'aria-label': 'Rows behind ' + scope } }, [
-      h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: rows.length + (rows.length === 1 ? ' row' : ' rows') }), ' behind ' + (scope || 'the cell'),
-        h(doc, 'button', { cls: 'dg-btn dg-dialog-close', text: 'Close', attrs: { type: 'button' }, on: { click: () => dlg.close() } })]), place]);
+    const dlg = h(doc, 'dialog', { cls: 'dg-dialog', attrs: { 'aria-label': tg('Rows behind {name}', { name: scope }) } }, [
+      h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: rows.length + (rows.length === 1 ? tg(' row') : tg(' rows')) }), ' behind ' + (scope || 'the cell'),
+        h(doc, 'button', { cls: 'dg-btn dg-dialog-close', text: tg('Close'), attrs: { type: 'button' }, on: { click: () => dlg.close() } })]), place]);
     doc.body.appendChild(dlg);
     openDialog(dlg, { focus: '.dg-dialog-close' });
-    const inner = new v.constructor(place, { columns: v.o.columns, rows: rows, layout: 'wells', density: m.density, title: 'Rows', checkboxes: false, getRowId: v.o.getRowId });
+    const inner = new v.constructor(place, { columns: v.o.columns, rows: rows, layout: 'wells', density: m.density, title: tg('Rows'), checkboxes: false, getRowId: v.o.getRowId });
     dlg.addEventListener('close', () => { inner.destroy(); dlg.remove(); });
     v.lastDrill = { rows: rows.length, dialog: dlg };
     return dlg;
@@ -342,13 +342,13 @@ export function runAction(v, id, at) {
     case 'cut': return cutCells(v);
     case 'export-csv': { const t = m.exportCsv(); download(v, (v.o.fileName || 'grid') + '.csv', t, 'text/csv'); v.emitView('exported', { format: 'csv', size: t.length }); return v.say('CSV of the grid as shown'); }
     case 'export-xlsx': {                                              // the plain writer (drishti-grid-xlsx, loaded now)
-      m.exportXlsx({ sheetName: v.o.title || 'Grid' }).then((b) => { download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: b.length }); v.say('Excel workbook of the grid as shown'); }, (e) => v.say('The workbook could not be made: ' + e.message));
+      m.exportXlsx({ sheetName: v.o.title || 'Grid' }).then((b) => { download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: b.length }); v.say('Excel workbook of the grid as shown'); }, (e) => v.say('The workbook could not be made: {why}', { why: e.message }));
       return v.say('Making the workbook');
     }
     case 'export-report': {                                            // the second writer (drishti-grid-export, loaded now): styles, a title, deflate; or the host's server makes the file
       const server = typeof v.o.exportServer === 'function' ? v.o.exportServer : null;
       const done = (b) => { const size = b.length === undefined ? b.size : b.length; download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: size, report: true }); v.say('Excel workbook made'); };
-      (server ? m.exportOnServer(server, { format: 'xlsx', sheetName: v.o.title || 'Grid' }) : m.exportWorkbook({ sheetName: v.o.title || 'Grid', title: v.o.exportTitle, borders: true })).then(done, (e) => v.say('The workbook could not be made: ' + e.message));
+      (server ? m.exportOnServer(server, { format: 'xlsx', sheetName: v.o.title || 'Grid' }) : m.exportWorkbook({ sheetName: v.o.title || 'Grid', title: v.o.exportTitle, borders: true })).then(done, (e) => v.say('The workbook could not be made: {why}', { why: e.message }));
       return v.say('Making the workbook');
     }
     case 'export-pdf': case 'print': {                                // E44: the page setup is the grid's option printSetup (paper, orientation, margins, fit, header, footer)
@@ -356,7 +356,7 @@ export function runAction(v, id, at) {
       const pdf = id === 'export-pdf';
       (pdf ? m.exportPdf(setup).then((b) => { download(v, (v.o.fileName || 'grid') + '.pdf', b, 'application/pdf'); v.emitView('exported', { format: 'pdf', size: b.length }); v.say('PDF of the grid as shown'); })
         : m.printGrid(Object.assign({ dialog: true, doc: v.doc }, setup)).then((r) => { v.emitView('exported', { format: 'print', pages: r.pages }); v.say('Print dialog opened'); }))
-        .catch((e) => v.say('The ' + (pdf ? 'PDF' : 'print') + ' could not be made: ' + e.message));
+        .catch((e) => v.say(pdf ? 'The PDF could not be made: {why}' : 'The print could not be made: {why}', { why: e.message }));
       return v.say(pdf ? 'Making the PDF' : 'Preparing the print');
     }
     case 'chart': {
@@ -369,13 +369,13 @@ export function runAction(v, id, at) {
       const detail = { ranges: ranges, table: table };
       v.emitView('chartRequested', detail);
       if (v.o.chart) { v.o.chart(detail); }
-      return v.say(ranges.length ? 'Chart of ' + table.rows.length + ' rows × ' + table.columns.length + ' columns asked' : 'Select a range to chart');
+      return ranges.length ? v.say('Chart of {rows} rows × {columns} columns asked', { rows: table.rows.length, columns: table.columns.length }) : v.say('Select a range to chart');
     }
     case 'drill': return drill(v, at);
     case 'group': {
       if (m.pivotMode) { const w = v.activeWells(), cs = w.state.columns; if (cs.length) { const d = cs[cs.length - 1]; w.drop(d, 'rows'); v.wellsChanged('Rows grouped by ' + v.headerOf(d)); } return null; }
       if (col && col.restricted) { m.refuse('group', col); return null; }
-      if (col && col.canGroup) { const g = (m.rowModel.groupBy || []).concat([col.id]); m.setRowGroups(g); v.say('Rows grouped by ' + col.header); }
+      if (col && col.canGroup) { const g = (m.rowModel.groupBy || []).concat([col.id]); m.setRowGroups(g); v.say('Rows grouped by {name}', { name: col.header }); }
       return null;
     }
     case 'pin-totals': v.ui.pinTotals = !v.ui.pinTotals; v.refresh(); return v.say((v.ui.pinTotals ? 'Totals pinned' : 'Totals unpinned'));
@@ -404,7 +404,7 @@ export function runAction(v, id, at) {
       const g = m.selection.ranges[m.selection.ranges.length - 1];
       const range = g ? { r1: Math.min(g.r1, g.r2), c1: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) } : f ? { r1: f.row, c1: f.col, r2: f.row, c2: f.col } : null;
       if (!range) { return null; }
-      return m.editing.clear(range).then((res) => { v.say(res.transaction ? 'Cleared ' + res.transaction.edits.length + (res.transaction.edits.length === 1 ? ' cell' : ' cells') : res.problems.length ? 'Not cleared: ' + res.problems[0].message : 'Nothing to clear'); return res; }, (e2) => v.say('Not cleared: ' + e2.message));
+      return m.editing.clear(range).then((res) => { if (res.transaction) { v.say(res.transaction.edits.length === 1 ? 'Cleared {n} cell' : 'Cleared {n} cells', { n: res.transaction.edits.length }); } else if (res.problems.length) { v.say('Not cleared: {why}', { why: res.problems[0].message }); } else { v.say('Nothing to clear'); } return res; }, (e2) => v.say('Not cleared: {why}', { why: e2.message }));
     }
     default: throw new Error('no grid action ' + id);
   }
@@ -425,7 +425,7 @@ export function toolbarAction(v, act, btn) {
       const out = [{ heading: 'Conditional formatting' }];
       targets(v).forEach((t) => {
         const has = (type) => v.formats.some((r) => r.type === type && (r.column === t.column || (t.measure && r.measure === t.measure)));
-        out.push({ id: 'cf:colourScale:' + t.key, label: 'Colour scale on ' + t.label, checked: has('colourScale'), keep: true }, { id: 'cf:dataBar:' + t.key, label: 'Data bars on ' + t.label, checked: has('dataBar'), keep: true });
+        out.push({ id: 'cf:colourScale:' + t.key, label: tg('Colour scale on {name}', { name: t.label }), checked: has('colourScale'), keep: true }, { id: 'cf:dataBar:' + t.key, label: tg('Data bars on {name}', { name: t.label }), checked: has('dataBar'), keep: true });
       });
       out.push({ sep: true }, { id: 'cf-clear', label: 'Clear all formatting' });
       return out;

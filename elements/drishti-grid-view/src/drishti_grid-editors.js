@@ -22,7 +22,7 @@
    F2, a double click or typing (the typed character replaces the value); Enter commits and moves down (Shift+Enter up), Tab commits and
    moves right (Shift+Tab left), Escape cancels, leaving the field commits. A value that is not valid keeps the field open with the
    problem in words under it (role alert). The model's editing (drishti_grid-edit.js) does the rest. */
-import { h, provided, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { h, provided, announce, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { numberEditText, isoDate } from '../../drishti-values/src/drishti_index.js';
 import { editorOf, parseCellText } from '../../drishti-grid-model/src/drishti_index.js';
 
@@ -62,7 +62,7 @@ export class CellEditor {
     const ed = hostMake ? 'host' : editorOf(col), shown = m.cellValue(r, c), rowX = m.rowAt(r), own = m.formulas && rowX && rowX.row && col.hasCellFormulas ? m.formulas.formulaOf(rowX.row, col.id) : null, cur = own || shown;     // a cell formula is edited as its text, not its figure
     if (ed === 'select' && col.loadOptions && !(o && o.loaded)) {      // the options are the host's to give (a search over a server's list): ask, then open on them
       const row = m.rowAt(r);
-      Promise.resolve(col.loadOptions(row && row.row)).then((list) => { if (!this.at) { this.start(r, c, Object.assign({}, o, { loaded: list || [] })); } }, (err) => v.say('Not loaded: ' + (err && err.message)));
+      Promise.resolve(col.loadOptions(row && row.row)).then((list) => { if (!this.at) { this.start(r, c, Object.assign({}, o, { loaded: list || [] })); } }, (err) => v.say('Not loaded: {why}', { why: err && err.message }));
       return true;
     }
     if (ed === 'checkbox') { this.save(r, c, !cur, null); return true; }
@@ -129,7 +129,7 @@ export class CellEditor {
       this.doc.defaultView.setTimeout(() => { if (this.at && this.choice === sel) { sel.focus(); sel.open(); } }, 0);
     }
     m.live.emit('cellEditStarted', { row: r, col: c, colId: col.id, rowId: m.idAt(r), value: cur, editor: ed });
-    announce('Editing ' + label + '. Enter saves, Escape cancels');
+    announce(tg('Editing {name}. Enter saves, Escape cancels', { name: label }));
     return true;
   }
 
@@ -217,10 +217,10 @@ export class CellEditor {
     if (move) { m.navigator.setFocus(r + move.dr, c + move.dc); m.selection.startRange(m.navigator.focus.row, m.navigator.focus.col, {}); v.afterFocus(true); }
     v.body.scroller.focus({ preventScroll: true });
     return p.then((tx) => {
-      if (tx.status === 'proposed') { v.say('Sent for approval (' + tx.proposalId + '): the cell is marked until a second person decides'); }
-      else if (tx.edits.length) { v.say((tx.status === 'pending' ? 'Sending ' : 'Saved ') + col.header); }
+      if (tx.status === 'proposed') { v.say('Sent for approval ({id}): the cell is marked until a second person decides', { id: tx.proposalId }); }
+      else if (tx.edits.length) { v.say(tx.status === 'pending' ? 'Sending {name}' : 'Saved {name}', { name: col.header }); }
       return true;
-    }, (err) => { v.say('Not saved: ' + err.message); return false; });
+    }, (err) => { v.say('Not saved: {why}', { why: err.message }); return false; });
   }
 
   /**
@@ -239,7 +239,7 @@ export class CellEditor {
 
   /** @private a value that is not valid */
   problem(text, leaving) {
-    if (leaving || !this.el) { this.close(false); this.view.say('Not saved: ' + text); return false; }
+    if (leaving || !this.el) { this.close(false); this.view.say('Not saved: {why}', { why: text }); return false; }
     this.msg.hidden = false;
     this.msg.textContent = text;
     this.input.setAttribute('aria-invalid', 'true');

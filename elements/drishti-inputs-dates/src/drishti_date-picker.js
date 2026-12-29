@@ -19,7 +19,7 @@
    month-end), min and max. The keys are the date grid's (WAI-ARIA): arrows a day or a week, Page Up and Down a month (with Shift a year),
    Home and End the week's ends, Enter or Space picks, Escape closes. CalendarView, the month grid, also serves the range picker. */
 import { formatDate, isoDate, parseDate } from '../../drishti-values/src/drishti_index.js';
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { calendar, monthGrid, parseDateInput, shiftDate } from './drishti_calendar.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Popover, uid } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -126,7 +126,7 @@ export class CalendarView {
           }
           if (day.iso === isoDate(new Date())) { cls += ' di-today'; }
           d.className = cls;
-          d.setAttribute('aria-label', formatDate(day.iso, 'EEEE d MMMM yyyy') + (hol ? ', ' + hol : '') + (why ? ', not available: ' + why : ''));
+          d.setAttribute('aria-label', formatDate(day.iso, 'EEEE d MMMM yyyy') + (hol ? ', ' + hol : '') + (why ? tx(', not available: ') + why : ''));
           cell.appendChild(d);
           row.appendChild(cell);
         });
@@ -181,7 +181,7 @@ export class CalendarView {
     if (k === 'Enter' || k === ' ') {
       e.preventDefault();
       const why = this.refusal(this.focus);
-      if (why) { announce(formatDate(this.focus, 'd MMM yyyy') + ' is not available: ' + why); return; }
+      if (why) { announce(formatDate(this.focus, 'd MMM yyyy') + tx(' is not available: ') + why); return; }
       this.o.onPick(this.focus);
     }
   }
@@ -217,11 +217,11 @@ export class DatePicker extends InputBase {
     this.cal = calendar(o.calendar);
     this.asOf = o.asOf || this.cal.onOrBefore(isoDate(new Date()));
     this.value = o.value ? isoDate(o.value) : null;
-    this.pop = new Popover(this.doc, { cls: 'di-date-pop', label: 'Choose a date', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
+    this.pop = new Popover(this.doc, { cls: 'di-date-pop', label: tx('Choose a date'), theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
     const id = uid('date');
     this.input = this.el('input', { cls: 'di-field', attrs: { type: 'text', id: id, role: 'combobox', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', autocomplete: 'off',
-      spellcheck: 'false', 'aria-label': o.label || 'Date', placeholder: o.placeholder || 'T-1, ME or 6 Nov 2026', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
-    this.button = this.el('button', { cls: 'di-icon-btn', text: '▦', attrs: { type: 'button', 'aria-label': 'Open the calendar', tabindex: '-1' } });
+      spellcheck: 'false', 'aria-label': o.label || tx('Date'), placeholder: o.placeholder || 'T-1, ME or 6 Nov 2026', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
+    this.button = this.el('button', { cls: 'di-icon-btn', text: '▦', attrs: { type: 'button', 'aria-label': tx('Open the calendar'), tabindex: '-1' } });
     this.msg = this.el('div', { cls: 'di-msg', attrs: { id: id + '-msg', 'aria-live': 'polite' } });
     host.append(this.el('div', { cls: 'di-control' }, [this.input, this.button]), this.msg);
     this.input.addEventListener('keydown', (e) => {
@@ -256,13 +256,13 @@ export class DatePicker extends InputBase {
   commitText() {
     const text = this.input.value.trim();
     if (!text) {
-      if (this.o.required) { this.fail(text, 'A date is required'); return; }
+      if (this.o.required) { this.fail(text, tx('A date is required')); return; }
       if (this.value !== null) { this.setValue(null, true); }
       this.clearMsg();
       return;
     }
     const d = parseDateInput(text, { asOf: this.asOf, calendar: this.cal });
-    if (!d) { this.fail(text, 'Not a date: write 2026-11-06, 6 Nov 2026, T-1 or ME'); return; }
+    if (!d) { this.fail(text, tx('Not a date: write 2026-11-06, 6 Nov 2026, T-1 or ME')); return; }
     const why = this.refusal(d);
     if (why) { this.fail(text, formatDate(d, this.o.format) + ' cannot be picked: ' + why); return; }
     this.clearMsg();
@@ -291,13 +291,13 @@ export class DatePicker extends InputBase {
     box.appendChild(this.view.el);
     if (this.o.shortcuts) {
       const cuts = [['T', 'Business date', this.asOf], ['T-1', 'T-1', this.cal.tMinus(this.asOf, 1)], ['ME', 'Month-end', this.cal.previousMonthEnd(this.asOf)]];
-      const row = this.el('div', { cls: 'di-shortcuts', attrs: { role: 'group', 'aria-label': 'Shortcuts' } });
+      const row = this.el('div', { cls: 'di-shortcuts', attrs: { role: 'group', 'aria-label': tx('Shortcuts') } });
       cuts.forEach(([key, label, d]) => {
         const why = this.refusal(d);
         row.appendChild(this.el('button', { cls: 'di-chip-btn', text: label, attrs: { type: 'button', title: formatDate(d, this.o.format), 'aria-label': label + ': ' + formatDate(d, this.o.format), disabled: why ? true : null },
           data: { shortcut: key }, on: { click: () => { this.clearMsg(); this.setValue(d, true); this.pop.close(true); } } }));
       });
-      row.appendChild(this.el('span', { cls: 'di-cal-name', text: this.cal.name === 'weekends' ? 'Weekends only' : this.cal.name + ' calendar' }));
+      row.appendChild(this.el('span', { cls: 'di-cal-name', text: this.cal.name === 'weekends' ? tx('Weekends only') : this.cal.name + tx(' calendar') }));
       box.appendChild(row);
     }
     this.pop.open(this.input.closest('.di-control'), box, { focus: false });
@@ -329,7 +329,7 @@ export class DatePicker extends InputBase {
     const changed = d !== this.value;
     this.value = d;
     this.show();
-    if (changed && emit) { this.emit('change', { value: d }); announce(d ? 'Date ' + formatDate(d, 'EEEE d MMMM yyyy') : 'Date cleared'); }
+    if (changed && emit) { this.emit('change', { value: d }); announce(d ? tx('Date ') + formatDate(d, 'EEEE d MMMM yyyy') : tx('Date cleared')); }
   }
 
   /**

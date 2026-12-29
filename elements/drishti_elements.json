@@ -39,6 +39,23 @@
       "css": [],
       "entry": "src/drishti_index.js"
     },
+    "drishti-kits": {
+      "title": "The framework kits: a typed component for every custom element in React and Vue 3 (each a part, loaded only when used), a typed standalone directive in Angular and a typed component in Svelte 5 (each a typed entry the application's build compiles), grid cells and editors from a React or Vue component, a Svelte action, and the one binding plain pages use (no framework shipped)",
+      "summary": "Typed React, Vue, Angular and Svelte kits for every custom element (one binding)",
+      "requires": [],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "parts": {
+        "react": {
+          "file": "drishti_kits-react.js",
+          "entry": "src/drishti_kits-react.js"
+        },
+        "vue": {
+          "file": "drishti_kits-vue.js",
+          "entry": "src/drishti_kits-vue.js"
+        }
+      }
+    },
     "drishti-modules": {
       "title": "The module model's parts: the module switcher, My modules cards, the Admin tabs, drawer and node strip, the first-run setup and checklist, and the honest 'not available yet' state",
       "summary": "Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state",
@@ -195,7 +212,8 @@
         "drishti-kernel",
         "drishti-values",
         "drishti-inputs-core",
-        "drishti-inputs-dates"
+        "drishti-inputs-dates",
+        "drishti-inputs-more"
       ],
       "css": [
         "elements/drishti-inputs-filters/drishti_inputs-filters.css",
@@ -225,6 +243,27 @@
       "elements": [
         "drishti-column-map",
         "drishti-form"
+      ]
+    },
+    "drishti-inputs-more": {
+      "title": "More controls: a number input with a stepper, a slider of one value or a range, a masked text input, a tags input (the four form-associated), an accordion and a wizard",
+      "summary": "Number input, slider, masked text, tags input, accordion and wizard",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-inputs-core"
+      ],
+      "css": [
+        "elements/drishti-inputs-more/drishti_inputs-more.css"
+      ],
+      "elements": [
+        "drishti-accordion",
+        "drishti-masked",
+        "drishti-number",
+        "drishti-slider",
+        "drishti-tags",
+        "drishti-wizard"
       ]
     },
     "drishti-grid-live": {
@@ -986,7 +1025,8 @@
       "summary": "Find, batch bar, set filter and advanced filter of a grid (a lazy part)",
       "requires": [
         "drishti-kernel",
-        "drishti-grid-model"
+        "drishti-grid-model",
+        "drishti-kits"
       ],
       "css": [
         "elements/drishti-grid-tools/drishti_grid-tools.css"
@@ -1304,6 +1344,20 @@
       "provides": {
         "linked.part": [
           "live"
+        ]
+      }
+    },
+    "drishti-locale-hi": {
+      "title": "Hindi: the words of every fixed label the libraries and the grid say; a lazy library a page loads when it wants Hindi",
+      "summary": "Hindi words for the libraries and the grid (a lazy library)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "provides": {
+        "words": [
+          "hi"
         ]
       }
     }

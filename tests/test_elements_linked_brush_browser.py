@@ -93,7 +93,7 @@ def test_a_range_is_brushed_from_the_keyboard_on_a_line_and_the_other_panels_say
         assert await ev(pg, "R.querySelector('[data-panel=trend] .dl-sr').textContent") == "Picked W3 to W6"
         await pg.wait_for_function("() => window.__harness.said.length && window.__harness.said[window.__harness.said.length - 1].startsWith('Week W3–W6')", timeout=10000)
         said = await pg.evaluate("window.__harness.said")
-        assert said[-1] == "Week W3–W6: 3 panels filtered, 7 rows" and all(x.startswith("Week W3–W") for x in said), said
+        assert said[-1] == "Week W3–W6: 3 panels filtered, 7 rows" and all(x.startswith("Week W3") for x in said), said
         badges = await ev(pg, "Object.fromEntries([...R.querySelectorAll('.dv-panel')].map((p) => [p.dataset.panel, (p.querySelector('.dl-badge') || {}).textContent || null]))")
         assert badges == {"trend": "Picked: Week W3–W6", "by-country": "Filtered by Week W3–W6", "orders": "Filtered by Week W3–W6", "sc": "Filtered by Week W3–W6"}, badges
         chip = await ev(pg, "[...R.querySelectorAll('.dl-chip')].map((c) => [c.textContent, c.querySelector('.dl-glyph').getAttribute('aria-hidden'), c.querySelector('.dl-mode').textContent])")
@@ -142,7 +142,7 @@ def test_a_range_is_dragged_over_the_frames_plot_not_over_a_class_of_one_drawer(
         # the scatter too (the page's drag over points): a rectangle over the marked plot reaches the coordinator, i.e. the page's selection
         marked = await ev(pg, "(() => { const p = R.querySelector('[data-panel=sc] [data-dv-plot]'); p.className = 'some-other-drawer'; const b = window.__harness.lp.brush('sc'); b.detach(); b.sync(); return !!R.querySelector('[data-panel=sc] .dl-brush'); })()")
         assert marked
-        x, y, w, h = await ev(pg, "(() => { const r = R.querySelector('[data-panel=sc] .dl-brush').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+        x, y, w, h = await ev(pg, "(() => { const o = R.querySelector('[data-panel=sc] .dl-brush'); o.scrollIntoView({ block: 'center' }); const r = o.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
         await pg.mouse.move(x + w * 0.1, y + h * 0.1); await pg.mouse.down(); await pg.mouse.move(x + w * 0.9, y + h * 0.9, steps=6); await pg.mouse.up()
         t = (await ctxs(pg))["sc"]["tree"]["and"]
         assert [l["field"] for l in t] == ["week", "week", "cost", "cost"], t
@@ -234,7 +234,7 @@ def test_re_asking_shows_while_the_figures_come_back_and_the_panel_keeps_its_hei
 
 def test_a_scatter_takes_a_rectangle_over_two_fields_by_the_mouse_and_a_run_of_points_by_the_keys(browsers):
     async def body(pg):
-        x, y, w, h = await ev(pg, "(() => { const r = R.querySelector('[data-panel=sc] .dl-brush').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+        x, y, w, h = await ev(pg, "(() => { const o = R.querySelector('[data-panel=sc] .dl-brush'); o.scrollIntoView({ block: 'center' }); const r = o.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
         await pg.mouse.move(x + w * 0.1, y + h * 0.1); await pg.mouse.down(); await pg.mouse.move(x + w * 0.9, y + h * 0.9, steps=6); await pg.mouse.up()
         t = (await ctxs(pg))["sc"]["tree"]["and"]
         assert [l["field"] for l in t] == ["week", "week", "cost", "cost"] and [l["op"] for l in t] == ["gte", "lte", "gte", "lte"], t

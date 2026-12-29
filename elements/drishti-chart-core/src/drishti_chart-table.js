@@ -19,7 +19,7 @@
    text column across and up to six number columns as series (a line over dates, else bars). The reader changes the kind, what goes across
    and the series; the chart is drishti-chart's card (its data table, export, Explain, full screen). Escape or Close shuts it and the focus
    goes back to the opener. tableChartSpec is the pure half (testable on its own). */
-import { h, openDialog, closeDialog } from '../../drishti-kernel/src/drishti_index.js';
+import { h, openDialog, closeDialog, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { textSortKey } from '../../drishti-values/src/drishti_index.js';
 import { selectElement, button } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Chart } from './drishti_chart-view.js';
@@ -130,11 +130,11 @@ export class TableChart {
     const doc = this.doc = (root.ownerDocument || root);
     this.id = 'dc-tc-' + (++seq);
     const title = text(table && table.title);
-    this.settings = h(doc, 'div', { cls: 'dc-tc-set', attrs: { role: 'group', 'aria-label': 'Chart settings' } });
+    this.settings = h(doc, 'div', { cls: 'dc-tc-set', attrs: { role: 'group', 'aria-label': tx('Chart settings') } });
     this.host = h(doc, 'div', { cls: 'dc-tc-chart' });
-    this.close = button(doc, { label: 'Close', variant: 'bare', cls: 'dc-tc-close', data: { act: 'close' }, onClick: () => this.shut() });
+    this.close = button(doc, { label: tx('Close'), variant: 'bare', cls: 'dc-tc-close', data: { act: 'close' }, onClick: () => this.shut() });
     this.dialog = h(doc, 'dialog', { cls: 'dc-tc', attrs: { 'aria-labelledby': this.id + '-t' } }, [
-      h(doc, 'div', { cls: 'dc-tc-head' }, [h(doc, 'h2', { cls: 'dc-tc-title', text: 'Chart' + (title ? ' · ' + title : ''), attrs: { id: this.id + '-t' } }), this.close]),
+      h(doc, 'div', { cls: 'dc-tc-head' }, [h(doc, 'h2', { cls: 'dc-tc-title', text: tx('Chart{x}', { x: (title ? ' · ' + title : '') }), attrs: { id: this.id + '-t' } }), this.close]),
       this.settings, this.host]);
     this.dialog.addEventListener('close', () => this.gone());
     this.built = tableChartSpec(table, this.o.choice);
@@ -175,7 +175,7 @@ export class TableChart {
     s.appendChild(select('kind', 'Type', TABLE_CHART_KINDS.slice(), c.kind));
     s.appendChild(select('x', c.kind === 'pie' ? 'Slices' : 'Across', fields.map((f) => f.name), c.x));
     const numbers = fields.filter((f) => f.type === 'number' && f.name !== c.x);
-    const box = h(doc, 'fieldset', { cls: 'dc-tc-series' }, [h(doc, 'legend', { text: numbers.length ? 'Series' : 'No number column to chart' })]);
+    const box = h(doc, 'fieldset', { cls: 'dc-tc-series' }, [h(doc, 'legend', { text: numbers.length ? tx('Series') : tx('No number column to chart') })]);
     numbers.forEach((f) => {
       const on = c.series.indexOf(f.name) >= 0;
       const input = h(doc, 'input', { attrs: { type: 'checkbox', 'data-tc-series': f.name }, on: { change: () => {

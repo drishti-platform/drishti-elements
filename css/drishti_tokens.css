@@ -705,3 +705,14 @@
     color-scheme: light;
   }
 }
+
+/* More contrast (the reader's system setting): in every theme the muted and faint greys become the ink colour and the lines darken, so
+   no text or boundary is a soft grey; focus rings are thicker. `:root:root:root` outranks a theme's own `:root[data-theme="..."]`. */
+@media (prefers-contrast: more) {
+  :root:root:root {
+    --d-muted: var(--d-ink);
+    --d-faint: var(--d-ink);
+    --d-border: color-mix(in srgb, var(--d-ink) 60%, var(--d-surface));
+  }
+  :focus-visible { outline-width: 3px !important; }
+}

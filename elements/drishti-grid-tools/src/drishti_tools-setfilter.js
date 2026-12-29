@@ -17,7 +17,7 @@
    windowed (only the rows in view are drawn), a search box narrows it (case and accents ignored), each member shows its count, (Select all) works on
    what the search shows, blanks are a member of their own. A member list that arrives late (the members option answers with a promise) fills the open
    panel. The filter is the column's {type: 'set'} filter: values when few are kept, excluded when few are left out. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tg } from '../../drishti-kernel/src/drishti_index.js';
 
 const ROW = 24, VIEW = 9;                                                       // a row's height, the rows in view
 const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -61,14 +61,14 @@ export function openSetFilter(v, col, anchor) {
   let members = [], shown = [], kept = new Set(), top = 0, active = 0, built = null;
   const q = { text: '' };
   const make = () => {
-    const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: 'Search…', 'aria-label': 'Search ' + col.header, autocomplete: 'off' } });
+    const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: tg('Search…'), 'aria-label': tg('Search {name}', { name: col.header }), autocomplete: 'off' } });
     const all = h(doc, 'input', { cls: 'dg-sf-all', attrs: { type: 'checkbox', id: 'dg-sf-all-' + col.id } });
-    const allLabel = h(doc, 'label', { cls: 'dg-sf-allrow', attrs: { for: 'dg-sf-all-' + col.id } }, [all, h(doc, 'span', { cls: 'dg-sf-alltext', text: '(Select all)' })]);
+    const allLabel = h(doc, 'label', { cls: 'dg-sf-allrow', attrs: { for: 'dg-sf-all-' + col.id } }, [all, h(doc, 'span', { cls: 'dg-sf-alltext', text: tg('(Select all)') })]);
     const spacer = h(doc, 'div', { cls: 'dg-sf-spacer' });
     const rows = h(doc, 'div', { cls: 'dg-sf-rows' });
-    const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': col.header + ' members', tabindex: '0' } }, [spacer, rows]);
+    const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': tg('{name} members', { name: col.header }), tabindex: '0' } }, [spacer, rows]);
     const note = h(doc, 'div', { cls: 'dg-sf-note', attrs: { role: 'status' } });
-    const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': 'Filter ' + col.header } }, [search, allLabel, list, note]);
+    const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': tg('Filter {name}', { name: col.header }) } }, [search, allLabel, list, note]);
     const apply = () => {
       const fm = Object.assign({}, m.filterModel), f = setFilterOf(kept, members);
       if (f) { fm[col.id] = f; } else { delete fm[col.id]; }
@@ -90,7 +90,7 @@ export function openSetFilter(v, col, anchor) {
       const n = shown.filter((x) => kept.has(x.text)).length;
       all.checked = shown.length > 0 && n === shown.length;
       all.indeterminate = n > 0 && n < shown.length;
-      allLabel.querySelector('.dg-sf-alltext').textContent = q.text ? '(Select all results)' : '(Select all)';
+      allLabel.querySelector('.dg-sf-alltext').textContent = q.text ? tg('(Select all results)') : tg('(Select all)');
       note.textContent = kept.size + ' of ' + members.length + ' selected' + (q.text ? ', ' + shown.length + ' shown' : '');
     };
     const refilter = () => {
@@ -131,7 +131,7 @@ export function openSetFilter(v, col, anchor) {
     if (now !== members && (now.length !== members.length || !members.length)) { built.set(now); }
     return built.root;
   };
-  const menu = v.menu.open([{ heading: 'Show ' + col.header }, { panel: panel }], { anchor: anchor, label: 'Filter ' + col.header, theme: v.host, run: () => {} });
+  const menu = v.menu.open([{ heading: tg('Show {name}', { name: col.header }) }, { panel: panel }], { anchor: anchor, label: tg('Filter {name}', { name: col.header }), theme: v.host, run: () => {} });
   if (built) { built.search.focus(); }
   return menu;
 }

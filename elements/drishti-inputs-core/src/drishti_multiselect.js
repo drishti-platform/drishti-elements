@@ -17,7 +17,7 @@
    a search field in the control (role combobox), and under it the options as a listbox with Select all (of what the search matches) and
    Clear. The arrows move through the options, Enter or a click picks or unpicks one and keeps the list open, Escape closes. Options are
    given (strings or {value, label, detail, group}); thousands are fine (the list draws the best 300 matches and says how many more). */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
 /**
@@ -41,16 +41,16 @@ export class MultiSelect extends InputBase {
    */
   constructor(host, options) {
     super(host, options, 'di-multiselect');
-    const o = this.o = Object.assign({ maxChips: 3, selectAll: true, placeholder: 'Any' }, this.o);
+    const o = this.o = Object.assign({ maxChips: 3, selectAll: true, placeholder: tx('Any') }, this.o);
     this.options = normalizeOptions(o.options);
     this.picked = new Set();
     (o.value || []).forEach((v) => this.picked.add(this.key(v)));
     this.matches = this.options;
-    this.list = new Listbox(this.doc, { multiple: true, label: o.label || 'Options', onPick: (it) => this.toggle(it.value) });
+    this.list = new Listbox(this.doc, { multiple: true, label: o.label || tx('Options'), onPick: (it) => this.toggle(it.value) });
     this.pop = new Popover(this.doc, { cls: 'di-ms-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); this.input.removeAttribute('aria-controls'); this.emit('close'); } });
     this.chips = this.el('span', { cls: 'di-chips' });
     this.input = this.el('input', { cls: 'di-inline-field', attrs: { type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list',
-      'aria-label': o.label || 'Choose', autocomplete: 'off', spellcheck: 'false', id: uid('ms') } });
+      'aria-label': o.label || tx('Choose'), autocomplete: 'off', spellcheck: 'false', id: uid('ms') } });
     this.control = this.el('div', { cls: 'di-control di-ms-control' }, [this.chips, this.input, this.el('span', { cls: 'di-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
     host.appendChild(this.control);
     this.head = this.el('div', { cls: 'di-ms-head' });
@@ -99,14 +99,14 @@ export class MultiSelect extends InputBase {
   /** @private the options for the search */
   filter() {
     this.matches = searchOptions(this.options, this.input.value);
-    this.list.render(this.matches, (it) => this.picked.has(this.key(it.value)), { empty: 'Nothing matches "' + this.input.value + '"' });
+    this.list.render(this.matches, (it) => this.picked.has(this.key(it.value)), { empty: tx('Nothing matches "{value}"', { value: this.input.value }) });
     if (this.list.active < 0 && this.matches.length) { this.list.setActive(0, this.input); }
     this.head.textContent = '';
     if (this.o.selectAll) {
       const q = this.input.value.trim();
-      this.head.append(this.el('button', { cls: 'di-btn', text: q ? 'Select the ' + this.matches.length + ' matching' : 'Select all', attrs: { type: 'button', tabindex: '-1' }, data: { act: 'all' },
+      this.head.append(this.el('button', { cls: 'di-btn', text: q ? tx('Select the ') + this.matches.length + ' matching' : tx('Select all'), attrs: { type: 'button', tabindex: '-1' }, data: { act: 'all' },
         on: { mousedown: (e) => e.preventDefault(), click: () => this.selectAll(true) } }),
-      this.el('button', { cls: 'di-btn', text: 'Clear', attrs: { type: 'button', tabindex: '-1' }, data: { act: 'clear' }, on: { mousedown: (e) => e.preventDefault(), click: () => this.selectAll(false) } }));
+      this.el('button', { cls: 'di-btn', text: tx('Clear'), attrs: { type: 'button', tabindex: '-1' }, data: { act: 'clear' }, on: { mousedown: (e) => e.preventDefault(), click: () => this.selectAll(false) } }));
     }
     this.head.appendChild(this.el('span', { cls: 'di-count', text: this.picked.size + ' of ' + this.options.length }));
     if (this.pop.isOpen()) { this.pop.place(); }
@@ -123,10 +123,10 @@ export class MultiSelect extends InputBase {
     const added = [], removed = [];
     if (this.picked.has(k)) { this.picked.delete(k); removed.push(v); }
     else {
-      if (this.o.max && this.picked.size >= this.o.max) { announce('At most ' + this.o.max + ' may be picked'); this.emit('invalid', { reason: 'At most ' + this.o.max + ' may be picked' }); return; }
+      if (this.o.max && this.picked.size >= this.o.max) { announce(tx('At most {max} may be picked', { max: this.o.max })); this.emit('invalid', { reason: 'At most ' + this.o.max + ' may be picked' }); return; }
       this.picked.add(k); added.push(v);
     }
-    announce(it.label + (added.length ? ' picked' : ' removed') + ', ' + this.picked.size + ' picked');
+    announce(it.label + (added.length ? tx(' picked') : tx(' removed')) + ', ' + this.picked.size + tx(' picked'));
     this.render();
     if (this.pop.isOpen()) { this.filter(); }
     this.emit('change', { value: this.getValue(), added: added, removed: removed });
@@ -157,7 +157,7 @@ export class MultiSelect extends InputBase {
     this.chips.textContent = '';
     const picked = this.options.filter((it) => this.picked.has(this.key(it.value)));
     picked.slice(0, this.o.maxChips).forEach((it) => this.chips.appendChild(this.el('span', { cls: 'di-chip' }, [this.el('span', { cls: 'di-chip-label', text: it.label }),
-      this.el('button', { cls: 'di-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Remove ' + it.label }, data: { key: this.key(it.value) } })])));
+      this.el('button', { cls: 'di-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tx('Remove {label}', { label: it.label }) }, data: { key: this.key(it.value) } })])));
     if (picked.length > this.o.maxChips) { this.chips.appendChild(this.el('span', { cls: 'di-chip di-chip-more', text: '+' + (picked.length - this.o.maxChips), attrs: { title: picked.slice(this.o.maxChips).map((x) => x.label).join(', ') } })); }
     this.input.placeholder = picked.length ? '' : this.o.placeholder;
     this.host.title = picked.map((x) => x.label).join(', ');

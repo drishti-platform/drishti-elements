@@ -23,7 +23,7 @@
    Live (no <form> of its own, no buttons: a change per field, for property panes and parts of a server form), steps (a field's step;
    Back and Next check the step's fields), named fields a surrounding server form submits, dependent lists, and custom widgets: the
    drawing is drishti_form-fields.js. */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked } from '../../drishti-values/src/drishti_index.js';
 import { fieldsOf, defaults, getPath, setPath, conditionHolds, conditionProblems, validate, visibleValue, changes, currencyOf, offeredValues } from './drishti_schema.js';
 import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -100,7 +100,7 @@ export class Form extends InputBase {
     if (this.o.embedded) { this.o.live = true; }
     this.pathAttr = this.o.pathAttr || 'data-path';
     this.form = this.el(this.o.embedded ? 'div' : 'form', { cls: 'di-form-el' + (this.o.layout === 'columns' ? ' di-columns' : this.o.layout === 'inline' ? ' di-inline' : '') + (this.o.live ? ' di-live' : ''),
-      attrs: { novalidate: this.o.embedded ? null : true, role: this.o.embedded ? 'group' : null, 'aria-label': this.o.label || this.schema.title || 'Form' } });
+      attrs: { novalidate: this.o.embedded ? null : true, role: this.o.embedded ? 'group' : null, 'aria-label': this.o.label || this.schema.title || tx('Form') } });
     if (!this.o.embedded) { this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(); }); }
     host.appendChild(this.form);
     this.render();
@@ -123,7 +123,7 @@ export class Form extends InputBase {
     this.banner = this.el('div', { cls: 'di-form-banner', attrs: { role: 'status', hidden: true } });
     this.form.append(this.summary, this.banner);
     if (this.schemaProblems.length) {                                              // a condition that cannot be read: said, never a silently hidden field
-      this.form.appendChild(this.el('div', { cls: 'di-form-schema', attrs: { role: 'alert' } }, [this.el('b', { text: 'The form has ' + (this.schemaProblems.length === 1 ? 'a condition' : this.schemaProblems.length + ' conditions') + ' it cannot read:' }),
+      this.form.appendChild(this.el('div', { cls: 'di-form-schema', attrs: { role: 'alert' } }, [this.el('b', { text: tx('The form has {x} it cannot read:', { x: (this.schemaProblems.length === 1 ? 'a condition' : this.schemaProblems.length + ' conditions') }) }),
         this.el('ul', {}, this.schemaProblems.map((p) => this.el('li', { text: p.message, data: { path: p.path } })))]));
     }
     if (this.o.steps && this.o.steps.length) { this.form.appendChild(this.stepBar()); }
@@ -142,8 +142,8 @@ export class Form extends InputBase {
     this.submitBtns = [];
     if (this.state !== 'editing' || this.o.live || this.o.actions === false) { bar.hidden = true; return bar; }
     const steps = this.o.steps || [], last = !steps.length || this.at >= steps.length - 1;
-    if (steps.length && this.at > 0) { bar.appendChild(this.el('button', { cls: 'di-btn', text: 'Back', attrs: { type: 'button' }, data: { act: 'back' }, on: { click: () => this.goTo(this.at - 1) } })); }
-    if (!last) { bar.appendChild(this.el('button', { cls: 'di-btn di-primary', text: 'Next', attrs: { type: 'button' }, data: { act: 'next' }, on: { click: () => this.next() } })); }
+    if (steps.length && this.at > 0) { bar.appendChild(this.el('button', { cls: 'di-btn', text: tx('Back'), attrs: { type: 'button' }, data: { act: 'back' }, on: { click: () => this.goTo(this.at - 1) } })); }
+    if (!last) { bar.appendChild(this.el('button', { cls: 'di-btn di-primary', text: tx('Next'), attrs: { type: 'button' }, data: { act: 'next' }, on: { click: () => this.next() } })); }
     else if (Array.isArray(this.o.submits) && this.o.submits.length) {
       const list = this.o.submits.filter((a) => a && a.id && a.label), main = Math.max(0, list.findIndex((a) => a.primary));
       list.forEach((a, i) => {
@@ -154,7 +154,7 @@ export class Form extends InputBase {
         bar.appendChild(b);
       });
     } else {
-      this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? 'Submit for approval' : (this.o.submitLabel || 'Save'), attrs: { type: 'submit' }, data: { act: 'submit' } });
+      this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? tx('Submit for approval') : (this.o.submitLabel || tx('Save')), attrs: { type: 'submit' }, data: { act: 'submit' } });
       if (this.o.submitHook) { this.submitBtn.setAttribute('data-' + this.o.submitHook, ''); }
       bar.appendChild(this.submitBtn);
     }
@@ -162,13 +162,13 @@ export class Form extends InputBase {
       bar.appendChild(this.el('button', { cls: 'di-btn', text: this.o.cancelLabel, attrs: { type: 'button' }, data: { act: 'cancel' },
         on: { click: () => { const values = this.getValue(); this.emit('cancel', { values: values }); if (this.o.onCancel) { this.o.onCancel(values); } } } }));
     }
-    if (this.o.resetButton !== false) { bar.appendChild(this.el('button', { cls: 'di-btn', text: 'Reset', attrs: { type: 'button' }, data: { act: 'reset' }, on: { click: () => this.reset() } })); }
+    if (this.o.resetButton !== false) { bar.appendChild(this.el('button', { cls: 'di-btn', text: tx('Reset'), attrs: { type: 'button' }, data: { act: 'reset' }, on: { click: () => this.reset() } })); }
     return bar;
   }
 
   /** @private the steps, the current one marked */
   stepBar() {
-    const ol = this.el('ol', { cls: 'di-steps', attrs: { 'aria-label': 'Steps' } });
+    const ol = this.el('ol', { cls: 'di-steps', attrs: { 'aria-label': tx('Steps') } });
     this.o.steps.forEach((st, i) => ol.appendChild(this.el('li', { cls: 'di-step' + (i === this.at ? ' di-current' : i < this.at ? ' di-done' : ''), text: (i < this.at ? '✓ ' : '') + st.title,
       attrs: { 'aria-current': i === this.at ? 'step' : null }, data: { step: st.id } })));
     const cur = this.o.steps[this.at];
@@ -201,7 +201,7 @@ export class Form extends InputBase {
     const first = this.form.querySelector('.di-form-field:not([hidden]) input, .di-form-field:not([hidden]) select, .di-form-field:not([hidden]) textarea');
     if (first) { first.focus(); }
     this.emit('step', { index: this.at, id: this.o.steps[this.at].id });
-    announce('Step ' + (this.at + 1) + ' of ' + n + ': ' + this.o.steps[this.at].title);
+    announce(tx('Step {x} of {x2}: {title}', { x: (this.at + 1), x2: n, title: this.o.steps[this.at].title }));
   }
 
   /**
@@ -228,11 +228,11 @@ export class Form extends InputBase {
   addItem(path) {
     const fs = this.parts.get(path).f.field, list = (getPath(this.values, path) || []).concat([defaults(fs.items)]);
     this.change(path, list, true);
-    announce('Added; ' + list.length + ' now');
+    announce(tx('Added; {n} now', { n: list.length }));
   }
 
   /** @private */
-  removeItem(path, i) { const list = (getPath(this.values, path) || []).slice(); list.splice(i, 1); this.change(path, list, true); announce('Removed; ' + list.length + ' left'); }
+  removeItem(path, i) { const list = (getPath(this.values, path) || []).slice(); list.splice(i, 1); this.change(path, list, true); announce(tx('Removed; {n} left', { n: list.length })); }
 
   /** @private */
   moveItem(path, i, d) { const list = (getPath(this.values, path) || []).slice(), x = list[i]; list.splice(i, 1); list.splice(i + d, 0, x); this.change(path, list, true); }
@@ -312,7 +312,7 @@ export class Form extends InputBase {
     this.summary.textContent = '';
     this.summary.hidden = !shown.length;
     if (!shown.length) { return; }
-    this.summary.appendChild(this.el('b', { text: shown.length === 1 ? 'One thing to fix:' : shown.length + ' things to fix:' }));
+    this.summary.appendChild(this.el('b', { text: shown.length === 1 ? tx('One thing to fix:') : shown.length + tx(' things to fix:') }));
     const ul = this.el('ul');
     shown.forEach((p) => ul.appendChild(this.el('li', {}, [this.el('a', { text: this.errors[p], attrs: { href: '#' + this.parts.get(p).id }, on: { click: (e) => { e.preventDefault(); this.focusField(p); } } })])));
     this.summary.appendChild(ul);
@@ -368,39 +368,39 @@ export class Form extends InputBase {
         this.emit('submitted', { values: values, result: result, action: action });
         return true;
       });
-    }).catch((err) => { this.busy(false); this.say('Could not save: ' + (err && err.message ? err.message : err), 'bad'); return false; });
+    }).catch((err) => { this.busy(false); this.say(tx('Could not save: {err}', { err: (err && err.message ? err.message : err) }), 'bad'); return false; });
   }
 
   /** @private the four-eyes step: what changed, a comment, an approver */
   propose(values, action) {
     const fe = this.o.fourEyes, diff = changes(visibleValue(this.schema, this.initial), values);
     return new Promise((resolve) => {
-      const dlg = this.el('dialog', { cls: 'di-dialog di-four-eyes', attrs: { 'aria-label': 'Submit for approval' } });
+      const dlg = this.el('dialog', { cls: 'di-dialog di-four-eyes', attrs: { 'aria-label': tx('Submit for approval') } });
       const list = this.el('ul', { cls: 'di-changes' });
-      diff.forEach((c) => list.appendChild(this.el('li', {}, [this.el('b', { text: c.path }), ' ', this.el('del', { text: c.old === undefined ? '(none)' : JSON.stringify(c.old) }), ' → ', this.el('ins', { text: c.value === undefined ? '(none)' : JSON.stringify(c.value) })])));
-      const comment = this.el('textarea', { cls: 'di-field', attrs: { rows: '3', 'aria-label': 'Why (the approver reads it)', placeholder: 'Why: the approver reads this' } });
+      diff.forEach((c) => list.appendChild(this.el('li', {}, [this.el('b', { text: c.path }), ' ', this.el('del', { text: c.old === undefined ? tx('(none)') : JSON.stringify(c.old) }), ' → ', this.el('ins', { text: c.value === undefined ? tx('(none)') : JSON.stringify(c.value) })])));
+      const comment = this.el('textarea', { cls: 'di-field', attrs: { rows: '3', 'aria-label': tx('Why (the approver reads it)'), placeholder: tx('Why: the approver reads this') } });
       const who = this.el('div', { cls: 'di-form-widget' });
-      const approver = fe.approvers ? new Combobox(who, { source: fe.approvers, label: 'Approver', placeholder: 'Any approver' }) : null;
+      const approver = fe.approvers ? new Combobox(who, { source: fe.approvers, label: tx('Approver'), placeholder: tx('Any approver') }) : null;
       const msg = this.el('div', { cls: 'di-msg', attrs: { 'aria-live': 'polite' } });
       const done = (ok) => { dlg.close(); dlg.remove(); if (approver) { approver.destroy(); } resolve(ok); };
       const send = () => {
-        if (fe.requireComment !== false && !comment.value.trim()) { msg.textContent = 'Say why: the approver reads it'; comment.setAttribute('aria-invalid', 'true'); comment.focus(); return; }
+        if (fe.requireComment !== false && !comment.value.trim()) { msg.textContent = tx('Say why: the approver reads it'); comment.setAttribute('aria-invalid', 'true'); comment.focus(); return; }
         const proposal = { values: values, changes: diff, comment: comment.value.trim(), approver: approver && approver.getValue() ? approver.getValue().value : null };
         if (action !== undefined) { proposal.action = action; }
-        msg.textContent = 'Filing…';
+        msg.textContent = tx('Filing…');
         Promise.resolve(fe.submit(proposal)).then((result) => {
           this.state = 'proposed';
           this.proposal = { proposal: proposal, result: result || {} };
           this.render();
-          this.say('Proposal ' + ((result && result.id) || '') + ' waits for approval' + (proposal.approver ? ' by ' + proposal.approver : '') + '; the form is read-only until it is decided', 'warn');
+          this.say(tx('Proposal {x} waits for approval{x2}; the form is read-only until it is decided', { x: ((result && result.id) || ''), x2: (proposal.approver ? ' by ' + proposal.approver : '') }), 'warn');
           this.emit('proposed', { proposal: proposal, result: result });
           done(true);
-        }, (err) => { msg.textContent = 'Could not file the proposal: ' + (err && err.message ? err.message : err); });
+        }, (err) => { msg.textContent = tx('Could not file the proposal: {err}', { err: (err && err.message ? err.message : err) }); });
       };
-      dlg.append(this.el('h3', { text: 'Submit for approval' }), this.el('p', { text: diff.length ? diff.length + (diff.length === 1 ? ' change' : ' changes') + ' for a second person to approve:' : 'Nothing changed.' }), list,
-        this.el('label', { cls: 'di-label', text: 'Comment' }), comment, approver ? this.el('label', { cls: 'di-label', text: 'Approver' }) : null, approver ? who : null, msg,
-        this.el('div', { cls: 'di-form-actions' }, [this.el('button', { cls: 'di-btn di-primary', text: 'Submit', attrs: { type: 'button', disabled: diff.length ? null : true }, data: { act: 'propose' }, on: { click: send } }),
-          this.el('button', { cls: 'di-btn', text: 'Cancel', attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => done(false) } })]));
+      dlg.append(this.el('h3', { text: tx('Submit for approval') }), this.el('p', { text: diff.length ? diff.length + (diff.length === 1 ? ' change' : ' changes') + ' for a second person to approve:' : 'Nothing changed.' }), list,
+        this.el('label', { cls: 'di-label', text: tx('Comment') }), comment, approver ? this.el('label', { cls: 'di-label', text: tx('Approver') }) : null, approver ? who : null, msg,
+        this.el('div', { cls: 'di-form-actions' }, [this.el('button', { cls: 'di-btn di-primary', text: tx('Submit'), attrs: { type: 'button', disabled: diff.length ? null : true }, data: { act: 'propose' }, on: { click: send } }),
+          this.el('button', { cls: 'di-btn', text: tx('Cancel'), attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => done(false) } })]));
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
       this.doc.body.appendChild(dlg);
       dlg.showModal();
@@ -421,7 +421,7 @@ export class Form extends InputBase {
     this.state = 'editing';
     this.proposal = null;
     this.render();
-    this.say(decision === 'approved' ? 'Approved' + (note ? ': ' + note : '') : 'Rejected' + (note ? ': ' + note : '') + '; the values are back as they were', decision === 'approved' ? 'ok' : 'bad');
+    this.say(decision === 'approved' ? tx('Approved') + (note ? ': ' + note : '') : tx('Rejected') + (note ? ': ' + note : '') + tx('; the values are back as they were'), decision === 'approved' ? 'ok' : 'bad');
   }
 
   /** @private */

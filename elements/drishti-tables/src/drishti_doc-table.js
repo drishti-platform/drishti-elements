@@ -19,7 +19,7 @@
    (children, opened to expand levels), a drill-down (levels: one level at a time), a table that offers Pivot, the pivot kind's table (heat
    buckets, totals), and the plain Data table under a chart. What a cell shows (an entity link, an outside link) is the host's: the hooks.
    The behaviours (sort, filter, pages, tree rows, drill levels) are drishti_doc-behave.js. Nothing here parses markup. */
-import { h, endpoint } from '../../drishti-kernel/src/drishti_index.js';
+import { h, endpoint, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { roundHalfUp } from '../../drishti-values/src/drishti_index.js';
 import { asText as str } from '../../drishti-kernel/src/drishti_index.js';
 
@@ -72,7 +72,7 @@ function treeRows(k, d, rows, depth, out) {
       hidden: depth >= d.expand ? true : null, 'data-path': r.path || null },
     (r.cells || []).map((c, i) => k.e('td', { class: tdCls(k, d.numeric, i, c), 'data-path': c.path || null },
       i === 0 ? k.e('span', { class: 'tr-ind tr-d' + Math.min(depth, 24) }, kids.length
-        ? k.e('button', { type: 'button', class: 'tr-tog', 'aria-expanded': open ? 'true' : 'false', 'aria-label': (open ? 'Collapse ' : 'Expand ') + str(c.text) }, open ? '▾' : '▸')
+        ? k.e('button', { type: 'button', class: 'tr-tog', 'aria-expanded': open ? 'true' : 'false', 'aria-label': (open ? tx('Collapse ') : tx('Expand ')) + str(c.text) }, open ? '▾' : '▸')
         : k.e('span', { class: 'tr-sp', 'aria-hidden': 'true' })) : null,
       k.content(c)))));
     treeRows(k, d, kids, depth + 1, out);
@@ -115,7 +115,7 @@ export function docPivotable(doc, panel, hooks) {
   const e = mk(doc), title = panel.title || panel.id, page = endpoint('pivotPage');
   if (!page) { return docTable(doc, panel.data, hooks); }
   return [docTable(doc, panel.data, hooks), e('p', { class: 'pv-open' }, e('a', { class: 'btn btn-sm btn-outline-secondary', href: page + '?source=' + (encodeURIComponent(src).replace(/%2F/g, '/')),
-    title: 'Pivot ' + title + ': rows, columns, values and filters, every total from its own rows' }, 'Pivot'))];
+    title: tx('Pivot {title}: rows, columns, values and filters, every total from its own rows', { title }) }, 'Pivot'))];
 }
 
 // ---- drill-down -------------------------------------------------------------------------------------------------------------
@@ -124,8 +124,8 @@ function drRows(k, pid, rows, numeric, prefix, deeper, noun) {
     const path = prefix + ri, kids = r.children || [];
     return k.e('tr', { class: r.highlight ? 'hl' : null, 'data-path': r.path || null, 'data-dr-row': path },
       (r.cells || []).map((c, i) => k.e('td', { class: tdCls(k, numeric, i, c) }, i === 0 && deeper
-        ? k.e('a', { class: 'dr-open', href: '?dr.' + pid + '=' + path, 'data-dr-open': path, title: 'Open ' + str(r.crumb) + ': ' + kids.length + ' ' + noun,
-          'aria-label': 'Open ' + str(r.crumb) + ': ' + kids.length + ' ' + noun }, (c.text !== null && c.text !== undefined && c.text !== '') ? str(c.text) : str(r.crumb),
+        ? k.e('a', { class: 'dr-open', href: '?dr.' + pid + '=' + path, 'data-dr-open': path, title: tx('Open {crumb}: {n} {noun}', { crumb: str(r.crumb), n: kids.length, noun }),
+          'aria-label': tx('Open {crumb}: {n} {noun}', { crumb: str(r.crumb), n: kids.length, noun }) }, (c.text !== null && c.text !== undefined && c.text !== '') ? str(c.text) : str(r.crumb),
         k.e('span', { class: 'dr-n', 'aria-hidden': 'true' }, kids.length + ' ▸'))
         : k.content(c))));
   }));
@@ -144,7 +144,7 @@ function drLevels(k, pid, d, rows, prefix, depth, out) {
       k.e('dl', { class: 'dr-parent', 'aria-label': str(r.crumb) }, (r.cells || []).map((c, i) => (c.text === null || c.text === undefined || c.text === '') ? null
         : k.e('div', null, k.e('dt', null, str((ph || [])[i])), k.e('dd', { class: 'mono' + k.tone(c) }, k.content(c))))),
       kids.length
-        ? k.e('div', { class: 'tbl-wrap' }, k.e('table', { class: 'tbl dr-tbl', 'aria-label': (lv.title || 'Rows') + ' of ' + str(r.crumb) },
+        ? k.e('div', { class: 'tbl-wrap' }, k.e('table', { class: 'tbl dr-tbl', 'aria-label': (lv.title || tx('Rows')) + tx(' of ') + str(r.crumb) },
           k.e('caption', { class: 'dr-cap' }, (lv.title || 'Rows') + ' ', k.e('span', { class: 'dr-count' }, String(kids.length))),
           head(k, lv.columns, lv.numeric), drRows(k, pid, kids, lv.numeric, path + '.', deeper, noun), drFoot(k, r.kidsTotal, lv.numeric)))
         : k.e('p', { class: 'pnl-empty', role: 'status' }, 'No ' + String(lv.title || 'rows').toLowerCase())));
@@ -165,9 +165,9 @@ function drLevels(k, pid, d, rows, prefix, depth, out) {
 export function docDrill(doc, panel, hooks) {
   const k = ctx(doc, hooks), p = panel, d = p.data, noun = String(d.levels[0].title || 'rows').toLowerCase(), root = d.root || p.title || '';
   return k.e('div', { class: 'drill', 'data-drill': p.id, 'data-dr-root': root },
-    k.e('nav', { class: 'dr-crumbs', 'aria-label': 'Where you are in ' + (p.title || p.id) },
+    k.e('nav', { class: 'dr-crumbs', 'aria-label': tx('Where you are in {id}', { id: (p.title || p.id) }) },
       k.e('ol', { 'data-dr-crumbs': true }, k.e('li', { 'aria-current': 'location' }, root)),
-      k.e('button', { type: 'button', class: 'fk dr-up', 'data-dr-up': true, hidden: true, title: 'Up one level (Esc)', 'aria-label': 'Up one level' }, k.e('b', null, 'Esc'), ' Up')),
+      k.e('button', { type: 'button', class: 'fk dr-up', 'data-dr-up': true, hidden: true, title: tx('Up one level (Esc)'), 'aria-label': tx('Up one level') }, k.e('b', null, 'Esc'), ' Up')),
     k.e('div', { class: 'dr-lv on', 'data-dr-path': '', 'data-dr-depth': '0' },
       k.e('div', { class: 'tbl-wrap' }, k.e('table', { class: 'tbl dr-tbl', 'data-no-search': d.search === false ? true : null, 'aria-label': p.title || p.id },
         k.e('caption', { class: 'dr-cap' }, (p.title || '') + ' ', k.e('span', { class: 'dr-count' }, String((d.rows || []).length))),

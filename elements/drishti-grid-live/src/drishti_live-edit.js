@@ -22,7 +22,7 @@
    gets no edit control. The held-changes tray (the column `state`: released or rejected) is decided the same way; a rejection asks its reason.
    LiveNotices is the other half of the live panel: the paused and stale banners from the schema and "N new" when rows arrive while the page
    is scrolled down. */
-import { h, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { h, announce, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 import { editorFor, checkRule, checkChange, buildChange, mayEdit, outcome, changedWords, reasonMode, PendingChanges } from './drishti_live-edit-model.js';
@@ -68,9 +68,9 @@ export class LiveEdit {
     this.status = h(d, 'p', { cls: 'dg-le-status', attrs: { role: 'status', 'aria-live': 'polite' }, data: { liveEditStatus: '' } });
     this.alert = h(d, 'div', { cls: 'dg-le-alert', attrs: { role: 'alert', hidden: true }, data: { liveEditAlert: '' } });
     this.reasonBox = h(d, 'div', { cls: 'dg-le-reason', attrs: { hidden: !mode || !this.cells } });
-    this.reasonIn = h(d, 'input', { cls: 'dg-le-reason-in', attrs: { type: 'text', 'aria-label': 'Reason for the change', placeholder: this.spec.reason === 'required' ? 'Reason (required)' : 'Reason' }, data: { liveEditReason: '' },
+    this.reasonIn = h(d, 'input', { cls: 'dg-le-reason-in', attrs: { type: 'text', 'aria-label': tg('Reason for the change'), placeholder: this.spec.reason === 'required' ? tg('Reason (required)') : tg('Reason') }, data: { liveEditReason: '' },
       on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.sendStaged(); } } } });
-    this.reasonBox.append(h(d, 'label', { text: 'Reason ' }, []), this.reasonIn);
+    this.reasonBox.append(h(d, 'label', { text: tg('Reason ') }, []), this.reasonIn);
     this.panelHost = h(d, 'div', { cls: 'dg-le-panel', attrs: { hidden: true }, data: { liveEditPanel: '' } });
     this.host.append(this.status, this.alert, this.reasonBox, this.panelHost);
   }
@@ -151,18 +151,18 @@ export class LiveEdit {
     this.alert.textContent = '';
     this.alert.setAttribute('data-kind', 'reason');
     this.alert.append('A reason is needed to send ' + n + (n === 1 ? ' change' : ' changes') + '. ',
-      h(d, 'button', { cls: 'dg-le-btn', text: 'Send', attrs: { type: 'button' }, data: { act: 'send-staged' }, on: { click: () => this.sendStaged() } }), ' ',
-      h(d, 'button', { cls: 'dg-le-btn', text: 'Discard', attrs: { type: 'button' }, data: { act: 'discard-staged' }, on: { click: () => this.discardStaged() } }));
+      h(d, 'button', { cls: 'dg-le-btn', text: tg('Send'), attrs: { type: 'button' }, data: { act: 'send-staged' }, on: { click: () => this.sendStaged() } }), ' ',
+      h(d, 'button', { cls: 'dg-le-btn', text: tg('Discard'), attrs: { type: 'button' }, data: { act: 'discard-staged' }, on: { click: () => this.discardStaged() } }));
     this.reasonBox.hidden = false;
     this.reasonIn.focus();
-    announce('A reason is needed to send the change');
+    announce(tg('A reason is needed to send the change'));
   }
 
   /** @private */
   sendStaged() {
     if (!this.staged.length) { return; }
     const reason = this.reasonIn.value.trim();
-    if (!reason) { this.reasonIn.setAttribute('aria-invalid', 'true'); this.reasonIn.focus(); announce('A reason is required'); return; }
+    if (!reason) { this.reasonIn.setAttribute('aria-invalid', 'true'); this.reasonIn.focus(); announce(tg('A reason is required')); return; }
     this.reasonIn.removeAttribute('aria-invalid');
     const jobs = this.staged;
     this.staged = [];
@@ -206,7 +206,7 @@ export class LiveEdit {
     if (out.kind === 'queued' || out.kind === 'held' || out.kind === 'applied') {
       this.pending.mark(rowId, { id: change.id, state: out.kind, message: out.message, columns: field });
       this.mark(rowId, cols, out.kind, out.message || out.kind);
-      this.say(this.describe(row, j.set) + ': ' + (out.kind === 'held' ? 'held' + (out.message ? ', ' + out.message : '') : out.kind === 'queued' ? 'queued' + (out.message ? ', ' + out.message : '') : 'applied, waiting for the table'));
+      { const what = this.describe(row, j.set), why = out.message; this.say(out.kind === 'held' ? tg(why ? '{what}: held, {why}' : '{what}: held', { what, why }) : out.kind === 'queued' ? tg(why ? '{what}: queued, {why}' : '{what}: queued', { what, why }) : tg('{what}: applied, waiting for the table', { what })); }
       return;
     }
     clear();
@@ -224,7 +224,7 @@ export class LiveEdit {
       this.afterChange();
       return;
     }
-    if (out.kind === 'gone') { this.say(this.describe(row, j.set) + ': the row is gone'); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
+    if (out.kind === 'gone') { this.say(tg('{what}: the row is gone', { what: this.describe(row, j.set) })); this.o.drop(rowId); if (this.panel) { this.closePanel(); } return; }
     this.failed.push({ j: j, reason: reason });                                  // the network: the same change id goes again
     this.fail(out.message + ' ', rowId, true);
   }
@@ -242,9 +242,9 @@ export class LiveEdit {
     this.alert.textContent = '';
     this.alert.setAttribute('data-kind', 'conflict');
     this.alert.append(changedWords(out.current) + '. ' + now + '. ',
-      h(d, 'button', { cls: 'dg-le-btn', text: 'Edit again', attrs: { type: 'button' }, data: { act: 'edit-again' }, on: { click: () => this.editAgain(rowId, cols[0]) } }));
+      h(d, 'button', { cls: 'dg-le-btn', text: tg('Edit again'), attrs: { type: 'button' }, data: { act: 'edit-again' }, on: { click: () => this.editAgain(rowId, cols[0]) } }));
     this.say('Not saved: the row was changed by someone else');
-    announce('Not saved: the row was changed by someone else');
+    announce(tg('Not saved: the row was changed by someone else'));
   }
 
   /** @private Edit again: the editor on the cell (or the panel on the row), on the version now held */
@@ -264,9 +264,9 @@ export class LiveEdit {
     this.alert.textContent = '';
     this.alert.setAttribute('data-kind', retry ? 'failed' : 'refused');
     this.alert.append(message);
-    if (retry) { this.alert.append(h(d, 'button', { cls: 'dg-le-btn', text: 'Try again', attrs: { type: 'button' }, data: { act: 'retry' }, on: { click: () => this.retry() } })); }
-    this.say('Not saved: ' + message);
-    announce('Not saved: ' + message);
+    if (retry) { this.alert.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Try again'), attrs: { type: 'button' }, data: { act: 'retry' }, on: { click: () => this.retry() } })); }
+    this.say(tg('Not saved: {why}', { why: message }));
+    announce(tg('Not saved: {why}', { why: message }));
   }
 
   /** @private sends the changes that failed on the network again: the same change ids */
@@ -384,13 +384,13 @@ class EditPanel {
       if (this.opened[k] !== undefined && this.opened[k] !== null) { value[k] = this.opened[k]; }
     });
     if (spec.reason !== 'none' || spec.decides) {
-      props.reason = { type: 'string', title: 'Reason', widget: 'textarea', hook: 'live-edit-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'It goes in the audit.' };
+      props.reason = { type: 'string', title: tg('Reason'), widget: 'textarea', hook: 'live-edit-reason', description: spec.reason === 'required' ? 'Required: it goes in the audit.' : 'It goes in the audit.' };
       if (spec.reason === 'required') { required.push('reason'); }
     }
     const fh = h(d, 'div', { cls: 'dg-le-form' });
     this.host.append(fh, this.note);
     this.form = new Form(fh, { schema: { type: 'object', properties: props, required: required, order: Object.keys(props) }, value: value, submitLabel: 'Save', doneText: '', resetButton: false,
-      cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: 'Edit ' + this.rowId, onSubmit: (v) => this.save(v) });
+      cancelLabel: 'Cancel', onCancel: () => { c.closePanel(); }, label: tg('Edit {name}', { name: this.rowId }), onSubmit: (v) => this.save(v) });
   }
 
   /** @private Save: one change of what differs, rules checked, then sent */
@@ -408,10 +408,10 @@ class EditPanel {
     Object.keys(set).forEach((k) => { cols[k] = c.colId(k); });
     this.say('Sending…');
     return c.send({ rowId: this.rowId, set: set, cols: cols }, reason).then((out) => {
-      if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(changedWords(out.current) + ': edit again on the new version'); }
+      if (out.kind === 'conflict') { this.say(''); this.banner.hidden = true; throw new Error(tg('{what}: edit again on the new version', { what: changedWords(out.current) })); }
       if (out.kind === 'invalid') { this.invalid(out); throw new Error(out.message); }
       if (['forbidden', 'unsupported', 'refused', 'failed'].indexOf(out.kind) >= 0) { throw new Error(out.message); }
-      this.say(out.kind === 'held' ? 'Held' + (out.message ? ': ' + out.message : '') : out.kind === 'queued' ? 'Queued' + (out.message ? ': ' + out.message : '') : 'Applied, waiting for the table');
+      this.say(out.kind === 'held' ? (out.message ? tg('Held: {why}', { why: out.message }) : tg('Held')) : out.kind === 'queued' ? (out.message ? tg('Queued: {why}', { why: out.message }) : tg('Queued')) : tg('Applied, waiting for the table'));
       return out;
     });
   }
@@ -439,8 +439,8 @@ class EditPanel {
     if (v === this.version) { return; }
     const d = this.doc;
     this.banner.hidden = false;
-    this.banner.textContent = 'Changed since you opened it: now version ' + v + '. ';
-    this.banner.append(h(d, 'button', { cls: 'dg-le-btn', text: 'Reload', attrs: { type: 'button' }, data: { act: 'reload' }, on: { click: () => { this.opened = Object.assign({}, row); this.version = v; this.draw(); } } }));
+    this.banner.textContent = tg('Changed since you opened it: now version {n}. ', { n: v });
+    this.banner.append(h(d, 'button', { cls: 'dg-le-btn', text: tg('Reload'), attrs: { type: 'button' }, data: { act: 'reload' }, on: { click: () => { this.opened = Object.assign({}, row); this.version = v; this.draw(); } } }));
   }
 
   /** @returns {void} */

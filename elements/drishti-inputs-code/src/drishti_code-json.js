@@ -13,6 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 /* JSON in the code editor: the mode (property, string, number, atom, bracket, error), and what a JSON Schema gives the editor: completion
    of the property names valid at the cursor's path (with the schema's description) and of enum values after a colon, and lint (a parse
    error, then type, required, enum and additionalProperties: false, each with its line). The schema words read are type, properties,
@@ -222,14 +223,14 @@ export function jsonLint(schema, text) {
     const actual = typeOf(v);
     if (s.type !== undefined) {
       const want = [].concat(s.type);
-      if (want.indexOf(actual) < 0 && !(actual === 'integer' && want.indexOf('number') >= 0)) { say(parts, name(parts) + ' must be ' + want.join(' or ') + ', not ' + actual); return; }
+      if (want.indexOf(actual) < 0 && !(actual === 'integer' && want.indexOf('number') >= 0)) { say(parts, name(parts) + tx(' must be ') + want.join(tx(' or ')) + tx(', not ') + actual); return; }
     }
-    if (Array.isArray(s.enum) && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) { say(parts, name(parts) + ' must be one of ' + s.enum.map((e) => JSON.stringify(e)).join(', ')); }
+    if (Array.isArray(s.enum) && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) { say(parts, name(parts) + tx(' must be one of ') + s.enum.map((e) => JSON.stringify(e)).join(', ')); }
     if (actual === 'object') {
-      (Array.isArray(s.required) ? s.required : []).forEach((k) => { if (!Object.prototype.hasOwnProperty.call(v, k)) { say(parts, name(parts) + ' needs "' + k + '"'); } });
+      (Array.isArray(s.required) ? s.required : []).forEach((k) => { if (!Object.prototype.hasOwnProperty.call(v, k)) { say(parts, name(parts) + tx(' needs "') + k + '"'); } });
       Object.keys(v).forEach((k) => {
         const own = s.properties && Object.prototype.hasOwnProperty.call(s.properties, k);
-        if (own) { walk(s.properties[k], v[k], parts.concat([k])); } else if (s.additionalProperties === false) { say(parts.concat([k]), '"' + k + '" is not allowed in ' + name(parts), '#key'); } else if (s.additionalProperties && typeof s.additionalProperties === 'object') { walk(s.additionalProperties, v[k], parts.concat([k])); }
+        if (own) { walk(s.properties[k], v[k], parts.concat([k])); } else if (s.additionalProperties === false) { say(parts.concat([k]), '"' + k + tx('" is not allowed in ') + name(parts), '#key'); } else if (s.additionalProperties && typeof s.additionalProperties === 'object') { walk(s.additionalProperties, v[k], parts.concat([k])); }
       });
     } else if (actual === 'array' && s.items) { v.forEach((x, n) => walk(Array.isArray(s.items) ? s.items[n] : s.items, x, parts.concat([n]))); }
   };

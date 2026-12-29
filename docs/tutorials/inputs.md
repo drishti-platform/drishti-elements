@@ -262,7 +262,240 @@ const tabs = new Tabs(document.getElementById('tabs'), {
 });
 ```
 
-## Step 9: Navigator list
+## Step 9: Number input
+
+A figure typed or stepped (the spin button pattern): Up and Down a step, Page keys a big step, Home and End the bounds; 1.5m, 300k and (2,000) read as typed; kept on its step and within its bounds; submitted by a surrounding form.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples).
+
+### A notional in steps of 100,000
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=0).
+
+```js
+import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const number = new NumberInput(document.getElementById('number'), { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' });
+```
+
+### A shock in basis points, −200 to +200
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=1). It differs from the first by `label` = `"Parallel shock"`, `value` = `25`, `min` = `-200`, `max` = `200`, `step` = `5`, `prefix` = `""`, `suffix` = `" bp"`.
+
+```js
+import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const number = new NumberInput(document.getElementById('number'), { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, decimals: 0, suffix: ' bp' });
+```
+
+### A rate with two decimals, required
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=2). It differs from the first by `label` = `"Rate"`, `value` = `4.25`, `min` = `0`, `max` = `20`, `step` = `0.05`, `decimals` = `2`, `prefix` = `""`, `suffix` = `"%"`, `required` = `true`.
+
+```js
+import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const number = new NumberInput(document.getElementById('number'), { label: 'Rate', value: 4.25, min: 0, max: 20, step: 0.05, decimals: 2, suffix: '%', required: true });
+```
+
+## Step 10: Slider
+
+One value or a range on a track (the slider and multi-thumb slider patterns): arrows a step, Page keys a big step, Home and End the bounds, a press or a drag on the track; ticks with their words; the thumbs of a range never cross.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples).
+
+### A confidence level
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=0).
+
+```js
+import { Slider } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const slider = new Slider(document.getElementById('slider'), { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' });
+```
+
+### A range of tenors, in years, with ticks
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=1). It differs from the first by `label` = `"Tenor"`, `min` = `0`, `max` = `30`, `step` = `1`, `value` = `[2, 10]`, `range` = `true`, `suffix` = `"y"`, `ticks` = `true`.
+
+```js
+import { Slider } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const slider = new Slider(document.getElementById('slider'), {
+  ticks: [
+    { value: 0, label: '0y' },
+    { value: 2, label: '2y' },
+    { value: 5, label: '5y' },
+    { value: 10, label: '10y' },
+    { value: 20, label: '20y' },
+    { value: 30, label: '30y' }
+  ],
+  label: 'Tenor',
+  min: 0,
+  max: 30,
+  step: 1,
+  value: [2, 10],
+  range: true,
+  suffix: 'y'
+});
+```
+
+## Step 11: Masked input
+
+A fixed shape (9 a digit, A a letter, * either): the marks are put in as a person types or pastes, the caret stays after the same character, Backspace over a mark removes the character before it, an incomplete value is named in words.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples).
+
+### An account code, letters in capitals
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=0).
+
+```js
+import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const masked = new MaskedInput(document.getElementById('masked'), { label: 'Account', mask: 'AA-999999', upper: true });
+```
+
+### A phone number
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=1). It differs from the first by `label` = `"Desk phone"`, `mask` = `"(999) 999-9999"`, `upper` = `false`.
+
+```js
+import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const masked = new MaskedInput(document.getElementById('masked'), { label: 'Desk phone', mask: '(999) 999-9999', upper: false });
+```
+
+### A date as digits, the characters alone as the value
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=2). It differs from the first by `label` = `"Settlement date"`, `mask` = `"9999-99-99"`, `valueAs` = `"raw"`, `upper` = `false`.
+
+```js
+import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const masked = new MaskedInput(document.getElementById('masked'), { label: 'Settlement date', mask: '9999-99-99', valueAs: 'raw', upper: false });
+```
+
+## Step 12: Tags input
+
+Free words kept as tags: Enter or a comma adds, a paste of several adds each, a duplicate or a tag past the most is said and refused; Backspace and the arrows move through the tags, Delete removes one; suggestions as a listbox.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples).
+
+### Desks, with suggestions, at most six
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=0).
+
+```js
+import { TagsInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+// suggestions: your data and hooks (the gallery passes its sample ones)
+const tags = new TagsInput(document.getElementById('tags'), { suggestions, label: 'Desks', value: ['Rates', 'FX'], max: 6 });
+```
+
+### Ticket ids that must match a pattern
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=1). It differs from the first by `label` = `"Tickets"`, `value` = `[]`, `pattern` = `"[A-Z]{2,5}-[0-9]+"`, `placeholder` = `"ABC-123"`, `plain` = `true`.
+
+```js
+import { TagsInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const tags = new TagsInput(document.getElementById('tags'), { label: 'Tickets', value: [], max: 6, pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123' });
+```
+
+## Step 13: Accordion
+
+Sections under headings (the accordion pattern): Enter or Space opens and closes, Down and Up move between headings, Home and End; several open or one at a time; a panel made the first time it opens.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples).
+
+### Several open
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=0).
+
+```js
+import { Accordion } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const accordion = new Accordion(document.getElementById('accordion'), {
+  sections: [
+    {
+      id: 'economics',
+      label: 'Economics',
+      detail: '4 fields',
+      content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.'
+    },
+    {
+      id: 'parties',
+      label: 'Parties',
+      content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.'
+    },
+    { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
+    { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
+  ],
+  label: 'Trade details',
+  value: ['economics']
+});
+```
+
+### One at a time, never none
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=1). It differs from the first by `single` = `true`, `collapsible` = `false`.
+
+```js
+import { Accordion } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+const accordion = new Accordion(document.getElementById('accordion'), {
+  sections: [
+    {
+      id: 'economics',
+      label: 'Economics',
+      detail: '4 fields',
+      content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.'
+    },
+    {
+      id: 'parties',
+      label: 'Parties',
+      content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.'
+    },
+    { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
+    { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
+  ],
+  label: 'Trade details',
+  value: ['economics'],
+  single: true,
+  collapsible: false
+});
+```
+
+## Step 14: Wizard
+
+Steps in order, one at a time: each step checked before Next (it may answer later), a refusal said under the step, done steps gone back to, the focus on the new step's heading; Finish waits for every step that is not optional.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples).
+
+### Linear: a later step opens when the ones before are done
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=0).
+
+```js
+import { Wizard } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+// steps: your data and hooks (the gallery passes its sample ones)
+const wizard = new Wizard(document.getElementById('wizard'), { steps, cancel: true, label: 'New limit', linear: true });
+```
+
+### Any step in any order
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=1). It differs from the first by `linear` = `false`.
+
+```js
+import { Wizard } from '/elements/drishti-inputs-more/src/drishti_index.js';
+
+// steps: your data and hooks (the gallery passes its sample ones)
+const wizard = new Wizard(document.getElementById('wizard'), { steps, cancel: true, label: 'New limit', linear: false });
+```
+
+## Step 15: Navigator list
 
 A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match's parents; the arrows, Right and Left, Enter.
 
@@ -290,7 +523,7 @@ import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
 const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks', expanded: true });
 ```
 
-## Step 10: Column mapping
+## Step 16: Column mapping
 
 A table of a program's own columns, each with a select of your columns: the same names start mapped, a required column left out and a type that does not fit are said in words.
 
@@ -318,7 +551,7 @@ import { ColumnMap } from '/elements/drishti-inputs-forms/src/drishti_index.js';
 const columnMap = new ColumnMap(document.getElementById('column-map'), { targets, columns, label: 'Trade columns', unique: true });
 ```
 
-## Step 11: File drop
+## Step 17: File drop
 
 A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.
 
@@ -334,7 +567,7 @@ import { FileDrop } from '/elements/drishti-inputs-core/src/drishti_index.js';
 const fileDrop = new FileDrop(document.getElementById('file-drop'), { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' });
 ```
 
-## Step 12: Form
+## Step 18: Form
 
 A form from a schema: validation in words, conditional fields, arrays, dates by a calendar, the server's checks, a four-eyes submit to a second person.
 
@@ -362,7 +595,7 @@ import { Form } from '/elements/drishti-inputs-forms/src/drishti_index.js';
 const form = new Form(document.getElementById('form'), { schema, value, fourEyes, submitLabel: 'Propose', readOnly: true, layout: 'columns' });
 ```
 
-## Step 13: Filter bar
+## Step 19: Filter bar
 
 Filters as chips (sets, numbers, text, dates with presets) and a quick search; its filter model goes out on a bus, and a grid follows it.
 
@@ -372,7 +605,7 @@ Filters as chips (sets, numbers, text, dates with presets) and a quick search; i
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=0).
 
-## Step 14: Code editor
+## Step 20: Code editor
 
 The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host's own language is added with registerMode.
 
@@ -448,7 +681,7 @@ const code = new CodeEditor(document.getElementById('code'), {
 });
 ```
 
-## Step 15: Code diff
+## Step 21: Code diff
 
 Two versions side by side, lines added and removed marked, the counts in words (a Sutra's published and draft versions).
 
@@ -480,7 +713,7 @@ panels:
 });
 ```
 
-## Step 16: Guarded action
+## Step 22: Guarded action
 
 The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands the host one answer with the hash it gave. The host owns the words and the hook that applies it.
 
@@ -534,7 +767,7 @@ const answer = await Drishti.elements.inputs_forms.guardedAction({
 if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
 ```
 
-## Step 17: Approval panel
+## Step 23: Approval panel
 
 The page a person reads before deciding on a proposed change: the fields to check first (marked by the word, not only the colour), the whole request as a read-only tree, the hash in full with a Copy button, the earlier approvals (a void one struck through and said), a reason, and the decisions. The hash sent back is the hash shown. An edit is a form; the host re-hashes it, earlier approvals read void on screen, and another person must approve. A change under the person is caught (a stale answer asks for a reload). A part of drishti-inputs, loaded when a page draws it.
 
@@ -596,7 +829,7 @@ const panel = new AP.ApprovalPanel(host, {
 panel.on('decided', (d) => next());
 ```
 
-## Step 18: What-if controls
+## Step 24: What-if controls
 
 A slider, a stepper or a range for an assumption: the value is asked of the server once it rests (debounced), an answer to an older value is dropped, and a failure shows a Retry.
 
@@ -641,7 +874,7 @@ new Drishti.elements.inputs_filters.WhatIf(host, {
 });
 ```
 
-## Step 19: Query builder
+## Step 25: Query builder
 
 Conditions as chips joined by AND: pick a field, an operator and a value (Enter adds), remove with x or Backspace in the empty value. The same query is text that can be typed or pasted.
 

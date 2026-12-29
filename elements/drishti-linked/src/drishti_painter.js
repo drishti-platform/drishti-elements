@@ -18,7 +18,7 @@
    as the ViewModel gives it (a panel whose view says nothing stays out: no fallback is passed, E8), and (2) draws the panel's marks (Set 3): the pills
    in the title line and the inline note under it, from the last answer's marks (marksOf) or the marks the view itself carries. */
 import { marksOf } from './drishti_marks.js';
-import { staticUrl, loaded, load, h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { staticUrl, loaded, load, h, buttonEl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { asOfWords, LIVE } from '../../drishti-values/src/drishti_index.js';
 import { MarkPills, ROW_LISTING } from './drishti_mark-pills.js';
 
@@ -92,12 +92,12 @@ export function linkedPainter(o) {
     const on = !!(m && m.liveOnly) && !!s.frame.body, clock = co.clock;
     if (on && !s.lo) {
       const doc = s.frame.element.ownerDocument;
-      s.lo = h(doc, 'div', { cls: 'dl-liveonly', attrs: { role: 'status', hidden: '' } }, [h(doc, 'b', { text: 'Live only' }), h(doc, 'p', { cls: 'dl-lo-why' }),
-        buttonEl(doc, { cls: 'dl-lo-live', text: 'Back to live', attrs: { type: 'button' }, on: { click: () => { if (o.live) { o.live(); } else if (clock) { clock.set(LIVE); } } } })]);
+      s.lo = h(doc, 'div', { cls: 'dl-liveonly', attrs: { role: 'status', hidden: '' } }, [h(doc, 'b', { text: tx('Live only') }), h(doc, 'p', { cls: 'dl-lo-why' }),
+        buttonEl(doc, { cls: 'dl-lo-live', text: tx('Back to live'), attrs: { type: 'button' }, on: { click: () => { if (o.live) { o.live(); } else if (clock) { clock.set(LIVE); } } } })]);
       s.frame.body.parentNode.insertBefore(s.lo, s.frame.body.nextSibling);
     }
     if (!s.lo) { return; }
-    if (on) { s.lo.querySelector('.dl-lo-why').textContent = 'This table keeps no history, so it cannot show ' + (clock ? asOfWords(clock.value) : 'the past') + '. Nothing is drawn rather than today\'s rows.'; }
+    if (on) { s.lo.querySelector('.dl-lo-why').textContent = tx('This table keeps no history, so it cannot show {x}. Nothing is drawn rather than today\'s rows.', { x: (clock ? asOfWords(clock.value) : 'the past') }); }
     s.lo.hidden = !on; s.frame.body.hidden = on;
   };
   /** The re-asking state of a panel without a badge (the chips part draws its own): the old figure stays, dimmed, with aria-busy. */
@@ -117,7 +117,7 @@ export function linkedPainter(o) {
       const n = say; say = null;
       if (!n || !o.announce || !(n.read.size + n.live.size)) { return; }
       const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
-      o.announce((n.at === LIVE ? 'Page live' : 'Page as of ' + asOfWords(n.at)) + ': ' + pl(n.read.size, 'panel') + ' re-read' + (n.live.size ? ', ' + n.live.size + ' live only' : ''));
+      o.announce((n.at === LIVE ? tx('Page live') : tx('Page as of ') + asOfWords(n.at)) + ': ' + pl(n.read.size, 'panel') + tx(' re-read') + (n.live.size ? ', ' + n.live.size + ' live only' : ''));
     }),
     co.onChange(() => slots.forEach((s) => { if (s.state) { s.state.refresh(); } })),
     co.onAsk((id, on) => { const s = slots.get(id); if (s && s.state) { s.state.asking(on); } }),

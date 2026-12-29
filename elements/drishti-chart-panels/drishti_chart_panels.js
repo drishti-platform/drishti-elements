@@ -236,7 +236,7 @@
   })();
   /* ---- src/drishti_chart-panel-draw.js ---- */
   __m["src/drishti_chart-panel-draw.js"] = (function () {
-    var need = __lib("drishti-kernel").need;
+    var __i = __lib("drishti-kernel"), need = __i.need, tx = __i.tx;
     var __i = __m["src/drishti_chart-panels.js"], panelOption = __i.panelOption, panelTokens = __i.panelTokens;
     var __i = __m["src/drishti_chart-panels-visual.js"], VIA_REPORT = __i.VIA_REPORT, panelVisualOf = __i.panelVisualOf, panelReportEnv = __i.panelReportEnv;
     const panelOf = (el) => { const p = el.closest('.pnl'); return p ? p.getAttribute('data-panel') : null; };
@@ -281,7 +281,7 @@
         if (c) { c.dispose(); }
         el.removeAttribute(this.o.attr);
         el.className = 'pnl-empty';
-        el.textContent = words || 'No data available';
+        el.textContent = words || tx('No data available');
       }
       tokens() {
         const r = this.root, el = (this.o.tokensFrom && this.o.tokensFrom()) || r.querySelector('.view') || r.host || this.win().document.documentElement;

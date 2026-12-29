@@ -18,7 +18,7 @@
    the sentence the server answered or rejects with its words); the card shows busy while it waits and says the answer in a status line. A module
    that is pinned, or switching turned off on the installation, has a switch that is disabled and says why. A card named by `focus` is marked
    and offers Activate and open. */
-import { h, buttonEl, safeUrl, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, safeUrl, announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { groupByFamily, moduleWord, switchRefusal, familyOf, matchesText } from './drishti_module-model.js';
 
 /**
@@ -42,7 +42,7 @@ export class ModuleCards {
     this.o = Object.assign({ modules: [], selfService: true }, o);
     this.filterText = '';
     this.said = h(doc, 'p', { cls: 'drishti-modcards-said', attrs: { role: 'status', 'aria-live': 'polite' }, data: { cardsSaid: '1' } });
-    this.filter = h(doc, 'input', { cls: 'drishti-modcards-filter', attrs: { type: 'search', 'aria-label': 'Filter your modules', placeholder: 'Filter your modules', autocomplete: 'off' } });
+    this.filter = h(doc, 'input', { cls: 'drishti-modcards-filter', attrs: { type: 'search', 'aria-label': tx('Filter your modules'), placeholder: tx('Filter your modules'), autocomplete: 'off' } });
     this.filter.addEventListener('input', () => { this.filterText = this.filter.value; this.draw(); });
     this.body = h(doc, 'div', { cls: 'drishti-modcards-body' });
     this.element = h(doc, 'section', { cls: 'drishti-modcards', data: { moduleCards: '1' } }, [h(doc, 'div', { cls: 'drishti-modcards-bar' }, [this.filter, this.said]), this.body]);
@@ -82,11 +82,11 @@ export class ModuleCards {
     this.cards = new Map();
     const shown = this.o.modules.filter((m) => matchesText(m, this.filterText));
     if (!this.o.modules.length) {
-      this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, data: { cardsNone: '1' }, text: 'Nothing is available to you yet.' }));
-      if (this.o.adminHref && safeUrl(this.o.adminHref)) { this.body.appendChild(h(doc, 'a', { cls: 'drishti-modcards-admin', attrs: { href: this.o.adminHref }, text: 'Manage modules' })); }
+      this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, data: { cardsNone: '1' }, text: tx('Nothing is available to you yet.') }));
+      if (this.o.adminHref && safeUrl(this.o.adminHref)) { this.body.appendChild(h(doc, 'a', { cls: 'drishti-modcards-admin', attrs: { href: this.o.adminHref }, text: tx('Manage modules') })); }
       return;
     }
-    if (!shown.length) { this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, text: 'No module matches "' + this.filterText + '".' })); }
+    if (!shown.length) { this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, text: tx('No module matches "{filterText}".', { filterText: this.filterText }) })); }
     groupByFamily(shown).forEach((g) => {
       this.body.appendChild(h(doc, 'h2', { cls: 'drishti-modcards-family', text: g.family }));
       const grid = h(doc, 'div', { cls: 'drishti-modcards-grid' });
@@ -98,21 +98,21 @@ export class ModuleCards {
   /** @private */
   card(m) {
     const doc = this.doc, why = switchRefusal(m, this.o.selfService, this.o.switchNote), focus = this.o.focus === m.id;
-    const sw = buttonEl(doc, { cls: 'drishti-modsw-switch' + (m.active ? ' drishti-on' : ''), attrs: { role: 'switch', 'aria-checked': m.active ? 'true' : 'false', 'aria-label': (m.active ? 'Turn off ' : 'Turn on ') + m.title, title: why || '', disabled: !!why, 'data-toggle': m.id } });
+    const sw = buttonEl(doc, { cls: 'drishti-modsw-switch' + (m.active ? ' drishti-on' : ''), attrs: { role: 'switch', 'aria-checked': m.active ? 'true' : 'false', 'aria-label': (m.active ? tx('Turn off ') : tx('Turn on ')) + m.title, title: why || '', disabled: !!why, 'data-toggle': m.id } });
     sw.disabled = !!why;
     sw.addEventListener('click', () => this.toggle(m, !m.active, sw));
     const needs = (m.requires || []).length ? 'needs ' + m.requires.join(', ') : 'needs nothing';
     const open = m.landing && safeUrl(m.landing)
-      ? h(doc, 'a', { cls: 'drishti-modcards-open', attrs: { href: m.landing }, text: 'Open', on: { click: (e) => { if (this.o.onOpen) { e.preventDefault(); this.o.onOpen(m); } } } })
-      : h(doc, 'span', { cls: 'drishti-modcards-open drishti-off', text: 'No landing' });
+      ? h(doc, 'a', { cls: 'drishti-modcards-open', attrs: { href: m.landing }, text: tx('Open'), on: { click: (e) => { if (this.o.onOpen) { e.preventDefault(); this.o.onOpen(m); } } } })
+      : h(doc, 'span', { cls: 'drishti-modcards-open drishti-off', text: tx('No landing') });
     const parts = [
       h(doc, 'div', { cls: 'drishti-modcards-head' }, [h(doc, 'div', {}, [h(doc, 'div', { cls: 'drishti-modcards-fam', text: familyOf(m) }), h(doc, 'h3', { cls: 'drishti-modcards-title', text: m.title + (m.pinned ? ' ★' : '') })]), sw]),
       h(doc, 'div', { cls: 'drishti-modcards-about', text: m.about || '' }),
-      h(doc, 'div', { cls: 'drishti-modcards-meta' }, [h(doc, 'span', { text: 'Landing ' }), h(doc, 'code', { text: m.landing || 'none' }), h(doc, 'span', { text: ' · ' + needs })]),
+      h(doc, 'div', { cls: 'drishti-modcards-meta' }, [h(doc, 'span', { text: tx('Landing ') }), h(doc, 'code', { text: m.landing || 'none' }), h(doc, 'span', { text: ' · ' + needs })]),
       h(doc, 'div', { cls: 'drishti-modcards-foot' }, [open, h(doc, 'code', { cls: 'drishti-modcards-word', text: moduleWord(m.id) }), h(doc, 'span', { cls: 'drishti-chip' + (m.active ? ' drishti-ok' : ''), text: m.active ? 'active' : 'available' })])
     ];
     if (focus && !m.active && !this.o.switchNote) {
-      parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but not in your Drishti.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: 'Activate and open', attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
+      parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but not in your Drishti.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: tx('Activate and open'), attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
     }
     const el = h(doc, 'article', { cls: 'drishti-modcard' + (focus ? ' drishti-modcard-focus' : '') + (m.active ? '' : ' drishti-modcard-off'), data: { module: m.id, active: m.active ? 'true' : 'false' }, attrs: { 'aria-label': m.title } }, parts);
     this.cards.set(m.id, { el, sw });
@@ -135,7 +135,7 @@ export class ModuleCards {
       const r = await this.o.onToggle(m, on);
       const text = r && typeof r === 'object' ? r.text : r;
       m.active = on;
-      this.say(String(text || (m.title + (on ? ' is now in your Drishti' : ' is out of your Drishti'))), false);
+      this.say(String(text || (m.title + (on ? tx(' is now in your Drishti') : tx(' is out of your Drishti')))), false);
       this.draw();
       if (thenOpen && this.o.onOpen) { this.o.onOpen(m); }
     } catch (e) {

@@ -16,6 +16,7 @@
 /* The approval panel's state without a page: the request's risky paths resolved against the payload (a path that is not there is listed as
    such, never skipped), the payload flattened into tree rows, the approvals normalised (a void one carries its reason), the deadline, and
    the words a host's actions get a key from. Pure: no DOM. The hash is an opaque string the host gave: nothing here changes or recomputes it. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { getPath, changes } from '../../drishti-inputs-forms/src/drishti_index.js';
 
 /** The states an earlier approval may be in. */
@@ -93,7 +94,7 @@ export function payloadRows(payload, risky) {
 export function approvalRows(list, amended) {
   return (list || []).map((a) => {
     const state = amended && a.state === 'approved' ? 'void' : a.state, reason = amended && a.state === 'approved' ? 'amended' : a.reason;
-    return { who: String(a.who), at: a.at, state: state, void: state === 'void', text: state === 'void' ? 'void: ' + (reason || 'no reason given') : state + (reason ? ': ' + reason : '') };
+    return { who: String(a.who), at: a.at, state: state, void: state === 'void', text: state === 'void' ? 'void: ' + (reason || tx('no reason given')) : state + (reason ? ': ' + reason : '') };
   });
 }
 

@@ -39,7 +39,7 @@ set) are libraries that load when a page asks for them.
 | Family | What it holds |
 |---|---|
 | Foundation | the **kernel** (base path, element maker, events, theme tokens, dialogs and toasts, the Trusted Types policy for every HTML sink, the loader and the registry; it imports nothing), `values` (formats, parsing, the filter model, aggregation, restricted values, states, the as-of value), `visual` (tone and ramp colours, sparkline, Explain's drawing, the figure tile, the bullet bar), `keys`, `resize`, `app` (the shell, command line and palette, dock, as-of control, API client, route state, tour) and `icons` |
-| Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval` |
+| Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval`, `-more` (number input, slider, masked text, tags input, accordion, wizard) |
 | Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets; the option `rowModel` picks the store, columnar by default for rows in the page, see USING "Where a grid's rows live"), `grid-live` (live sets) |
 | Chart and maps | `chart-core`, `-kinds`, `-panels` (the painter's charts), `-vega`, `-report`, `maps` (projections, regions, the shape loader) and `chart-maps` |
 | Tree, graph | `tree-core`, `-grid`, `-spans`, `-sequence`, `-decomposition`; `graph-core`, `graph-table` |
@@ -217,6 +217,23 @@ test, a missing field name or a field that is not in the form is listed at the t
 hidden. A field whose value is restricted is drawn as the one restricted chip (`maskChip`, with its words), never an input; it is left out of `getValue()`, of
 `changes()` and of validation, and `change()` refuses it.
 
+**Form association** (drishti-inputs-core's element class, every inputs library). The value inputs are form-associated elements:
+`<drishti-number>`, `<drishti-slider>`, `<drishti-masked>`, `<drishti-tags>`, `<drishti-select>`, `<drishti-multiselect>`, `<drishti-combobox>`,
+`<drishti-switch>`, `<drishti-tree-picker>`, `<drishti-date>`, `<drishti-date-range>`, `<drishti-time>` and `<drishti-datetime>` (not the file
+drop, the code editor, the form or the filter bar, which are not one value). A surrounding `<form>` submits each under its `name`, a reset
+puts back the value the element started with (and clears a refusal), a disabled fieldset turns it off (the component's `setDisabled`, or its
+native controls), and `checkValidity()` is answered by the component. One rule says what is submitted: a component's own `formValue()`
+(the number as plain digits, a slider's range as `low,high`, the masked text or its characters alone, one entry per tag), else `formEntry`
+of its value (a list is one entry per item, a picked option its value, a date range `from/to`, a switch that is on `on`, nothing is not
+submitted). Validity is the component's `validity()`, else its own refusal in words (a holiday typed in a date picker), else required and
+empty. All of it is kept in step on every change.
+
+**More controls** (drishti-inputs-more). Each follows its WAI-ARIA pattern: spin button, slider and multi-thumb slider, text box with a described shape, a list of tags
+with remove buttons and a combobox for suggestions, accordion, and a wizard whose steps are an ordered list with `aria-current="step"`. Their
+rules (a number on its step without binary drift, a mask over typed text with the caret kept, tags by the rules, a wizard's open steps) live
+in `drishti_more-model.js` and are tested without a page. A number typed is read by `parseNumberText` and written by `formatNumber`
+(drishti-values), the one home of both.
+
 **Inert content and the past view** (drishti-views-core). The inert renderer (`<drishti-inert>`, `inertContent`, `markupNodes(doc, text, {inert:
 true})`) is the one drawing for words from an untrusted source: nodes only, a link as words and a target in text, an image a placeholder,
 hidden characters as visible tokens, a length cap; nothing it draws can run or load. A view that follows an as-of bus has the historical
@@ -240,7 +257,7 @@ state beside the frozen one: marked, read only when the value says so, a write r
 
 **One table, three outputs.** CSV, Excel, PDF and print all read `toTable()`: the columns and rows as shown, with the group and total rows marked bold and the level of each. A PDF is written by the grid (PDF 1.4, the standard fonts): there is no library and no server.
 
-**Words and direction.** Labels are said through the kernel's words hook, keyed by their English text (gettext style), so no label needs an id invented for it and English is the fallback; a guard test keeps the word table equal to the labels in the sources. A right-to-left grid swaps the side a pinned column sticks to and the side a handle sits on, counts `scrollLeft` from the right, and lets the browser's `direction` flow the cells; the rest is the grid's own CSS under `.dg-rtl`.
+**Words and direction.** Labels are said through the kernel's words hook, keyed by their English text (gettext style), so no label needs an id invented for it and English is the fallback; a guard test keeps the word table equal to the labels in the sources. A sentence built from values (a count, a sort or filter announcement, an error) is one entry with places (`tg('Saved {n} changes', { n })`), never English pieces joined around a value; a guard test refuses a joined one. A right-to-left grid swaps the side a pinned column sticks to and the side a handle sits on, counts `scrollLeft` from the right, and lets the browser's `direction` flow the cells; the rest is the grid's own CSS under `.dg-rtl`.
 
 **Features.** Virtual rows and columns (millions of rows); server-side rows in windows with prefetch and cancellation; column pinning, reorder, resize,
 autosize, groups, header menus; multi-column sort, Excel-style filters and a quick filter; tree data and grouping; cell ranges with a status bar (count,

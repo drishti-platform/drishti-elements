@@ -75,8 +75,8 @@ export class GridPointer {
     if (ct) {
       const sp = this.groupAt(ct);
       if (!sp) { return; }
-      if (sp.group.column) { m.columns.setGroupOpen(sp.group.name, !sp.group.open); v.say((sp.group.open ? 'Closed ' : 'Opened ') + sp.label); }   // E19: a column group
-      else { m.togglePivotNode('columns', sp.group.path); v.say((sp.group.open ? 'Collapsed ' : 'Expanded ') + sp.label); }
+      if (sp.group.column) { m.columns.setGroupOpen(sp.group.name, !sp.group.open); v.say(sp.group.open ? 'Closed {name}' : 'Opened {name}', { name: sp.label }); }   // E19: a column group
+      else { m.togglePivotNode('columns', sp.group.path); v.say(sp.group.open ? 'Collapsed {name}' : 'Expanded {name}', { name: sp.label }); }
       return;
     }
     const menu = t.closest('.dg-hmenu');

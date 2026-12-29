@@ -26,7 +26,7 @@
    A report chart is driven from the keyboard (focus it; Left and Right move between marks, Enter opens the mark's menu, the same one a click
    opens), redrawn in place on a live update (no new instance, the keyboard cursor stays), and brushed (a drag on a line, area, histogram
    or scatter selects a range) when the host takes the selection. The host gives the class names of the elements it styles (env.classes). */
-import { isFiniteNumber as finite } from '../../drishti-kernel/src/drishti_index.js';
+import { isFiniteNumber as finite, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { rangeBrush } from '../../drishti-chart-core/src/drishti_index.js';
 import { nearBar } from './drishti_chart-report-hit.js';
 import { reportOption, reportBrush, reportBase, reportTable, sparklineOption, REPORT_NO_DATA } from './drishti_chart-report-kinds.js';
@@ -162,7 +162,7 @@ export function drawOption(host, option, o) {
   o = o || {};
   if (!engineOf(o)) { return reportNote(host, 'The chart library did not load.', o); }
   clear(host);
-  const box = make(host.ownerDocument, 'div', o.cls || CLASSES.chart, Object.assign({ role: 'img', 'aria-label': o.label || 'Chart' }, o.attrs || {}));
+  const box = make(host.ownerDocument, 'div', o.cls || CLASSES.chart, Object.assign({ role: 'img', 'aria-label': o.label || tx('Chart') }, o.attrs || {}));
   host.appendChild(box);
   const c = new OptionChart(box, { echarts: o.echarts }).draw(option);
   box.setAttribute('data-ready', '1');
@@ -364,7 +364,7 @@ function drawPlaces(host, spec, env, tb, w, o) {
   const redraw = () => { inner.dispose(); inner = drawPlaces(host, spec, env, tb, w, o) || inner; };
   const crumb = (country) => {
     if (!drill && !country) { return; }
-    const nav = make(doc, 'nav', clsOf(env, 'crumb'), { 'aria-label': 'Map level' });
+    const nav = make(doc, 'nav', clsOf(env, 'crumb'), { 'aria-label': tx('Map level') });
     const world = make(doc, 'button', clsOf(env, 'up'), { type: 'button', 'data-map-up': '' }, 'World');
     world.addEventListener('click', () => { mapLevel[spec.id] = null; redraw(); });
     if (!country) { nav.appendChild(make(doc, 'span', clsOf(env, 'here'), { 'aria-current': 'location' }, 'World')); }
@@ -394,7 +394,7 @@ function drawPlaces(host, spec, env, tb, w, o) {
     const items = [], list = [];
     by.forEach((e, k) => {
       items.push({ code: k, value: e.v, text: text(e.v) });
-      list.push({ value: e.raw, label: e.c.name, iso: k, text: e.c.name + ': ' + text(e.v) + (e.regional ? ' (all regions)' : '') });
+      list.push({ value: e.raw, label: e.c.name, iso: k, text: e.c.name + ': ' + text(e.v) + (e.regional ? tx(' (all regions)') : '') });
     });
     const marks = { field: loc, items: list, byName: (n) => list.find((x) => x.iso === n) };
     marks.pick = (mark) => {

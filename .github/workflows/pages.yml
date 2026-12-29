@@ -28,11 +28,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # the tags: each earlier version on the site is read from its tag (config/site.json earlier_versions)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: python3 tools/elements/cli.py dist --out dist
-      - run: python3 tools/docs/render_site.py --tree dist --out _site
+      - run: python3 tools/docs/render_site.py --tree dist --out _site --strict   # every version's documents as pages, every link a file, nothing loaded from elsewhere
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

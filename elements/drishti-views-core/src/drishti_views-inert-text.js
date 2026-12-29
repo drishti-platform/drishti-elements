@@ -18,7 +18,7 @@
    words and its target as text, an image is a placeholder naming it, a character that changes how text is read or hides in it (a bidi
    control, a zero-width or soft-hyphen mark, a control code) is shown as a visible token with its code point. The classes are the
    views' own (css/drishti_views.css, tokens only), so the strict content security policy of a page is untouched. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The characters shown as tokens: bidi controls, zero-width and invisible marks, other control codes (a tab and a newline stay). */
 const HIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­؜᠎​-‏‪-‮⁠-⁤⁦-⁯﻿￹-￻]/;
@@ -47,7 +47,7 @@ export function inertText(doc, text) {
   let at = 0;
   s.replace(HIDDEN_ALL, (ch, i) => {
     if (i > at) { out.push(doc.createTextNode(s.slice(at, i))); }
-    out.push(h(doc, 'span', { cls: 'dv-inert-mark', text: '‹' + hiddenToken(ch) + '›', attrs: { title: 'Hidden character ' + hiddenToken(ch) } }));
+    out.push(h(doc, 'span', { cls: 'dv-inert-mark', text: '‹' + hiddenToken(ch) + '›', attrs: { title: tx('Hidden character {ch}', { ch: hiddenToken(ch) }) } }));
     at = i + ch.length;
     return ch;
   });

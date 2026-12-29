@@ -19,7 +19,7 @@
    when, why and where each stands. Raw JSON: the full stored record of the row (GET .../rows/{entity}, not only the grid's columns),
    collapsible, with a Copy button, the version shown, a note when it changed since the panel opened it, and masked fields drawn as masked
    and never copied as a value. The panel decides nothing: the server refuses an edit made on an older version (409) and says who changed it. */
-import { h, url as drishtiUrl, foreignAttrs } from '../../drishti-kernel/src/drishti_index.js';
+import { h, url as drishtiUrl, foreignAttrs, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { MASK } from '../../drishti-values/src/drishti_index.js';
 import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 import { nestedText } from '../../drishti-grid-model/src/drishti_index.js';
@@ -101,9 +101,9 @@ export class RecordPanel {
     this.body = h(d, 'div', { cls: 'dg-live-tabbody', attrs: { role: 'tabpanel' } });
     this.host.append(
       h(d, 'header', { cls: 'dg-live-phead' }, [
-        h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: 'Row ' + this.id, cls: 'dg-live-pkey' })]
+        h(d, 'h3', { cls: 'dg-live-ptitle' }, this.spec.static ? [h(d, 'span', { text: tg('Row {name}', { name: this.id }), cls: 'dg-live-pkey' })]
           : [h(d, 'span', { text: this.id, cls: 'dg-live-pkey' }), ' ', h(d, 'span', { text: 'v' + this.row[ROW_VERSION], cls: 'dg-live-pver', data: { version: this.row[ROW_VERSION] } })]),
-        h(d, 'button', { cls: 'dg-live-close', text: '×', attrs: { type: 'button', 'aria-label': 'Close the panel' }, on: { click: () => this.o.onClose() } })]),
+        h(d, 'button', { cls: 'dg-live-close', text: '×', attrs: { type: 'button', 'aria-label': tg('Close the panel') }, on: { click: () => this.o.onClose() } })]),
       this.links(), tabs, this.banner, this.body);
     ({ record: () => this.drawRecord(), history: () => this.drawHistory(), raw: () => this.drawRaw() })[this.tab]();
     this.noteChange();
@@ -114,7 +114,7 @@ export class RecordPanel {
     const d = this.doc;
     const links = (this.spec.links || []).map((l) => linkFor(l, this.row));
     const open = this.spec.kind && !this.spec.static && !links.some((l) => l.label === 'Open') && typeof this.o.hrefOf === 'function' ? this.o.hrefOf({ kind: this.spec.kind, id: this.id }) : null;
-    if (typeof open === 'string' && open) { links.unshift({ label: 'Open', href: open }); }      // the host's link hook decides where a record of a kind opens; none, no link: the library holds no address
+    if (typeof open === 'string' && open) { links.unshift({ label: tg('Open'), href: open }); }      // the host's link hook decides where a record of a kind opens; none, no link: the library holds no address
     return h(d, 'div', { cls: 'dg-live-links' }, links.map((x) => h(d, 'a', { cls: 'dg-live-link', text: x.label, attrs: Object.assign({ href: drishtiUrl(x.href) }, foreignAttrs(d, drishtiUrl(x.href))), data: { link: x.label } })).concat(
       (this.o.actions || []).map((a) => h(d, 'button', { cls: 'dg-live-link', text: a.label, attrs: { type: 'button' }, data: { action: a.label }, on: { click: () => a.run(this.row) } }))));
   }
@@ -133,7 +133,7 @@ export class RecordPanel {
     this.status = h(d, 'p', { cls: 'dg-live-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     this.body.append(host, this.status, h(d, 'p', { cls: 'dg-live-note', text: this.approvalNote() }));
     const s = editSchema(spec, this.opened);
-    this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: 'Edit ' + this.id,
+    this.form = new Form(host, { schema: s.schema, value: s.value, submitLabel: 'Submit changes', doneText: '', resetButton: false, label: tg('Edit {name}', { name: this.id }),
       onSubmit: (values) => this.submit(values) });
   }
 
@@ -174,7 +174,7 @@ export class RecordPanel {
     if (reason) { body.reason = reason; }
     return this.api.edit(body).then((res) => {
       const ch = (res.changes || [])[0] || {};
-      this.say('Submitted: ' + stateWords(ch.state, ch.needed), 'ok');
+      this.say(tg('Submitted: {state}', { state: stateWords(ch.state, ch.needed) }), 'ok');
       this.o.onSaved(res);
       return res;
     }, (e) => {
@@ -191,11 +191,11 @@ export class RecordPanel {
   drawHistory() {
     const d = this.doc, list = h(d, 'div', { cls: 'dg-live-tl', data: { history: 'true' } });
     this.body.append(list);
-    list.append(h(d, 'p', { cls: 'dg-live-note', text: 'Loading…' }));
+    list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Loading…') }));
     this.api.history(this.spec.kind, this.id).then((r) => {
       list.textContent = '';
       const rows = r.changes || [];
-      if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: 'No change made here yet. The record is at version ' + this.row[ROW_VERSION] + '.' })); return; }
+      if (!rows.length) { list.append(h(d, 'p', { cls: 'dg-live-note', text: tg('No change made here yet. The record is at version {n}.', { n: this.row[ROW_VERSION] }) })); return; }
       rows.forEach((c) => list.append(h(d, 'p', { cls: 'dg-live-hrow', data: { state: c.state } }, [
         h(d, 'b', { text: String(c.at || '').replace('T', ' ').slice(0, 19) }), ' ', String(c.by || ''), ' · ', itemsText(c),
         c.reason ? h(d, 'span', { cls: 'dg-live-reason', text: ' · “' + c.reason + '”' }) : null,
@@ -206,16 +206,16 @@ export class RecordPanel {
   // ---- Raw JSON ---------------------------------------------------------------------------------------------------------------------------
   /** @private the Raw JSON tab */
   drawRaw() {
-    const d = this.doc, tree = h(d, 'div', { cls: 'dg-live-json', data: { raw: 'true' }, attrs: { role: 'tree', 'aria-label': 'The stored record' } });
+    const d = this.doc, tree = h(d, 'div', { cls: 'dg-live-json', data: { raw: 'true' }, attrs: { role: 'tree', 'aria-label': tg('The stored record') } });
     const meta = h(d, 'span', { cls: 'dg-live-rawmeta', data: { rawVersion: '' } });
     const bar = h(d, 'div', { cls: 'dg-live-rawbar' }, [meta,
-      h(d, 'button', { cls: 'dg-live-btn', text: 'Copy', data: { act: 'copy' }, attrs: { type: 'button' }, on: { click: () => this.copyRaw() } }),
-      h(d, 'button', { cls: 'dg-live-btn', text: 'Expand all', attrs: { type: 'button' }, on: { click: () => this.fold(tree, true) } }),
-      h(d, 'button', { cls: 'dg-live-btn', text: 'Collapse all', attrs: { type: 'button' }, on: { click: () => this.fold(tree, false) } })]);
+      h(d, 'button', { cls: 'dg-live-btn', text: tg('Copy'), data: { act: 'copy' }, attrs: { type: 'button' }, on: { click: () => this.copyRaw() } }),
+      h(d, 'button', { cls: 'dg-live-btn', text: tg('Expand all'), attrs: { type: 'button' }, on: { click: () => this.fold(tree, true) } }),
+      h(d, 'button', { cls: 'dg-live-btn', text: tg('Collapse all'), attrs: { type: 'button' }, on: { click: () => this.fold(tree, false) } })]);
     this.body.append(bar, tree);
     this.rawTree = tree;
     this.rawMeta = meta;
-    tree.append(h(d, 'p', { cls: 'dg-live-note', text: 'Loading the stored record…' }));
+    tree.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Loading the stored record…') }));
     this.loadRaw();
   }
 
@@ -226,7 +226,7 @@ export class RecordPanel {
       this.rawVersion = r.version;
       this.rawTree.textContent = '';
       this.rawTree.append(this.node(this.doc, r.doc, '', 0));
-      this.rawMeta.textContent = 'version ' + r.version + ' · seq ' + r.seq + ' · ' + Object.keys(r.doc || {}).length + ' fields';
+      this.rawMeta.textContent = tg('version {version} · seq {seq} · {n} fields', { version: r.version, seq: r.seq, n: Object.keys(r.doc || {}).length });
       this.rawMeta.setAttribute('data-raw-version', r.version);
       this.noteChange();
     }, (e) => { this.rawTree.textContent = ''; this.rawTree.append(h(this.doc, 'p', { cls: 'dg-live-note', text: e.message })); });
@@ -296,7 +296,7 @@ export class RecordPanel {
     if (!moved) { return; }
     const d = this.doc;
     this.banner.append('Changed since you opened it: now version ' + this.row[ROW_VERSION] + (this.row[ROW_VERSION] === this.openedVersion ? '' : ' (you opened ' + this.openedVersion + ')') + '. ',
-      h(d, 'button', { cls: 'dg-live-btn', text: 'Reload', data: { act: 'reload' }, attrs: { type: 'button' }, on: { click: () => this.reload() } }));
+      h(d, 'button', { cls: 'dg-live-btn', text: tg('Reload'), data: { act: 'reload' }, attrs: { type: 'button' }, on: { click: () => this.reload() } }));
   }
 
   /**

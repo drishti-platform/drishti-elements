@@ -359,7 +359,7 @@
   })();
   /* ---- src/drishti_tree-draw.js ---- */
   __m["src/drishti_tree-draw.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var toneColour = __lib("drishti-visual").toneColour;
     var __i = __m["src/drishti_tree-layout.js"], orgLayout = __i.orgLayout, partition = __i.partition, arcPath = __i.arcPath, statusTone = __i.statusTone, nodeStatus = __i.nodeStatus;
     var NS = __lib("drishti-kernel").SVG_NS;
@@ -385,7 +385,7 @@
     function cut(t, k) { t = String(t); return t.length > k ? t.slice(0, k - 1) + '…' : t; }
     function drawOrg(doc, c) {
       const L = orgLayout(c.model, c.sizes), t = c.theme, pad = 16;
-      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'tree', 'aria-label': 'Hierarchy' });
+      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'tree', 'aria-label': tx('Hierarchy') });
       const links = svg(doc, 'g', { class: 'dt-links', 'aria-hidden': 'true' });
       L.links.forEach((l) => links.appendChild(svg(doc, 'path', { class: 'dt-lnk' + (l.shared ? ' dt-lnk-shared' : ''), d: l.d, fill: 'none', stroke: l.shared ? t.tones.accent : t.border, 'stroke-width': 1.4,
         'stroke-dasharray': l.shared ? '4 3' : null })));
@@ -430,7 +430,7 @@
     function drawPartition(doc, c, shape, size) {
       const P = partition(c.model, { sizeBy: c.sizeBy, focus: c.focus, depth: 4 }), t = c.theme, W = Math.max(200, size.width), H = Math.max(200, size.height);
       const rings = Math.max(1, P.reduce((a, s) => Math.max(a, s.depth), 0) + 1);
-      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'group', 'aria-label': (shape === 'sunburst' ? 'Sunburst' : 'Icicle') + ' sized by ' + c.model.measure(c.sizeBy).label });
+      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'group', 'aria-label': (shape === 'sunburst' ? tx('Sunburst') : tx('Icicle')) + tx(' sized by ') + c.model.measure(c.sizeBy).label });
       const R = Math.min(W, H) / 2 - 10, ring = R / rings, cx = W / 2, cy = H / 2, rowH = H / rings;
       P.forEach((s) => {
         if (s.a1 - s.a0 < 0.0005) { return; }
@@ -461,7 +461,7 @@
     }
     function partitionTable(doc, c, slices) {
       const ms = c.model.measures, total = slices.length ? slices[0].value : 0;
-      const head = h(doc, 'tr', {}, [h(doc, 'th', { text: 'Node', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'Share', attrs: { scope: 'col' } })]
+      const head = h(doc, 'tr', {}, [h(doc, 'th', { text: tx('Node'), attrs: { scope: 'col' } }), h(doc, 'th', { text: tx('Share'), attrs: { scope: 'col' } })]
         .concat(ms.map((m) => h(doc, 'th', { text: m.label + (m.additive === false ? ' ◆' : ''), attrs: { scope: 'col' } }))));
       const rows = slices.map((s) => {
         const n = c.model.node(s.id);
@@ -469,13 +469,13 @@
           h(doc, 'td', { cls: 'dt-n', text: total ? (Math.round((s.value / total) * 1000) / 10) + '%' : '' })]
           .concat(ms.map((m) => h(doc, 'td', { cls: 'dt-n', text: n.values[m.field] === undefined || n.values[m.field] === null ? '' : c.text(m.field, n.values[m.field]) }))));
       });
-      return h(doc, 'table', { cls: 'dt-alt' }, [h(doc, 'caption', { text: 'The figures drawn, as a table' }), h(doc, 'thead', {}, [head]), h(doc, 'tbody', {}, rows)]);
+      return h(doc, 'table', { cls: 'dt-alt' }, [h(doc, 'caption', { text: tx('The figures drawn, as a table') }), h(doc, 'thead', {}, [head]), h(doc, 'tbody', {}, rows)]);
     }
     return { svg, nodeColour, drawOrg, drawPartition, partitionTable };
   })();
   /* ---- src/drishti_tree-side.js ---- */
   __m["src/drishti_tree-side.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var stateBlock = __lib("drishti-values").stateBlock;
     var toneColour = __lib("drishti-visual").toneColour;
     var selectElement = __lib("drishti-inputs-core").selectElement;
@@ -484,24 +484,24 @@
       if (t.editing) { out.push(proposalBox(t)); }
       const n = t.selected ? m.node(t.selected) : null;
       if (!n) {
-        out.push(stateBlock(doc, 'empty', { text: t.o.emptyText || 'Select a node to see its figures, its place in the tree and Explain.' }));
+        out.push(stateBlock(doc, 'empty', { text: t.o.emptyText || tx('Select a node to see its figures, its place in the tree and Explain.') }));
         out.push(legend(t));
         return out.filter(Boolean);
       }
       out.push(h(doc, 'div', { cls: 'dt-ttl', text: n.label }));
-      out.push(h(doc, 'div', { cls: 'dt-subt', text: [n.kind, n.id].filter(Boolean).join(' · ') + (n.also.length ? ' · ⧉ ' + (n.also.length + 1) + ' parents' : '') + (n.moved ? ' · proposed' : '') }));
+      out.push(h(doc, 'div', { cls: 'dt-subt', text: [n.kind, n.id].filter(Boolean).join(' · ') + (n.also.length ? ' · ⧉ ' + (n.also.length + 1) + ' parents' : '') + (n.moved ? tx(' · proposed') : '') }));
       const kv = [];
       m.measures.forEach((ms) => {
         const v = n.values[ms.field];
-        kv.push(h(doc, 'span', { cls: 'dt-k' }, [ms.label, ms.additive === false ? h(doc, 'span', { cls: 'dt-dia', text: ' ◆', attrs: { title: 'not additive' } }) : null]));
+        kv.push(h(doc, 'span', { cls: 'dt-k' }, [ms.label, ms.additive === false ? h(doc, 'span', { cls: 'dt-dia', text: ' ◆', attrs: { title: tx('not additive') } }) : null]));
         kv.push(h(doc, 'span', { cls: 'dt-v', text: v === undefined || v === null ? (m.isPending(n.id, ms.field) ? '…' : '–') : t.text(ms.field, v) }));
         if (ms.childSum && n.children.length) {
           const s = m.childSum(n.id, ms.field);
-          kv.push(h(doc, 'span', { cls: 'dt-k', text: 'Σ children (not a ' + ms.label + ')' }));
+          kv.push(h(doc, 'span', { cls: 'dt-k', text: tx('Σ children (not a {label})', { label: ms.label }) }));
           kv.push(h(doc, 'span', { cls: 'dt-v dt-dim', text: s === null ? '…' : t.text(ms.field, s) }));
         }
       });
-      kv.push(h(doc, 'span', { cls: 'dt-k', text: 'Children' }), h(doc, 'span', { cls: 'dt-v', text: String(n.children.length) }));
+      kv.push(h(doc, 'span', { cls: 'dt-k', text: tx('Children') }), h(doc, 'span', { cls: 'dt-v', text: String(n.children.length) }));
       out.push(h(doc, 'div', { cls: 'dt-kv' }, kv));
       const acts = [btn(doc, 'explain', 'Explain', true)];
       if (n.children.length) {
@@ -513,9 +513,9 @@
       out.push(t.explainBox);
       if (t.editing && n.parent) {
         const options = m.all().filter((x) => !m.moveProblem(n.id, x.id));
-        const sel = selectElement(doc, { label: 'Move ' + n.label + ' to a new parent', placeholder: 'a new parent…',            // drishti-inputs' Select (its change reaches the tree's own)
+        const sel = selectElement(doc, { label: tx('Move {label} to a new parent', { label: n.label }), placeholder: tx('a new parent…'),            // drishti-inputs' Select (its change reaches the tree's own)
           options: options.map((x) => ({ value: x.id, label: m.breadcrumbs(x.id).join(' › ') })) }, { class: 'dt-pick', 'data-ctl': 'move-to' });
-        out.push(h(doc, 'h3', { cls: 'dt-sec', text: 'Move to (proposal)' }), h(doc, 'div', { cls: 'dt-acts' }, [sel]));
+        out.push(h(doc, 'h3', { cls: 'dt-sec', text: tx('Move to (proposal)') }), h(doc, 'div', { cls: 'dt-acts' }, [sel]));
       }
       out.push(legend(t));
       return out.filter(Boolean);
@@ -524,12 +524,12 @@
     function proposalBox(t) {
       const doc = t.doc, p = t.model.proposal();
       if (!p.moves.length) {
-        return h(doc, 'div', { cls: 'dt-prop' }, [h(doc, 'h4', { text: 'Edit mode: propose a change' }),
-          h(doc, 'p', { text: (t.mode === 'grid' || t.mode === 'org' ? 'Drag a node onto its new parent, or select it and pick its new parent below.' : 'Select a node and pick its new parent below.') +
+        return h(doc, 'div', { cls: 'dt-prop' }, [h(doc, 'h4', { text: tx('Edit mode: propose a change') }),
+          h(doc, 'p', { text: (t.mode === 'grid' || t.mode === 'org' ? tx('Drag a node onto its new parent, or select it and pick its new parent below.') : tx('Select a node and pick its new parent below.')) +
             ' Moves collect here as one proposal; another person approves it (four eyes) before anything changes.' })]);
       }
       return h(doc, 'div', { cls: 'dt-prop' }, [
-        h(doc, 'h4', { text: 'Proposal · ' + p.moves.length + ' move' + (p.moves.length > 1 ? 's' : '') + ' · draft' }),
+        h(doc, 'h4', { text: tx('Proposal · ') + p.moves.length + tx(' move') + (p.moves.length > 1 ? 's' : '') + tx(' · draft') }),
         h(doc, 'ol', {}, p.moves.map((mv) => h(doc, 'li', {}, [mv.label + ': ' + mv.fromPath[mv.fromPath.length - 1] + ' → ', h(doc, 'b', { text: mv.toPath[mv.toPath.length - 1] })]))),
         t.o.proposalNote ? h(doc, 'p', { cls: 'dt-who', text: t.o.proposalNote }) : null,
         h(doc, 'div', { cls: 'dt-acts' }, [btn(doc, 'submit', 'Submit for review', true), btn(doc, 'undo', 'Undo last'), btn(doc, 'discard', 'Discard')])
@@ -545,22 +545,22 @@
         out.push(h(doc, 'h3', { cls: 'dt-sec', text: cm.label }), h(doc, 'div', { cls: 'dt-legend' }, items));
       }
       if (m.measures.some((x) => x.additive === false)) {
-        out.push(h(doc, 'p', { cls: 'dt-note' }, [h(doc, 'span', { cls: 'dt-dia', text: '◆ ' }), 'not additive: a parent\'s figure comes from the server, never a sum of its children.']));
+        out.push(h(doc, 'p', { cls: 'dt-note' }, [h(doc, 'span', { cls: 'dt-dia', text: '◆ ' }), tx('not additive: a parent\'s figure comes from the server, never a sum of its children.')]));
       }
       return out.length ? h(doc, 'div', { cls: 'dt-legend-box' }, out) : null;
     }
     function statusParts(t) {
       const doc = t.doc, m = t.model, parts = [];
-      parts.push(h(doc, 'span', { text: (t.o.title ? t.o.title + ' · ' : '') + m.size() + ' nodes' + (t.mode === 'grid' || t.mode === 'org' ? ' · ' + m.visible().length + ' shown' : '') }));
+      parts.push(h(doc, 'span', { text: (t.o.title ? t.o.title + ' · ' : '') + m.size() + tx(' nodes') + (t.mode === 'grid' || t.mode === 'org' ? ' · ' + m.visible().length + ' shown' : '') }));
       if (t.hits.size || t.query) { parts.push(h(doc, 'span', { text: t.hits.size + ' found' })); }
       const shared = m.all().filter((n) => n.also.length).length;
-      if (shared) { parts.push(h(doc, 'span', { text: shared + ' with two or more parents ⧉' })); }
+      if (shared) { parts.push(h(doc, 'span', { text: shared + tx(' with two or more parents ⧉') })); }
       const p = m.moves.length;
-      if (p) { parts.push(h(doc, 'span', { cls: 'dt-warn', text: 'proposal: ' + p + ' move' + (p > 1 ? 's' : '') + ', not live' })); }
-      if (t.waiting) { parts.push(h(doc, 'span', { text: 'asking the server…' })); }
+      if (p) { parts.push(h(doc, 'span', { cls: 'dt-warn', text: 'proposal: ' + p + tx(' move') + (p > 1 ? 's' : '') + tx(', not live') })); }
+      if (t.waiting) { parts.push(h(doc, 'span', { text: tx('asking the server…') })); }
       if (t.failed) { parts.push(h(doc, 'span', { cls: 'dt-warn', text: t.failed })); }
       (t.o.status || []).forEach((s) => parts.push(h(doc, 'span', { text: String(s) })));
-      if (m.measures.some((x) => x.additive === false)) { parts.push(h(doc, 'span', { cls: 'dt-right', text: '◆ not additive · figures from the server' })); }
+      if (m.measures.some((x) => x.additive === false)) { parts.push(h(doc, 'span', { cls: 'dt-right', text: tx('◆ not additive · figures from the server') })); }
       return parts;
     }
     return { sideContent, statusParts };
@@ -657,7 +657,7 @@
   })();
   /* ---- src/drishti_tree-view.js ---- */
   __m["src/drishti_tree-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, EventBus = __i.EventBus, sharedBus = __i.bus, selectionTopic = __i.selectionTopic, announce = __i.announce, provided = __i.provided, need = __i.need;
+    var __i = __lib("drishti-kernel"), h = __i.h, EventBus = __i.EventBus, sharedBus = __i.bus, selectionTopic = __i.selectionTopic, announce = __i.announce, provided = __i.provided, need = __i.need, tx = __i.tx;
     var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, noticeSlot = __i.noticeSlot;
     var __i = __lib("drishti-visual"), visualTheme = __i.visualTheme, formatterFor = __i.formatterFor, renderExplain = __i.renderExplain, DENSITIES = __i.DENSITIES;
     var HierarchyModel = __m["src/drishti_tree-model.js"].HierarchyModel;
@@ -718,24 +718,24 @@
         this.host.classList.add('dt');
         this.host.classList.toggle('dt-bare', o.chrome === false);
         this.host.textContent = '';
-        this.search = h(doc, 'input', { cls: 'dt-input dt-search', attrs: { type: 'search', placeholder: 'Search the tree…', 'aria-label': 'Search the tree' }, data: { ctl: 'search' } });
+        this.search = h(doc, 'input', { cls: 'dt-input dt-search', attrs: { type: 'search', placeholder: tx('Search the tree…'), 'aria-label': tx('Search the tree') }, data: { ctl: 'search' } });
         this.found = h(doc, 'span', { cls: 'dt-lbl', attrs: { 'aria-live': 'polite' } });
         const modes = (o.modes || TREE_MODES).filter((m) => TREE_MODES.indexOf(m) >= 0);
-        this.modeSeg = modes.length > 1 ? h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'Mode' } }, modes.map((m) => h(doc, 'button', { text: MODE_NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } }))) : null;
+        this.modeSeg = modes.length > 1 ? h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': tx('Mode') } }, modes.map((m) => h(doc, 'button', { text: MODE_NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } }))) : null;
         const add = this.model.measures.filter((m) => m.additive !== false);
-        this.sizeSel = selectElement(doc, { label: 'Size by (an additive measure)', search: false, options: add.map((m) => ({ value: m.field, label: m.label })), value: add.some((m) => m.field === this.sizeBy) ? this.sizeBy : undefined }, { class: 'dt-pick', 'data-ctl': 'size' });
+        this.sizeSel = selectElement(doc, { label: tx('Size by (an additive measure)'), search: false, options: add.map((m) => ({ value: m.field, label: m.label })), value: add.some((m) => m.field === this.sizeBy) ? this.sizeBy : undefined }, { class: 'dt-pick', 'data-ctl': 'size' });
         this.sizeBox = h(doc, 'span', { cls: 'dt-sizebox' }, [h(doc, 'span', { cls: 'dt-lbl', text: 'size' }), this.sizeSel]);
         this.editBtn = o.editable ? b('edit', '✎ Edit (propose)', 'Re-parent nodes: the moves become one proposal for review') : null;
         this.altBtn = b('alt', '▦', 'The figures as a table');
         this.altBtn.setAttribute('aria-pressed', 'false');
-        this.toolbar = h(doc, 'div', { cls: 'dt-tb', attrs: { role: 'toolbar', 'aria-label': 'Tree tools' } }, [this.search, this.found, h(doc, 'span', { cls: 'dt-div' }),
+        this.toolbar = h(doc, 'div', { cls: 'dt-tb', attrs: { role: 'toolbar', 'aria-label': tx('Tree tools') } }, [this.search, this.found, h(doc, 'span', { cls: 'dt-div' }),
           b('expand-all', 'Expand all'), b('collapse-all', 'Collapse all'), this.modeSeg ? h(doc, 'span', { cls: 'dt-div' }) : null, this.modeSeg, this.sizeBox,
           h(doc, 'span', { cls: 'dt-sp' }), this.editBtn, h(doc, 'span', { cls: 'dt-div' }), b('png', 'PNG', 'Export the drawing as PNG'), b('svg', 'SVG', 'Export the drawing as SVG'),
           b('csv', 'CSV', 'Export the data as CSV'), b('json', 'JSON', 'Export the data as JSON'), this.altBtn]);
         this.editBar = h(doc, 'div', { cls: 'dt-editbar', attrs: { hidden: true, role: 'status' } });
-        this.crumbs = h(doc, 'nav', { cls: 'dt-crumbs', attrs: { 'aria-label': 'Breadcrumbs' } });
+        this.crumbs = h(doc, 'nav', { cls: 'dt-crumbs', attrs: { 'aria-label': tx('Breadcrumbs') } });
         this.view = h(doc, 'div', { cls: 'dt-view' });
-        this.side = h(doc, 'aside', { cls: 'dt-side', attrs: { 'aria-label': 'The selected node' } });
+        this.side = h(doc, 'aside', { cls: 'dt-side', attrs: { 'aria-label': tx('The selected node') } });
         this.explainBox = h(doc, 'div', { cls: 'dt-explain', attrs: { hidden: true, 'aria-live': 'polite' } });
         this.status = h(doc, 'div', { cls: 'dt-status', attrs: { role: 'status' } });
         this.notices = noticeSlot(doc, o.notices || []);
@@ -760,7 +760,7 @@
         this.toolbar.querySelectorAll('[data-act="png"],[data-act="svg"]').forEach((x) => { x.disabled = this.mode === 'grid'; });
         if (this.editBtn) { this.editBtn.setAttribute('aria-pressed', String(this.editing)); this.editBtn.classList.toggle('dt-on', this.editing); }
         this.editBar.hidden = !this.editing;
-        this.editBar.textContent = 'Edit mode · ' + (part ? 'select a segment and choose "Move to"' : 'drag a ' + (this.mode === 'org' ? 'box' : 'row') + ' onto its new parent') +
+        this.editBar.textContent = tx('Edit mode · ') + (part ? tx('select a segment and choose "Move to"') : 'drag a ' + (this.mode === 'org' ? 'box' : 'row') + tx(' onto its new parent')) +
           ' · every move becomes part of one proposal for review (four eyes); nothing changes for anyone until it is approved';
         this.drawView();
         this.drawSide();
@@ -932,7 +932,7 @@
         const why = this.model.moveProblem(id, to);
         if (why) { this.emit('moveRefused', { id: id, to: to, reason: why }); announce(why, { politeness: 'assertive' }); this.failed = why; this.drawSide(); this.failed = null; return false; }
         this.model.move(id, to);
-        announce('Proposed: ' + this.model.node(id).label + ' to ' + this.model.node(to).label);
+        announce(tx('Proposed: {label} to {label2}', { label: this.model.node(id).label, label2: this.model.node(to).label }));
         this.emit('proposal', this.model.proposal());
         this.askSoon();
         return true;
@@ -959,7 +959,7 @@
           'zoom-out': () => { const f = this.model.node(this.focus); this.focus = f && f.parent ? f.parent.id : null; this.draw(); },
           'zoom-in-org': () => { this.zoom = Math.min(3, this.zoom * 1.25); this.draw(); }, 'zoom-out-org': () => { this.zoom = Math.max(0.2, this.zoom / 1.25); this.draw(); }, fit: () => this.fit(),
           alt: () => { this.altOpen = !this.altOpen; this.altBtn.setAttribute('aria-pressed', String(this.altOpen)); this.draw(); },
-          submit: () => { this.emit('proposalSubmitted', this.model.proposal()); announce('Submitted for review'); }, undo: () => this.undoMove(), discard: () => this.discardProposal(),
+          submit: () => { this.emit('proposalSubmitted', this.model.proposal()); announce(tx('Submitted for review')); }, undo: () => this.undoMove(), discard: () => this.discardProposal(),
           png: () => this.exportAs('png').catch(() => null) /* silent: null is the answer: nothing to save */, svg: () => this.exportAs('svg').catch(() => null) /* silent: null is the answer: nothing to save */, csv: () => this.exportAs('csv'), json: () => this.exportAs('json') };
         if (run[a]) { run[a](); }
       }
@@ -985,7 +985,7 @@
         else if (mv.act === 'explain') { this.explainNode(mv.to); } else if (mv.act === 'select') { this.select(mv.to); }
         else { this.view.querySelectorAll('[data-id][tabindex="0"]').forEach((x) => x.setAttribute('tabindex', '-1')); }
         const el = this.view.querySelector('[data-id="' + cssId(mv.to) + '"]');
-        if (el) { el.setAttribute('tabindex', '0'); el.focus(); const n = this.model.node(mv.to); announce(n.label + ', level ' + (n.depth + 1)); }
+        if (el) { el.setAttribute('tabindex', '0'); el.focus(); const n = this.model.node(mv.to); announce(n.label + tx(', level ') + (n.depth + 1)); }
       }
       pressed(e) { this.dragged = false; this.from = this.editing && e.button === 0 && e.target.closest && e.target.closest('[data-id]') ? e.target.closest('[data-id]').getAttribute('data-id') : null; }
       released(e) {
@@ -1133,7 +1133,7 @@
   })();
   /* ---- src/drishti_tree-outline.js ---- */
   __m["src/drishti_tree-outline.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, EventBus = __i.EventBus, trackPointer = __i.trackPointer, drishtiUrl = __i.url;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, EventBus = __i.EventBus, trackPointer = __i.trackPointer, drishtiUrl = __i.url, tx = __i.tx;
     var searchWords = __lib("drishti-values").searchWords;
     var HierarchyModel = __m["src/drishti_tree-model.js"].HierarchyModel;
     var keyMove = __m["src/drishti_tree-io.js"].keyMove;
@@ -1167,7 +1167,7 @@
     class TreeOutline {
       constructor(host, options) {
         if (!host || !host.ownerDocument) { throw new Error('an outline needs an element to fill'); }
-        const o = this.o = Object.assign({ title: 'Node', labelWidth: 480, openDepth: -1, fitRows: 24 }, options);
+        const o = this.o = Object.assign({ title: tx('Node'), labelWidth: 480, openDepth: -1, fitRows: 24 }, options);
         if (!o.data) { o.data = nodesSource(o.nodes || []); if (o.mono === undefined) { o.mono = false; } }
         this.host = host;
         this.doc = host.ownerDocument;
@@ -1184,7 +1184,7 @@
         host.classList.add('dt-outline');
         host.textContent = '';
         this.treeBox = h(this.doc, 'div', { cls: 'dt-outline-tree' });
-        this.detailBox = h(this.doc, 'div', { cls: 'dt-detail', attrs: { hidden: true, role: 'region', 'aria-label': 'Details', 'aria-live': 'polite' } });
+        this.detailBox = h(this.doc, 'div', { cls: 'dt-detail', attrs: { hidden: true, role: 'region', 'aria-label': tx('Details'), 'aria-live': 'polite' } });
         host.appendChild(this.treeBox);
         host.appendChild(this.detailBox);
         this.tree = new Tree(this.treeBox, { data: this.source(), chrome: false, modes: ['grid'], title: o.title, label: o.label || o.title, density: o.density,
@@ -1254,7 +1254,7 @@
         const n = p.row ? this.full.node(p.row.__id) : null;
         if (!n) { return null; }
         const o = this.o, doc = p.doc, marks = (o.marks ? o.marks(n) || [] : []).slice(), st = nodeStatus(n, o.statusField, o.statusTones);
-        if (st) { marks.unshift({ text: st.word, badge: true, tone: st.tone || 'muted', title: 'Status: ' + st.word }); }          // the status chip: the word, beside the label
+        if (st) { marks.unshift({ text: st.word, badge: true, tone: st.tone || 'muted', title: tx('Status: {word}', { word: st.word }) }); }          // the status chip: the word, beside the label
         if (n.data.detail) { marks.push({ text: n.data.detail, detail: true }); }                 // a nested node's detail: a muted mark
         const mark = (m) => h(doc, m.href ? 'a' : 'span', {
           cls: 'dt-mark dt-tone-' + (OUTLINE_TONES.indexOf(m.tone) >= 0 ? m.tone : m.href ? 'link' : 'muted') + (m.badge ? ' dt-badge' : '') + (m.mono ? ' dt-mono' : '') + (m.clip ? ' dt-clip' : '') + (m.detail ? ' dt-odetail' : ''),
@@ -1327,7 +1327,7 @@
         if (i < 0) { return; }
         g.grid.model.navigator.setFocus(i, 0);
         g.grid.afterFocus(true);
-        announce(n.label + ', level ' + (n.depth + 1));
+        announce(n.label + tx(', level ') + (n.depth + 1));
       }
       showDetail(id) {
         const n = this.full.node(id), box = this.detailBox;
@@ -1369,15 +1369,15 @@
         else if (key === 'ArrowDown' && i >= 0 && i < sibs.length - 1) { this.requestMove(id, sibs[i + 1].id, 'after'); }
         else if (key === 'ArrowRight' && i > 0) { this.requestMove(id, sibs[i - 1].id, 'inside'); }
         else if (key === 'ArrowLeft' && n && n.parent) { this.requestMove(id, n.parent.id, 'after'); }
-        else { announce('It cannot move that way.'); }
+        else { announce(tx('It cannot move that way.')); }
       }
       requestMove(id, target, where) {
-        if (this.o.readOnly) { announce('This design is read-only.'); return false; }
+        if (this.o.readOnly) { announce(tx('This design is read-only.')); return false; }
         const t = this.full.node(target);
         if (!t || !this.full.node(id)) { return false; }
-        if (this.full.pathOf(target).some((x) => x.id === id)) { announce('An item cannot go inside itself.'); return false; }
+        if (this.full.pathOf(target).some((x) => x.id === id)) { announce(tx('An item cannot go inside itself.')); return false; }
         const ok = this.o.canDrop ? this.o.canDrop(id, target, where) : true;
-        if (ok !== true) { announce(typeof ok === 'string' ? ok : 'It cannot go there.'); return false; }
+        if (ok !== true) { announce(typeof ok === 'string' ? ok : tx('It cannot go there.')); return false; }
         this.events.emit('move', { id, target, where, parent: where === 'inside' ? target : (t.parent ? t.parent.id : null) });
         return true;
       }

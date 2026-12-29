@@ -17,7 +17,7 @@
    colour for a value and its legend as an element (a gradient with the low, the midpoint and the high). The ramps are the theme's
    (drishti-core's visualTheme: sequential and diverging), so every theme and dark and light work; a scale never invents a colour. */
 import { rampColour } from '../../drishti-visual/src/drishti_index.js';
-import { SVG_NS as SVG } from '../../drishti-kernel/src/drishti_index.js';
+import { SVG_NS as SVG, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**
@@ -45,7 +45,7 @@ export function colourScale(o) {
     svg.setAttribute('viewBox', '0 0 100 14');
     svg.setAttribute('class', 'dc-scale');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', (div ? 'Diverging' : 'Sequential') + ' scale from ' + f(lo) + (div ? ', middle ' + f(mid) : '') + ' to ' + f(hi));
+    svg.setAttribute('aria-label', (div ? tx('Diverging') : tx('Sequential')) + tx(' scale from ') + f(lo) + (div ? tx(', middle ') + f(mid) : '') + tx(' to ') + f(hi));
     const defs = doc.createElementNS(SVG, 'defs'), g = doc.createElementNS(SVG, 'linearGradient');
     g.setAttribute('id', id);
     o.ramp.forEach((c, i) => { const s = doc.createElementNS(SVG, 'stop'); s.setAttribute('offset', String(100 * i / (o.ramp.length - 1)) + '%'); s.setAttribute('stop-color', c); g.appendChild(s); });

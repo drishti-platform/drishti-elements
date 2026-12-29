@@ -16,6 +16,7 @@
 /* drishti-grid-chrome, the plan of a row drag (grid parity E33): where moved rows land, and the parent a row takes in a tree. Pure functions of the rows
    (no page): the drag, the keys and the tests ask the same ones. */
 
+import { tg } from '../../drishti-kernel/src/drishti_index.js';
 /**
  * The order of the rows' ids after some of them move before or after another.
  * @param {string[]} order the ids in the source's order
@@ -63,7 +64,7 @@ export function withDescendants(rows, getId, parentOf, ids) {
 export function planReparent(rows, getId, field, moving, target) {
   const parentOf = (r) => r[field];
   const below = withDescendants(rows, getId, parentOf, moving);
-  if (target !== null && target !== undefined && target !== '' && below.has(String(target))) { return { ok: false, why: 'A row cannot become its own child or a child of its own children', rows: null, changed: 0 }; }
+  if (target !== null && target !== undefined && target !== '' && below.has(String(target))) { return { ok: false, why: tg('A row cannot become its own child or a child of its own children'), rows: null, changed: 0 }; }
   const set = new Set(moving.map(String));
   let changed = 0;
   const out = rows.map((r) => {

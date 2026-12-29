@@ -37,9 +37,10 @@
   var __m = {};
   /* ---- src/drishti_aggregate.js ---- */
   __m["src/drishti_aggregate.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     function num(v) { return typeof v === 'number' ? (isFinite(v) ? v : null) : v === null || v === undefined || v === '' ? null : (isFinite(+v) ? +v : null); }
     const sum = {
-      name: 'sum', label: 'Sum', numeric: true,
+      name: 'sum', label: tx('Sum'), numeric: true,
       init: () => ({ s: 0, c: 0, n: 0 }),
       add: (st, v) => { const x = num(v); if (x === null) { return st; } const y = x - st.c, t = st.s + y; st.c = (t - st.s) - y; st.s = t; st.n++; return st; },
       merge: (a, b) => { const y = b.s - a.c - b.c, t = a.s + y; return { s: t, c: (t - a.s) - y, n: a.n + b.n }; },
@@ -47,17 +48,17 @@
     };
     const AGG_FUNCS = Object.freeze({
       sum: sum,
-      count: { name: 'count', label: 'Count', numeric: false, init: () => 0, add: (st, v) => (v === undefined || v === null || v === '' ? st : st + 1), merge: (a, b) => a + b, result: (st) => st },
-      min: { name: 'min', label: 'Min', numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x < st ? x : st; },
+      count: { name: 'count', get label() { return tx('Count'); }, numeric: false, init: () => 0, add: (st, v) => (v === undefined || v === null || v === '' ? st : st + 1), merge: (a, b) => a + b, result: (st) => st },
+      min: { name: 'min', get label() { return tx('Min'); }, numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x < st ? x : st; },
         merge: (a, b) => (a === null ? b : b === null ? a : Math.min(a, b)), result: (st) => st },
-      max: { name: 'max', label: 'Max', numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x > st ? x : st; },
+      max: { name: 'max', get label() { return tx('Max'); }, numeric: true, init: () => null, add: (st, v) => { const x = num(v); return x === null ? st : st === null || x > st ? x : st; },
         merge: (a, b) => (a === null ? b : b === null ? a : Math.max(a, b)), result: (st) => st },
-      avg: { name: 'avg', label: 'Average', numeric: true, init: () => sum.init(), add: sum.add, merge: sum.merge, result: (st) => (st.n ? st.s / st.n : null) },
-      first: { name: 'first', label: 'First', numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { if (!st.has) { st.has = true; st.v = v; } return st; },
+      avg: { name: 'avg', get label() { return tx('Average'); }, numeric: true, init: () => sum.init(), add: sum.add, merge: sum.merge, result: (st) => (st.n ? st.s / st.n : null) },
+      first: { name: 'first', get label() { return tx('First'); }, numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { if (!st.has) { st.has = true; st.v = v; } return st; },
         merge: (a, b) => (a.has ? a : b), result: (st) => st.v },
-      last: { name: 'last', label: 'Last', numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { st.has = true; st.v = v; return st; },
+      last: { name: 'last', get label() { return tx('Last'); }, numeric: false, init: () => ({ has: false, v: null }), add: (st, v) => { st.has = true; st.v = v; return st; },
         merge: (a, b) => (b.has ? b : a), result: (st) => st.v },
-      count_distinct: { name: 'count_distinct', label: 'Distinct count', numeric: false, init: () => new Set(),
+      count_distinct: { name: 'count_distinct', get label() { return tx('Distinct count'); }, numeric: false, init: () => new Set(),
         add: (st, v) => { if (v !== null && v !== undefined && v !== '') { st.add(typeof v === 'number' ? v : String(v)); } return st; },
         merge: (a, b) => { const s = new Set(a); b.forEach((x) => s.add(x)); return s; }, result: (st) => st.size }
     });
@@ -72,13 +73,13 @@
       if (!m || +m[1] > 100) { return null; }
       if (!QUANTILES.has(name)) {
         const q = +m[1] / 100;
-        QUANTILES.set(name, { name: name, label: name === 'median' ? 'Median' : 'Percentile ' + m[1], numeric: true, members: true, init: () => [],
+        QUANTILES.set(name, { name: name, label: name === 'median' ? tx('Median') : tx('Percentile ') + m[1], numeric: true, members: true, init: () => [],
           add: (st, v) => { const x = num(v); if (x !== null) { st.push(x); } return st; }, merge: (a, b) => a.concat(b), result: (st) => quantile(st, q) });
       }
       return QUANTILES.get(name);
     }
     const WAVG = {
-      name: 'wavg', label: 'Weighted average', numeric: true, members: true, weighted: true,
+      name: 'wavg', get label() { return tx('Weighted average'); }, numeric: true, members: true, weighted: true,
       init: () => ({ sw: 0, swx: 0, n: 0 }),
       add: (st, p) => { const x = num(p && p[0]), w = num(p && p[1]); if (x === null || w === null) { return st; } st.sw += w; st.swx += w * x; st.n++; return st; },
       merge: (a, b) => ({ sw: a.sw + b.sw, swx: a.swx + b.swx, n: a.n + b.n }),
@@ -170,7 +171,7 @@
   })();
   /* ---- src/drishti_chips.js ---- */
   __m["src/drishti_chips.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     function listValues(v) {
       if (v === null || v === undefined) { return []; }
       let items = v;
@@ -221,7 +222,7 @@
           const toggle = h(doc, 'button', {
             cls: 'drishti-chips-toggle' + (o.compact && !this.expanded ? ' drishti-chips-count' : ''), text: words,
             attrs: { type: 'button', 'aria-expanded': this.expanded ? 'true' : 'false',
-              'aria-label': this.expanded ? 'Show fewer' : 'Show all ' + this.values.length + ' values' },
+              'aria-label': this.expanded ? tx('Show fewer') : tx('Show all ') + this.values.length + tx(' values') },
             on: {
               click: (e) => { e.stopPropagation(); this.toggle(); },
               keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.toggle(); } },
@@ -973,7 +974,7 @@
   })();
   /* ---- src/drishti_restricted.js ---- */
   __m["src/drishti_restricted.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var isMasked = __m["src/drishti_aggregate.js"].isMasked;
     var MASK = __m["src/drishti_format.js"].MASK;
     const REASONS = new Map();
@@ -1014,7 +1015,7 @@
       constructor(doc, o) {
         this.doc = doc;
         this.items = new Map();
-        this.el = h(doc, 'div', { cls: 'drishti-notices', attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-label': (o && o.label) || 'Notices', hidden: '' } });
+        this.el = h(doc, 'div', { cls: 'drishti-notices', attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-label': (o && o.label) || tx('Notices'), hidden: '' } });
       }
       set(list) {
         const next = normalizeNotices(list), keep = new Set(next.map((n) => n.id));
@@ -1037,7 +1038,7 @@
   })();
   /* ---- src/drishti_states.js ---- */
   __m["src/drishti_states.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var __i = __m["src/drishti_restricted.js"], maskLabel = __i.maskLabel, restrictedValue = __i.restrictedValue;
     const STATES = Object.freeze(['empty', 'loading', 'error', 'stale', 'restricted']);
     function skeleton(doc, lines) {
@@ -1058,7 +1059,7 @@
       if (kind === 'loading') { el.appendChild(skeleton(doc, o.compact ? 1 : o.lines)); }
       const words = o.text !== undefined && o.text !== null ? o.text : (kind === 'loading' ? 'Loading…' : kind === 'restricted' ? maskLabel(restrictedValue(o.reason)) : '');
       el.appendChild(h(doc, 'span', { cls: kind === 'loading' ? 'drishti-state-text drishti-visually-hidden' : 'drishti-state-text', text: words }));
-      if (kind === 'stale' && o.since) { el.appendChild(h(doc, 'span', { cls: 'drishti-state-detail', text: 'as of ' + o.since })); }
+      if (kind === 'stale' && o.since) { el.appendChild(h(doc, 'span', { cls: 'drishti-state-detail', text: tx('as of {since}', { since: o.since }) })); }
       if (o.detail) { el.appendChild(doc.createTextNode(' ')); el.appendChild(h(doc, 'span', { cls: 'drishti-state-detail', text: o.detail })); }
       if (o.fix && (kind === 'error' || kind === 'stale' || kind === 'empty')) {
         const f = o.fix;

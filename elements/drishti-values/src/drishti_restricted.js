@@ -19,7 +19,7 @@
    the dots for the eye, "Restricted: <words>" for a screen reader, "Restricted (<word>)" in a copy or an export. A panel or a card
    shows the facts about its whole scope ("partial data", "as of 10:04") as notices: [{id, text, tone?}], one status line, each new
    notice announced once. Colours and spacing are css/drishti_states.css (tokens only, no style attributes: a strict CSP draws it). */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked } from './drishti_aggregate.js';
 import { MASK } from './drishti_format.js';
 
@@ -158,7 +158,7 @@ export class NoticeSlot {
   constructor(doc, o) {
     this.doc = doc;
     this.items = new Map();
-    this.el = h(doc, 'div', { cls: 'drishti-notices', attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-label': (o && o.label) || 'Notices', hidden: '' } });
+    this.el = h(doc, 'div', { cls: 'drishti-notices', attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-label': (o && o.label) || tx('Notices'), hidden: '' } });
   }
 
   /**

@@ -16,7 +16,7 @@
 /* drishti-grid-chrome, the extras (grid parity E35): status items under the grid, the host's own items in the column and cell menus (with submenus), an
    overlay over the rows (loading, an error, the host's own), tooltips of cells and headings, and notes on cells (a corner mark, the note as the tooltip,
    "Add or edit a note" in the cell menu). Nothing here computes a figure: a panel's words are the host's or the model's counts. */
-import { buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { buttonEl, tg } from '../../drishti-kernel/src/drishti_index.js';
 
 /** @private the text of a built-in status item */
 export function panelText(key, m) {
@@ -177,7 +177,7 @@ export function attach(view) {
       o[key] = o[key].concat([Object.assign({}, row)]);
     }
     view.body.invalidate(); view.body.schedule();
-    view.say(where ? 'Row pinned to the ' + where : 'Row unpinned');
+    view.say(where === 'top' ? 'Row pinned to the top' : where === 'bottom' ? 'Row pinned to the bottom' : 'Row unpinned');
     return true;
   };
   view.pinRow = pinRow;
@@ -189,7 +189,7 @@ export function attach(view) {
       if (!data) { return; }
       e.preventDefault(); e.stopPropagation();
       const id = m.rowModel.getRowId(data, -1);
-      view.menu.open([{ id: 'unpin', label: 'Unpin the row', icon: '⇲' }], { x: e.clientX, y: e.clientY, label: 'Pinned row menu', theme: view.host, run: () => pinRow(id, null) });
+      view.menu.open([{ id: 'unpin', label: tg('Unpin the row'), icon: '⇲' }], { x: e.clientX, y: e.clientY, label: tg('Pinned row menu'), theme: view.host, run: () => pinRow(id, null) });
     }, true);
   }
 
@@ -200,15 +200,15 @@ export function attach(view) {
     if (kind === 'cell' && o.cellNotes && ctx.rowId !== null && ctx.rowId !== undefined) {
       const have = notes.get(String(ctx.rowId), ctx.column);
       const id = 'host:note';
-      mine.push({ id: id, label: have ? 'Edit the note' : 'Add a note', icon: '📝' });
+      mine.push({ id: id, label: have ? tg('Edit the note') : tg('Add a note'), icon: '📝' });
       runs.set(id, () => {
-        view.menu.open([{ heading: 'Note on ' + (m.columns.get(ctx.column) || {}).header }, { id: 'note', label: 'Note', input: { value: have || '', placeholder: 'Write a note (empty removes it)' } }],
-          { x: ctx.at.x, y: ctx.at.y, label: 'Cell note', theme: view.host, run: (x, text) => setNote(ctx.rowId, ctx.column, String(text || '').slice(0, 500)) });
+        view.menu.open([{ heading: tg('Note on {name}', { name: (m.columns.get(ctx.column) || {}).header }) }, { id: 'note', label: tg('Note'), input: { value: have || '', placeholder: tg('Write a note (empty removes it)') } }],
+          { x: ctx.at.x, y: ctx.at.y, label: tg('Cell note'), theme: view.host, run: (x, text) => setNote(ctx.rowId, ctx.column, String(text || '').slice(0, 500)) });
       });
     }
     if (kind === 'cell' && o.pinRows && ctx.rowId !== null && ctx.rowId !== undefined && m.rowModel.idIndex && m.rowModel.idIndex.has(String(ctx.rowId))) {
       runs.set('host:pin-top', () => pinRow(ctx.rowId, 'top')); runs.set('host:pin-bottom', () => pinRow(ctx.rowId, 'bottom'));
-      mine.push({ id: 'host:pin-top', label: 'Pin the row to the top', icon: '⇱' }, { id: 'host:pin-bottom', label: 'Pin the row to the bottom', icon: '⇲' });
+      mine.push({ id: 'host:pin-top', label: tg('Pin the row to the top'), icon: '⇱' }, { id: 'host:pin-bottom', label: tg('Pin the row to the bottom'), icon: '⇲' });
     }
     if (mine.length) { items.push({ sep: true }); mine.forEach((x) => items.push(x)); }
   };
@@ -220,7 +220,7 @@ export function attach(view) {
   view.getNotes = () => notes.all();
   view.onShell((v, R) => {
     if (specs.length) {
-      panels = doc.createElement('div'); panels.className = 'dg-statuspanels'; panels.setAttribute('aria-label', 'Status items');
+      panels = doc.createElement('div'); panels.className = 'dg-statuspanels'; panels.setAttribute('aria-label', tg('Status items'));
       R.center.insertBefore(panels, R.status.nextSibling);
       drawPanels();
     }

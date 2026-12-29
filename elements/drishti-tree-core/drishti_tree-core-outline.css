@@ -22,7 +22,7 @@
 .dt-mark.dt-badge { border: 1px solid currentColor; border-radius: var(--d-radius-pill); padding: 0 7px; font-size: 0.82em; font-weight: 600; }
 .dt-mark.dt-mono { font-family: var(--d-font-mono); }
 .dt-mark.dt-clip { max-width: 18em; overflow: hidden; text-overflow: ellipsis; }
-.dt-obtn { display: inline-flex; align-items: baseline; gap: 6px; background: none; border: 0; padding: 0 2px; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--d-radius-3); min-width: 0; }
+.dt-obtn { display: inline-flex; align-items: baseline; gap: 6px; background: none; border: 0; padding: 0 2px; margin: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: var(--d-radius-3); min-width: 0; }
 .dt-obtn:hover { background: var(--d-highlight, var(--d-surface-2)); }
 .dt-oline-text { display: inline-flex; align-items: baseline; gap: 6px; }
 a.dt-mark { text-decoration: underline; }
@@ -34,7 +34,7 @@ a.dt-mark { text-decoration: underline; }
 .dt-tone-good { color: var(--d-ok); }
 .dt-tone-warn { color: var(--d-warn); }
 .dt-tone-bad { color: var(--d-bad); }
-.dt-detail { margin-top: 6px; padding: 5px 9px; border-left: 3px solid var(--d-accent); background: var(--d-surface); color: var(--d-ink); font-size: 0.95em; overflow-wrap: anywhere; }
+.dt-detail { margin-top: 6px; padding: 5px 9px; border-inline-start: 3px solid var(--d-accent); background: var(--d-surface); color: var(--d-ink); font-size: 0.95em; overflow-wrap: anywhere; }
 .dt-detail .dt-line { margin: 2px 0; }
 .dt-oname.dt-plain { font-family: inherit; font-weight: 500; }
 .dt-oicon { color: var(--d-muted); }
@@ -46,6 +46,6 @@ a.dt-mark { text-decoration: underline; }
 .dt-outline .dg-row.dt-drop-after > .dg-cell { box-shadow: inset 0 -2px 0 var(--d-accent); }
 .dt-outline .dg-row.dt-drop-inside > .dg-cell { background: var(--d-surface-2); box-shadow: inset 0 0 0 1px var(--d-accent); }
 
-@media (max-width: 760px) { .dt-body { grid-template-columns: minmax(0, 1fr); } .dt-side { border-left: 0; border-top: 1px solid var(--d-border); } }
+@media (max-width: 760px) { .dt-body { grid-template-columns: minmax(0, 1fr); } .dt-side { border-inline-start: 0; border-top: 1px solid var(--d-border); } }
 @media (pointer: coarse) { .dt-obtn, .dt-oact { min-height: 44px; min-width: 44px; } }
 

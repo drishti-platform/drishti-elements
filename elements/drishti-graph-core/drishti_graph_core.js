@@ -290,7 +290,7 @@
   /* ---- src/drishti_graph-scene.js ---- */
   __m["src/drishti_graph-scene.js"] = (function () {
     var __i = __lib("drishti-visual"), toneColour = __i.toneColour, rampColour = __i.rampColour;
-    var __i = __lib("drishti-kernel"), LINE_STYLES = __i.LINE_STYLES, LINE_ENDS = __i.LINE_ENDS;
+    var __i = __lib("drishti-kernel"), LINE_STYLES = __i.LINE_STYLES, LINE_ENDS = __i.LINE_ENDS, tx = __i.tx;
     const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);
     const EDGE_LINES = LINE_STYLES;
     const EDGE_ENDS = LINE_ENDS;
@@ -385,7 +385,7 @@
         const col = (v) => (by === 'type' ? typeColour(v, seen.indexOf(v)) : th.palette[seen.indexOf(v) % th.palette.length]);
         colourOf = (n) => col(n[by] === undefined || n[by] === null ? '' : String(n[by]));
         legend.colour = { kind: 'categorical', field: by, label: by, items: seen.filter((v) => vis.nodes.some((n) => String(n[by] === undefined || n[by] === null ? '' : n[by]) === v))
-          .map((v) => ({ value: v, label: by === 'type' && types[v] && types[v].label ? types[v].label : v || '(none)', colour: col(v), shape: by === 'type' ? shapeOf(v) : 'circle' })) };
+          .map((v) => ({ value: v, label: by === 'type' && types[v] && types[v].label ? types[v].label : v || tx('(none)'), colour: col(v), shape: by === 'type' ? shapeOf(v) : 'circle' })) };
       }
       vis.nodes.forEach((n) => nodes.set(n.id, { r: radius(n), colour: colourOf(n), shape: n._group ? 'hexagon' : shapeOf(n.type || '') }));
       const ws = vis.edges.map((e) => e.weight), wlo = ws.length ? Math.min(...ws) : 1, whi = ws.length ? Math.max(...ws) : 1;
@@ -879,6 +879,7 @@
   })();
   /* ---- src/drishti_graph-terminal.js ---- */
   __m["src/drishti_graph-terminal.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     const COMMANDS = Object.freeze(['help', 'find', 'select', 'expand', 'collapse', 'path', 'layout', 'group', 'size', 'colour', 'filter', 'pin', 'unpin',
       'hide', 'top', 'explain', 'export', 'fit', 'clear']);
     const FUNCTION_KEYS = Object.freeze({ F1: 'help', F2: 'explain', F3: 'expand', F4: 'collapse', F5: 'layout', F6: 'group', F7: 'path', F8: 'export', F9: 'pin', Escape: 'clear' });
@@ -904,54 +905,54 @@
         switch (c) {
           case '': break;
           case 'help': case '?': HELP.forEach(([a, b]) => say(a.padEnd(30) + b)); break;
-          case 'find': { const n = nodeOf(G, w.slice(1).join(' ')); if (!n) { say('nothing matches ' + w.slice(1).join(' '), 'error'); break; } G.select([n.id]); G.centerOn(n.id); say(n.label + ' · ' + (n.type || '') + ' · ' + n.id, 'ok', n.id); break; }
+          case 'find': { const n = nodeOf(G, w.slice(1).join(' ')); if (!n) { say(tx('nothing matches {x}', { x: w.slice(1).join(' ') }), 'error'); break; } G.select([n.id]); G.centerOn(n.id); say(n.label + ' · ' + (n.type || '') + ' · ' + n.id, 'ok', n.id); break; }
           case 'select': { const ns = w.slice(1).map((x) => nodeOf(G, x)).filter(Boolean); G.select(ns.map((n) => n.id)); say(ns.length + ' selected', 'ok'); ns.forEach((n) => say('  ' + n.label, '', n.id)); break; }
-          case 'expand': case 'collapse': { const n = target(G, w[1]); if (!n) { say(c + ' <id> (or select a node first)', 'error'); break; } const r = await G[c](n.id); say(c === 'expand' ? n.label + ': ' + ((r && r.added) || 0) + ' nodes shown' : n.label + ': what is below is hidden', 'ok', n.id); break; }
+          case 'expand': case 'collapse': { const n = target(G, w[1]); if (!n) { say(c + tx(' <id> (or select a node first)'), 'error'); break; } const r = await G[c](n.id); say(c === 'expand' ? n.label + ': ' + ((r && r.added) || 0) + ' nodes shown' : n.label + tx(': what is below is hidden'), 'ok', n.id); break; }
           case 'path': {
             const a = nodeOf(G, w[1]), b = nodeOf(G, w[2]);
-            if (!a || !b) { say('path <a> <b>: ' + (!a ? 'no node ' + (w[1] || '') : 'no node ' + (w[2] || '')), 'error'); break; }
+            if (!a || !b) { say(tx('path <a> <b>: {x}', { x: (!a ? 'no node ' + (w[1] || '') : 'no node ' + (w[2] || '')) }), 'error'); break; }
             const p = G.findPath(a.id, b.id);
-            if (!p) { say('no path from ' + a.label + ' to ' + b.label, 'error'); break; }
-            say('path: ' + (p.nodes.length - 1) + ' hops', 'ok');
+            if (!p) { say(tx('no path from {label} to {label2}', { label: a.label, label2: b.label }), 'error'); break; }
+            say(tx('path: {x} hops', { x: (p.nodes.length - 1) }), 'ok');
             p.nodes.forEach((id, i) => say((i ? '  → ' : '    ') + G.model.node(id).label, '', id));
             break;
           }
-          case 'layout': { const l = w[1] || G.layouts[(G.layouts.indexOf(G.state().layout) + 1) % G.layouts.length]; if (!G.layouts.includes(l)) { say('layout ' + G.layouts.join('|'), 'error'); break; } await G.setLayout(l); say('layout ' + l, 'ok'); break; }
+          case 'layout': { const l = w[1] || G.layouts[(G.layouts.indexOf(G.state().layout) + 1) % G.layouts.length]; if (!G.layouts.includes(l)) { say(tx('layout {x}', { x: G.layouts.join('|') }), 'error'); break; } await G.setLayout(l); say(tx('layout {x}', { x: l }), 'ok'); break; }
           case 'group': {
             const choices = ['none'].concat(f.attributes);
             const at = w[1] === 'by' ? w[2] : w[1] || choices[(choices.indexOf(G.state().groupBy || 'none') + 1) % choices.length];
-            if (!choices.includes(at)) { say('group by ' + choices.join('|'), 'error'); break; }
-            G.setGroupBy(at === 'none' ? null : at); say(at === 'none' ? 'ungrouped' : 'grouped by ' + at + ': ' + G.groupCount() + ' groups', 'ok'); break;
+            if (!choices.includes(at)) { say(tx('group by {x}', { x: choices.join('|') }), 'error'); break; }
+            G.setGroupBy(at === 'none' ? null : at); say(at === 'none' ? 'ungrouped' : tx('grouped by ') + at + ': ' + G.groupCount() + tx(' groups'), 'ok'); break;
           }
-          case 'size': { const m = w[1]; if (m !== 'none' && !f.measures.includes(m)) { say('size ' + ['none'].concat(f.measures).join('|'), 'error'); break; } G.setSizeBy(m === 'none' ? null : m); say(m === 'none' ? 'one size' : 'size by ' + m, 'ok'); break; }
-          case 'colour': case 'color': { const m = w[1]; if (!f.attributes.concat(f.measures).includes(m)) { say('colour ' + f.attributes.concat(f.measures).join('|'), 'error'); break; } G.setColourBy(m); say('colour by ' + m, 'ok'); break; }
+          case 'size': { const m = w[1]; if (m !== 'none' && !f.measures.includes(m)) { say(tx('size {x}', { x: ['none'].concat(f.measures).join('|') }), 'error'); break; } G.setSizeBy(m === 'none' ? null : m); say(m === 'none' ? 'one size' : 'size by ' + m, 'ok'); break; }
+          case 'colour': case 'color': { const m = w[1]; if (!f.attributes.concat(f.measures).includes(m)) { say(tx('colour {x}', { x: f.attributes.concat(f.measures).join('|') }), 'error'); break; } G.setColourBy(m); say(tx('colour by {x}', { x: m }), 'ok'); break; }
           case 'filter': {
             const all = G.model.types().map((t) => t.type);
-            if (!w[1] || w[1] === 'all') { G.setTypes(all); say('every type drawn', 'ok'); break; }
+            if (!w[1] || w[1] === 'all') { G.setTypes(all); say(tx('every type drawn'), 'ok'); break; }
             const bad = w.slice(1).filter((t) => !all.includes(t));
-            if (bad.length) { say('no type ' + bad.join(', ') + ' (' + all.join(', ') + ')', 'error'); break; }
-            G.setTypes(w.slice(1)); say('drawn: ' + w.slice(1).join(', '), 'ok'); break;
+            if (bad.length) { say(tx('no type {x} ({x2})', { x: bad.join(', '), x2: all.join(', ') }), 'error'); break; }
+            G.setTypes(w.slice(1)); say(tx('drawn: {x}', { x: w.slice(1).join(', ') }), 'ok'); break;
           }
           case 'pin': case 'unpin': {
             const ids = w[1] === 'all' ? G.model.nodeList().filter((n) => n.pinned).map((n) => n.id) : w[1] ? [nodeOf(G, w[1])].filter(Boolean).map((n) => n.id) : G.selection();
-            if (!ids.length) { say(c + ' <id> (or select nodes first)', 'error'); break; }
+            if (!ids.length) { say(c + tx(' <id> (or select nodes first)'), 'error'); break; }
             G[c](ids); say(ids.length + (c === 'pin' ? ' pinned' : ' unpinned'), 'ok'); break;
           }
-          case 'hide': { const n = target(G, w[1]); if (!n) { say('hide <id>', 'error'); break; } G.hide([n.id]); say(n.label + ' hidden', 'ok'); break; }
+          case 'hide': { const n = target(G, w[1]); if (!n) { say(tx('hide <id>'), 'error'); break; } G.hide([n.id]); say(n.label + ' hidden', 'ok'); break; }
           case 'top': {
             const k = Math.max(1, parseInt(w[1], 10) || 10), m = w[2] || G.state().sizeBy || f.measures[0];
-            if (!m) { say('the nodes carry no measure', 'error'); break; }
+            if (!m) { say(tx('the nodes carry no measure'), 'error'); break; }
             const rows = G.visibleNodes().filter((n) => typeof n[m] === 'number').sort((a, b) => b[m] - a[m]).slice(0, k);
-            say('top ' + rows.length + ' by ' + m, 'ok');
+            say(tx('top {n} by {x}', { n: rows.length, x: m }), 'ok');
             rows.forEach((n, i) => say(String(i + 1).padStart(3) + '  ' + n.label.padEnd(28).slice(0, 28) + '  ' + G.formatMeasure(m, n[m]), '', n.id));
             G.select(rows.map((n) => n.id));
             break;
           }
-          case 'explain': { const n = target(G, w[1]); if (!n) { say('explain <id> (or select a node first)', 'error'); break; } const r = await G.explain(n.id); say(r && r.title ? r.title + (r.value ? ': ' + r.value : '') : 'explained: ' + n.label, 'ok', n.id); ((r && r.steps) || []).forEach((s) => say('  ' + s.label + (s.value ? '  ' + s.value : ''))); break; }
-          case 'export': { const k = w[1] || 'png'; if (!['png', 'svg', 'csv', 'json'].includes(k)) { say('export png|svg|csv|json', 'error'); break; } G.export(k); say('exported ' + k, 'ok'); break; }
+          case 'explain': { const n = target(G, w[1]); if (!n) { say(tx('explain <id> (or select a node first)'), 'error'); break; } const r = await G.explain(n.id); say(r && r.title ? r.title + (r.value ? ': ' + r.value : '') : 'explained: ' + n.label, 'ok', n.id); ((r && r.steps) || []).forEach((s) => say('  ' + s.label + (s.value ? '  ' + s.value : ''))); break; }
+          case 'export': { const k = w[1] || 'png'; if (!['png', 'svg', 'csv', 'json'].includes(k)) { say(tx('export png|svg|csv|json'), 'error'); break; } G.export(k); say(tx('exported {x}', { x: k }), 'ok'); break; }
           case 'fit': G.fit(); say('fitted', 'ok'); break;
           case 'clear': G.clearPath(); G.clearSelection(); say('cleared', 'dim'); break;
-          default: say('unknown command: ' + c + ' (help)', 'error');
+          default: say(tx('unknown command: {x} (help)', { x: c }), 'error');
         }
       } catch (e) { say(String((e && e.message) || e), 'error'); }
       return out;
@@ -976,14 +977,14 @@
   })();
   /* ---- src/drishti_graph-chrome.js ---- */
   __m["src/drishti_graph-chrome.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, tx = __i.tx;
     var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, formatNumber = __i.formatNumber, maskChip = __i.maskChip, noticeSlot = __i.noticeSlot;
     var FUNCTION_KEYS = __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS;
     var selectElement = __lib("drishti-inputs-core").selectElement;
     const GRAPH_MODES = Object.freeze(['inspector', 'table', 'terminal']);
     const LAYOUT_NAMES = { force: 'Force', layered: 'Layered', radial: 'Radial', circular: 'Circular', grouped: 'Grouped', preset: 'As given' };
     function seg(doc, G, cls) {
-      return h(doc, 'span', { cls: 'dn-seg ' + (cls || ''), attrs: { role: 'group', 'aria-label': 'Layout' } }, G.layouts.map((l) =>
+      return h(doc, 'span', { cls: 'dn-seg ' + (cls || ''), attrs: { role: 'group', 'aria-label': tx('Layout') } }, G.layouts.map((l) =>
         h(doc, 'button', { cls: 'dn-seg-b', text: LAYOUT_NAMES[l] || l, attrs: { type: 'button', 'data-layout': l, 'aria-pressed': String(G.state().layout === l) }, on: { click: () => G.setLayout(l) } })));
     }
     function picker(doc, G, what, label, values, current, set) {
@@ -1003,20 +1004,20 @@
     function buildShell(G) {
       const doc = G.doc, mode = G.state().mode, P = {};
       const tool = (id, text, title, fn) => h(doc, 'button', { cls: 'dn-tool', text, attrs: { type: 'button', 'data-tool': id, title, 'aria-label': title }, on: { click: fn } });
-      P.find = h(doc, 'input', { cls: 'dn-input dn-find', attrs: { type: 'search', placeholder: 'Find a node…', 'aria-label': 'Find a node', 'data-ctl': 'find' },
+      P.find = h(doc, 'input', { cls: 'dn-input dn-find', attrs: { type: 'search', placeholder: tx('Find a node…'), 'aria-label': tx('Find a node'), 'data-ctl': 'find' },
         on: { keydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); G.findAndShow(P.find.value); } } } });
-      P.from = h(doc, 'input', { cls: 'dn-input dn-end', attrs: { placeholder: 'Path from', 'aria-label': 'Path from', 'data-ctl': 'from' }, on: { keydown: (e) => { if (e.key === 'Enter') { G.pathFromInputs(); } } } });
-      P.to = h(doc, 'input', { cls: 'dn-input dn-end', attrs: { placeholder: 'to', 'aria-label': 'Path to', 'data-ctl': 'to' }, on: { keydown: (e) => { if (e.key === 'Enter') { G.pathFromInputs(); } } } });
+      P.from = h(doc, 'input', { cls: 'dn-input dn-end', attrs: { placeholder: tx('Path from'), 'aria-label': tx('Path from'), 'data-ctl': 'from' }, on: { keydown: (e) => { if (e.key === 'Enter') { G.pathFromInputs(); } } } });
+      P.to = h(doc, 'input', { cls: 'dn-input dn-end', attrs: { placeholder: 'to', 'aria-label': tx('Path to'), 'data-ctl': 'to' }, on: { keydown: (e) => { if (e.key === 'Enter') { G.pathFromInputs(); } } } });
       P.title = h(doc, 'span', { cls: 'dn-title', text: G.o.title || '' });
-      const exports = h(doc, 'span', { cls: 'dn-tools', attrs: { role: 'toolbar', 'aria-label': 'Graph tools' } }, [
+      const exports = h(doc, 'span', { cls: 'dn-tools', attrs: { role: 'toolbar', 'aria-label': tx('Graph tools') } }, [
         tool('png', 'PNG', 'Export as PNG', () => G.export('png')), tool('svg', 'SVG', 'Export as SVG', () => G.export('svg')), tool('data', 'Data', 'Export the data (CSV)', () => G.export('csv')),
         P.adjBtn = tool('table', '▦', 'The adjacency table (a text alternative)', () => G.toggleAdjacency()),
         tool('lasso', '◌', 'Lasso: draw round nodes to select them (or hold Alt and drag)', () => G.toggleLasso())]);
       P.lassoBtn = exports.querySelector('[data-tool="lasso"]');
-      P.toolbar = h(doc, 'div', { cls: 'dn-tb', attrs: { role: 'toolbar', 'aria-label': 'Graph' } }, [P.title, P.find, h(doc, 'span', { cls: 'dn-div' }), P.from, P.to,
-        h(doc, 'button', { cls: 'dn-btn', text: 'Path', attrs: { type: 'button', 'data-act': 'path' }, on: { click: () => G.pathFromInputs() } }),
-        h(doc, 'button', { cls: 'dn-btn', text: '✕', attrs: { type: 'button', 'data-act': 'clearpath', title: 'Clear the path', 'aria-label': 'Clear the path' }, on: { click: () => G.clearPath() } }),
-        h(doc, 'span', { cls: 'dn-div' }), mode === 'table' ? null : h(doc, 'span', { cls: 'dn-lbl', text: 'Layout' }), mode === 'table' ? null : seg(doc, G), h(doc, 'span', { cls: 'dn-sp' }), exports]);
+      P.toolbar = h(doc, 'div', { cls: 'dn-tb', attrs: { role: 'toolbar', 'aria-label': tx('Graph') } }, [P.title, P.find, h(doc, 'span', { cls: 'dn-div' }), P.from, P.to,
+        h(doc, 'button', { cls: 'dn-btn', text: tx('Path'), attrs: { type: 'button', 'data-act': 'path' }, on: { click: () => G.pathFromInputs() } }),
+        h(doc, 'button', { cls: 'dn-btn', text: '✕', attrs: { type: 'button', 'data-act': 'clearpath', title: tx('Clear the path'), 'aria-label': tx('Clear the path') }, on: { click: () => G.clearPath() } }),
+        h(doc, 'span', { cls: 'dn-div' }), mode === 'table' ? null : h(doc, 'span', { cls: 'dn-lbl', text: tx('Layout') }), mode === 'table' ? null : seg(doc, G), h(doc, 'span', { cls: 'dn-sp' }), exports]);
       P.canvas = h(doc, 'canvas', { cls: 'dn-canvas', attrs: { tabindex: '0', role: 'img', 'aria-roledescription': 'graph' } });
       P.mini = h(doc, 'canvas', { cls: 'dn-mini-c', attrs: { 'aria-hidden': 'true' } });
       P.badge = h(doc, 'div', { cls: 'dn-badge', attrs: { 'aria-hidden': 'true' } });
@@ -1027,26 +1028,26 @@
       if (G.o.minimap === false) { P.miniBox.hidden = true; }
       if (mode === 'table') {
         P.float = h(doc, 'div', { cls: 'dn-float' }, [h(doc, 'span', { cls: 'dn-pill' }, [seg(doc, G, 'dn-seg-sm')]), h(doc, 'span', { cls: 'dn-pill', attrs: { 'data-pickers': '' } }, pickers(doc, G)), P.typePills = h(doc, 'span', { cls: 'dn-pill dn-types-pill' })]);
-        P.card = h(doc, 'div', { cls: 'dn-card', attrs: { hidden: true, role: 'dialog', 'aria-label': 'The node' } });
+        P.card = h(doc, 'div', { cls: 'dn-card', attrs: { hidden: true, role: 'dialog', 'aria-label': tx('The node') } });
         P.cv.appendChild(P.float); P.cv.appendChild(P.card);
       }
-      P.adj = h(doc, 'div', { cls: 'dn-adj', attrs: { hidden: true, 'aria-label': 'Adjacency table' } });
+      P.adj = h(doc, 'div', { cls: 'dn-adj', attrs: { hidden: true, 'aria-label': tx('Adjacency table') } });
       P.status = h(doc, 'div', { cls: 'dn-status', attrs: { role: 'status' } });
       P.tableHost = h(doc, 'div', { cls: 'dn-grid' });
-      P.tabs = h(doc, 'div', { cls: 'dn-tabs', attrs: { role: 'tablist', 'aria-label': 'Tables' } });
+      P.tabs = h(doc, 'div', { cls: 'dn-tabs', attrs: { role: 'tablist', 'aria-label': tx('Tables') } });
       if (mode === 'inspector') {
-        P.rail = h(doc, 'div', { cls: 'dn-rail', attrs: { 'aria-label': 'Filters and encodings' } });
-        P.insp = h(doc, 'div', { cls: 'dn-insp', attrs: { 'aria-label': 'Inspector', 'aria-live': 'polite' } });
+        P.rail = h(doc, 'div', { cls: 'dn-rail', attrs: { 'aria-label': tx('Filters and encodings') } });
+        P.insp = h(doc, 'div', { cls: 'dn-insp', attrs: { 'aria-label': tx('Inspector'), 'aria-live': 'polite' } });
         P.body = h(doc, 'div', { cls: 'dn-body dn-body-a' }, [P.rail, h(doc, 'div', { cls: 'dn-mid' }, [P.cv, P.tabs, P.tableHost]), P.insp]);
         P.shell = h(doc, 'div', { cls: 'dn-shell' }, [P.toolbar, P.body, P.adj, P.status]);
       } else if (mode === 'table') {
         P.shell = h(doc, 'div', { cls: 'dn-shell' }, [P.toolbar, P.cv, P.tabs, P.tableHost, P.adj, P.status]);
       } else {
-        P.input = h(doc, 'input', { cls: 'dn-cmd-in', attrs: { autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Graph command', placeholder: 'help · path A B · expand X · group by type · top 10 <measure> · explain · layout radial', 'data-ctl': 'command' } });
-        P.cmd = h(doc, 'div', { cls: 'dn-cmd' }, [h(doc, 'span', { cls: 'dn-prompt', text: 'GRAPH>' }), P.input, h(doc, 'span', { cls: 'dn-hint', text: '↑ history · Tab completes · / focuses' })]);
-        P.out = h(doc, 'div', { cls: 'dn-out', attrs: { role: 'log', 'aria-label': 'Answers', 'aria-live': 'polite' } });
-        P.fk = h(doc, 'div', { cls: 'dn-fk', attrs: { role: 'toolbar', 'aria-label': 'Function keys' } }, Object.keys(FUNCTION_KEYS).map((k) =>
-          h(doc, 'button', { cls: 'dn-fk-b', attrs: { type: 'button', 'data-fk': k }, on: { click: () => G.functionKey(k) } }, [h(doc, 'b', { text: k === 'Escape' ? 'Esc' : k }), ' ' + FUNCTION_KEYS[k]])));
+        P.input = h(doc, 'input', { cls: 'dn-cmd-in', attrs: { autocomplete: 'off', spellcheck: 'false', 'aria-label': tx('Graph command'), placeholder: tx('help · path A B · expand X · group by type · top 10 <measure> · explain · layout radial'), 'data-ctl': 'command' } });
+        P.cmd = h(doc, 'div', { cls: 'dn-cmd' }, [h(doc, 'span', { cls: 'dn-prompt', text: tx('GRAPH>') }), P.input, h(doc, 'span', { cls: 'dn-hint', text: tx('↑ history · Tab completes · / focuses') })]);
+        P.out = h(doc, 'div', { cls: 'dn-out', attrs: { role: 'log', 'aria-label': tx('Answers'), 'aria-live': 'polite' } });
+        P.fk = h(doc, 'div', { cls: 'dn-fk', attrs: { role: 'toolbar', 'aria-label': tx('Function keys') } }, Object.keys(FUNCTION_KEYS).map((k) =>
+          h(doc, 'button', { cls: 'dn-fk-b', attrs: { type: 'button', 'data-fk': k }, on: { click: () => G.functionKey(k) } }, [h(doc, 'b', { text: k === 'Escape' ? tx('Esc') : k }), ' ' + FUNCTION_KEYS[k]])));
         P.shell = h(doc, 'div', { cls: 'dn-shell dn-shell-c' }, [P.cmd, P.cv, P.out, P.tableHost, P.fk, P.adj, P.status]);
       }
       P.caption = h(doc, 'div', { cls: 'dn-caption', attrs: { role: 'status', hidden: '' } });
@@ -1066,14 +1067,14 @@
       const doc = G.doc, leg = G.legend();
       P.rail.replaceChildren(
         h(doc, 'h3', { cls: 'dn-sec' }, ['Types', h(doc, 'span', { cls: 'dn-r', text: G.visibleNodes().length + ' drawn' })]),
-        typeList(G, leg), h(doc, 'h3', { cls: 'dn-sec', text: 'Encodings' }), h(doc, 'div', { cls: 'dn-rows' }, pickers(doc, G)),
-        h(doc, 'h3', { cls: 'dn-sec', text: 'Legend' }), legendEl(G, leg));
+        typeList(G, leg), h(doc, 'h3', { cls: 'dn-sec', text: tx('Encodings') }), h(doc, 'div', { cls: 'dn-rows' }, pickers(doc, G)),
+        h(doc, 'h3', { cls: 'dn-sec', text: tx('Legend') }), legendEl(G, leg));
     }
     function typeList(G, leg) {
       const doc = G.doc;
-      return h(doc, 'div', { cls: 'dn-types', attrs: { role: 'group', 'aria-label': 'Types drawn' } }, leg.types.map((t) =>
-        h(doc, 'button', { cls: 'dn-chip' + (t.off ? ' dn-off' : ''), attrs: { type: 'button', 'data-type': t.type, 'aria-pressed': String(!t.off), title: (t.off ? 'Draw ' : 'Leave out ') + t.label }, on: { click: () => G.toggleType(t.type) } },
-          [swatch(doc, t.colour, t.shape), h(doc, 'span', { text: t.label || '(none)' }), h(doc, 'span', { cls: 'dn-c', text: t.shown + ' / ' + t.count })])));
+      return h(doc, 'div', { cls: 'dn-types', attrs: { role: 'group', 'aria-label': tx('Types drawn') } }, leg.types.map((t) =>
+        h(doc, 'button', { cls: 'dn-chip' + (t.off ? ' dn-off' : ''), attrs: { type: 'button', 'data-type': t.type, 'aria-pressed': String(!t.off), title: (t.off ? tx('Draw ') : tx('Leave out ')) + t.label }, on: { click: () => G.toggleType(t.type) } },
+          [swatch(doc, t.colour, t.shape), h(doc, 'span', { text: t.label || tx('(none)') }), h(doc, 'span', { cls: 'dn-c', text: t.shown + ' / ' + t.count })])));
     }
     function swatch(doc, colour, shape) { const s = h(doc, 'i', { cls: 'dn-sw dn-sw-' + (shape || 'circle'), attrs: { 'aria-hidden': 'true' } }); s.style.setProperty('background', colour); return s; }
     function legendEl(G, leg) {
@@ -1082,12 +1083,12 @@
       if (c && c.kind === 'ramp') {
         const bar = h(doc, 'div', { cls: 'dn-ramp', attrs: { 'aria-hidden': 'true' } });
         bar.style.setProperty('background', 'linear-gradient(90deg,' + c.colours.join(',') + ')');
-        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Colour: ' + c.label }), bar, h(doc, 'div', { cls: 'dn-ends' }, [h(doc, 'span', { text: c.loText }), h(doc, 'span', { text: c.hiText })]));
+        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: tx('Colour: {label}', { label: c.label }) }), bar, h(doc, 'div', { cls: 'dn-ends' }, [h(doc, 'span', { text: c.loText }), h(doc, 'span', { text: c.hiText })]));
       } else if (c) {
-        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Colour: ' + c.label }), h(doc, 'ul', { cls: 'dn-keys' }, c.items.map((it) => h(doc, 'li', {}, [swatch(doc, it.colour, it.shape), it.label]))));
+        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: tx('Colour: {label}', { label: c.label }) }), h(doc, 'ul', { cls: 'dn-keys' }, c.items.map((it) => h(doc, 'li', {}, [swatch(doc, it.colour, it.shape), it.label]))));
       }
       if (leg.edges && leg.edges.length) {
-        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Links' }), h(doc, 'ul', { cls: 'dn-keys dn-edge-keys' }, leg.edges.map((e) => {
+        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: tx('Links') }), h(doc, 'ul', { cls: 'dn-keys dn-edge-keys' }, leg.edges.map((e) => {
           const line = h(doc, 'i', { cls: 'dn-eline dn-eline-' + e.line, attrs: { 'aria-hidden': 'true' } }), end = h(doc, 'i', { cls: 'dn-eend dn-eend-' + e.end, text: e.end === 'cross' ? '✕' : e.end === 'arrow' ? '▸' : '', attrs: { 'aria-hidden': 'true' } });
           if (e.colour) { line.style.setProperty('color', e.colour); end.style.setProperty('color', e.colour); }
           return h(doc, 'li', { attrs: { 'data-edge': e.key } }, [h(doc, 'span', { cls: 'dn-esample' }, [line, end]), e.label + ' (' + e.count + ')']);
@@ -1095,20 +1096,20 @@
       }
       if (leg.changes) {
         const ch = leg.changes, mk = (k, glyph) => h(doc, 'li', { attrs: { 'data-change': k } }, [h(doc, 'b', { cls: 'dn-glyph dn-glyph-' + k, text: glyph, attrs: { 'aria-hidden': 'true' } }), ch[k] + ' ' + k]);
-        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Changes' + (ch.label ? ': ' + ch.label : '') }), h(doc, 'ul', { cls: 'dn-keys dn-change-keys' }, [mk('added', '+'), mk('removed', '\u2212'), mk('changed', '~')]));
+        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: tx('Changes{x}', { x: (ch.label ? ': ' + ch.label : '') }) }), h(doc, 'ul', { cls: 'dn-keys dn-change-keys' }, [mk('added', '+'), mk('removed', '\u2212'), mk('changed', '~')]));
       }
       if (leg.size) {
-        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Size: ' + leg.size.label }), h(doc, 'div', { cls: 'dn-sizes' }, leg.size.samples.map((s) => {
+        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: tx('Size: {label}', { label: leg.size.label }) }), h(doc, 'div', { cls: 'dn-sizes' }, leg.size.samples.map((s) => {
           const dot = h(doc, 'i', { attrs: { 'aria-hidden': 'true' } });
           dot.style.setProperty('width', (s.r * 2) + 'px'); dot.style.setProperty('height', (s.r * 2) + 'px');
           return h(doc, 'span', {}, [dot, s.text]);
         })));
       }
-      return h(doc, 'div', { cls: 'dn-legend', attrs: { 'aria-label': 'Legend' } }, parts);
+      return h(doc, 'div', { cls: 'dn-legend', attrs: { 'aria-label': tx('Legend') } }, parts);
     }
     function inspectorContent(G) {
       const doc = G.doc, sel = G.selection().map((id) => G.nodeOrGroup(id)).filter(Boolean);
-      if (!sel.length) { return stateBlock(doc, 'empty', { text: 'Click a node to see its details, its neighbours and Explain. Shift+click adds to the selection; drag round nodes with Alt held (or the lasso) to select many.' }); }
+      if (!sel.length) { return stateBlock(doc, 'empty', { text: tx('Click a node to see its details, its neighbours and Explain. Shift+click adds to the selection; drag round nodes with Alt held (or the lasso) to select many.') }); }
       const act = (id, text, fn, pri) => h(doc, 'button', { cls: 'dn-btn' + (pri ? ' dn-pri' : ''), text, attrs: { type: 'button', 'data-act': id }, on: { click: fn } });
       if (sel.length > 1) {
         const rows = [];
@@ -1116,19 +1117,19 @@
           const vs = sel.map((n) => n[m.field]).filter((v) => typeof v === 'number');
           if (!vs.length) { return; }
           rows.push(h(doc, 'span', { cls: 'dn-k', text: (m.additive === false ? '◆ ' : 'Σ ') + (m.label || m.field) }),
-            h(doc, 'span', { cls: 'dn-v', text: m.additive === false ? 'not summed' : G.formatMeasure(m.field, vs.reduce((s, v) => s + v, 0)), attrs: m.additive === false ? { title: 'A measure that does not add up is never summed: ask the server for the selection\'s figure' } : null }));
+            h(doc, 'span', { cls: 'dn-v', text: m.additive === false ? 'not summed' : G.formatMeasure(m.field, vs.reduce((s, v) => s + v, 0)), attrs: m.additive === false ? { title: tx('A measure that does not add up is never summed: ask the server for the selection\'s figure') } : null }));
         });
         return h(doc, 'div', {}, [h(doc, 'div', { cls: 'dn-ttl', text: sel.length + ' selected' }), h(doc, 'div', { cls: 'dn-kv' }, rows),
           h(doc, 'div', { cls: 'dn-acts' }, [act('pathsel', 'Path between the first two', () => G.findPath(sel[0].id, sel[1].id)), act('pin', 'Pin', () => G.pin(sel.map((n) => n.id))), act('clear', 'Clear', () => G.clearSelection())])]);
       }
       const n = sel[0], kv = [], nb = G.neighbourList(n.id);
       G.measureList().forEach((m) => { if (typeof n[m.field] === 'number') { kv.push(h(doc, 'span', { cls: 'dn-k', text: (m.additive === false ? '◆ ' : '') + (m.label || m.field) }), h(doc, 'span', { cls: 'dn-v', text: G.formatMeasure(m.field, n[m.field]) })); } });
-      kv.push(h(doc, 'span', { cls: 'dn-k', text: 'Degree' }), h(doc, 'span', { cls: 'dn-v', text: String(n.members ? '–' : G.model.degree(n.id)) }));
+      kv.push(h(doc, 'span', { cls: 'dn-k', text: tx('Degree') }), h(doc, 'span', { cls: 'dn-v', text: String(n.members ? '–' : G.model.degree(n.id)) }));
       G.fields().attributes.filter((a) => a !== 'type' && n[a] !== undefined && n[a] !== null && n[a] !== '').forEach((a) => kv.push(h(doc, 'span', { cls: 'dn-k', text: a }), h(doc, 'span', { cls: 'dn-v', text: String(n[a]) })));
       const look = G.lookOf(n.id) || {};
       return h(doc, 'div', {}, [
         h(doc, 'div', { cls: 'dn-ttl' }, [swatch(doc, look.colour, look.shape), n.restricted ? maskChip(doc, n.restricted, { words: true }) : h(doc, 'span', { text: n.label }), h(doc, 'span', { cls: 'dn-ty', text: G.typeLabel(n.type) })]),
-        h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? ' · pinned' : '') + (n.members ? ' · a group of ' + (n.count !== undefined ? n.count : n.members.length) : '') }),
+        h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? tx(' · pinned') : '') + (n.members ? tx(' · a group of ') + (n.count !== undefined ? n.count : n.members.length) : '') }),
         h(doc, 'div', { cls: 'dn-kv' }, kv),
         h(doc, 'div', { cls: 'dn-acts' }, n.members ? [act('open', 'Open the group', () => G.openGroup(n.id), true)] : [
           act('explain', 'Explain', () => G.explain(n.id), true), act('expand', 'Expand', () => G.expand(n.id)), G.o.expand ? act('expandaround', 'Expand around', () => G.expandAround(n.id)) : null, act('collapse', 'Collapse', () => G.collapse(n.id)),
@@ -1143,14 +1144,14 @@
     }
     function renderStatus(G, P) {
       const doc = G.doc, s = G.stats(), st = G.state(), parts = [
-        h(doc, 'span', {}, [h(doc, 'b', { text: formatNumber(s.nodes, { decimals: 0 }) }), ' nodes · ', h(doc, 'b', { text: formatNumber(s.edges, { decimals: 0 }) }), ' edges drawn']),
-        h(doc, 'span', { text: 'layout ' + st.layout + (s.layoutMs !== null ? ' in ' + s.layoutMs + ' ms' : '') }),
-        h(doc, 'span', { text: 'frame ' + s.frameMs + ' ms' }),
+        h(doc, 'span', {}, [h(doc, 'b', { text: formatNumber(s.nodes, { decimals: 0 }) }), tx(' nodes · '), h(doc, 'b', { text: formatNumber(s.edges, { decimals: 0 }) }), tx(' edges drawn')]),
+        h(doc, 'span', { text: tx('layout {layout}{x}', { layout: st.layout, x: (s.layoutMs !== null ? ' in ' + s.layoutMs + ' ms' : '') }) }),
+        h(doc, 'span', { text: tx('frame {frameMs} ms', { frameMs: s.frameMs }) }),
         G.selection().length ? h(doc, 'span', { text: G.selection().length + ' selected' }) : null,
-        s.path ? h(doc, 'span', { cls: 'dn-warn', text: (G.path && G.path.label ? G.path.label + ': ' : 'path: ') + s.path + ' hops' }) : null,
-        G.highlighted && G.highlightLabel ? h(doc, 'span', { cls: 'dn-warn', text: G.highlightLabel + ': ' + G.highlighted.size + ' marked' }) : null,
-        st.groupBy ? h(doc, 'span', { cls: 'dn-warn', text: 'grouped by ' + st.groupBy }) : null,
-        s.hidden ? h(doc, 'span', { text: s.hidden + ' not drawn' }) : null];
+        s.path ? h(doc, 'span', { cls: 'dn-warn', text: (G.path && G.path.label ? G.path.label + ': ' : 'path: ') + s.path + tx(' hops') }) : null,
+        G.highlighted && G.highlightLabel ? h(doc, 'span', { cls: 'dn-warn', text: G.highlightLabel + ': ' + G.highlighted.size + tx(' marked') }) : null,
+        st.groupBy ? h(doc, 'span', { cls: 'dn-warn', text: tx('grouped by {groupBy}', { groupBy: st.groupBy }) }) : null,
+        s.hidden ? h(doc, 'span', { text: s.hidden + tx(' not drawn') }) : null];
       const shown = parts.filter(Boolean), key = shown.map((n) => n.textContent).join('|');
       if (P.statusKey !== key) { P.statusKey = key; P.status.replaceChildren(...shown); }            // a line that did not change is not written again (the flowing edges draw every 60 ms)
       const badge = s.nodes + ' · ' + s.edges + ' · ' + Math.round(G.t.k * 100) + '%';
@@ -1319,7 +1320,7 @@
   })();
   /* ---- src/drishti_graph-pointer.js ---- */
   __m["src/drishti_graph-pointer.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var pointInPolygon = __m["src/drishti_graph-canvas.js"].pointInPolygon;
     function neighbourInDirection(from, candidates, dir) {
       const want = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[dir];
@@ -1366,7 +1367,7 @@
         if (d.kind === 'lasso') {
           const ids = d.pts.length > 2 ? G.visibleNodes().filter((n) => { const s = G.toScreen(n.id); return s && pointInPolygon(s.x, s.y, d.pts); }).map((n) => n.id) : [];
           G.drawLasso(null);
-          if (ids.length) { G.select(ids, { add: e.shiftKey || e.ctrlKey || e.metaKey }); announce(ids.length + ' nodes selected by the lasso'); }
+          if (ids.length) { G.select(ids, { add: e.shiftKey || e.ctrlKey || e.metaKey }); announce(ids.length + tx(' nodes selected by the lasso')); }
           return;
         }
         if (d.kind === 'node' && d.moved) { G.pin([d.id], { keep: true }); return; }
@@ -1406,7 +1407,7 @@
           const all = G.visibleNodes().map((n) => Object.assign({ id: n.id }, G.positionOf(n.id) || {})).filter((c) => typeof c.x === 'number');
           next = neighbourInDirection(from, all, dirs[k]);
         }
-        if (next) { G.setFocus(next); } else { announce('Nothing further ' + dirs[k]); }
+        if (next) { G.setFocus(next); } else { announce(tx('Nothing further {x}', { x: dirs[k] })); }
         return;
       }
       const act = {
@@ -1421,7 +1422,7 @@
   })();
   /* ---- src/drishti_graph-base.js ---- */
   __m["src/drishti_graph-base.js"] = (function () {
-    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, provided = __i.provided, need = __i.need;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, provided = __i.provided, need = __i.need, tx = __i.tx;
     var __i = __lib("drishti-visual"), visualTheme = __i.visualTheme, formatterFor = __i.formatterFor, DENSITIES = __i.DENSITIES;
     var maskChip = __lib("drishti-values").maskChip;
     var GraphModel = __m["src/drishti_graph-model.js"].GraphModel;
@@ -1543,7 +1544,7 @@
         const onPage = () => this.layoutOnPage(name, g, lo, run, done);
         const lw = this.layoutWorker(g);
         if (lw) {                                                    // a large graph: off the page's thread, the same functions, the same picture
-          this.P.badge.textContent = 'laying out…';
+          this.P.badge.textContent = tx('laying out…');
           return lw.run(name, g, lo).then((r) => (r ? done(r.positions, r.frames) : this.layoutEnd(run)), () => (run === this.run ? onPage() : undefined));
         }
         return onPage();
@@ -1574,7 +1575,7 @@
             while (!r.done && Date.now() < until) { r = steps.next(); }
             if (r.done) { resolve(done(r.value, [])); return; }
             if (this.moving() && Date.now() - (this.shownAt || 0) > 120) { this.shownAt = Date.now(); r.value.positions().forEach((p, id) => this.pos.set(id, p)); this.reindex(); if (!this.fitted || this.autoFit) { this.fit(); } else { this.drawNow(); } }
-            this.P.badge.textContent = 'laying out ' + Math.round((100 * r.value.step) / r.value.steps) + '%';
+            this.P.badge.textContent = tx('laying out {steps}%', { steps: Math.round((100 * r.value.step) / r.value.steps) });
             R(tick);
           };
           R(tick);
@@ -1798,7 +1799,7 @@
   })();
   /* ---- src/drishti_graph-view.js ---- */
   __m["src/drishti_graph-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, selectionTopic = __i.selectionTopic, sharedBus = __i.bus;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, selectionTopic = __i.selectionTopic, sharedBus = __i.bus, tx = __i.tx;
     var __i = __lib("drishti-visual"), renderExplain = __i.renderExplain, DENSITIES = __i.DENSITIES;
     var saveFile = __lib("drishti-values").download;
     var GraphBase = __m["src/drishti_graph-base.js"].GraphBase;
@@ -1842,7 +1843,7 @@
         const card = this.P.card;
         if (!id) { card.hidden = true; return; }
         const s = this.toScreen(id);
-        card.replaceChildren(h(this.doc, 'button', { cls: 'dn-x', text: '×', attrs: { type: 'button', 'aria-label': 'Close' }, on: { click: () => this.clearSelection() } }), this.inspector());
+        card.replaceChildren(h(this.doc, 'button', { cls: 'dn-x', text: '×', attrs: { type: 'button', 'aria-label': tx('Close') }, on: { click: () => this.clearSelection() } }), this.inspector());
         card.hidden = false;
         if (s) { card.style.setProperty('left', Math.max(8, Math.min(this.size.w - 310, s.x + 16)) + 'px'); card.style.setProperty('top', Math.max(8, Math.min(this.size.h - 200, s.y - 30)) + 'px'); }
       }
@@ -1863,7 +1864,7 @@
         this.focusId = id;
         const n = this.byId.get(id), s = this.toScreen(id);
         if (s && (s.x < 20 || s.y < 20 || s.x > this.size.w - 20 || s.y > this.size.h - 20)) { this.centerOn(id); }
-        if (n && !(o && o.quiet)) { announce(n.label + ', ' + (this.typeLabel(n.type) || 'node') + ', ' + this.neighbourList(id).length + ' neighbours' + (this.selected.has(id) ? ', selected' : '')); }
+        if (n && !(o && o.quiet)) { announce(n.label + ', ' + (this.typeLabel(n.type) || 'node') + ', ' + this.neighbourList(id).length + tx(' neighbours') + (this.selected.has(id) ? tx(', selected') : '')); }
         this.emit('focusChanged', { id });
         this.draw();
       }
@@ -1871,17 +1872,17 @@
         this.highlighted = ids && ids.length !== 0 ? new Set(ids) : null;
         this.highlightDim = !(o && o.dim === false);
         this.highlightLabel = this.highlighted && o && o.label ? String(o.label) : '';
-        if (this.highlighted && this.highlightLabel) { announce(this.highlightLabel + ': ' + this.highlighted.size + ' nodes'); }
+        if (this.highlighted && this.highlightLabel) { announce(this.highlightLabel + ': ' + this.highlighted.size + tx(' nodes')); }
         this.draw();
       }
-      findAndShow(words) { const n = this.model.find(words, 1)[0]; if (!n || !this.byId.has(n.id)) { announce('No node matches ' + words); return null; } this.select([n.id]); this.centerOn(n.id); this.setFocus(n.id); return n.id; }
+      findAndShow(words) { const n = this.model.find(words, 1)[0]; if (!n || !this.byId.has(n.id)) { announce(tx('No node matches {words}', { words })); return null; } this.select([n.id]); this.centerOn(n.id); this.setFocus(n.id); return n.id; }
       findPath(from, to) {
         const p = shortestPath({ nodes: this.vis.nodes, edges: this.vis.edges }, from, to, { directed: false, cost: this.o.weightedPath ? (e) => 1 / Math.max(1e-9, e.weight) : null });
         this.path = p;
         if (this.tables) { this.tables.refresh(false); }
         this.draw();
-        if (p) { this.fit(p.nodes); this.emit('pathFound', Object.assign({ from, to }, p)); announce('Path of ' + (p.nodes.length - 1) + ' hops: ' + p.nodes.map((id) => this.nodeOrGroup(id).label).join(', ')); }
-        else { announce('No path between them'); this.emit('pathFound', { from, to, nodes: [], edges: [], cost: null }); }
+        if (p) { this.fit(p.nodes); this.emit('pathFound', Object.assign({ from, to }, p)); announce(tx('Path of {x} hops: {x2}', { x: (p.nodes.length - 1), x2: p.nodes.map((id) => this.nodeOrGroup(id).label).join(', ') })); }
+        else { announce(tx('No path between them')); this.emit('pathFound', { from, to, nodes: [], edges: [], cost: null }); }
         return p;
       }
       showPath(p) {
@@ -1899,12 +1900,12 @@
         this.draw();
         this.fit(nodes);
         this.emit('pathFound', { from: nodes[0], to: nodes[nodes.length - 1], nodes, edges, cost: null, label, host: true });
-        announce((label ? label + ': ' : 'Path: ') + nodes.length + ' nodes');
+        announce((label ? label + ': ' : tx('Path: ')) + nodes.length + tx(' nodes'));
         return this.path;
       }
       pathFromInputs() {
         const a = this.model.find(this.P.from.value, 1)[0], b = this.model.find(this.P.to.value, 1)[0];
-        return a && b ? this.findPath(a.id, b.id) : (announce('Give two nodes for the path'), null);
+        return a && b ? this.findPath(a.id, b.id) : (announce(tx('Give two nodes for the path')), null);
       }
       setPathEnd(which, id) { this.P[which].value = id; if (which === 'from' && this.P.to) { this.P.to.focus(); } }
       pathNow() { return this.path; }
@@ -1922,7 +1923,7 @@
             if (nodes.length || edges.length) { this.model.applyTransaction({ addNodes: nodes, addEdges: edges }); added += nodes.length; }
             if (typeof got.hidden === 'number') { this.setCaption({ hidden: got.hidden }, { silent: true }); }
             this.lastExpand = { id, nodes: nodes.length, edges: edges.length, hidden: typeof got.hidden === 'number' ? got.hidden : null };
-          } catch (e) { this.emit('error', { action: 'expand', id, error: e }); announce('Could not expand ' + n.label); }
+          } catch (e) { this.emit('error', { action: 'expand', id, error: e }); announce(tx('Could not expand {label}', { label: n.label })); }
         }
         await this.recompute(true);
         this.emit('expanded', { id, added });
@@ -1933,7 +1934,7 @@
         if (!n || !this.o.expand) { return { added: 0, hidden: null }; }
         this.lastExpand = null;
         const r = await this.expand(id), x = this.lastExpand || { nodes: 0, edges: 0, hidden: null };
-        announce('Expanded around ' + n.label + ': ' + x.nodes + ' nodes and ' + x.edges + ' edges added' + (x.hidden ? '; ' + x.hidden + ' edges still hidden' : ''));
+        announce(tx('Expanded around {label}: {nodes} nodes and {edges} edges added{x}', { label: n.label, nodes: x.nodes, edges: x.edges, x: (x.hidden ? '; ' + x.hidden + ' edges still hidden' : '') }));
         return { added: r.added, hidden: x.hidden };
       }
       setCaption(c, o) {
@@ -2091,11 +2092,11 @@
           } else if (/^F\d+$/.test(e.key)) { e.preventDefault(); this.functionKey(e.key); }
         });
         this.host.addEventListener('keydown', (e) => { if (e.key === '/' && e.target !== inp && this.st.mode === 'terminal') { e.preventDefault(); inp.focus(); } });
-        if (!this.answered) { this.answer([{ text: 'drishti-graph · ' + this.model.nodes.size + ' nodes, ' + this.model.edges.size + ' edges', tone: 'dim' }, { text: 'type help for the commands; click a node, or a node in these answers', tone: 'dim' }]); }
+        if (!this.answered) { this.answer([{ text: tx('drishti-graph · {size} nodes, {size2} edges', { size: this.model.nodes.size, size2: this.model.edges.size }), tone: 'dim' }, { text: tx('type help for the commands; click a node, or a node in these answers'), tone: 'dim' }]); }
       }
       async command(line) {
         if (line.trim()) { this.history = (this.history || []).concat([line]).slice(-100); this.hi = this.history.length; }
-        const out = [{ text: 'GRAPH> ' + line, tone: 'echo' }].concat(await runCommand(this, line));
+        const out = [{ text: tx('GRAPH> {line}', { line }), tone: 'echo' }].concat(await runCommand(this, line));
         this.answer(out);
         this.emit('command', { line, lines: out });
         return out;
@@ -2181,6 +2182,7 @@
   })();
   /* ---- src/drishti_graph-lineage.js ---- */
   __m["src/drishti_graph-lineage.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     const LINEAGE_STAGES = Object.freeze(['source', 'table', 'model', 'report']);
     const STAGE_LOOK = { source: { shape: 'triangle', colour: 'link' }, table: { shape: 'square', colour: 'accent' }, model: { shape: 'diamond', colour: 'good' }, report: { shape: 'circle', colour: 'warn' } };
     const SHAPES = ['triangle', 'square', 'diamond', 'circle', 'hexagon'];
@@ -2196,7 +2198,7 @@
       });
       const nodes = (spec.nodes || []).map((n) => Object.assign({}, n, { type: n.stage || n.type || stages[0] }));
       return Object.assign({
-        title: spec.title || 'Lineage',
+        title: spec.title || tx('Lineage'),
         data: { directed: true, nodes, edges: (spec.edges || []).map((e) => Object.assign({}, e)) },
         layout: 'layered',
         layoutOptions: { direction: 'LR', rank: (n) => { const k = stages.indexOf(n.type); return k >= 0 ? k : null; } },

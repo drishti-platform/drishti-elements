@@ -19,7 +19,7 @@
    stays in the search field and the active item follows the keys (aria-activedescendant): Up and Down move, Right opens, Left closes,
    Space checks, Enter uses (and closes), Escape closes, a letter types into the search. The picker draws; the host says what an item is
    and what a pick does (drishti-grid's pivot field pickers). */
-import { announce, h } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock, searchWords } from '../../drishti-values/src/drishti_index.js';
 import { Popover, uid } from './drishti_inputs-dom.js';
 
@@ -60,7 +60,7 @@ export class FieldPicker {
     this.doc = doc;
     this.o = Object.assign({}, o);
     this.id = uid('fp');
-    this.pop = new Popover(doc, { cls: 'di-field-picker', label: this.o.label || 'Fields', theme: this.o.theme, onClose: () => { if (this.o.onClose) { this.o.onClose(); } } });
+    this.pop = new Popover(doc, { cls: 'di-field-picker', label: this.o.label || tx('Fields'), theme: this.o.theme, onClose: () => { if (this.o.onClose) { this.o.onClose(); } } });
     this.query = '';
     this.active = null;
     this.opened = new Set();
@@ -89,10 +89,10 @@ export class FieldPicker {
       if (g.collapsed) { this.closedGroups.add(g.id); }
       g.items.forEach((it) => { if (it.open) { this.opened.add(it.id); } });
     });
-    this.search = h2(doc, 'input', { cls: 'di-field di-search', type: 'search', placeholder: 'Search fields…', 'aria-label': 'Search fields', 'aria-controls': this.id, autocomplete: 'off' });
-    this.list = h2(doc, 'div', { cls: 'di-fp-list', role: 'tree', id: this.id, 'aria-label': this.o.label || 'Fields' });
-    const head = h2(doc, 'div', { cls: 'di-fp-head' }, [h2(doc, 'b', { text: this.o.title || 'Fields' }), this.o.hint ? h2(doc, 'span', { cls: 'di-fp-hint', text: this.o.hint }) : null]);
-    const foot = h2(doc, 'div', { cls: 'di-fp-foot' }, [h2(doc, 'span', { cls: 'di-fp-keys', text: this.o.keys || '↑↓ move · Space check · Enter use · Esc close' })]);
+    this.search = h2(doc, 'input', { cls: 'di-field di-search', type: 'search', placeholder: tx('Search fields…'), 'aria-label': tx('Search fields'), 'aria-controls': this.id, autocomplete: 'off' });
+    this.list = h2(doc, 'div', { cls: 'di-fp-list', role: 'tree', id: this.id, 'aria-label': this.o.label || tx('Fields') });
+    const head = h2(doc, 'div', { cls: 'di-fp-head' }, [h2(doc, 'b', { text: this.o.title || tx('Fields') }), this.o.hint ? h2(doc, 'span', { cls: 'di-fp-hint', text: this.o.hint }) : null]);
+    const foot = h2(doc, 'div', { cls: 'di-fp-foot' }, [h2(doc, 'span', { cls: 'di-fp-keys', text: this.o.keys || tx('↑↓ move · Space check · Enter use · Esc close') })]);
     if (this.o.link) {
       foot.append(h2(doc, 'button', { cls: 'di-btn di-fp-link', type: 'button', text: this.o.link.label, 'data-act': 'link' }));
     }
@@ -160,7 +160,7 @@ export class FieldPicker {
       });
       this.list.appendChild(box);
     });
-    if (!shown && !this.rows.length) { this.list.appendChild(stateBlock(doc, 'empty', { text: 'No field matches "' + this.query + '"', compact: true })); }
+    if (!shown && !this.rows.length) { this.list.appendChild(stateBlock(doc, 'empty', { text: tx('No field matches "{query}"', { query: this.query }), compact: true })); }
     if (this.active === null || !this.rows.some((r) => r.key === this.active)) { const first = this.rows.find((r) => !r.disabled); this.active = first ? first.key : null; }
     this.mark();
   }

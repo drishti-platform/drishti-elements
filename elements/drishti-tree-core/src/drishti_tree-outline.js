@@ -30,7 +30,7 @@
    Enter adds the field; its data-* attributes are the host's selectors; wire gives the host the button, for a drag), a mark that is a
    link (href) or carries the host's data-* attributes, small buttons after the line (actions: remove a dataset), branches that start
    closed (startOpen) and the node's column as wide as the panel (fill). */
-import { h, announce, EventBus, trackPointer, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, announce, EventBus, trackPointer, url as drishtiUrl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { searchWords } from '../../drishti-values/src/drishti_index.js';
 import { HierarchyModel } from './drishti_tree-model.js';
 import { keyMove } from './drishti_tree-io.js';
@@ -159,7 +159,7 @@ export class TreeOutline {
    */
   constructor(host, options) {
     if (!host || !host.ownerDocument) { throw new Error('an outline needs an element to fill'); }
-    const o = this.o = Object.assign({ title: 'Node', labelWidth: 480, openDepth: -1, fitRows: 24 }, options);
+    const o = this.o = Object.assign({ title: tx('Node'), labelWidth: 480, openDepth: -1, fitRows: 24 }, options);
     if (!o.data) { o.data = nodesSource(o.nodes || []); if (o.mono === undefined) { o.mono = false; } }
     this.host = host;
     this.doc = host.ownerDocument;
@@ -177,7 +177,7 @@ export class TreeOutline {
     host.classList.add('dt-outline');
     host.textContent = '';
     this.treeBox = h(this.doc, 'div', { cls: 'dt-outline-tree' });
-    this.detailBox = h(this.doc, 'div', { cls: 'dt-detail', attrs: { hidden: true, role: 'region', 'aria-label': 'Details', 'aria-live': 'polite' } });
+    this.detailBox = h(this.doc, 'div', { cls: 'dt-detail', attrs: { hidden: true, role: 'region', 'aria-label': tx('Details'), 'aria-live': 'polite' } });
     host.appendChild(this.treeBox);
     host.appendChild(this.detailBox);
     /** @type {Tree} the tree drawn (grid mode, no chrome) */
@@ -274,7 +274,7 @@ export class TreeOutline {
     const n = p.row ? this.full.node(p.row.__id) : null;
     if (!n) { return null; }
     const o = this.o, doc = p.doc, marks = (o.marks ? o.marks(n) || [] : []).slice(), st = nodeStatus(n, o.statusField, o.statusTones);
-    if (st) { marks.unshift({ text: st.word, badge: true, tone: st.tone || 'muted', title: 'Status: ' + st.word }); }          // the status chip: the word, beside the label
+    if (st) { marks.unshift({ text: st.word, badge: true, tone: st.tone || 'muted', title: tx('Status: {word}', { word: st.word }) }); }          // the status chip: the word, beside the label
     if (n.data.detail) { marks.push({ text: n.data.detail, detail: true }); }                 // a nested node's detail: a muted mark
     const mark = (m) => h(doc, m.href ? 'a' : 'span', {
       cls: 'dt-mark dt-tone-' + (OUTLINE_TONES.indexOf(m.tone) >= 0 ? m.tone : m.href ? 'link' : 'muted') + (m.badge ? ' dt-badge' : '') + (m.mono ? ' dt-mono' : '') + (m.clip ? ' dt-clip' : '') + (m.detail ? ' dt-odetail' : ''),
@@ -381,7 +381,7 @@ export class TreeOutline {
     if (i < 0) { return; }
     g.grid.model.navigator.setFocus(i, 0);
     g.grid.afterFocus(true);
-    announce(n.label + ', level ' + (n.depth + 1));
+    announce(n.label + tx(', level ') + (n.depth + 1));
   }
 
   /**
@@ -435,7 +435,7 @@ export class TreeOutline {
     else if (key === 'ArrowDown' && i >= 0 && i < sibs.length - 1) { this.requestMove(id, sibs[i + 1].id, 'after'); }
     else if (key === 'ArrowRight' && i > 0) { this.requestMove(id, sibs[i - 1].id, 'inside'); }
     else if (key === 'ArrowLeft' && n && n.parent) { this.requestMove(id, n.parent.id, 'after'); }
-    else { announce('It cannot move that way.'); }
+    else { announce(tx('It cannot move that way.')); }
   }
 
   /**
@@ -447,12 +447,12 @@ export class TreeOutline {
    * @returns {boolean} whether it was asked
    */
   requestMove(id, target, where) {
-    if (this.o.readOnly) { announce('This design is read-only.'); return false; }
+    if (this.o.readOnly) { announce(tx('This design is read-only.')); return false; }
     const t = this.full.node(target);
     if (!t || !this.full.node(id)) { return false; }
-    if (this.full.pathOf(target).some((x) => x.id === id)) { announce('An item cannot go inside itself.'); return false; }
+    if (this.full.pathOf(target).some((x) => x.id === id)) { announce(tx('An item cannot go inside itself.')); return false; }
     const ok = this.o.canDrop ? this.o.canDrop(id, target, where) : true;
-    if (ok !== true) { announce(typeof ok === 'string' ? ok : 'It cannot go there.'); return false; }
+    if (ok !== true) { announce(typeof ok === 'string' ? ok : tx('It cannot go there.')); return false; }
     this.events.emit('move', { id, target, where, parent: where === 'inside' ? target : (t.parent ? t.parent.id : null) });
     return true;
   }

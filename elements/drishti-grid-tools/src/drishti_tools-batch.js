@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
 /* Batch editing (grid parity E27, option editing.batch): edits are kept as unsaved changes (the cell shows its new value and a dirty mark) until Save sends
    them as one transaction; Discard puts the old values back. The bar says how many changes there are, and what the columns' rules refuse. */
-import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, tg } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * The words of a batch's state.
@@ -35,10 +35,10 @@ export function batchWords(cells, rows) {
 export function attachBatch(v) {
   const doc = v.doc, m = v.model, ed = m.editing;
   const words = h(doc, 'span', { cls: 'dg-batch-words', attrs: { role: 'status' } });
-  const save = buttonEl(doc, { cls: 'dg-btn dg-batch-save', text: 'Save changes', attrs: { type: 'button' } });
-  const drop = buttonEl(doc, { cls: 'dg-btn dg-batch-discard', text: 'Discard', attrs: { type: 'button' } });
-  const list = h(doc, 'ul', { cls: 'dg-batch-problems', attrs: { 'aria-label': 'What stops the save' } });
-  const bar = h(doc, 'div', { cls: 'dg-batch', attrs: { role: 'region', 'aria-label': 'Unsaved changes' } }, [h(doc, 'div', { cls: 'dg-batch-row' }, [words, save, drop]), list]);
+  const save = buttonEl(doc, { cls: 'dg-btn dg-batch-save', text: tg('Save changes'), attrs: { type: 'button' } });
+  const drop = buttonEl(doc, { cls: 'dg-btn dg-batch-discard', text: tg('Discard'), attrs: { type: 'button' } });
+  const list = h(doc, 'ul', { cls: 'dg-batch-problems', attrs: { 'aria-label': tg('What stops the save') } });
+  const bar = h(doc, 'div', { cls: 'dg-batch', attrs: { role: 'region', 'aria-label': tg('Unsaved changes') } }, [h(doc, 'div', { cls: 'dg-batch-row' }, [words, save, drop]), list]);
   bar.hidden = true;
   v.host.appendChild(bar);
   const label = (p) => (p.field || p.colId) + ' of ' + p.rowId + ': ' + p.message;
@@ -55,11 +55,11 @@ export function attachBatch(v) {
     save() {
       const ps = ed.batchProblems();
       showProblems(ps);
-      if (ps.length) { v.say(ps.length + (ps.length === 1 ? ' change is' : ' changes are') + ' not valid: nothing was saved'); return Promise.resolve(null); }
-      return ed.commitBatch().then((tx) => { v.say('Saved ' + tx.edits.length + (tx.edits.length === 1 ? ' change' : ' changes')); refresh(); return tx; },
+      if (ps.length) { v.say(ps.length === 1 ? '{n} change is not valid: nothing was saved' : '{n} changes are not valid: nothing was saved', { n: ps.length }); return Promise.resolve(null); }
+      return ed.commitBatch().then((tx) => { v.say(tx.edits.length === 1 ? 'Saved {n} change' : 'Saved {n} changes', { n: tx.edits.length }); refresh(); return tx; },
         (e) => { v.say(e.message); refresh(); return null; });
     },
-    discard() { const n = ed.discardBatch(); showProblems([]); v.say('Discarded ' + n + (n === 1 ? ' change' : ' changes')); refresh(); return n; }
+    discard() { const n = ed.discardBatch(); showProblems([]); v.say(n === 1 ? 'Discarded {n} change' : 'Discarded {n} changes', { n }); refresh(); return n; }
   };
   save.addEventListener('click', () => { api.save(); });
   drop.addEventListener('click', () => { api.discard(); });

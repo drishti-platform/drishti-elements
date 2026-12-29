@@ -29,12 +29,12 @@
 .di-day.di-in-range { background: var(--d-accent-tint); border-radius: 0; }
 .di-day.di-picked, .di-day.di-range-end { background: var(--d-accent); color: var(--d-on-accent); }
 .di-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--d-border); }
-.di-cal-name { margin-left: auto; color: var(--d-faint); font-size: 0.85em; }
-.di-range-btn, .di-tree-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-align: left; min-width: 200px; }
+.di-cal-name { margin-inline-start: auto; color: var(--d-faint); font-size: 0.85em; }
+.di-range-btn, .di-tree-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-align: start; min-width: 200px; }
 .di-range-btn .di-range-text, .di-tree-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .di-range-box { display: flex; gap: 12px; }
-.di-presets { display: flex; flex-direction: column; gap: 2px; min-width: 190px; border-right: 1px solid var(--d-border); padding-right: 10px; }
-.di-preset { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; padding: 4px 8px; border-radius: var(--d-radius-6); cursor: pointer; color: var(--d-ink); text-align: left; }
+.di-presets { display: flex; flex-direction: column; gap: 2px; min-width: 190px; border-inline-end: 1px solid var(--d-border); padding-inline-end: 10px; }
+.di-preset { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; padding: 4px 8px; border-radius: var(--d-radius-6); cursor: pointer; color: var(--d-ink); text-align: start; }
 .di-preset:hover { background: var(--d-highlight); }
 .di-preset.on { background: var(--d-accent-tint); color: var(--d-accent); }
 .di-preset-dates { color: var(--d-faint); font-size: 0.82em; }

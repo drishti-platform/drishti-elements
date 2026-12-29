@@ -19,7 +19,7 @@
    split pane, the function keys; the default of VaR screens). The density (comfortable, compact, terminal) is separate. Below 640 px a
    grid keeps its first column pinned and scrolls across; a pivot shows one value column with a measure switcher. The chrome (toolbar,
    status bar, command line, keys) is drishti_grid-shell.js; menus, keys and actions drishti_grid-actions.js. */
-import { announce, need, provided } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, need, provided, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { GridModel, parseTsv } from '../../drishti-grid-model/src/drishti_index.js';
 import { LAYOUTS, DENSITIES, themeStyle, renamedOptions, renamedColumn, renamedMethod } from '../../drishti-grid-model/src/drishti_index.js';
 import { GridBody } from './drishti_grid-body.js';
@@ -240,10 +240,10 @@ export class Grid extends GridBase {
     on('rowsChanged', () => { this.flash.arm(); this.body.invalidate(); this.body.schedule(); });
     on('serverTotalsUpdated', () => { this.flash.arm(); this.body.invalidate(); this.body.schedule(); });
     on('refused', (p) => this.say(p.words));
-    on('pivotError', (p) => this.say('The pivot could not be computed: ' + (p.error && p.error.message ? p.error.message : p.error)));
-    on('sortChanged', (p) => announce(p.sortModel.length ? 'Sorted by ' + p.sortModel.map((s) => this.headerOf(s.colId) + ' ' + (s.sort === 'asc' ? 'ascending' : 'descending')).join(', ') : 'Sort cleared'));
-    on('filterChanged', () => announce('Filter changed: ' + m.rowCount() + ' rows'));
-    on('pivotChanged', (p) => { announce('Pivot: ' + p.rows + ' rows'); this.flash.reset(); });
+    on('pivotError', (p) => this.say('The pivot could not be computed: {why}', { why: p.error && p.error.message ? p.error.message : p.error }));
+    on('sortChanged', (p) => announce(p.sortModel.length ? tg('Sorted by {columns}', { columns: p.sortModel.map((s) => tg(s.sort === 'asc' ? '{name} ascending' : '{name} descending', { name: this.headerOf(s.colId) })).join(', ') }) : tg('Sort cleared')));
+    on('filterChanged', () => announce(tg('Filter changed: {n} rows', { n: m.rowCount() })));
+    on('pivotChanged', (p) => { announce(tg('Pivot: {n} rows', { n: p.rows })); this.flash.reset(); });
     this.body.scroller.addEventListener('keydown', (e) => onKey(this, e));
     this.body.scroller.addEventListener('paste', (e) => {
       if (e.target.closest && e.target.closest('.dg-editor')) { return; }
@@ -344,7 +344,7 @@ export class Grid extends GridBase {
     const x = this.model.rowAt(r);
     if (!x) { return; }
     const open = x.kind === 'pivot' ? x.entry.expanded : x.expanded;
-    announce((open ? 'Expanded ' : 'Collapsed ') + (x.kind === 'pivot' ? x.entry.label : x.value));
+    announce(tg(open ? 'Expanded {name}' : 'Collapsed {name}', { name: x.kind === 'pivot' ? x.entry.label : x.value }));
   }
 
   /**
@@ -365,7 +365,7 @@ export class Grid extends GridBase {
       renderExplainArea(this);
       const ctx = this.model.cellContext(r, c);
       this.emitView('explainShown', { context: ctx, result: res });
-      announce('Explain: ' + (res && res.title ? res.title + ' ' + (res.value || '') : (ctx ? ctx.header + ' ' + ctx.text : '')));
+      announce(tg('Explain: {what}', { what: res && res.title ? res.title + ' ' + (res.value || '') : (ctx ? ctx.header + ' ' + ctx.text : '') }));
       return res;
     }, (err) => { if (this.ex === ex) { ex.loading = false; ex.error = err; renderExplainArea(this); } return null; });
   }
@@ -388,11 +388,12 @@ export class Grid extends GridBase {
   }
 
   /**
-   * Says something at the grid's foot (a live region).
-   * @param {string} text
+   * Says something at the grid's foot (a live region), in the page's language.
+   * @param {string} text the sentence, an entry of the grid's word table; with vars its places are written as {name}
+   * @param {Object<string, *>=} vars the values for the places of text
    * @returns {void}
    */
-  say(text) { this.notes.say(tr(text)); }
+  say(text, vars) { this.notes.say(vars ? tg(text, vars) : tr(text)); }          // a sentence built from values: one entry with places (vars)
 
   /**
    * Opens the column menu of a shown column.
@@ -441,13 +442,13 @@ export class Grid extends GridBase {
    * Takes the last edit transaction back.
    * @returns {Promise<?Object>}
    */
-  undo() { return this.model.editing.undo().then((tx) => { this.say(tx ? 'Undone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to undo'); return tx; }, (e) => { this.say('Not undone: ' + e.message); return null; }); }
+  undo() { return this.model.editing.undo().then((tx) => { if (tx) { this.say(tx.edits.length === 1 ? 'Undone: {n} cell' : 'Undone: {n} cells', { n: tx.edits.length }); } else { this.say('Nothing to undo'); } return tx; }, (e) => { this.say('Not undone: {why}', { why: e.message }); return null; }); }
 
   /**
    * Does the last undone edit transaction again.
    * @returns {Promise<?Object>}
    */
-  redo() { return this.model.editing.redo().then((tx) => { this.say(tx ? 'Redone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to redo'); return tx; }, (e) => { this.say('Not redone: ' + e.message); return null; }); }
+  redo() { return this.model.editing.redo().then((tx) => { if (tx) { this.say(tx.edits.length === 1 ? 'Redone: {n} cell' : 'Redone: {n} cells', { n: tx.edits.length }); } else { this.say('Nothing to redo'); } return tx; }, (e) => { this.say('Not redone: {why}', { why: e.message }); return null; }); }
 
   /**
    * Pastes tab-separated text (from Excel) at the focus, or fills the selected range with one value; one transaction.
@@ -470,7 +471,7 @@ export class Grid extends GridBase {
       const words = 'Pasted ' + res.pasted + (res.pasted === 1 ? ' cell' : ' cells') + (res.skipped ? '; ' + res.skipped + ' cannot be edited' : '') + (res.problems.length ? '; ' + res.problems.length + ' not valid: ' + res.problems[0].message : '');
       this.say(words);
       return res;
-    }, (e) => { this.say('Not pasted: ' + e.message); return { transaction: null, pasted: 0, skipped: 0, problems: [{ message: e.message }] }; });
+    }, (e) => { this.say('Not pasted: {why}', { why: e.message }); return { transaction: null, pasted: 0, skipped: 0, problems: [{ message: e.message }] }; });
   }
 
   /**
@@ -479,7 +480,7 @@ export class Grid extends GridBase {
    * @param {('approved'|'rejected')} decision
    * @returns {boolean}
    */
-  resolveProposal(proposalId, decision) { const ok = this.model.editing.resolveProposal(proposalId, decision); if (ok) { this.say('Proposal ' + proposalId + ' ' + decision); } return ok; }
+  resolveProposal(proposalId, decision) { const ok = this.model.editing.resolveProposal(proposalId, decision); if (ok) { this.say(decision === 'approved' ? 'Proposal {id} approved' : decision === 'rejected' ? 'Proposal {id} rejected' : 'Proposal {id}: {decision}', { id: proposalId, decision }); } return ok; }
 
   /**
    * Follows a filter bar's filter model on a bus (GridModel.followFilters).

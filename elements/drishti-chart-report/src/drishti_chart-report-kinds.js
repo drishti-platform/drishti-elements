@@ -20,6 +20,7 @@
    heatmap, scatter and bubble, gauge, funnel, histogram (bins from the server), box plot (figures from the server), the rolling line of a
    live visual and a card's sparkline. Every number is the server's; the host formats it (env.fmt). Moved here from Drishti's BI
    (drishti_bi-visuals.js, drishti_bi-visuals-format.js, drishti_bi-multiples.js), series for series. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { maskText, restrictedValue } from '../../drishti-values/src/drishti_index.js';
 
 /**
@@ -437,7 +438,7 @@ function waterfall(spec, res, env) {
   if (!steps) {
     steps = [];
     sr.values.forEach((v, i) => { const d = typeof v === 'number' ? v : 0; steps.push({ label: s.labels[i], from: run, to: run + d, delta: d }); run += d; });
-    steps.push({ label: 'Total', from: 0, to: run, delta: run, total: true });
+    steps.push({ label: tx('Total'), from: 0, to: run, delta: run, total: true });
   }
   const pick = (x) => x.colour || (x.total ? t.link : x.delta >= 0 ? t.pos : t.neg), mode = fit ? fit.mode : 'none';
   const item = (params, api) => {
@@ -700,7 +701,7 @@ function box(spec, res, env) {
       ]
     }
   });
-  const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + ': median ' + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + ' to ' + F(tb.rows[i][5]) + (count(tb.rows[i]) !== null ? ', ' + count(tb.rows[i]) + ' members' : '') }));
+  const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + tx(': median ') + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + tx(' to ') + F(tb.rows[i][5]) + (count(tb.rows[i]) !== null ? ', ' + count(tb.rows[i]) + ' members' : '') }));
   return { option, marks: { field: field && tb.names[0] === field ? field : null, items: field ? items : [], byName: (n) => (field ? items.find((q) => q.label === n) : null) } };
 }
 

@@ -30,7 +30,7 @@
     tree: ['drishti-tree-core', 'drishti-tree-grid', 'drishti-tree-spans', 'drishti-tree-decomposition'],
     graph: ['drishti-graph-core', 'drishti-graph-table'],
     grid: ['drishti-tables', 'drishti-grid-model', 'drishti-grid-window', 'drishti-grid-view', 'drishti-grid-live'],
-    inputs: ['drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-inputs-filters']
+    inputs: ['drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-inputs-filters', 'drishti-inputs-more']
   };
   const familyOf = (lib) => { const m = /^drishti-(chart|tree|graph|grid|inputs)(?:-|$)/.exec(lib || ''); return m ? m[1] : null; };
 
@@ -135,8 +135,10 @@
       libsCode = '<script>' + codes.join('\n;\n').replace(/<\/script/gi, '<\\/script') + '\n<\/script>';
     }
     const headTop = '<!doctype html><html data-theme="' + (g.doc.documentElement.getAttribute('data-theme') || 'terminal') + '"><head><meta charset="utf-8">' + head + '</head><body>' + html +
-      '\n' + libsCode + '\n<script>var failed=false;function at(x){var m=/drishti-playground-code\.js:(\d+)/.exec(x&&x.stack||"");return m?+m[1]:0;}function rep(m,own,l){failed=true;parent.postMessage({type:"drishti-playground-error",message:String(m),own:own,line:l},"*");}window.addEventListener("error",function(e){var own=/drishti-playground-code\.js$/.test(e.filename||"");rep(e.message,own,own?e.lineno:at(e.error));});window.addEventListener("unhandledrejection",function(e){rep(e.reason&&e.reason.message||e.reason,false,at(e.reason));});<\/script>\n<script>';
-    const html2 = headTop + js + '\n//# sourceURL=drishti-playground-code.js\n<\/script>\n<script>setTimeout(function(){if(!failed){parent.postMessage({type:"drishti-playground-ok"},"*");}},60);<\/script></body></html>';
+      '\n' + libsCode + '\n<script>var failed=false,count=__COUNT__;function rel(n){var f=window.drishtiFirstLine;if(!f){return n;}n=n-f+1;return n>0&&n<=count?n:0;}function at(x){var m=/(?:drishti-playground-code\.js|about:srcdoc):(\d+)/.exec(x&&x.stack||"");return m?rel(+m[1]):0;}function rep(m,own,l){failed=true;parent.postMessage({type:"drishti-playground-error",message:String(m),own:own,line:l},"*");}window.addEventListener("error",function(e){var f=e.filename||"",own=/drishti-playground-code\.js$/.test(f)||(!!window.drishtiFirstLine&&/^about:srcdoc/.test(f)&&rel(e.lineno)>0),line=own?rel(e.lineno):at(e.error);rep(e.message,own||line>0,line);});window.addEventListener("unhandledrejection",function(e){rep(e.reason&&e.reason.message||e.reason,false,at(e.reason));});<\/script>\n<script>window.drishtiFirstLine=(new Error()).lineNumber||0;<\/script><script>';
+    /* Chromium names the code by its sourceURL and counts its own lines; Firefox counts the document's lines: a script on the code's
+       first line says which document line that is (drishtiFirstLine, Firefox only) */
+    const html2 = headTop.replace('__COUNT__', String(js.split('\n').length)) + js + '\n//# sourceURL=drishti-playground-code.js\n<\/script>\n<script>setTimeout(function(){if(!failed){parent.postMessage({type:"drishti-playground-ok"},"*");}},60);<\/script></body></html>';
     return { html: html2 };
   }
 

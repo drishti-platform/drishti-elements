@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 214,966 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 215,297 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1409,7 +1409,7 @@ The keys of the node or group a loaded row opens, or null when it opens nothing 
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `lv` | `Object` | the row's level |
+| `lv` | `Level` | the row's level |
 | `r` | `Object` | the row |
 
 Returns `?string[]`.
@@ -3263,6 +3263,17 @@ A data source: the one function the model calls.
 | Name | Type | Meaning |
 |---|---|---|
 | `getRows` | `function(BlockRequest): Promise&lt;BlockAnswer&gt;` |  |
+
+### `Level` : `Object`
+
+One level of the server-side rows: the top level, an open group or an open tree node, with the blocks of rows loaded for it.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` | the group keys (or tree path) of the level; empty at the top |
+| `blocks` | `Map&lt;number, {rows: Object[]}&gt;` | the loaded blocks by block number |
+| `rowCount` | `?number` | the level's count of rows once the server has said it |
+| `knownEnd` | `number` | the row index after the last row loaded |
 
 ### `TreeNode` : `Object`
 

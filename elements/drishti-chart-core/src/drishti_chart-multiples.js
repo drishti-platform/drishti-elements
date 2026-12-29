@@ -15,6 +15,7 @@
  */
 /* Small multiples and linked crosshairs: one spec drawn once per member of a field, on one shared y scale (so the panels compare), and
    the crosshair of any chart followed in all the linked ones (the engine's own axis-pointer link: no second implementation). */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { Chart } from './drishti_chart-view.js';
 import { members, num, rowsOf, fieldOf } from './drishti_chart-data.js';
 
@@ -61,7 +62,7 @@ export function facets(host, spec, by, o) {
   const grid = doc.createElement('div');
   grid.className = 'dc-facets';
   grid.setAttribute('role', 'group');
-  grid.setAttribute('aria-label', (spec.title ? spec.title + ': ' : '') + 'one chart per ' + by + ', ' + mem.length + ' in all');
+  grid.setAttribute('aria-label', (spec.title ? spec.title + ': ' : '') + tx('one chart per ') + by + ', ' + mem.length + tx(' in all'));
   grid.style.setProperty('--dc-facet-cols', String(cols));
   host.appendChild(grid);
   const charts = mem.map((m) => {

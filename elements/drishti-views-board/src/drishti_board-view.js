@@ -17,7 +17,7 @@
    made: 10,000 cards are a spacer and a dozen nodes). The header's count is the host's when given. The board changes nothing itself: a move
    (the keyboard: M, the arrows, Enter; or a drag) only raises `move`, and the card stays until the host's transaction moves it. A restricted
    title or chip is the one restricted chip. The table alternative lists every card. */
-import { h, announce, EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { h, announce, EventBus, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked, maskChip, maskText } from '../../drishti-values/src/drishti_index.js';
 import { DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { toneClass } from '../../drishti-views-core/src/drishti_index.js';
@@ -27,7 +27,7 @@ import { BoardModel, OTHER } from './drishti_board-model.js';
 export const BOARD_EVENTS = Object.freeze(['select', 'move']);
 
 /** The words the board says; a host passes `words` to say them its own way. */
-export const BOARD_WORDS = Object.freeze({ cards: 'cards', loaded: 'loaded', shown: 'shown', other: 'Other', table: 'The cards as a table', empty: 'No cards', leftOut: 'not in a listed column', moved: '{title} moved to {column}',
+export const BOARD_WORDS = Object.freeze({ cards: 'cards', loaded: 'loaded', shown: 'shown', other: 'Other', table: 'The cards as a table', get empty() { return tx('No cards'); }, leftOut: 'not in a listed column', moved: '{title} moved to {column}',
   movedMany: '{n} cards moved', moveTo: 'Move {title} to {column}: Enter to move, Escape to cancel', cancelled: 'Move cancelled', raised: 'Move requested: {column}' });
 
 /**
@@ -60,7 +60,7 @@ export class Board {
    */
   constructor(host, options) {
     if (!host || !host.ownerDocument) { throw new Error('board needs an element to fill'); }
-    const o = this.o = Object.assign({ height: 360, label: 'Board', now: () => Date.now() }, options);
+    const o = this.o = Object.assign({ height: 360, label: tx('Board'), now: () => Date.now() }, options);
     if (!o.columns || !Array.isArray(o.columns.order) || !o.columns.field) { throw new Error('board needs columns: {field, order}'); }
     this.card = Object.assign({ title: o.key || 'id' }, o.card || {});
     this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;

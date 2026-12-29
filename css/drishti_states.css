@@ -23,7 +23,7 @@
 .drishti-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--d-sp-4); padding: var(--d-sp-12_8) var(--d-sp-12);
   text-align: center; color: var(--d-muted); line-height: 1.5; font-size: var(--d-fs-13); }
 .drishti-state[hidden] { display: none; }
-.drishti-state-compact { flex-direction: row; justify-content: flex-start; flex-wrap: wrap; text-align: left; padding: var(--d-sp-5) var(--d-sp-6); gap: var(--d-sp-6); }
+.drishti-state-compact { flex-direction: row; justify-content: flex-start; flex-wrap: wrap; text-align: start; padding: var(--d-sp-5) var(--d-sp-6); gap: var(--d-sp-6); }
 .drishti-state-overlay { position: absolute; inset: 0; background: color-mix(in srgb, var(--d-surface) 70%, transparent); pointer-events: none; }
 .drishti-state-overlay .drishti-state-fix { pointer-events: auto; }
 .drishti-state-empty { color: var(--d-faint); }
@@ -51,10 +51,10 @@
 /* the notice slot: one status line under a card's title */
 .drishti-notices { display: flex; flex-direction: column; gap: var(--d-sp-2); padding: var(--d-sp-2) var(--d-sp-6); font-size: var(--d-fs-12); }
 .drishti-notices[hidden] { display: none; }
-.drishti-notice { color: var(--d-muted); padding-left: var(--d-sp-6); border-left: 3px solid var(--d-border); }
-.drishti-notice-good { border-left-color: var(--d-ok); }
-.drishti-notice-warn { border-left-color: var(--d-warn); }
-.drishti-notice-bad { border-left-color: var(--d-bad); }
+.drishti-notice { color: var(--d-muted); padding-inline-start: var(--d-sp-6); border-inline-start: 3px solid var(--d-border); }
+.drishti-notice-good { border-inline-start-color: var(--d-ok); }
+.drishti-notice-warn { border-inline-start-color: var(--d-warn); }
+.drishti-notice-bad { border-inline-start-color: var(--d-bad); }
 @media (prefers-reduced-motion: reduce) { .drishti-skeleton-bar { animation: none; background: var(--d-bg-2); } }
-@media (forced-colors: active) { .drishti-mask { border-color: CanvasText; color: CanvasText; } .drishti-notice { border-left-color: CanvasText; } .drishti-skeleton-bar { background: GrayText; } .drishti-state-error { border: 1px solid Mark; } .drishti-state-fix { border-color: LinkText; color: LinkText; } }
+@media (forced-colors: active) { .drishti-mask { border-color: CanvasText; color: CanvasText; } .drishti-notice { border-inline-start-color: CanvasText; } .drishti-skeleton-bar { background: GrayText; } .drishti-state-error { border: 1px solid Mark; } .drishti-state-fix { border-color: LinkText; color: LinkText; } }
 @media print { .drishti-skeleton-bar { animation: none; } .drishti-state-fix { display: none; } }

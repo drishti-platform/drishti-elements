@@ -19,7 +19,7 @@
    words registered for the reason in drishti_restricted.js). Colours, spacing and the shimmer are
    css/drishti_states.css (tokens only; reduced motion turns the shimmer off). A component asks for one block and puts it where its
    content would be; a list or a cell is "compact". */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { maskLabel, restrictedValue } from './drishti_restricted.js';
 
 /** The five states, in the order a component moves through them. */
@@ -70,7 +70,7 @@ export function showState(el, kind, o) {
   if (kind === 'loading') { el.appendChild(skeleton(doc, o.compact ? 1 : o.lines)); }
   const words = o.text !== undefined && o.text !== null ? o.text : (kind === 'loading' ? 'Loading…' : kind === 'restricted' ? maskLabel(restrictedValue(o.reason)) : '');
   el.appendChild(h(doc, 'span', { cls: kind === 'loading' ? 'drishti-state-text drishti-visually-hidden' : 'drishti-state-text', text: words }));
-  if (kind === 'stale' && o.since) { el.appendChild(h(doc, 'span', { cls: 'drishti-state-detail', text: 'as of ' + o.since })); }
+  if (kind === 'stale' && o.since) { el.appendChild(h(doc, 'span', { cls: 'drishti-state-detail', text: tx('as of {since}', { since: o.since }) })); }
   if (o.detail) { el.appendChild(doc.createTextNode(' ')); el.appendChild(h(doc, 'span', { cls: 'drishti-state-detail', text: o.detail })); }
   if (o.fix && (kind === 'error' || kind === 'stale' || kind === 'empty')) {
     const f = o.fix;

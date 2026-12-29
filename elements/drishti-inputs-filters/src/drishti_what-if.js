@@ -15,10 +15,14 @@
  */
 /* What-if controls: a slider, a stepper or a range for an assumption (a shock in basis points, a confidence level, a horizon), each
    asking the server a question when the person stops: the call is debounced, an answer to an older value is dropped, a failure is shown
-   with its Retry (drishti-core's state kit). The control is native underneath (range inputs and buttons: the arrow keys, Home, End,
-   PageUp and PageDown work, a screen reader names the value), and the answer is words in a live region, so nothing is only in a drawing. */
+   with its Retry (drishti-core's state kit). The control is drishti-inputs-more's own: its Slider (one thumb, or two for a range: the
+   arrow keys, Page Up, Page Down, Home and End, a press or a drag on the track, a right-to-left page mirrored) or its NumberInput (minus, a
+   field to type in and plus), so a screen reader names the value; the answer is words in a live region, so nothing is only in a drawing.
+   A value is kept within its bounds and on its step by fitNumber, the one fit of drishti-inputs-more. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { showState } from '../../drishti-values/src/drishti_index.js';
+import { Slider, NumberInput, fitNumber } from '../../drishti-inputs-more/src/drishti_index.js';
 
 /**
  * @typedef {Object} WhatIfOptions
@@ -44,57 +48,52 @@ export class WhatIf extends InputBase {
     super(host, Object.assign({ mode: 'slider', min: 0, max: 100, step: 1, debounce: 300, format: String }, options), 'di-whatif');
     const o = this.o, two = o.mode === 'range';
     const start = o.value === undefined ? (two ? [o.min, o.max] : o.min) : o.value;
-    this.value = two ? (Array.isArray(start) ? start.slice(0, 2) : [o.min, start]) : (Array.isArray(start) ? start[0] : start);
+    this.value = this.fitted(two ? (Array.isArray(start) ? start.slice(0, 2) : [o.min, start]) : (Array.isArray(start) ? start[0] : start));
     this.seq = 0;
     this.timer = 0;
-    this.id = 'wi' + Math.random().toString(36).slice(2, 8);
-    this.name = this.el('label', { cls: 'di-whatif-label', text: o.label || '', attrs: { id: this.id + '-l' } });
-    this.shown = this.el('output', { cls: 'di-whatif-value', attrs: { for: this.id, 'aria-live': 'off' } });
-    this.row = this.el('div', { cls: 'di-whatif-row' });
+    const box = this.el('div', { cls: 'di-whatif-control' });
     this.out = this.el('div', { cls: 'di-whatif-answer', attrs: { role: 'status', 'aria-live': 'polite' } });
-    host.append(this.el('div', { cls: 'di-whatif-head' }, [this.name, this.shown]), this.row, this.out);
-    if (o.mode === 'stepper') { this.stepper(); } else { this.sliders(two); }
+    const moved = (d) => { if (String(d.value) !== String(this.value)) { this.set(d.value, true); } };
+    if (o.mode === 'stepper') {
+      this.shown = this.el('output', { cls: 'di-whatif-value', attrs: { 'aria-live': 'off' } });
+      host.append(this.el('div', { cls: 'di-whatif-head' }, [this.el('span', { cls: 'di-whatif-label', text: o.label || '' }), this.shown]), box, this.out);
+      this.control = new NumberInput(box, { label: o.label || tx('Value'), min: o.min, max: o.max, step: o.step, value: this.value });
+      this.control.on('change', (d) => { if (d.value === null) { this.control.setValue(this.value); } else { moved(d); } });
+    } else {
+      host.append(box, this.out);
+      this.control = new Slider(box, { label: o.label, min: o.min, max: o.max, step: o.step, range: two, value: this.value, format: o.format });
+      this.control.on('input', moved);
+      this.control.on('change', moved);
+    }
     this.paint();
   }
 
-  /** @private one range input, or two */
-  sliders(two) {
-    const o = this.o;
-    const make = (i) => this.el('input', { cls: 'di-whatif-range', attrs: { type: 'range', min: String(o.min), max: String(o.max), step: String(o.step), 'aria-label': (o.label || 'Value') + (two ? (i === 0 ? ', low' : ', high') : ''),
-      id: i === 0 ? this.id : this.id + '-hi' } });
-    this.inputs = [make(0)].concat(two ? [make(1)] : []);
-    this.inputs.forEach((el, i) => {
-      el.value = String(two ? this.value[i] : this.value);
-      el.addEventListener('input', () => this.set(two ? (i === 0 ? [Math.min(Number(el.value), this.value[1]), this.value[1]] : [this.value[0], Math.max(Number(el.value), this.value[0])]) : Number(el.value), true));
-      this.row.appendChild(el);
-    });
+  /** @private a value (or a low and a high, put in order) within min and max and on the step */
+  fitted(v) {
+    const o = this.o, fit = (x) => fitNumber(x, { min: o.min, max: o.max, step: o.step });
+    if (!Array.isArray(v)) { return fit(v); }
+    const lo = fit(v[0]), hi = fit(v[1]);
+    return [Math.min(lo, hi), Math.max(lo, hi)];
   }
 
-  /** @private minus, the value, plus */
-  stepper() {
-    const o = this.o, btn = (text, label, d) => this.el('button', { cls: 'di-whatif-step', text: text, attrs: { type: 'button', 'aria-label': label + ' ' + (o.label || '') }, on: { click: () => this.set(this.value + d * o.step, true) } });
-    this.row.append(btn('−', 'Decrease', -1), btn('+', 'Increase', 1));
-  }
-
-  /** @private draws the value (and puts it in the sliders) */
+  /** @private puts the value in the control, and writes it beside the stepper */
   paint() {
-    const f = this.o.format, v = this.value;
-    this.shown.textContent = Array.isArray(v) ? f(v[0]) + ' to ' + f(v[1]) : f(v);
-    (this.inputs || []).forEach((el, i) => { const x = String(Array.isArray(v) ? v[i] : v); if (el.value !== x) { el.value = x; } });
+    if (this.shown) { this.shown.textContent = this.o.format(this.value); }
+    if (this.control && String(this.control.getValue()) !== String(this.value)) { this.control.setValue(this.value); }
   }
 
   /**
-   * Sets the value (kept within min and max, to a step); with ask, the server is asked once it rests.
+   * Sets the value (kept within min and max, on the step; a range's ends put in order); with ask, the server is asked once it rests.
    * @param {(number|number[])} v
    * @param {boolean} [ask=false] a person's change: the debounced call and the events
    * @returns {void}
    */
   set(v, ask) {
-    const o = this.o, fit = (x) => Math.max(o.min, Math.min(o.max, Math.round((Number(x) - o.min) / o.step) * o.step + o.min));
-    this.value = Array.isArray(v) ? [fit(v[0]), fit(v[1])] : fit(v);
+    const o = this.o;
+    this.value = this.fitted(v);
     this.paint();
     if (!ask) { return; }
-    this.emit('input', { value: this.value });
+    this.emit('input', { value: this.getValue() });
     this.win.clearTimeout(this.timer);
     this.timer = this.win.setTimeout(() => this.ask(), o.debounce);
   }
@@ -117,7 +116,7 @@ export class WhatIf extends InputBase {
     }, (error) => {
       if (mine !== this.seq) { return; }
       this.host.removeAttribute('aria-busy');
-      showState(this.out, 'error', { text: (error && error.message) || String(error), compact: true, fix: { label: 'Retry', run: () => this.ask() } });
+      showState(this.out, 'error', { text: (error && error.message) || String(error), compact: true, fix: { label: tx('Retry'), run: () => this.ask() } });
       this.emit('error', { error: error });
     });
   }
@@ -136,8 +135,14 @@ export class WhatIf extends InputBase {
   setValue(v) { this.set(v, false); }
 
   /**
+   * Moves the focus to the control (the first thumb of the slider, or the stepper's field).
+   * @returns {void}
+   */
+  focus() { this.control.focus(); }
+
+  /**
    * Stops a pending call and takes the control out.
    * @returns {void}
    */
-  destroy() { this.win.clearTimeout(this.timer); this.seq++; super.destroy(); }
+  destroy() { this.win.clearTimeout(this.timer); this.seq++; this.control.destroy(); super.destroy(); }
 }

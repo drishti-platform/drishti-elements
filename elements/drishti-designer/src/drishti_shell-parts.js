@@ -17,7 +17,7 @@
    choice), the open documents above the editor (a studio that edits several objects in turn: each a tab that goes to its address, with
    a close button) and the dock under the editor (tabs of panes the host fills: problems, a query, a log; a count on a tab; the tab that
    is open pressed again folds the dock away). Every text goes in as text; a host's own attributes are data-* only. */
-import { h, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, url as drishtiUrl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { Select } from '../../drishti-inputs-core/src/drishti_index.js';
 import { entryAttrs } from './drishti_palette.js';
 
@@ -76,7 +76,7 @@ export function actionElement(doc, a, emit) {
 export function layoutPick(doc, layouts, onPick) {
   const box = h(doc, 'drishti-select', { cls: 'dd-layout-pick', attrs: { 'data-dd-layout-pick': '' } });
   const words = { studio: 'Studio', 'side-by-side': 'Side by side', terminal: 'Terminal' };
-  box.component = new Select(box, { label: 'Layout', search: false, value: layouts[0], options: layouts.map((l) => ({ value: l, label: words[l] || l })) });
+  box.component = new Select(box, { label: tx('Layout'), search: false, value: layouts[0], options: layouts.map((l) => ({ value: l, label: words[l] || l })) });
   box.component.on('change', (d) => onPick(d.value));
   return box;
 }
@@ -98,7 +98,7 @@ export function drawObjectGroups(shell) {
       on: x.href ? {} : { click: () => shell.events.emit('open', { group: g.id, item: x }) } }, [h(doc, 'span', { cls: 'dd-obj-n', text: x.label },
       x.badge ? [h(doc, 'span', { cls: 'dd-obj-badge', text: x.badge })] : []), h(doc, 'small', { text: x.detail || '' })])])));
     shell.objects.appendChild(h(doc, 'section', { cls: 'dd-group', attrs: { 'data-group': g.id } }, [h(doc, 'h2', {}, [g.label + ' ', h(doc, 'small', { text: String(list.length) })]),
-      list.length ? ul : h(doc, 'p', { cls: 'dd-muted dd-small', text: term ? 'none match' : 'none yet' })]));
+      list.length ? ul : h(doc, 'p', { cls: 'dd-muted dd-small', text: term ? tx('none match') : tx('none yet') })]));
   });
 }
 
@@ -114,7 +114,7 @@ export class DocTabs {
   constructor(doc, emit) {
     this.doc = doc;
     this.emit = emit;
-    this.el = h(doc, 'nav', { cls: 'dd-docs', attrs: { role: 'tablist', 'aria-label': 'Open items', 'data-dd-docs': '' } });
+    this.el = h(doc, 'nav', { cls: 'dd-docs', attrs: { role: 'tablist', 'aria-label': tx('Open items'), 'data-dd-docs': '' } });
   }
 
   /**
@@ -126,7 +126,7 @@ export class DocTabs {
     this.el.textContent = '';
     (list || []).forEach((d) => {
       const tab = h(doc, 'a', { cls: 'dd-doc-tab', text: d.label, attrs: { href: drishtiUrl(d.href), role: 'tab', 'data-dd-doc': d.id, 'aria-selected': String(!!d.current), title: d.title || d.label } });
-      const x = h(doc, 'button', { cls: 'dd-doc-x', text: '×', attrs: { type: 'button', 'data-dd-doc-close': d.id, 'aria-label': 'Close ' + d.label } });
+      const x = h(doc, 'button', { cls: 'dd-doc-x', text: '×', attrs: { type: 'button', 'data-dd-doc-close': d.id, 'aria-label': tx('Close {label}', { label: d.label }) } });
       x.addEventListener('click', (e) => { e.preventDefault(); this.emit('close', { id: d.id }); });
       this.el.appendChild(h(doc, 'span', { cls: 'dd-doc' + (d.current ? ' dd-on' : '') }, [tab, x]));
     });
@@ -149,7 +149,7 @@ export class Dock {
     this.emit = emit;
     this.tabs = {};
     this.open = null;
-    const list = h(doc, 'div', { cls: 'dd-dock-tabs', attrs: { role: 'tablist', 'aria-label': 'Dock' } });
+    const list = h(doc, 'div', { cls: 'dd-dock-tabs', attrs: { role: 'tablist', 'aria-label': tx('Dock') } });
     this.body = h(doc, 'div', { cls: 'dd-dock-body', attrs: { hidden: true } });
     tabs.forEach((t) => {
       const count = h(doc, 'span', { cls: 'dd-dock-count', attrs: { 'data-dd-dock-count': t.id } });
@@ -160,7 +160,7 @@ export class Dock {
       this.body.appendChild(pane);
       this.tabs[t.id] = { tab, pane, count };
     });
-    this.el = h(doc, 'section', { cls: 'dd-dock', attrs: { 'aria-label': 'Dock', 'data-dd-dock': '' } }, [list, this.body]);
+    this.el = h(doc, 'section', { cls: 'dd-dock', attrs: { 'aria-label': tx('Dock'), 'data-dd-dock': '' } }, [list, this.body]);
   }
 
   /**

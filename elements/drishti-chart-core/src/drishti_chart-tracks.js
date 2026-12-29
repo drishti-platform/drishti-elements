@@ -24,6 +24,7 @@
               { axis: 'x', title: 'Structure', field: 'SECONDARY', tones: { helix: 'accent', strand: 'link' } },   a field of the rows
               { axis: 'y', title: 'Role', values: { ... }, type: 'category' }]
      value: { field: 'ALTERATION', type: 'category', tones: { missense: 'good', truncating: 'bad' }, order: [...] }      category cells */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { fieldOf, num, members } from './drishti_chart-data.js';
 import { toneColour, rampColour, axisOf, textStyle } from './drishti_chart-theme.js';
 

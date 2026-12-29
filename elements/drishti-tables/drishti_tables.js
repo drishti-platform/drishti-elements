@@ -37,18 +37,19 @@
   var __m = {};
   /* ---- src/drishti_doc-behave.js ---- */
   __m["src/drishti_doc-behave.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __lib("drishti-values"), textSortKey = __i.textSortKey, compareTextKeys = __i.compareTextKeys;
     function pageInfo(total, page, size) {
       const pages = Math.max(1, Math.ceil(total / size)), p = Math.max(0, Math.min(page, pages - 1));
       const first = p * size, last = Math.min(total, first + size);
-      return { page: p, pages, first, last, text: total ? (first + 1) + '–' + last + ' of ' + total : 'No rows match' };
+      return { page: p, pages, first, last, text: total ? (first + 1) + '–' + last + tx(' of ') + total : tx('No rows match') };
     }
     const mark = (x) => { if (x.__dgDoc) { return false; } x.__dgDoc = true; return true; };
     const cellText = (r, i) => (r.cells[i] ? r.cells[i].textContent.replace(/[▸▾]/g, '').replace(/\s+/g, ' ').trim() : '');
     function make(doc, tag, cls, text) { const e = doc.createElement(tag); if (cls) { e.className = cls; } if (text !== undefined && text !== null) { e.textContent = text; } return e; }
     function searchBox(doc, cls) {
       const box = make(doc, 'input', cls);
-      box.type = 'search'; box.placeholder = 'Filter rows'; box.setAttribute('aria-label', 'Filter rows');
+      box.type = 'search'; box.placeholder = 'Filter rows'; box.setAttribute('aria-label', tx('Filter rows'));
       return box;
     }
     function sortable(t, o) {
@@ -78,7 +79,7 @@
         const b = make(doc, 'button', 'tbl-sort');
         b.type = 'button';
         while (th.firstChild) { b.appendChild(th.firstChild); }
-        b.title = 'Sort by ' + b.textContent.trim();
+        b.title = tx('Sort by ') + b.textContent.trim();
         th.appendChild(b);
         b.addEventListener('click', () => {
           if (st.col !== i) { st.col = i; st.dir = 1; } else { st.dir = st.dir === 1 ? -1 : st.dir === -1 ? 0 : 1; if (!st.dir) { st.col = -1; } }
@@ -92,8 +93,8 @@
           q.addEventListener('input', () => { st.q = q.value.trim().toLowerCase(); st.page = 0; apply(); });
           pager.appendChild(q);
         }
-        prev = make(doc, 'button', 'fk tbl-pg-b', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous page');
-        next = make(doc, 'button', 'fk tbl-pg-b', '›'); next.type = 'button'; next.setAttribute('aria-label', 'Next page');
+        prev = make(doc, 'button', 'fk tbl-pg-b', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', tx('Previous page'));
+        next = make(doc, 'button', 'fk tbl-pg-b', '›'); next.type = 'button'; next.setAttribute('aria-label', tx('Next page'));
         info = make(doc, 'span', 'tbl-pg-i mono'); info.setAttribute('aria-live', 'polite');
         prev.addEventListener('click', () => { st.page--; apply(); });
         next.addEventListener('click', () => { st.page++; apply(); });
@@ -213,6 +214,7 @@
   })();
   /* ---- src/drishti_doc-console.js ---- */
   __m["src/drishti_doc-console.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __lib("drishti-values"), textSortKey = __i.textSortKey, compareTextKeys = __i.compareTextKeys;
     var rowSelection = __m["src/drishti_doc-select.js"].rowSelection;
     var selectElement = __lib("drishti-inputs-core").selectElement;
@@ -334,7 +336,7 @@
           heads.forEach(function (h, i) {
             var td = el('th'), inp = el('input', 'tbl-filter-in mono');
             inp.type = 'search'; inp.placeholder = 'filter'; inp.value = st.cols[i] || '';
-            inp.setAttribute('aria-label', 'Filter ' + (h.textContent || 'column ' + (i + 1)).trim());
+            inp.setAttribute('aria-label', tx('Filter {x}', { x: (h.textContent || 'column ' + (i + 1)).trim() }));
             inp.addEventListener('input', function () { st.cols[i] = inp.value.trim(); st.page = 0; st.sel = -1; filter(); render(true); });
             inp.addEventListener('click', function (e) { e.stopPropagation(); });
             td.appendChild(inp); filterRow.appendChild(td);
@@ -343,11 +345,11 @@
         }
         var bar = el('div', 'tbl-pg'), info = el('span', 'tbl-pg-info mono');
         var quick = el('input', 'tbl-pg-q mono');
-        quick.type = 'search'; quick.placeholder = 'Filter rows'; quick.value = st.q;
-        quick.setAttribute('aria-label', 'Filter the rows of this table');
+        quick.type = 'search'; quick.placeholder = tx('Filter rows'); quick.value = st.q;
+        quick.setAttribute('aria-label', tx('Filter the rows of this table'));
         var funnel = button('⧩', 'Type a filter under each column heading (text, or >1m)', function () { columnFilters(!st.open); funnel.classList.toggle('on', st.open); });
         var sizeOptions = SIZES.map(function (n) { return { value: String(n), label: n + ' rows' }; });   // drishti-inputs' Select
-        var sizeSel = selectElement(document, { options: sizeOptions, value: String(size()), label: 'Rows per page', search: false }, { class: 'tbl-pg-size' });
+        var sizeSel = selectElement(document, { options: sizeOptions, value: String(size()), label: tx('Rows per page'), search: false }, { class: 'tbl-pg-size' });
         var fitOn = false, fitN = null, picked = null;
         function perPage() { return picked || fitN || size(); }
         function pages() { return Math.max(1, Math.ceil(visible().length / perPage())); }
@@ -362,7 +364,7 @@
           });
           var total = all().length, from = vis.length ? st.page * per + 1 : 0, to = Math.min(vis.length, (st.page + 1) * per);
           var isF = filtered();
-          info.textContent = (isF ? vis.length + ' of ' + total + ' rows (filtered)' : from + '–' + to + ' of ' + vis.length)
+          info.textContent = (isF ? vis.length + tx(' of ') + total + ' rows (filtered)' : from + '–' + to + tx(' of ') + vis.length)
             + (n > 1 ? ' · page ' + (st.page + 1) + ' of ' + n : '');
           if (clearBtn) { clearBtn.hidden = !isF; }
           var live = isF ? vis.length + ' of ' + total + ' rows (filtered)' : total + ' rows';
@@ -395,7 +397,7 @@
         var nav = el('span', 'tbl-pg-nav');
         [first, prev, info, next, last].forEach(function (x) { nav.appendChild(x); });
         clearBtn = button('Clear filters', 'Clear all filters on this table (Alt+Shift+X)', function () { t.__tblClear(); });
-        clearBtn.classList.add('tbl-clear'); clearBtn.textContent = '✕ Clear filters'; clearBtn.hidden = true;
+        clearBtn.classList.add('tbl-clear'); clearBtn.textContent = tx('✕ Clear filters'); clearBtn.hidden = true;
         if (searchable) { bar.appendChild(quick); bar.appendChild(funnel); bar.appendChild(clearBtn); }
         [nav, up, down, sizeSel].forEach(function (x) { bar.appendChild(x); });
         var chartable = !!options.openChart && (inDoc || !!options.chart) && !t.hasAttribute('data-no-chart') && !t.closest('[data-no-chart], dialog, .pv-host') && heads.length > 0;   // the Pivot tab has its own chart
@@ -447,7 +449,7 @@
         function syncSel() {
           var pick = sizeSel.component;
           if (fitOn && fitN) {
-            pick.setOptions([{ value: 'fit', label: 'Fit (' + fitN + ')' }].concat(sizeOptions), String(picked ? picked : 'fit'));
+            pick.setOptions([{ value: 'fit', label: tx('Fit ({fitN})', { fitN }) }].concat(sizeOptions), String(picked ? picked : 'fit'));
           } else {
             pick.setOptions(sizeOptions, String(size()));
           }
@@ -482,7 +484,7 @@
         };
         if (zoomFit) { scheduleFit(); }
         t.tabIndex = 0;
-        t.setAttribute('aria-label', (t.getAttribute('aria-label') || 'Table') + ': ↑ ↓ to move, Enter to open' + (chartable ? ', K to chart' : '') + '; click a heading to sort');
+        t.setAttribute('aria-label', (t.getAttribute('aria-label') || tx('Table')) + tx(': ↑ ↓ to move, Enter to open') + (chartable ? tx(', K to chart') : '') + tx('; click a heading to sort'));
         t.addEventListener('click', function (e) {
           var tr = e.target.closest('tbody tr');
           if (tr) { st.sel = visible().indexOf(tr); render(); }
@@ -569,7 +571,7 @@
   })();
   /* ---- src/drishti_doc-table.js ---- */
   __m["src/drishti_doc-table.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, endpoint = __i.endpoint;
+    var __i = __lib("drishti-kernel"), h = __i.h, endpoint = __i.endpoint, tx = __i.tx;
     var roundHalfUp = __lib("drishti-values").roundHalfUp;
     var str = __lib("drishti-kernel").asText;
     const defTone = (c) => (c && c.tone ? ' t-' + c.tone : '');
@@ -604,7 +606,7 @@
           hidden: depth >= d.expand ? true : null, 'data-path': r.path || null },
         (r.cells || []).map((c, i) => k.e('td', { class: tdCls(k, d.numeric, i, c), 'data-path': c.path || null },
           i === 0 ? k.e('span', { class: 'tr-ind tr-d' + Math.min(depth, 24) }, kids.length
-            ? k.e('button', { type: 'button', class: 'tr-tog', 'aria-expanded': open ? 'true' : 'false', 'aria-label': (open ? 'Collapse ' : 'Expand ') + str(c.text) }, open ? '▾' : '▸')
+            ? k.e('button', { type: 'button', class: 'tr-tog', 'aria-expanded': open ? 'true' : 'false', 'aria-label': (open ? tx('Collapse ') : tx('Expand ')) + str(c.text) }, open ? '▾' : '▸')
             : k.e('span', { class: 'tr-sp', 'aria-hidden': 'true' })) : null,
           k.content(c)))));
         treeRows(k, d, kids, depth + 1, out);
@@ -630,15 +632,15 @@
       const e = mk(doc), title = panel.title || panel.id, page = endpoint('pivotPage');
       if (!page) { return docTable(doc, panel.data, hooks); }
       return [docTable(doc, panel.data, hooks), e('p', { class: 'pv-open' }, e('a', { class: 'btn btn-sm btn-outline-secondary', href: page + '?source=' + (encodeURIComponent(src).replace(/%2F/g, '/')),
-        title: 'Pivot ' + title + ': rows, columns, values and filters, every total from its own rows' }, 'Pivot'))];
+        title: tx('Pivot {title}: rows, columns, values and filters, every total from its own rows', { title }) }, 'Pivot'))];
     }
     function drRows(k, pid, rows, numeric, prefix, deeper, noun) {
       return k.e('tbody', null, (rows || []).map((r, ri) => {
         const path = prefix + ri, kids = r.children || [];
         return k.e('tr', { class: r.highlight ? 'hl' : null, 'data-path': r.path || null, 'data-dr-row': path },
           (r.cells || []).map((c, i) => k.e('td', { class: tdCls(k, numeric, i, c) }, i === 0 && deeper
-            ? k.e('a', { class: 'dr-open', href: '?dr.' + pid + '=' + path, 'data-dr-open': path, title: 'Open ' + str(r.crumb) + ': ' + kids.length + ' ' + noun,
-              'aria-label': 'Open ' + str(r.crumb) + ': ' + kids.length + ' ' + noun }, (c.text !== null && c.text !== undefined && c.text !== '') ? str(c.text) : str(r.crumb),
+            ? k.e('a', { class: 'dr-open', href: '?dr.' + pid + '=' + path, 'data-dr-open': path, title: tx('Open {crumb}: {n} {noun}', { crumb: str(r.crumb), n: kids.length, noun }),
+              'aria-label': tx('Open {crumb}: {n} {noun}', { crumb: str(r.crumb), n: kids.length, noun }) }, (c.text !== null && c.text !== undefined && c.text !== '') ? str(c.text) : str(r.crumb),
             k.e('span', { class: 'dr-n', 'aria-hidden': 'true' }, kids.length + ' ▸'))
             : k.content(c))));
       }));
@@ -655,7 +657,7 @@
           k.e('dl', { class: 'dr-parent', 'aria-label': str(r.crumb) }, (r.cells || []).map((c, i) => (c.text === null || c.text === undefined || c.text === '') ? null
             : k.e('div', null, k.e('dt', null, str((ph || [])[i])), k.e('dd', { class: 'mono' + k.tone(c) }, k.content(c))))),
           kids.length
-            ? k.e('div', { class: 'tbl-wrap' }, k.e('table', { class: 'tbl dr-tbl', 'aria-label': (lv.title || 'Rows') + ' of ' + str(r.crumb) },
+            ? k.e('div', { class: 'tbl-wrap' }, k.e('table', { class: 'tbl dr-tbl', 'aria-label': (lv.title || tx('Rows')) + tx(' of ') + str(r.crumb) },
               k.e('caption', { class: 'dr-cap' }, (lv.title || 'Rows') + ' ', k.e('span', { class: 'dr-count' }, String(kids.length))),
               head(k, lv.columns, lv.numeric), drRows(k, pid, kids, lv.numeric, path + '.', deeper, noun), drFoot(k, r.kidsTotal, lv.numeric)))
             : k.e('p', { class: 'pnl-empty', role: 'status' }, 'No ' + String(lv.title || 'rows').toLowerCase())));
@@ -666,9 +668,9 @@
     function docDrill(doc, panel, hooks) {
       const k = ctx(doc, hooks), p = panel, d = p.data, noun = String(d.levels[0].title || 'rows').toLowerCase(), root = d.root || p.title || '';
       return k.e('div', { class: 'drill', 'data-drill': p.id, 'data-dr-root': root },
-        k.e('nav', { class: 'dr-crumbs', 'aria-label': 'Where you are in ' + (p.title || p.id) },
+        k.e('nav', { class: 'dr-crumbs', 'aria-label': tx('Where you are in {id}', { id: (p.title || p.id) }) },
           k.e('ol', { 'data-dr-crumbs': true }, k.e('li', { 'aria-current': 'location' }, root)),
-          k.e('button', { type: 'button', class: 'fk dr-up', 'data-dr-up': true, hidden: true, title: 'Up one level (Esc)', 'aria-label': 'Up one level' }, k.e('b', null, 'Esc'), ' Up')),
+          k.e('button', { type: 'button', class: 'fk dr-up', 'data-dr-up': true, hidden: true, title: tx('Up one level (Esc)'), 'aria-label': tx('Up one level') }, k.e('b', null, 'Esc'), ' Up')),
         k.e('div', { class: 'dr-lv on', 'data-dr-path': '', 'data-dr-depth': '0' },
           k.e('div', { class: 'tbl-wrap' }, k.e('table', { class: 'tbl dr-tbl', 'data-no-search': d.search === false ? true : null, 'aria-label': p.title || p.id },
             k.e('caption', { class: 'dr-cap' }, (p.title || '') + ' ', k.e('span', { class: 'dr-count' }, String((d.rows || []).length))),
