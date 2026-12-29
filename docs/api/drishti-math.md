@@ -426,6 +426,10 @@ A histogram of `bins` equal-width bins over [lo, hi] (NaN for either takes the v
 
 Returns `{edges: Float64Array, counts: Float64Array, outside: number}`.
 
+```js
+histogram([1, 2, 2, 3, 9], 4, 0, 8)   // → {edges: [0, 2, 4, 6, 8], counts: [1, 3, 0, 0], outside: 1}
+```
+
 ## drishti_math-regression.js
 
 ### `ols(x, y, intercept)`
@@ -736,6 +740,10 @@ Simple returns of a price series: r[i] = p[i + 1] / p[i] - 1 (n - 1 values). Pri
 
 Returns `Float64Array`.
 
+```js
+simpleReturns([100, 110, 99])   // → [0.1, -0.1]
+```
+
 ### `logReturns(p)`
 
 Log returns of a price series: r[i] = ln(p[i + 1] / p[i]) (n - 1 values). Prices must be positive and finite. No server twin.
@@ -745,6 +753,10 @@ Log returns of a price series: r[i] = ln(p[i + 1] / p[i]) (n - 1 values). Prices
 | `p` | `ArrayLike&lt;number&gt;` |  |
 
 Returns `Float64Array`.
+
+```js
+logReturns([100, 110, 99])   // → [0.09531017980432493, -0.10536051565782628]
+```
 
 ### `cumulativeSum(x)`
 
@@ -756,6 +768,10 @@ The running compensated sum: c[i] = x[0] + ... + x[i]; a NaN makes every later v
 
 Returns `Float64Array`.
 
+```js
+cumulativeSum([1, 2, 3, -4])   // → [1, 3, 6, 2]
+```
+
 ### `cumulativeReturns(r)`
 
 The cumulative return of simple returns: c[i] = (1 + r[0]) ... (1 + r[i]) - 1 (a return of -1 ends at -1; below -1 is refused). Values must be finite. No server twin.
@@ -765,6 +781,10 @@ The cumulative return of simple returns: c[i] = (1 + r[0]) ... (1 + r[i]) - 1 (a
 | `r` | `ArrayLike&lt;number&gt;` |  |
 
 Returns `Float64Array`.
+
+```js
+cumulativeReturns([0.1, -0.1, 0.05])   // → [0.1, -0.01, 0.0395]
+```
 
 ### `drawdown(x, absolute)`
 
@@ -776,6 +796,14 @@ The drawdown of a series of positive values (a price, a wealth index): dd[i] = x
 | `absolute` | `boolean` |  |
 
 Returns `{drawdown: Float64Array, maxDrawdown: number, peak: number, trough: number}`.
+
+```js
+drawdown([100, 120, 90, 130], false)   // → {drawdown: [0, 0, -0.25, 0], maxDrawdown: -0.25, peak: 1, trough: 2}
+```
+
+```js
+drawdown([0, 5, -3, 2], true)   // → {drawdown: [0, 0, -8, -3], maxDrawdown: -8, peak: 1, trough: 2} (a cumulative P&L)
+```
 
 ### `resample(t, values, at, method)`
 
@@ -789,6 +817,14 @@ Resamples a series observed at times t (strictly increasing) onto new times: 'LI
 | `method` | `'LINEAR'\|'PREVIOUS'` |  |
 
 Returns `Float64Array`.
+
+```js
+resample([0, 1, 3], [10, 20, 40], [0.5, 2, 4], 'LINEAR')   // → [15, 30, NaN]
+```
+
+```js
+resample([0, 1, 3], [10, 20, 40], [0.5, 2, 4], 'PREVIOUS')   // → [10, 20, NaN]
+```
 
 ## drishti_math-linalg.js
 
@@ -950,6 +986,10 @@ The composite Simpson rule on n equal intervals (n even, at least 2): (h / 3) (f
 
 Returns `number`.
 
+```js
+simpson((x) => x * x * x, 0, 2, 2)   // → 4 (a cubic is exact)
+```
+
 ### `integrate(f, a, b, options)`
 
 The integral of f over [a, b] by the adaptive Gauss-Kronrod 7-15 rule: the interval of largest error estimate (the first on a tie) is halved until the total error estimate is at most max(tolerance, relTolerance \|value\|), or the partition reaches maxIntervals (converged false). Either bound may be infinite: [a, inf) is mapped by x = a + t / (1 - t), (-inf, b] by x = b - (1 - t) / t, (-inf, inf) by x = t / (1 - t^2). The rule never evaluates an end point, so an integrable end-point singularity is handled by the bisection. A NaN from f gives value NaN and converged false. a &gt; b gives the negative of the integral over [b, a]. Deterministic. No server twin.
@@ -962,6 +1002,10 @@ The integral of f over [a, b] by the adaptive Gauss-Kronrod 7-15 rule: the inter
 | `options` | `IntegrateOptions` |  |
 
 Returns `IntegralResult`.
+
+```js
+integrate((x) => Math.exp(-x * x), -Infinity, Infinity, { tolerance: 1e-12, relTolerance: 1e-12, maxIntervals: 200 })   // → {value: 1.7724538509055159, converged: true} (√π; error, evaluations and intervals also)
+```
 
 ## drishti_math-runner.js
 
