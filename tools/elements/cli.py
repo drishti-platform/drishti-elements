@@ -12,7 +12,7 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""Drishti Elements for other applications (docs/USING.md).
+"""Drishti Elements for other applications (docs/topics/installing.md).
 
     python3 tools/elements/cli.py pack --libs kernel,grid-view,chart-core [--theme dark] [--out DIR] [--no-engines] [--maps world,USA] [--with-uses] [--data]
     python3 tools/elements/cli.py dist [--out DIR] [--since EARLIER_RELEASE]

@@ -45,11 +45,22 @@ export interface DrishtiBoardElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** The detail of each event of <drishti-button> that its library types. */
+export interface DrishtiButtonEvents {
+  'drishti:change': { pressed: boolean };
+  'drishti:click': { event: Event };
+}
+
 /** <drishti-button> of drishti-inputs-core. */
 export interface DrishtiButtonElement extends HTMLElement {
   disabled: boolean;
   options: ButtonOptions;
   value: unknown;
+}
+
+/** The detail of each event of <drishti-button-group> that its library types. */
+export interface DrishtiButtonGroupEvents {
+  'drishti:change': { value: string };
 }
 
 /** <drishti-button-group> of drishti-inputs-core. */
@@ -66,6 +77,15 @@ export interface DrishtiChartElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** The detail of each event of <drishti-code> that its library types. */
+export interface DrishtiCodeEvents {
+  'drishti:change': { value: string, origin: string };
+  'drishti:completed': { entry: Object };
+  'drishti:cursor': { line: number, ch: number };
+  'drishti:lint': { problems: Object[] };
+  'drishti:ready': null;
+}
+
 /** <drishti-code> of drishti-inputs-code. */
 export interface DrishtiCodeElement extends HTMLElement {
   disabled: boolean;
@@ -80,11 +100,23 @@ export interface DrishtiCodeDiffElement extends HTMLElement {
   value: unknown;
 }
 
+/** The detail of each event of <drishti-column-map> that its library types. */
+export interface DrishtiColumnMapEvents {
+  'drishti:change': { value: Object, problems: Object[] };
+}
+
 /** <drishti-column-map> of drishti-inputs-forms. */
 export interface DrishtiColumnMapElement extends HTMLElement {
   disabled: boolean;
   options: ColumnMapOptions;
   value: ColumnMapOptions['value'];
+}
+
+/** The detail of each event of <drishti-combobox> that its library types. */
+export interface DrishtiComboboxEvents {
+  'drishti:change': { value: Object | null };
+  'drishti:error': { error: Error };
+  'drishti:search': { query: string };
 }
 
 /** <drishti-combobox> of drishti-inputs-core. */
@@ -94,6 +126,14 @@ export interface DrishtiComboboxElement extends HTMLElement {
   value: ComboboxOptions['value'];
 }
 
+/** The detail of each event of <drishti-date> that its library types. */
+export interface DrishtiDateEvents {
+  'drishti:change': { value: string | null };
+  'drishti:close': null;
+  'drishti:invalid': { text: string, reason: string };
+  'drishti:open': null;
+}
+
 /** <drishti-date> of drishti-inputs-dates. */
 export interface DrishtiDateElement extends HTMLElement {
   disabled: boolean;
@@ -101,11 +141,25 @@ export interface DrishtiDateElement extends HTMLElement {
   value: DatePickerOptions['value'];
 }
 
+/** The detail of each event of <drishti-date-range> that its library types. */
+export interface DrishtiDateRangeEvents {
+  'drishti:change': { from: string, to: string } | null;
+  'drishti:close': null;
+  'drishti:invalid': { reason: string };
+  'drishti:open': null;
+}
+
 /** <drishti-date-range> of drishti-inputs-dates. */
 export interface DrishtiDateRangeElement extends HTMLElement {
   disabled: boolean;
   options: DateRangeOptions;
   value: DateRangeOptions['value'];
+}
+
+/** The detail of each event of <drishti-datetime> that its library types. */
+export interface DrishtiDatetimeEvents {
+  'drishti:change': { value: string | null };
+  'drishti:invalid': { text?: string, reason: string };
 }
 
 /** <drishti-datetime> of drishti-inputs-dates. */
@@ -120,6 +174,16 @@ export interface DrishtiDesignerShellElement extends HTMLElement {
   options: ShellOptions;
 }
 
+/** The detail of each event of <drishti-file-drop> that its library types. */
+export interface DrishtiFileDropEvents {
+  'drishti:cancel': {};
+  'drishti:done': { status: number, body: Object | Object[] | null };
+  'drishti:file': { path: string, status: number, body: Object | null };
+  'drishti:pick': { file: File, files?: Object[] };
+  'drishti:progress': { loaded: number, total: number, percent: number };
+  'drishti:refused': { name: string, reason: string };
+}
+
 /** <drishti-file-drop> of drishti-inputs-core. */
 export interface DrishtiFileDropElement extends HTMLElement {
   disabled: boolean;
@@ -127,11 +191,27 @@ export interface DrishtiFileDropElement extends HTMLElement {
   value: unknown;
 }
 
+/** The detail of each event of <drishti-filter-bar> that its library types. */
+export interface DrishtiFilterBarEvents {
+  'drishti:change': { [field: string]: unknown };
+}
+
 /** <drishti-filter-bar> of drishti-inputs-filters. */
 export interface DrishtiFilterBarElement extends HTMLElement {
   disabled: boolean;
   options: FilterBarOptions;
   value: unknown;
+}
+
+/** The detail of each event of <drishti-form> that its library types. */
+export interface DrishtiFormEvents {
+  'drishti:cancel': { values: Object };
+  'drishti:change': { path: string, value: Object, values: Object };
+  'drishti:invalid': { errors: Object<string, string> };
+  'drishti:proposed': { proposal: Object, result: Object };
+  'drishti:reset': {};
+  'drishti:step': { index: number, id: string };
+  'drishti:submitted': { values: Object, result: Object, action: string };
 }
 
 /** <drishti-form> of drishti-inputs-forms. */
@@ -146,6 +226,11 @@ export interface DrishtiGraphElement extends HTMLElement {
   data: GraphData;
   options: GraphOptions;
   mount(...args: unknown[]): unknown;
+}
+
+/** The detail of each event of <drishti-grid> that its library types. */
+export interface DrishtiGridEvents {
+  'drishti:ready': { grid: import("./drishti_grid-view.js").Grid };
 }
 
 /** <drishti-grid> of drishti-grid-view. */
@@ -169,11 +254,26 @@ export interface DrishtiLayoutCanvasElement extends HTMLElement {
   options: LayoutCanvasOptions;
 }
 
+/** The detail of each event of <drishti-multiselect> that its library types. */
+export interface DrishtiMultiselectEvents {
+  'drishti:change': { value: string[], added: string[], removed: string[] };
+  'drishti:close': null;
+  'drishti:invalid': { reason: string };
+  'drishti:open': null;
+}
+
 /** <drishti-multiselect> of drishti-inputs-core. */
 export interface DrishtiMultiselectElement extends HTMLElement {
   disabled: boolean;
   options: MultiSelectOptions;
   value: MultiSelectOptions['value'];
+}
+
+/** The detail of each event of <drishti-nav-list> that its library types. */
+export interface DrishtiNavListEvents {
+  'drishti:change': { value: string, item: Object };
+  'drishti:expand': { id: string, open: boolean };
+  'drishti:search': { query: string, count: number };
 }
 
 /** <drishti-nav-list> of drishti-inputs-core. */
@@ -191,6 +291,14 @@ export interface DrishtiOutlineElement extends HTMLElement {
 /** <drishti-palette> of drishti-designer. */
 export interface DrishtiPaletteElement extends HTMLElement {
   options: unknown;
+}
+
+/** The detail of each event of <drishti-select> that its library types. */
+export interface DrishtiSelectEvents {
+  'drishti:change': { value: string | null, option: Object | null };
+  'drishti:close': null;
+  'drishti:open': null;
+  'drishti:pick': { value: string | null, option: Object | null };
 }
 
 /** <drishti-select> of drishti-inputs-core. */
@@ -225,6 +333,12 @@ export interface DrishtiSpansCompareElement extends HTMLElement {
   refresh(...args: unknown[]): unknown;
 }
 
+/** The detail of each event of <drishti-split> that its library types. */
+export interface DrishtiSplitEvents {
+  'drishti:resize': { sizes: number[], px: number[] };
+  'drishti:resized': { sizes: number[], px: number[] };
+}
+
 /** <drishti-split> of drishti-inputs-core. */
 export interface DrishtiSplitElement extends HTMLElement {
   disabled: boolean;
@@ -232,11 +346,22 @@ export interface DrishtiSplitElement extends HTMLElement {
   value: unknown;
 }
 
+/** The detail of each event of <drishti-switch> that its library types. */
+export interface DrishtiSwitchEvents {
+  'drishti:change': { value: boolean };
+}
+
 /** <drishti-switch> of drishti-inputs-core. */
 export interface DrishtiSwitchElement extends HTMLElement {
   disabled: boolean;
   options: SwitchOptions;
   value: SwitchOptions['value'];
+}
+
+/** The detail of each event of <drishti-tabs> that its library types. */
+export interface DrishtiTabsEvents {
+  'drishti:change': { value: string, previous: string | null };
+  'drishti:close': { value: string };
 }
 
 /** <drishti-tabs> of drishti-inputs-core. */
@@ -253,6 +378,12 @@ export interface DrishtiThreadsElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** The detail of each event of <drishti-time> that its library types. */
+export interface DrishtiTimeEvents {
+  'drishti:change': { value: string | null };
+  'drishti:invalid': { text?: string, reason: string };
+}
+
 /** <drishti-time> of drishti-inputs-dates. */
 export interface DrishtiTimeElement extends HTMLElement {
   disabled: boolean;
@@ -265,6 +396,14 @@ export interface DrishtiTreeElement extends HTMLElement {
   data: TreeOptions['data'];
   options: TreeOptions;
   mount(...args: unknown[]): unknown;
+}
+
+/** The detail of each event of <drishti-tree-picker> that its library types. */
+export interface DrishtiTreePickerEvents {
+  'drishti:change': { value: Object, leaves: Object };
+  'drishti:close': null;
+  'drishti:load-failed': { id: string, error: string };
+  'drishti:open': null;
 }
 
 /** <drishti-tree-picker> of drishti-inputs-core. */

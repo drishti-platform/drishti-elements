@@ -17,7 +17,7 @@
 
 # `<drishti-split>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+Panes with a divider the reader can drag.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -90,9 +90,9 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `SplitPaneOptions` | read and write | Every option at once (`SplitPaneOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write |  |
+| `value` | `unknown` | read and write | Not used: read the sizes with component.getSizes(). |
 
 ### Options
 
@@ -112,14 +112,14 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:resize` |  |  |
-| `drishti:resized` |  |  |
+| `drishti:resize` | `{ sizes: number[], px: number[] }` | While the divider moves. |
+| `drishti:resized` | `{ sizes: number[], px: number[] }` | When the reader lets go. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 

@@ -284,3 +284,23 @@ export class DateTimePicker extends InputBase {
    */
   destroy() { this.date.destroy(); this.time.destroy(); super.destroy(); }
 }
+
+/**
+ * A time of day read from what people type.
+ * @element drishti-time
+ * @fires drishti:change {{ value: string | null }} A time was chosen or cleared (HH:mm).
+ * @fires drishti:invalid {{ text?: string, reason: string }} What was typed is not an allowed time.
+ * @attr label The field's name, shown and read aloud.
+ * @attr placeholder Words shown while the field is empty.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ */
+
+/**
+ * A date and a time in a named zone.
+ * @element drishti-datetime
+ * @fires drishti:change {{ value: string | null }} The date and time changed (local, in the zone).
+ * @fires drishti:invalid {{ text?: string, reason: string }} The value is not allowed.
+ * @attr label The field's name, shown and read aloud.
+ * @attr calendar The holiday calendar that marks non business days.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ */

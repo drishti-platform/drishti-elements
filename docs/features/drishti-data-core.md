@@ -68,9 +68,15 @@ memorySource stands in for restSource(url), serverSideSource(url) or arrowSource
 Drishti.elements.load('drishti-data-core').then(() => {
   const host = document.getElementById('example');
   const create = function (host, data) {
-    const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
-    const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
-    return { destroy: function () { grid.destroy(); } };
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
+        const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
+        return { destroy: function () { grid.destroy(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
   };
   const made = create(host, data);
 });
@@ -90,12 +96,18 @@ fromJson takes your server's columns and rows; ArrowClient reads Arrow the same 
 Drishti.elements.load('drishti-data-core').then(() => {
   const host = document.getElementById('example');
   const create = function (host) {
-    const rows = [];
-    for (let i = 0; i < 40; i++) { rows.push(['T' + (i + 1), ['Rates', 'Credit', 'FX'][i % 3], (i - 18) * 125000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]); }
-    const frame = Drishti.elements.data_core.fromJson({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: rows });
-    const table = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
-    const grid = new Drishti.elements.grid_view.Grid(host, { columns: table.columns, rows: table.rows, getRowId: table.getRowId, title: 'From a frame' });
-    return { destroy: function () { grid.destroy(); } };
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const rows = [];
+        for (let i = 0; i < 40; i++) { rows.push(['T' + (i + 1), ['Rates', 'Credit', 'FX'][i % 3], (i - 18) * 125000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]); }
+        const frame = Drishti.elements.data_core.fromJson({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: rows });
+        const table = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
+        const grid = new Drishti.elements.grid_view.Grid(host, { columns: table.columns, rows: table.rows, getRowId: table.getRowId, title: 'From a frame' });
+        return { destroy: function () { grid.destroy(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
   };
   const made = create(host, data);
 });

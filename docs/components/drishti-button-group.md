@@ -17,7 +17,7 @@
 
 # `<drishti-button-group>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A row of buttons where one, or several actions, can be pressed.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -69,7 +69,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `ButtonGroupOptions` | read and write | Every option at once (`ButtonGroupOptions`); setting it draws the element again. |
 | `value` | `ButtonGroupOptions['value']` | read and write | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
 
@@ -91,13 +91,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
+| `drishti:change` | `{ value: string }` | The reader pressed another button (mode single); detail.value names it. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Moves the keyboard focus into the control. |
 
 ### Slots and parts
 

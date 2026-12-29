@@ -17,7 +17,7 @@
 
 # `<drishti-multiselect>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+Several choices from a list, shown as chips.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -69,9 +69,9 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `label` | `string` |  | once, when it joins the page |  |
+| `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `placeholder` | `string` | `'Any'` | once, when it joins the page |  |
+| `placeholder` | `string` | `'Any'` | once, when it joins the page | Words shown while nothing is picked. |
 | `value` | `Array<*>` |  | once, when it joins the page | the picked values |
 
 Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mode`, `name`, `readonly`, `variant` when it joins the page; this element has no option of those names and ignores them.
@@ -80,7 +80,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `MultiSelectOptions` | read and write | Every option at once (`MultiSelectOptions`); setting it draws the element again. |
 | `value` | `MultiSelectOptions['value']` | read and write | the picked values |
 
@@ -104,10 +104,10 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
-| `drishti:invalid` |  |  |
-| `drishti:open` |  |  |
+| `drishti:change` | `{ value: string[], added: string[], removed: string[] }` | The set of picked values changed. |
+| `drishti:close` | `null` | The list closed. |
+| `drishti:invalid` | `{ reason: string }` | A pick was refused (the `max` was reached). |
+| `drishti:open` | `null` | The list opened. |
 
 ### Methods
 

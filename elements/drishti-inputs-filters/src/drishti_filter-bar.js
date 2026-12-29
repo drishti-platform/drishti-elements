@@ -308,3 +308,13 @@ export class FilterBar extends InputBase {
    */
   setValue(v) { this.state.model = Object.assign({}, v && v.model); this.state.quickFilter = (v && v.quickFilter) || ''; if (this.quickEl) { this.quickEl.value = this.state.quickFilter; } this.changed(); }
 }
+
+/**
+ * Filters as chips with a quick search.
+ * @element drishti-filter-bar
+ * @fires drishti:change {{ [field: string]: unknown }} The filters changed; detail is the filter model that also goes on the bus.
+ * @attr label The bar's name, read aloud.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @prop value The filters as the bar reports them.
+ * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.
+ */

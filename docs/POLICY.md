@@ -42,7 +42,7 @@ the [reference](API.md), in [LIBRARIES.md](LIBRARIES.md) and in the release's `d
 
 Not part of the interface in any tier: names that start with `_` or are marked private, the DOM a component draws and its class names (except
 the parts documented in [WEB_COMPONENTS.md](WEB_COMPONENTS.md)), the layout of `src/` below a library's entry, the text of messages, and the
-bytes of the bundles. Design tokens (`--d-*`) that [USING.md](USING.md#theming) names are public.
+bytes of the bundles. Design tokens (`--d-*`) that [Theming](topics/theming.md) names are public.
 
 ## Upgrade promise
 

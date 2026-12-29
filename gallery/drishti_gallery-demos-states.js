@@ -89,13 +89,19 @@
     summary: 'Ctrl+K (Cmd+K) opens a fuzzy-searched list of the commands, pages and words a page registers. Keyboard first: Up, Down, Enter, Escape.',
     examples: [{ id: 'palette-open', title: 'Open it and type "vp"', words: 'Press the button or Ctrl+K.', height: 420, data: ['command-list'], component: 'drishti-app#CommandPalette',
       create: function (host, data) {
-        const app = Drishti.elements.app;
-        const palette = new app.CommandPalette(document);
-        palette.register(data.commandList.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
-        const off = app.bindPaletteKey(window, palette);
-        const button = Drishti.elements.inputs_core.button(document, { label: 'Open the palette (Ctrl+K)', onClick: function () { palette.open(); } });
-        host.appendChild(button);
-        return { destroy: function () { off(); palette.destroy(); button.remove(); } };
+        let made = null;
+        const ready = Drishti.elements.load('drishti-inputs-core').then(function () {
+          made = (function () {
+            const app = Drishti.elements.app;
+            const palette = new app.CommandPalette(document);
+            palette.register(data.commandList.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
+            const off = app.bindPaletteKey(window, palette);
+            const button = Drishti.elements.inputs_core.button(document, { label: 'Open the palette (Ctrl+K)', onClick: function () { palette.open(); } });
+            host.appendChild(button);
+            return { destroy: function () { off(); palette.destroy(); button.remove(); } };
+          }());
+        });
+        return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
       } }] });
 
   demos.push({ id: 'bullet', library: 'drishti-visual', title: 'Bullet (limit) bar', about: 'drishti_bullet.js', types: ['BulletOptions'],
@@ -188,14 +194,20 @@
     summary: 'What is selected across the cards of a page as one chip with a Clear, and a history to go back to an earlier selection.',
     examples: [{ id: 'selection-three', title: 'Pick three selections', words: 'Any grid, chart or tree on the same channel publishes here too.', height: 220, component: 'drishti-app#SelectionChip',
       create: function (host) {
-        const app = Drishti.elements.app;
-        const chip = new app.SelectionChip(host, { channel: 'example-chip', describe: function (ids) { return ids.length + ' trades: ' + ids.join(', '); } });
-        const buttons = [['IRS-1', 'IRS-2', 'FX-9'], ['BND-4'], ['IRS-7', 'IRS-8']].map(function (ids, i) {
-          const b = Drishti.elements.inputs_core.button(document, { label: 'Select set ' + (i + 1), onClick: function () { Drishti.elements.kernel.publishSelection('example-chip', ids); } });
-          host.appendChild(b);
-          return b;
+        let made = null;
+        const ready = Drishti.elements.load('drishti-inputs-core').then(function () {
+          made = (function () {
+            const app = Drishti.elements.app;
+            const chip = new app.SelectionChip(host, { channel: 'example-chip', describe: function (ids) { return ids.length + ' trades: ' + ids.join(', '); } });
+            const buttons = [['IRS-1', 'IRS-2', 'FX-9'], ['BND-4'], ['IRS-7', 'IRS-8']].map(function (ids, i) {
+              const b = Drishti.elements.inputs_core.button(document, { label: 'Select set ' + (i + 1), onClick: function () { Drishti.elements.kernel.publishSelection('example-chip', ids); } });
+              host.appendChild(b);
+              return b;
+            });
+            return { destroy: function () { chip.destroy(); buttons.forEach(function (b) { b.remove(); }); } };
+          }());
         });
-        return { destroy: function () { chip.destroy(); buttons.forEach(function (b) { b.remove(); }); } };
+        return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
       } }] });
 
   demos.push({ id: 'what-if', library: 'drishti-inputs-filters', title: 'What-if controls', about: 'drishti_what-if.js', types: ['WhatIfOptions'],

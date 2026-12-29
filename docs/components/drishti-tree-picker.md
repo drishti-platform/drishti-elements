@@ -17,7 +17,7 @@
 
 # `<drishti-tree-picker>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+Choices from a hierarchy, opened under a button.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -50,7 +50,7 @@ Children can be fetched from your server the first time a node opens. For a flat
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `label` | `string` |  | once, when it joins the page |  |
+| `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` | `'Everything'` | once, when it joins the page | the words when nothing is checked |
 | `value` | `string[]` |  | once, when it joins the page | the checked ids (compact: a node stands for everything under it) |
@@ -61,7 +61,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `TreePickerOptions` | read and write | Every option at once (`TreePickerOptions`); setting it draws the element again. |
 | `value` | `TreePickerOptions['value']` | read and write | the checked ids (compact: a node stands for everything under it) |
 
@@ -86,16 +86,16 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
-| `drishti:load-failed` |  |  |
-| `drishti:open` |  |  |
+| `drishti:change` | `{ value: Object, leaves: Object }` | The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids. |
+| `drishti:close` | `null` | The tree closed. |
+| `drishti:load-failed` | `{ id: string, error: string }` | Loading a branch failed. |
+| `drishti:open` | `null` | The tree opened. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 

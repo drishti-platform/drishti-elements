@@ -17,7 +17,7 @@
 
 # `<drishti-combobox>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A text field that searches as the reader types and offers matches.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -49,10 +49,10 @@ server; requests are debounced and old ones are cancelled. With `allowFree` the 
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `label` | `string` |  | once, when it joins the page |  |
+| `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `placeholder` | `string` |  | once, when it joins the page |  |
-| `value` | `{value: *, label: string}` |  | once, when it joins the page |  |
+| `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
+| `value` | `{value: *, label: string}` |  | once, when it joins the page | The value picked when the element joins the page. |
 
 Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mode`, `name`, `readonly`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -60,9 +60,9 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `ComboboxOptions` | read and write | Every option at once (`ComboboxOptions`); setting it draws the element again. |
-| `value` | `ComboboxOptions['value']` | read and write |  |
+| `value` | `ComboboxOptions['value']` | read and write | The picked option's value, or null; setting it picks without an event. |
 
 ### Options
 
@@ -88,9 +88,9 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:error` |  |  |
-| `drishti:search` |  |  |
+| `drishti:change` | `{ value: Object \| null }` | An option was picked or the field was cleared. |
+| `drishti:error` | `{ error: Error }` | The search failed. |
+| `drishti:search` | `{ query: string }` | The reader typed; detail.query is the text. |
 
 ### Methods
 

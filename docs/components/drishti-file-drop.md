@@ -17,7 +17,7 @@
 
 # `<drishti-file-drop>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A place to drop or pick files, with progress while they upload.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -46,7 +46,7 @@ Use it for sending a data file. It checks the name ending against `accept`, show
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | Present: nothing can be dropped or picked. |
 | `label` | `string` | `'Drop a file here'` | once, when it joins the page | the words on the zone |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 
@@ -56,9 +56,9 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mode`, `n
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `FileDropOptions` | read and write | Every option at once (`FileDropOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write |  |
+| `value` | `unknown` | read and write | Always null: listen to the pick event for the files. |
 
 ### Options
 
@@ -78,18 +78,18 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:cancel` |  |  |
-| `drishti:done` |  |  |
-| `drishti:file` |  |  |
-| `drishti:pick` |  |  |
-| `drishti:progress` |  |  |
-| `drishti:refused` |  |  |
+| `drishti:cancel` | `{}` | The reader cancelled the upload. |
+| `drishti:done` | `{ status: number, body: Object \| Object[] \| null }` | The upload finished. |
+| `drishti:file` | `{ path: string, status: number, body: Object \| null }` | One file of several finished. |
+| `drishti:pick` | `{ file: File, files?: Object[] }` | Files were accepted. |
+| `drishti:progress` | `{ loaded: number, total: number, percent: number }` | The upload moved on. |
+| `drishti:refused` | `{ name: string, reason: string }` | A file was not accepted. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 

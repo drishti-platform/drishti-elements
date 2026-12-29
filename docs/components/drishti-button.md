@@ -17,7 +17,7 @@
 
 # `<drishti-button>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A button with a variant, an optional toggle and an action name.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -48,7 +48,7 @@ for a button that stays pressed. Use a switch for a setting that is on or off, a
 toggle flips pressed on each click; change says the new state.
 
 ```example button-toggle
-<drishti-button></drishti-button>
+<drishti-button label="Show matured trades"></drishti-button>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
@@ -70,7 +70,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `action` | `string` |  | once, when it joins the page | the action's name (data-action) |
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | Present: the button cannot be pressed. |
 | `label` | `string` |  | once, when it joins the page | the words |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `variant` | `string` | `'plain'` | once, when it joins the page | plain, primary, link or bare |
@@ -81,9 +81,9 @@ Every input element also reads `as-of`, `calendar`, `help`, `mode`, `name`, `pla
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `ButtonOptions` | read and write | Every option at once (`ButtonOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write |  |
+| `value` | `unknown` | read and write | The pressed state of a toggle button (false for other buttons); set it without an event. |
 
 ### Options
 
@@ -112,8 +112,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:click` |  |  |
+| `drishti:change` | `{ pressed: boolean }` | A toggle button flipped; detail.pressed is the new state. |
+| `drishti:click` | `{ event: Event }` | Pressed; detail.event is the browser's event. |
 
 ### Methods
 

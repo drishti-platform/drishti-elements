@@ -17,7 +17,7 @@
 
 # `<drishti-code>`
 
-The code editor and diff over CodeMirror
+A code editor with completion and checks.
 
 library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,845 bytes · not form-associated · light DOM
 
@@ -118,10 +118,10 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `label` | `string` |  | once, when it joins the page |  |
+| `label` | `string` |  | once, when it joins the page | The editor's name, read aloud. |
 | `mode` | `('rachana'\|'yaml'\|'json'\|'python'\|'javascript'\|'html'\|'text')` | `'rachana'` | once, when it joins the page | a built-in language, or the name of one the host added with registerMode |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `value` | `string` |  | once, when it joins the page |  |
+| `value` | `string` |  | once, when it joins the page | The text when the element joins the page. |
 
 Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `name`, `placeholder`, `readonly`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -129,9 +129,9 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `CodeEditorOptions` | read and write | Every option at once (`CodeEditorOptions`); setting it draws the element again. |
-| `value` | `CodeEditorOptions['value']` | read and write |  |
+| `value` | `CodeEditorOptions['value']` | read and write | The text; setting it sends no event. |
 
 ### Options
 
@@ -166,11 +166,11 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:completed` |  |  |
-| `drishti:cursor` |  |  |
-| `drishti:lint` |  |  |
-| `drishti:ready` |  |  |
+| `drishti:change` | `{ value: string, origin: string }` | The text changed. |
+| `drishti:completed` | `{ entry: Object }` | A completion was taken. |
+| `drishti:cursor` | `{ line: number, ch: number }` | The cursor moved. |
+| `drishti:lint` | `{ problems: Object[] }` | The checks ran. |
+| `drishti:ready` | `null` | The editor is on the page. |
 
 ### Methods
 

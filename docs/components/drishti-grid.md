@@ -17,52 +17,9 @@
 
 # `<drishti-grid>`
 
-Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings
+The data grid as an element: give it `options`; it makes a Grid and reports it.
 
 library [`drishti-grid-view`](../api/drishti-grid-view.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 256,394 bytes · not form-associated · light DOM
-
-```example columnar-grid
-<drishti-grid></drishti-grid>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-// data: your own values; this example uses the gallery's synthetic samples:
-//   data.columnarTrades: 100,000 invented trades held by column (your own ColumnTable or an Arrow frame)
-Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
-  const el = document.querySelector('drishti-grid');
-  Drishti.elements.kits.bindElement(el, {
-    options: {
-      rowModel: 'columnar',
-      table: data.columnarTrades,
-      idField: 'id',
-      title: 'Trades (held by column)',
-      layout: 'terminal',
-      density: 'compact',
-      columns: [
-        { field: 'id', header: 'Trade', width: 120 },
-        { field: 'desk', header: 'Desk' },
-        { field: 'ccy', header: 'Ccy' },
-        { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }
-      ]
-    }
-  });
-});
-</script>
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-grid)
-
-## When to use
-
-Use the grid for rows of records that a person reads, sorts, filters, groups or edits: a trade blotter, a position list, a limits table, a work queue.
-It draws only the rows in view, so a long list stays fast, and it can hold rows in the browser or fetch them from your server in blocks.
-
-Do not use it for a handful of values (a plain table or a form reads better), or to compute figures a server owns: totals the server gives are shown as given.
-
-## Examples
-
-### A swap and its legs
-
-The detail option takes a nested grid, a render function or a load promise.
 
 ```example grid-detail-legs
 <drishti-grid></drishti-grid>
@@ -105,6 +62,15 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 ```
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-detail&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-detail&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-detail-legs)
+
+## When to use
+
+Use the grid for rows of records that a person reads, sorts, filters, groups or edits: a trade blotter, a position list, a limits table, a work queue.
+It draws only the rows in view, so a long list stays fast, and it can hold rows in the browser or fetch them from your server in blocks.
+
+Do not use it for a handful of values (a plain table or a form reads better), or to compute figures a server owns: totals the server gives are shown as given.
+
+## Examples
 
 ### Yearly coupon from notional and rate
 
@@ -171,7 +137,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
       rows: data.swapTrades,
       getRowId: data.tradeId,
       pivot: { rows: ['desk'], columns: ['currency'], values: [{ colId: 'mtm', agg: 'sum' }] },
-      charts: { open: 'pivot', dock: 'right' }
+      charts: { open: 'pivot', dock: 'bottom' }
     }
   });
 });
@@ -1044,7 +1010,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | watched (a change draws again) | Row height and spacing: comfortable, compact or terminal. |
 | `layout` | `('wells'\|'panel'\|'terminal')` | `'wells'` | watched (a change draws again) | the arrangement (VaR screens: terminal) |
 
 ### Properties
@@ -1133,13 +1099,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` |  |  |
+| `drishti:ready` | `{ grid: import("./drishti_grid-view.js").Grid }` | The grid was made; detail.grid is its plain API. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `mount()` |  |
+| `mount()` | Draws the grid again from the current options (the element calls it itself when options are set). |
 
 ### Slots and parts
 

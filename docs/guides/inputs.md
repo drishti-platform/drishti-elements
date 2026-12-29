@@ -45,7 +45,7 @@ A page loads the kernel, then asks for what it uses; the loader brings what each
 </script>
 ```
 
-The same in a module: `import { ... } from '/elements/drishti-inputs-core/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-inputs-core.md). How to pick libraries, pack them into two files and check their hashes is in [USING.md](../USING.md).
+The same in a module: `import { ... } from '/elements/drishti-inputs-core/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-inputs-core.md). How to pick libraries, pack them into two files and check their hashes is in [Installing and using](../topics/installing.md).
 
 ## The examples in the gallery
 
@@ -54,7 +54,7 @@ Each link opens the gallery's Documentation page on the example, running; every 
 | Component | What it shows | Examples |
 |---|---|---|
 | [Buttons](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples) | The one way a screen draws a button: plain, primary, link and bare, toggles that stay pressed, and a segmented group. | [A primary action](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=0), [A toggle that stays pressed](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=1), [A segmented control](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=2) |
-| [Switch](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples) | An on/off setting that takes effect at once, with words beside it and an optional explanation on ?. | [Live prices](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=0), [Disabled](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=1) |
+| [Switch](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples) | An on/off setting that takes effect at once, with words beside it and an optional explanation on ?. | [Live prices](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=0), [Lock a setting](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=1) |
 | [Time and date-time](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples) | A time of day read from what people type (1405, 2pm) and a date with a time in a named zone. | [A cut-off time](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=0), [A cut-off with its zone](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=1) |
 | [Date picker](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples) | A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and the previous month-end as shortcuts, typed dates read, weekends and holidays refused. | [US calendar](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0), [TARGET, any day](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1) |
 | [Date range](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples) | A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range. | [Month to date](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0) |

@@ -17,7 +17,7 @@
 
 # `<drishti-form>`
 
-Forms from a schema, the guarded action, column mapping, a page's own fields upgraded
+A form drawn from a schema, with checks, steps and proposals.
 
 library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 92,843 bytes · not form-associated · light DOM
 
@@ -115,7 +115,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `FormOptions` | read and write | Every option at once (`FormOptions`); setting it draws the element again. |
 | `value` | `FormOptions['value']` | read and write | the starting value (default: the schema's defaults) |
 
@@ -154,19 +154,19 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:cancel` |  |  |
-| `drishti:change` |  |  |
-| `drishti:invalid` |  |  |
-| `drishti:proposed` |  |  |
-| `drishti:reset` |  |  |
-| `drishti:step` |  |  |
-| `drishti:submitted` |  |  |
+| `drishti:cancel` | `{ values: Object }` | The reader cancelled. |
+| `drishti:change` | `{ path: string, value: Object, values: Object }` | A field changed. |
+| `drishti:invalid` | `{ errors: Object<string, string> }` | Sending found problems (yours or the server's). |
+| `drishti:proposed` | `{ proposal: Object, result: Object }` | The change was proposed for approval. |
+| `drishti:reset` | `{}` | The values went back to the start. |
+| `drishti:step` | `{ index: number, id: string }` | Another step is shown. |
+| `drishti:submitted` | `{ values: Object, result: Object, action: string }` | The form was sent. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 

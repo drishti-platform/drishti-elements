@@ -33,16 +33,22 @@ library [`drishti-inputs-filters`](../api/drishti-inputs-filters.md) · stabilit
 Drishti.elements.load('drishti-inputs-filters').then(() => {
   const host = document.getElementById('example');
   const create = function (host, data) {
-    const bus = Drishti.elements.kernel.createBus();
-    const barHost = document.createElement('div');
-    const gridHost = document.createElement('div');
-    gridHost.style.height = '420px';
-    host.appendChild(barHost);
-    host.appendChild(gridHost);
-    const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
-    const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
-    const off = grid.followFilters(bus);
-    return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const bus = Drishti.elements.kernel.createBus();
+        const barHost = document.createElement('div');
+        const gridHost = document.createElement('div');
+        gridHost.style.height = '420px';
+        host.appendChild(barHost);
+        host.appendChild(gridHost);
+        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
+        const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
+        const off = grid.followFilters(bus);
+        return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
   };
   const made = create(host, data);
 });

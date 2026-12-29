@@ -17,7 +17,7 @@
 
 # `<drishti-nav-list>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A filterable list of pages or items.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -80,7 +80,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `NavListOptions` | read and write | Every option at once (`NavListOptions`); setting it draws the element again. |
 | `value` | `NavListOptions['value']` | read and write | the picked item's id |
 
@@ -104,9 +104,9 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:expand` |  |  |
-| `drishti:search` |  |  |
+| `drishti:change` | `{ value: string, item: Object }` | The reader chose an item. |
+| `drishti:expand` | `{ id: string, open: boolean }` | A group opened or closed. |
+| `drishti:search` | `{ query: string, count: number }` | The filter text changed; detail.count is the items left. |
 
 ### Methods
 

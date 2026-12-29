@@ -17,7 +17,7 @@
 
 # `<drishti-tabs>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+Tabs over panels of your own content.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -94,7 +94,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `TabsOptions` | read and write | Every option at once (`TabsOptions`); setting it draws the element again. |
 | `value` | `TabsOptions['value']` | read and write | the open tab's id (default the first enabled one) |
 
@@ -116,14 +116,14 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
+| `drishti:change` | `{ value: string, previous: string \| null }` | Another tab is shown. |
+| `drishti:close` | `{ value: string }` | The reader closed a tab. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 

@@ -49,7 +49,14 @@
 
   demos.push({ id: 'columnar-rows', library: 'drishti-grid-columnar', title: 'Columnar row model', about: 'drishti_columnar-rows.js', types: [],
     summary: 'The grid over rows held by column (rowModel \'columnar\'): sorting, filtering and groups give the same answers as for plain objects, and only the rows in sight are ever made.',
-    examples: [{ id: 'columnar-grid', title: 'A grid over 100,000 rows', words: 'Give rowModel \'columnar\' a table and the field that names a row.', height: 460, data: ['columnar-trades'],
-      element: { tag: 'drishti-grid', props: { options: { rowModel: 'columnar', table: { $data: 'columnar-trades' }, idField: 'id', title: 'Trades (held by column)', layout: 'terminal', density: 'compact',
-        columns: [{ field: 'id', header: 'Trade', width: 120 }, { field: 'desk', header: 'Desk' }, { field: 'ccy', header: 'Ccy' }, { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }] } } } }] });
+    examples: [{ id: 'columnar-grid', title: 'A grid over 100,000 rows', words: 'Give rowModel \'columnar\' a table and the field that names a row. Give the grid a height, so that only the rows in sight are drawn.', height: 460, data: ['columnar-trades'],
+      component: 'drishti-grid-view#Grid',
+      create: function (host, data) {
+        const box = document.createElement('div');
+        box.style.height = '440px';
+        host.appendChild(box);
+        const grid = new Drishti.elements.grid_view.Grid(box, { rowModel: 'columnar', table: data.columnarTrades, idField: 'id', title: 'Trades (held by column)', layout: 'terminal', density: 'compact',
+          columns: [{ field: 'id', header: 'Trade', width: 120 }, { field: 'desk', header: 'Desk' }, { field: 'ccy', header: 'Ccy' }, { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }] });
+        return { destroy: function () { grid.destroy(); box.remove(); } };
+      } }] });
 }(typeof window !== 'undefined' ? window : globalThis));

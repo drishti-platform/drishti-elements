@@ -64,7 +64,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 toggle flips pressed on each click; change says the new state.
 
 ```js
-<drishti-button></drishti-button>
+<drishti-button label="Show matured trades"></drishti-button>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
@@ -132,11 +132,11 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-### Disabled
+### Lock a setting
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=1).
 
-A disabled switch keeps its value and cannot be turned.
+A disabled switch keeps its value and cannot be turned; set the options again to lock or unlock it.
 
 ```js
 <drishti-switch></drishti-switch>
@@ -145,8 +145,10 @@ A disabled switch keeps its value and cannot be turned.
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-switch');
   Drishti.elements.kits.bindElement(el, {
-    options: { label: 'Include intraday positions', disabled: true }
+    options: { label: 'Include intraday positions', help: 'Locked while the day is closing' }
   });
+  const lock = Drishti.elements.inputs_core.button(document, { label: 'Lock', onClick: function () { el.options = { label: 'Include intraday positions', disabled: true }; } });
+  el.parentNode.appendChild(lock);
 });
 </script>
 ```
@@ -934,16 +936,22 @@ Give both the same bus: the bar emits, the grid follows.
 Drishti.elements.load('drishti-inputs-filters').then(() => {
   const host = document.getElementById('example');
   const create = function (host, data) {
-    const bus = Drishti.elements.kernel.createBus();
-    const barHost = document.createElement('div');
-    const gridHost = document.createElement('div');
-    gridHost.style.height = '420px';
-    host.appendChild(barHost);
-    host.appendChild(gridHost);
-    const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
-    const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
-    const off = grid.followFilters(bus);
-    return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const bus = Drishti.elements.kernel.createBus();
+        const barHost = document.createElement('div');
+        const gridHost = document.createElement('div');
+        gridHost.style.height = '420px';
+        host.appendChild(barHost);
+        host.appendChild(gridHost);
+        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
+        const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
+        const off = grid.followFilters(bus);
+        return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
   };
   const made = create(host, data);
 });

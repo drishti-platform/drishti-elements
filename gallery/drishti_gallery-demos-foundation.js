@@ -48,7 +48,7 @@
         element: { tag: 'drishti-button', attrs: { label: 'Approve report', variant: 'primary', action: 'approve' },
           on: { click: function () { console.log('approve pressed'); } } } },
       { id: 'button-toggle', title: 'A toggle that stays pressed', words: 'toggle flips pressed on each click; change says the new state.',
-        element: { tag: 'drishti-button', props: { options: { label: 'Show matured trades', toggle: true, pressed: false } },
+        element: { tag: 'drishti-button', attrs: { label: 'Show matured trades' }, props: { options: { label: 'Show matured trades', toggle: true, pressed: false } },
           on: { change: function (detail) { console.log('pressed is now', detail.pressed); } } } },
       { id: 'button-group-window', title: 'A segmented control', words: 'One button of the row is pressed at a time; use it for a few views or time windows.',
         element: { tag: 'drishti-button-group', props: { options: { label: 'Window', mode: 'single', value: '1y',
@@ -64,8 +64,12 @@
       { id: 'switch-live', title: 'Live prices', words: 'change carries the new value, true or false.',
         element: { tag: 'drishti-switch', attrs: { label: 'Live prices', help: 'Update the table as quotes arrive' },
           on: { change: function (detail) { console.log('live', detail.value); } } } },
-      { id: 'switch-off', title: 'Disabled', words: 'A disabled switch keeps its value and cannot be turned.',
-        element: { tag: 'drishti-switch', props: { options: { label: 'Include intraday positions', disabled: true } } } }
+      { id: 'switch-off', title: 'Lock a setting', words: 'A disabled switch keeps its value and cannot be turned; set the options again to lock or unlock it.',
+        element: { tag: 'drishti-switch', props: { options: { label: 'Include intraday positions', help: 'Locked while the day is closing' } } },
+        after: function (el) {
+          const lock = Drishti.elements.inputs_core.button(document, { label: 'Lock', onClick: function () { el.options = { label: 'Include intraday positions', disabled: true }; } });
+          el.parentNode.appendChild(lock);
+        } }
     ]
   });
 

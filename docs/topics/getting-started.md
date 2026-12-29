@@ -106,7 +106,7 @@ tarball of the release zip from its path (`npm install ./drishti-elements-<versi
 | charts | `drishti-chart-core` |
 
 Each brings what it requires. Sizes are listed in [libraries and sizes](../LIBRARIES.md); to ship one script and one sheet, see
-"Pick libraries: two files" in the [installation notes](../USING.md).
+"Pick libraries: two files" in the [installation notes](installing.md).
 
 ## Where next
 

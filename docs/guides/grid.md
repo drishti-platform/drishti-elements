@@ -67,7 +67,7 @@ Each section names the options and methods; the exact types and words are on the
 
 ### Which lazy part a feature loads
 
-A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [USING.md](../USING.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
+A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [topics/installing.md](../topics/installing.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
 
 | Feature | Option or action | Part (point) |
 |---|---|---|
@@ -210,7 +210,7 @@ A page loads the kernel, then asks for what it uses; the loader brings what each
 </script>
 ```
 
-The same in a module: `import { ... } from '/elements/drishti-grid-view/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-grid-view.md). How to pick libraries, pack them into two files and check their hashes is in [USING.md](../USING.md).
+The same in a module: `import { ... } from '/elements/drishti-grid-view/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-grid-view.md). How to pick libraries, pack them into two files and check their hashes is in [Installing and using](../topics/installing.md).
 
 ## The examples in the gallery
 
@@ -236,6 +236,8 @@ Each link opens the gallery's Documentation page on the example, running; every 
 | [Headings: drag, pin zones, group well, locks](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples) | Drag a heading to move it, to an edge to pin it, or onto the bar above the grid to group by it. Alt+Shift+Left or Right moves the focused column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins. | [Group by dragging a heading](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=0), [Columns that stay put](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=1) |
 | [Side panel, status items, menus, tooltips and notes](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples) | Tabs at the right edge open Columns, Filters and a pane of your own; under the grid are status items; rows drag by a grip; cells carry tooltips and notes; the menus take your items. | [Side panel, status bar and notes](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=0) |
 | [Server-side rows as blocks](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples) | Rows arrive in blocks; a small level is read whole and sorted here; select-all is carried as "all except": deselect two rows and the state says so while most rows are not loaded. | [Select all but two, without loading all](../../gallery/drishti_gallery.html#mode=docs&c=server-blocks&tab=examples&ex=0) |
+| [Editable trade blotter](../../gallery/drishti_gallery.html#mode=docs&c=showcase-blotter&tab=examples) | A desk's blotter: filter chips, grouping by desk with totals, a status you can change, notional you can edit, day P&L ticking, and Excel export. | [Trade blotter](../../gallery/drishti_gallery.html#mode=docs&c=showcase-blotter&tab=examples&ex=0) |
+| [Pivot analysis](../../gallery/drishti_gallery.html#mode=docs&c=showcase-pivot&tab=examples) | Where the money is: desks and products down, currencies across, MTM and day P&L with a colour scale, the reader rearranges the fields. | [Desk and product by currency](../../gallery/drishti_gallery.html#mode=docs&c=showcase-pivot&tab=examples&ex=0) |
 | [Grid cells: sparkline, bar, bullet](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples) | A column's cellRenderer draws a row's series as a sparkline, a figure as a bar or a figure against its limit as a bullet. The cell's text stays the figure: copy, export and sort use it. | [Desks with their last 30 days](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples&ex=0) |
 | [Grid: rule builder, share link, heat pivot](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples) | The conditional-format rule builder, a link that carries a saved view in its fragment, and the heat-cell pivot preset with its marginal totals. | [A heat pivot of VaR](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples&ex=0) |
 | [Grid](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples) | Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export and the full keyboard; three layouts and three densities of one component. | [Trades, wells layout](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=0), [The terminal layout (VaR screens)](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1), [The side panel](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2) |

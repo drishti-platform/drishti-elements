@@ -267,3 +267,18 @@ export class FileDrop extends InputBase {
     this.host.textContent = '';
   }
 }
+
+/**
+ * A place to drop or pick files, with progress while they upload.
+ * @element drishti-file-drop
+ * @fires drishti:pick {{ file: File, files?: Object[] }} Files were accepted.
+ * @fires drishti:refused {{ name: string, reason: string }} A file was not accepted.
+ * @fires drishti:progress {{ loaded: number, total: number, percent: number }} The upload moved on.
+ * @fires drishti:file {{ path: string, status: number, body: Object | null }} One file of several finished.
+ * @fires drishti:done {{ status: number, body: Object | Object[] | null }} The upload finished.
+ * @fires drishti:cancel {{}} The reader cancelled the upload.
+ * @attr disabled Present: nothing can be dropped or picked.
+ * @prop disabled Turns the control off and on; reads true while it is off.
+ * @prop value Always null: listen to the pick event for the files.
+ * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.
+ */

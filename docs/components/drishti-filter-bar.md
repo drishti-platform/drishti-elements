@@ -17,7 +17,7 @@
 
 # `<drishti-filter-bar>`
 
-The filter bar, the query builder and the what-if controls
+Filters as chips with a quick search.
 
 library [`drishti-inputs-filters`](../api/drishti-inputs-filters.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 28,143 bytes · not form-associated · light DOM
 
@@ -36,7 +36,7 @@ on a bus, so grids and charts follow it without extra code.
 |---|---|---|---|---|
 | `as-of` | `string` |  | once, when it joins the page | the business date date presets count from Sets the option `asOf`. |
 | `calendar` | `string` |  | once, when it joins the page | the business calendar of date fields |
-| `label` | `string` | `'Filters'` | once, when it joins the page |  |
+| `label` | `string` | `'Filters'` | once, when it joins the page | The bar's name, read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 
 Every input element also reads `action`, `disabled`, `help`, `mode`, `name`, `placeholder`, `readonly`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
@@ -45,9 +45,9 @@ Every input element also reads `action`, `disabled`, `help`, `mode`, `name`, `pl
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `FilterBarOptions` | read and write | Every option at once (`FilterBarOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write |  |
+| `value` | `unknown` | read and write | The filters as the bar reports them. |
 
 ### Options
 
@@ -71,13 +71,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
+| `drishti:change` | `{ [field: string]: unknown }` | The filters changed; detail is the filter model that also goes on the bus. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 

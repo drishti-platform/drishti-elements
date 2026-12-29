@@ -55,7 +55,7 @@ A page loads the kernel, then asks for what it uses; the loader brings what each
 </script>
 ```
 
-The same in a module: `import { ... } from '/elements/drishti-events-core/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-events-core.md). How to pick libraries, pack them into two files and check their hashes is in [USING.md](../USING.md).
+The same in a module: `import { ... } from '/elements/drishti-events-core/src/drishti_index.js'`. The names a library exports, their types and their words are on [its page](../api/drishti-events-core.md). How to pick libraries, pack them into two files and check their hashes is in [Installing and using](../topics/installing.md).
 
 ## The examples in the gallery
 

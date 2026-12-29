@@ -512,3 +512,17 @@ export class Form extends InputBase {
 }
 
 function CSS_ESCAPE(s) { return String(s).replace(/([^\w-])/g, '\\$1'); }
+
+/**
+ * A form drawn from a schema, with checks, steps and proposals.
+ * @element drishti-form
+ * @fires drishti:change {{ path: string, value: Object, values: Object }} A field changed.
+ * @fires drishti:step {{ index: number, id: string }} Another step is shown.
+ * @fires drishti:invalid {{ errors: Object<string, string> }} Sending found problems (yours or the server's).
+ * @fires drishti:submitted {{ values: Object, result: Object, action: string }} The form was sent.
+ * @fires drishti:proposed {{ proposal: Object, result: Object }} The change was proposed for approval.
+ * @fires drishti:cancel {{ values: Object }} The reader cancelled.
+ * @fires drishti:reset {{}} The values went back to the start.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.
+ */

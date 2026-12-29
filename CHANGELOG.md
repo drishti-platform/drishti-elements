@@ -25,6 +25,9 @@ Each release lists what changed, by library. One version for every library: the 
   whole screens: a risk dashboard and a what-if that resizes three books (its figures are marked Preview).
 - **New guides.** Languages and right-to-left, performance, server data, security policy, server-side drawing and maths in the browser; notes on
   when to use each element and how it works with a keyboard and a screen reader.
+- **New guides and gallery showcases for the grid, the inputs and the foundation.** Getting started, theming, accessibility and testing guides;
+  notes on when to use each component; examples for every library of these families; an editable trade blotter and a pivot analysis to copy from. The using guide is now Installing and using, and the task guide is the Cookbook.
+  Events of the grid and input elements carry typed details in the framework kits.
 - **Every gallery example shows its code in React, Vue, Angular and Svelte as well as plain JavaScript.** An example is written once, as a
   descriptor (the element, its attributes, properties and handlers, or a class and its create), drawn by one mounter through the kits' binding
   and printed in the five forms from that same descriptor, so the code shown is the code that runs. Each form has Copy, Open in playground

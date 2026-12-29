@@ -127,7 +127,7 @@ def guide(gid: str, libs: dict, names: list[str], mine: list[dict], hdr: str, ve
             "```html", '<link rel="stylesheet" href="../css/drishti_tokens.css">', '<script src="../elements/drishti-kernel/drishti_kernel.js"></script>', "<script>",
             f"  Drishti.elements.load('{first}').then((lib) => {{ /* lib is also Drishti.elements.{short} */ }});", "</script>", "```", "",
             f"The same in a module: `import {{ ... }} from '/elements/{first}/src/drishti_index.js'`. The names a library exports, their types and their words are on "
-            f"[its page](../api/{first}.md). How to pick libraries, pack them into two files and check their hashes is in [USING.md](../USING.md).", "",
+            f"[its page](../api/{first}.md). How to pick libraries, pack them into two files and check their hashes is in [Installing and using](../topics/installing.md).", "",
             "## The examples in the gallery", ""]
     if mine:
         out += ["Each link opens the gallery's Documentation page on the example, running; every example has a Copy link button that gives its address.", "",

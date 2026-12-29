@@ -17,7 +17,7 @@
 
 # `<drishti-date>`
 
-Date, date-range, time and date-time pickers with holiday calendars
+A date typed or picked from a calendar.
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,387 bytes · not form-associated · light DOM
 
@@ -76,7 +76,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | `calendar` | `(string\|Object)` | `'weekends'` | once, when it joins the page | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `label` | `string` |  | once, when it joins the page | the field's name for a reader |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `placeholder` | `string` |  | once, when it joins the page |  |
+| `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
 | `value` | `string` |  | once, when it joins the page | the date (ISO) |
 
 Every input element also reads `action`, `disabled`, `help`, `mode`, `name`, `readonly`, `variant` when it joins the page; this element has no option of those names and ignores them.
@@ -85,7 +85,7 @@ Every input element also reads `action`, `disabled`, `help`, `mode`, `name`, `re
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `DatePickerOptions` | read and write | Every option at once (`DatePickerOptions`); setting it draws the element again. |
 | `value` | `DatePickerOptions['value']` | read and write | the date (ISO) |
 
@@ -114,10 +114,10 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
-| `drishti:invalid` |  |  |
-| `drishti:open` |  |  |
+| `drishti:change` | `{ value: string \| null }` | A date was chosen or cleared (yyyy-mm-dd). |
+| `drishti:close` | `null` | The calendar closed. |
+| `drishti:invalid` | `{ text: string, reason: string }` | What was typed is not an allowed date. |
+| `drishti:open` | `null` | The calendar opened. |
 
 ### Methods
 

@@ -19,7 +19,7 @@ Each section names the options and methods; the exact types and words are on the
 
 ### Which lazy part a feature loads
 
-A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [USING.md](../USING.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
+A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [topics/installing.md](../topics/installing.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
 
 | Feature | Option or action | Part (point) |
 |---|---|---|
