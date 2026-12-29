@@ -39,15 +39,15 @@ export function chartTheme(o) {
 /**
  * The chart's theme: a VisualTheme (drishti-core) with the chart's sizes.
  * @typedef {Object} ChartTheme
- * @property {boolean} dark
+ * @property {boolean} dark true when the page's theme is dark
  * @property {Object<string, string>} tokens the token values by name without --d- (ink, muted, link ...)
  * @property {string[]} palette the categorical colours, in order
- * @property {string} density
- * @property {{font: number, pad: number, symbol: number, line: number, title: number}} size
+ * @property {string} density the density the sizes below belong to
+ * @property {{font: number, pad: number, symbol: number, line: number, title: number}} size the text, padding, point, line and title sizes in pixels at this density
  * @property {Object<string, string>} tones good, bad, warn, accent, link, pos, neg, muted, faint, ink
  * @property {string[]} sequential five colours from faint to strong
  * @property {string[]} diverging five colours, negative to positive through the ground
- * @property {string} nodata
+ * @property {string} nodata the colour of a place or cell with no figure
  */
 
 /**

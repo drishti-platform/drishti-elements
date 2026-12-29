@@ -23,13 +23,13 @@ import { searchWords } from '../../drishti-values/src/drishti_index.js';
 /**
  * An entry of the palette.
  * @typedef {Object} PaletteEntry
- * @property {string} id
- * @property {string} label
+ * @property {string} id the name the drop carries
+ * @property {string} label the words on the entry
  * @property {string} [category] the heading it sits under
  * @property {string} [detail] one line under the label
  * @property {string} [icon] a class for an <i> (the console's icon font)
  * @property {string[]} [keywords] more words the search finds it by
- * @property {boolean} [disabled]
+ * @property {boolean} [disabled] shown, but it cannot be picked or dragged
  * @property {string} [why] why it is disabled, in words
  * @property {Object} [payload] what a drag or an add carries (default: {palette: id})
  * @property {Object<string, string>} [attrs] the host's own data attributes on the entry's row (data-* only; tutorials and tests find it by them)

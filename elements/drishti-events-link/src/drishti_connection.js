@@ -63,7 +63,7 @@ export const BUFFERED_LIMIT = 1048576;
  * @property {string} [credentials='same-origin'] fetch and EventSource ('include': cross-site cookies)
  * @property {number} [heartbeatMs] silence allowed before the connection is taken as dead (1.5 times this); default the server's figure
  *   from welcome, else 45,000; EventSource cannot see comment lines, so its watch is on only when this is given
- * @property {{baseMs: number, maxMs: number, factor: number, jitter: boolean}} [backoff]
+ * @property {{baseMs: number, maxMs: number, factor: number, jitter: boolean}} [backoff] how long to wait before each new attempt
  * @property {string} [subprotocol='events.v1'] the WebSocket sub-protocol's name
  * @property {import('./drishti_outbox.js').OutboxOptions} [outbox] the offline queue (persist, bounds, overflow, store)
  * @property {string} [namespace] differs per application and signed-in person: the queue's database and the tabs' channel carry it

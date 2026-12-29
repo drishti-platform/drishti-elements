@@ -39,7 +39,7 @@ const NAME_W = 260;
  * @typedef {Object} SpansOptions
  * @property {import('./drishti_spans-model.js').Span[]} rows the spans
  * @property {('tree'|'gantt'|'timeline')} [mode='tree'] trace (parents above children), gantt (plus dependencies), timeline (parents ignored)
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the rows are
  * @property {string} [label] the name for a screen reader (default "Spans")
  * @property {import('./drishti_spans-model.js').SpanMeasure[]} [measures] the figures shown as columns (non-additive ones marked with a lozenge)
  * @property {number} [height=360] the rows' viewport in pixels

@@ -320,9 +320,9 @@ Returns `Object`.
 | `[selected]` | `string[]` | the places a cross-filter keeps (the others dimmed) |
 | `[bubbles]` | `Array&lt;{code: string, lon: number, lat: number, value: number, name: string, text: string}&gt;` | a layer of circles sized by value, each at a place (code) or a longitude and latitude |
 | `[legend]` | `string` | the title of the colour scale; unit: appended to a figure |
-| `[unit]` | `string` |  |
+| `[unit]` | `string` | written after a figure in a hover text |
 | `[numText]` | `function(number): string` | a figure as text (default panelCompact) |
 | `[openText]` | `string` | the hover text of a place a click opens; closedText: of one it does not |
-| `[closedText]` | `string` |  |
+| `[closedText]` | `string` | the hover text of a place that a click does not open |
 | `[width]` | `number` | the drawing's width and height in pixels (fit the map to it; default 800 by 400) |
-| `[height]` | `number` |  |
+| `[height]` | `number` | the drawing's height in pixels (default 400) |

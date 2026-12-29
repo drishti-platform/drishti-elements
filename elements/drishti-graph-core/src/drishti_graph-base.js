@@ -41,10 +41,10 @@ export const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', '
  * @typedef {Object} GraphOptions
  * @property {import('./drishti_graph-model.js').GraphData} data the nodes and edges
  * @property {('inspector'|'table'|'terminal')} [mode='inspector'] A (the default), B or C
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
- * @property {('force'|'layered'|'radial'|'circular'|'grouped'|'preset')} [layout='force']
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the toolbar and tables are
+ * @property {('force'|'layered'|'radial'|'circular'|'grouped'|'preset')} [layout='force'] how the nodes are placed
  * @property {import('./drishti_graph-layout.js').LayoutOptions} [layoutOptions] seed, direction, root, rank, groupBy, spacing
- * @property {string} [title]
+ * @property {string} [title] the heading of the card
  * @property {Object<string, import('./drishti_graph-scene.js').GraphType>} [types] each type's label, shape and colour
  * @property {import('./drishti_graph-scene.js').GraphMeasure[]} [measures] the measures the nodes carry (their words, format, additivity)
  * @property {?string} [groupBy] fold the nodes into groups by this attribute
@@ -64,7 +64,7 @@ export const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', '
  * @property {{hidden: ?number, text: ?string}} [caption] the status line under the canvas: the host's own text, or its count of edges not sent (the library never counts what it was not sent)
  * @property {Array<{id: string, text: string, tone: ?string}>} [notices] lines the host wants shown on the card, each announced once
  * @property {{throttleMs: number}} [live] changes by applyTransaction are drawn at most once a window (default 200 ms)
- * @property {boolean} [minimap=true]
+ * @property {boolean} [minimap=true] show the small overview map
  * @property {boolean} [animate=true] false (or the page's reduced motion): no animated layout
  * @property {boolean} [tables=true] the tables under the canvas (the selection, or the table mode's tabs)
  * @property {boolean} [card=true] the table mode's card at the selected node (false: the host shows the selection itself)

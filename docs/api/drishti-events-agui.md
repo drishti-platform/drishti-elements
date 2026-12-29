@@ -345,11 +345,11 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `id` | `string` |  |
+| `id` | `string` | the message's id |
 | `role` | `string` | assistant, user, system, tool (the agent's word) |
-| `text` | `string` |  |
+| `text` | `string` | the words that have arrived |
 | `complete` | `boolean` | TEXT_MESSAGE_END arrived |
-| `state` | `('provisional'\|'committed')` |  |
+| `state` | `('provisional'\|'committed')` | provisional while it streams, committed once the journal holds it |
 | `stepRef` | `?string` | the journal step that committed it |
 | `[partial]` | `boolean` | the start was missed (a resume): the text lacks its beginning until the host commits the whole |
 | `[interrupted]` | `boolean` | the run ended in an error before the message was complete |
@@ -359,15 +359,15 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `id` | `string` |  |
-| `name` | `string` |  |
+| `id` | `string` | the tool call's id |
+| `name` | `string` | the tool's name |
 | `messageId` | `?string` | the message it belongs to |
 | `args` | `string` | the arguments as text (what arrived so far) |
 | `[argsValue]` | `*` | the arguments read as JSON, when complete and valid |
 | `complete` | `boolean` | TOOL_CALL_END arrived |
 | `[result]` | `*` | the result text |
-| `state` | `('provisional'\|'committed')` |  |
-| `stepRef` | `?string` |  |
+| `state` | `('provisional'\|'committed')` | provisional while it streams, committed once the journal holds it |
+| `stepRef` | `?string` | the journal step that committed it, or null |
 
 ### `TurnOptions` : `Object`
 

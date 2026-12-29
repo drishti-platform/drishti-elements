@@ -35,13 +35,13 @@ export const BOARD_WORDS = Object.freeze({ cards: 'cards', loaded: 'loaded', sho
  * @typedef {Object} BoardOptions
  * @property {Object[]} rows the cards' rows
  * @property {string} [key='id'] the field that identifies a row
- * @property {import('./drishti_board-model.js').BoardColumns} columns
+ * @property {import('./drishti_board-model.js').BoardColumns} columns which row field says the column, and the columns in order
  * @property {{field: string, order?: string[], labels?: Object<string, string>}} [lanes] horizontal bands
  * @property {{title: string, chips?: Array<(string|{field: string, tone?: string})>, measure?: {field: string, format?: function(*): string}, link?: string}} card which fields draw a card
  * @property {(Object<string, (number|Object<string, number>)>|function(string, ?string): ?number)} [counts] the host's counts per column (or per lane then column)
  * @property {boolean} [paged=false] the rows arrive in pages: a count the host did not give is said to be "loaded"
  * @property {boolean} [move=false] the keyboard and a drag raise `move`
- * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {('comfortable'|'compact'|'terminal')} [density='compact'] how tight the cards are
  * @property {number} [height=360] the height of a column's scroll window in pixels
  * @property {Object<string, string>} [words] the board's words over BOARD_WORDS
  * @property {string} [label] the name for a screen reader (default "Board")

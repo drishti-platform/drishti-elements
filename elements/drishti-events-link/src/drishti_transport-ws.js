@@ -22,7 +22,7 @@ import { EventError, encodeFrames } from '../../drishti-events-core/src/drishti_
  * What a transport is given (the connection makes it for each attempt).
  * @typedef {Object} TransportContext
  * @property {string} url the address (for SSE in protocol 1, the events address: /stream and /send are under it)
- * @property {(1|'raw')} protocol
+ * @property {(1|'raw')} protocol 1 for the Events protocol, 'raw' for a server's own JSON
  * @property {{WebSocket: Function, EventSource: Function, fetch: Function}} env the browser's classes (stand-ins in tests)
  * @property {Object<string, string>} headers fetch: the request's headers (the token's included)
  * @property {string} credentials fetch: 'same-origin' by default
@@ -32,7 +32,7 @@ import { EventError, encodeFrames } from '../../drishti-events-core/src/drishti_
  * @property {Object[]} subs SSE (protocol 1): the sub frames of the subscriptions held
  * @property {string[]} events raw SSE: the event names that carry messages
  * @property {function(): ?string} session the session the server named (for /send)
- * @property {function(): void} onOpen
+ * @property {function(): void} onOpen called once the transport is connected
  * @property {function(string, {event: string, id: ?string}): void} onText a transport message
  * @property {function(): void} onComment an SSE comment line (a heartbeat)
  * @property {function(number): void} onRetry SSE's retry: field
@@ -44,8 +44,8 @@ import { EventError, encodeFrames } from '../../drishti-events-core/src/drishti_
  * A transport: sends frames, closes.
  * @typedef {Object} Transport
  * @property {string} kind 'websocket', 'sse' or 'fetch'
- * @property {function(Object[]): Promise<void>} send
- * @property {function(number): void} close
+ * @property {function(Object[]): Promise<void>} send sends frames
+ * @property {function(number): void} close closes with a code
  * @property {function(): number} bufferedAmount bytes the transport has not sent yet
  */
 

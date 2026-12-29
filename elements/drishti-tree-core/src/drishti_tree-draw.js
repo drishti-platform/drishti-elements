@@ -42,16 +42,16 @@ export function svg(doc, tag, attrs, kids) {
 /**
  * What a drawing needs: the model, the theme, the formatter of each measure, the view's state.
  * @typedef {Object} DrawContext
- * @property {import('./drishti_tree-model.js').HierarchyModel} model
- * @property {import('../../drishti-visual/src/drishti_index.js').VisualTheme} theme
+ * @property {import('./drishti_tree-model.js').HierarchyModel} model the hierarchy and its figures
+ * @property {import('../../drishti-visual/src/drishti_index.js').VisualTheme} theme the colours of the page
  * @property {function(string, *): string} text a measure's figure as text (field, value)
- * @property {?string} selected
+ * @property {?string} selected the id of the selected node, or null
  * @property {Set<string>} hits the search's matches
  * @property {?string} colourBy the measure whose bar's status colours a node (else its kind)
  * @property {string[]} shown the measures a box shows
  * @property {?string} sizeBy the additive measure of the partition
  * @property {?string} focus the partition's centre
- * @property {boolean} editing
+ * @property {boolean} editing true while a move proposal is being made
  * @property {{field: string, tones: Object<string, string>}} [status] where a node's status word is and its tones (the chip beside the label)
  * @property {Object} [sizes] OrgSizes
  */

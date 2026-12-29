@@ -1429,7 +1429,7 @@ A series' interval: the fields holding its bounds.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[type='sequential']` | `('sequential'\|'diverging')` |  |
+| `[type='sequential']` | `('sequential'\|'diverging')` | 'sequential' runs from low to high; 'diverging' is symmetric about the midpoint |
 | `domain` | `number[]` | the lowest and the highest figure |
 | `[midpoint=0]` | `number` | diverging: the figure drawn in the middle colour; the scale is symmetric about it |
 | `ramp` | `string[]` | the colours, low to high (diverging: negative, middle, positive); the theme's ramp (ChartTheme.sequential, .diverging) |
@@ -1468,15 +1468,15 @@ The chart's theme: a VisualTheme (drishti-core) with the chart's sizes.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `dark` | `boolean` |  |
+| `dark` | `boolean` | true when the page's theme is dark |
 | `tokens` | `Object&lt;string, string&gt;` | the token values by name without --d- (ink, muted, link ...) |
 | `palette` | `string[]` | the categorical colours, in order |
-| `density` | `string` |  |
-| `size` | `{font: number, pad: number, symbol: number, line: number, title: number}` |  |
+| `density` | `string` | the density the sizes below belong to |
+| `size` | `{font: number, pad: number, symbol: number, line: number, title: number}` | the text, padding, point, line and title sizes in pixels at this density |
 | `tones` | `Object&lt;string, string&gt;` | good, bad, warn, accent, link, pos, neg, muted, faint, ink |
 | `sequential` | `string[]` | five colours from faint to strong |
 | `diverging` | `string[]` | five colours, negative to positive through the ground |
-| `nodata` | `string` |  |
+| `nodata` | `string` | the colour of a place or cell with no figure |
 
 ### `HeatTrack` : `Object`
 
@@ -1501,8 +1501,8 @@ The options of a chart (the spec says what to draw; these say how it lives in it
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[mode='card']` | `('card'\|'studio')` |  |
-| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[mode='card']` | `('card'\|'studio')` | 'card' is the chart alone; 'studio' adds the choosing of kind and fields |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` | how tight the text, points and padding are |
 | `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook (the grid's): a mark's context ({kind, title, series, field, value, category, rows, ids}) to an ExplainResult, words or an element |
 | `[link]` | `{channel: string, bus: Object}` | linked selection: the bus (default drishti-core's) and the channel a grid shares; also coordinator (a drishti-linked LinkCoordinator: the selection then goes to its selectIds, channel = group) and id (the chart's panel id on it) |
 | `[fetch]` | `function(string): Promise&lt;Object&gt;` | reads a spec's data.source (default: fetch, same origin, JSON) |

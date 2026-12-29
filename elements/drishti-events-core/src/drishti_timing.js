@@ -23,10 +23,10 @@
  * The clock every part of the library reads.
  * @typedef {Object} Clock
  * @property {function(): number} now ms since 1970
- * @property {function(Function, number): *} setTimeout
- * @property {function(*): void} clearTimeout
+ * @property {function(Function, number): *} setTimeout as the platform's setTimeout
+ * @property {function(*): void} clearTimeout cancels a timer of this clock
  * @property {function(Function): *} requestFrame the next animation frame (a timer of 16 ms where the page has none)
- * @property {function(*): void} cancelFrame
+ * @property {function(*): void} cancelFrame cancels a frame asked for with requestFrame
  * @property {function(): number} random a number in [0, 1)
  * @property {function(): boolean} hidden whether the page is hidden (no animation frames come then)
  */
@@ -70,13 +70,13 @@ export function seededRandom(seed) {
 /**
  * A clock a test moves by hand.
  * @typedef {Object} TestClock
- * @property {function(): number} now
- * @property {function(Function, number): number} setTimeout
- * @property {function(*): void} clearTimeout
- * @property {function(Function): number} requestFrame
- * @property {function(*): void} cancelFrame
+ * @property {function(): number} now the test's time in ms
+ * @property {function(Function, number): number} setTimeout a timer on the test's time
+ * @property {function(*): void} clearTimeout cancels a timer
+ * @property {function(Function): number} requestFrame a frame that runs when frame() is called
+ * @property {function(*): void} cancelFrame cancels a frame
  * @property {function(): number} random seeded
- * @property {function(): boolean} hidden
+ * @property {function(): boolean} hidden whether setHidden(true) was last called
  * @property {function(number): number} tick moves time on by ms, running every timer that falls due (in time order, timers set on the
  *   way included); answers how many ran
  * @property {function(): number} frame runs the animation frames asked for so far (time does not move); answers how many ran

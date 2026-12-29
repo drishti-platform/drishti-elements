@@ -28,7 +28,7 @@ export const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 
 /**
  * A measure the nodes carry: its words, format and whether it adds up.
  * @typedef {Object} GraphMeasure
- * @property {string} field
+ * @property {string} field the name of the number on each node
  * @property {string} [label] default the field
  * @property {*} [format] a drishti-core format name (money, compact, pct2 ...)
  * @property {boolean} [additive=true] false: a group's or a selection's figure is never a sum (the host's hook gives it, or none is shown)
@@ -42,9 +42,9 @@ export const EDGE_ENDS = LINE_ENDS;
 /**
  * An edge type's (or status word's) look: the host's words, never the library's.
  * @typedef {Object} GraphEdgeType
- * @property {string} [label]
+ * @property {string} [label] its words in the legend
  * @property {string} [tone] a tone (accent, good, bad ...); none: the muted colour
- * @property {('solid'|'dashed'|'dotted')} [line='solid']
+ * @property {('solid'|'dashed'|'dotted')} [line='solid'] how the edge is drawn
  * @property {('arrow'|'cross'|'none')} [end='arrow'] the end at the target
  * @property {boolean} [flow=false] a moving dash while the view animates
  */
@@ -52,8 +52,8 @@ export const EDGE_ENDS = LINE_ENDS;
 /**
  * A node type's look and words.
  * @typedef {Object} GraphType
- * @property {string} [label]
- * @property {('circle'|'square'|'diamond'|'triangle'|'hexagon')} [shape]
+ * @property {string} [label] its words in the legend
+ * @property {('circle'|'square'|'diamond'|'triangle'|'hexagon')} [shape] the node's shape
  * @property {string} [colour] a tone (accent, good, bad ...) or a colour
  */
 
@@ -209,9 +209,9 @@ export function encode(vis, st, o) {
 /**
  * The legend of a scene.
  * @typedef {Object} GraphLegend
- * @property {?{kind: string, field: string, label: string, items: Array<{value: string, label: string, colour: string, shape: string}>, lo: number, hi: number, loText: string, hiText: string, colours: string[]}} colour
- * @property {?{field: string, label: string, samples: Array<{value: number, text: string, r: number}>}} size
- * @property {Array<{type: string, label: string, count: number, shown: number, off: boolean, shape: string, colour: string}>} types
+ * @property {?{kind: string, field: string, label: string, items: Array<{value: string, label: string, colour: string, shape: string}>, lo: number, hi: number, loText: string, hiText: string, colours: string[]}} colour what the node colours mean: the groups or the scale of the encoding, or null
+ * @property {?{field: string, label: string, samples: Array<{value: number, text: string, r: number}>}} size what the node sizes mean: sample figures with their radius, or null
+ * @property {Array<{type: string, label: string, count: number, shown: number, off: boolean, shape: string, colour: string}>} types each node type with its count, how many are drawn and whether it is switched off
  * @property {?{label: string, added: number, removed: number, changed: number}} [changes] the diff's counts, while one is shown
  * @property {Array<{key: string, label: string, colour: ?string, line: string, end: string, count: number}>} edges the edge words in use, each with its line and end
  */

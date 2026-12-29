@@ -24,17 +24,17 @@ import { entryAttrs } from './drishti_palette.js';
 /**
  * One of the header's actions.
  * @typedef {Object} ShellAction
- * @property {string} id
- * @property {string} label
+ * @property {string} id the name the event and the host use
+ * @property {string} label the words on the button
  * @property {string} [title] the words on hover
- * @property {boolean} [primary]
+ * @property {boolean} [primary] drawn as the main button
  * @property {Object<string, string>} [attrs] the host's data-* attributes (its selectors: data-save)
  * @property {string} [href] a link (View, the item's page): an anchor, never disabled
  * @property {boolean} [toggle] pressed or not (aria-pressed); the "action" event says {id, pressed}
  * @property {boolean} [pressed] a toggle's start
  * @property {Array<{value: string, label: string, disabled: boolean}>} [choices] a choice (a select); the "action" event says {id, value}
  * @property {boolean} [enabled] on from the start (default: off until setActions turns it on)
- * @property {boolean} [hidden]
+ * @property {boolean} [hidden] not drawn
  */
 
 /**

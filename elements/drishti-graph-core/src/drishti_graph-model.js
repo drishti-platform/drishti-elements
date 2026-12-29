@@ -24,14 +24,14 @@ import { isMasked, maskText } from '../../drishti-values/src/drishti_index.js';
  * A node as given: any object with an id; label, type and group are read by name (or by the field names in GraphDataOptions), every other
  * field is an attribute (a text) or a measure (a number) the encodings and the tables can use.
  * @typedef {Object} GraphNodeInput
- * @property {string} id
+ * @property {string} id a unique name for the node
  * @property {string} [label] default the id
  * @property {string} [type] what kind of node it is (a filter and a shape)
  * @property {string} [group] a parent group (a frame in the grouped layout)
  * @property {{kind: string, id: string}} [link] an entity a click opens (the view's graph panel)
  * @property {string} [status] a badge: ok, warn, bad, stale, running (the lineage preset)
  * @property {number} [x] a position given (the preset layout)
- * @property {number} [y]
+ * @property {number} [y] the position's height, with x
  * @property {boolean} [pinned] keeps its place through every layout
  */
 
@@ -39,33 +39,33 @@ import { isMasked, maskText } from '../../drishti-values/src/drishti_index.js';
  * An edge as given: source and target (or from and to) are node ids.
  * @typedef {Object} GraphEdgeInput
  * @property {string} [id] default source→target (and a counter for a second edge between the same nodes)
- * @property {string} [source]
- * @property {string} [target]
+ * @property {string} [source] the id of the node the edge starts at
+ * @property {string} [target] the id of the node the edge ends at
  * @property {string} [from] the same as source (the view's graph panel)
  * @property {string} [to] the same as target
  * @property {number} [weight] the edge's width and the path's cost (when the path asks for weights)
- * @property {string} [label]
- * @property {string} [type]
+ * @property {string} [label] words drawn on the edge
+ * @property {string} [type] what kind of link it is (the key of edgeTypes)
  * @property {boolean} [directed] default the graph's directed option
  */
 
 /**
  * A graph's data.
  * @typedef {Object} GraphData
- * @property {GraphNodeInput[]} nodes
- * @property {GraphEdgeInput[]} [edges]
+ * @property {GraphNodeInput[]} nodes the nodes
+ * @property {GraphEdgeInput[]} [edges] the edges between them
  * @property {boolean} [directed=true] arrows drawn and paths follow the direction
  */
 
 /**
  * A change to the graph's data, by id.
  * @typedef {Object} GraphTransaction
- * @property {GraphNodeInput[]} [addNodes]
+ * @property {GraphNodeInput[]} [addNodes] nodes to add
  * @property {GraphNodeInput[]} [updateNodes] merged into the node of the same id
  * @property {string[]} [removeNodes] their edges go too
- * @property {GraphEdgeInput[]} [addEdges]
- * @property {GraphEdgeInput[]} [updateEdges]
- * @property {string[]} [removeEdges]
+ * @property {GraphEdgeInput[]} [addEdges] edges to add
+ * @property {GraphEdgeInput[]} [updateEdges] edges to change, by id
+ * @property {string[]} [removeEdges] ids of the edges to remove
  */
 
 /** Fields a node carries that are not attributes. */

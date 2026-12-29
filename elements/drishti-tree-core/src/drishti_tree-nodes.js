@@ -19,11 +19,11 @@
 /**
  * A nested node of an outline (OutlineOptions.nodes).
  * @typedef {Object} OutlineNode
- * @property {string} id
- * @property {string} label
+ * @property {string} id a unique name for the node
+ * @property {string} label the words shown
  * @property {string} [detail] a short note after the label (its kind, "opens on a click"): a muted mark
  * @property {string} [icon] the classes of an icon before the label
- * @property {OutlineNode[]} [children]
+ * @property {OutlineNode[]} [children] the nodes below
  * @property {boolean} [fixed] cannot be dragged (a heading, a "drop here" row: still a place to drop on)
  * @property {string} [cls] more classes on its row (the host's look: a drop row, a heading)
  * @property {Object<string, string>} [attrs] the host's own data-* attributes on its row (its selectors: data-panel="trades"); other

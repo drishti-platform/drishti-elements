@@ -270,9 +270,9 @@ Returns `RulesEditor`.
 | `[modelMeasures]` | `string[]` | the measures a rule may be judged on ("when this measure"); default: measures |
 | `[label]` | `string` | the heading |
 | `[hint]` | `string` | a line under the heading |
-| `[readOnly]` | `boolean` |  |
+| `[readOnly]` | `boolean` | show the rules and refuse edits |
 | `[bad]` | `string` | the colour a new rule starts with for bad |
 | `[good]` | `string` | the colour a new colour scale ends with |
 | `[stateKey]` | `string` | names the editor for the host that draws the pane again after a change: the card that was open stays open |
 | `[onChange]` | `function(Array): void` | called with the whole list after each change (an empty list when the last rule goes) |
-| `[document]` | `Document` |  |
+| `[document]` | `Document` | the page the editor is built in (default the window's) |

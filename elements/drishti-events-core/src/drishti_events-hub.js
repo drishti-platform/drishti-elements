@@ -47,7 +47,7 @@ const PAGE_REPLIERS = [];
  * What a publish answers once it is delivered.
  * @typedef {Object} Receipt
  * @property {string} id the message's id
- * @property {string} topic
+ * @property {string} topic the topic published to
  * @property {number} time when it was published
  * @property {string[]} to the scopes it went to
  * @property {boolean} acked a server acknowledged it (always true for the page and the tabs once sent)
@@ -85,17 +85,17 @@ const PAGE_REPLIERS = [];
  * @property {boolean} [ack] wait for a server's acknowledgement (default true to a server)
  * @property {('memory'|'persist'|boolean)} [queue='memory'] while not connected: held in memory, kept on disk, or false: fail at once
  * @property {number} [ttlMs] dropped from the queue when older
- * @property {AbortSignal} [signal]
+ * @property {AbortSignal} [signal] aborting it drops a message still waiting in the queue
  */
 
 /**
  * The options of a request.
  * @typedef {Object} RequestOptions
- * @property {number} [timeoutMs=10000]
+ * @property {number} [timeoutMs=10000] how long to wait for the answer
  * @property {AbortSignal} [signal] aborting tells the server (cancel)
  * @property {(string|string[])} [to] the scope (default: the routes)
- * @property {string} [kind]
- * @property {Object<string, string>} [meta]
+ * @property {string} [kind] the name of the data's shape
+ * @property {Object<string, string>} [meta] headers
  */
 
 /**

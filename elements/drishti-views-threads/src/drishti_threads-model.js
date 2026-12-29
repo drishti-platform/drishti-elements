@@ -37,15 +37,15 @@ export function timeOf(at) {
 /**
  * One message of a thread, as the component holds it.
  * @typedef {Object} ThreadMessage
- * @property {string} id
+ * @property {string} id a unique name for the message
  * @property {string} [thread] the thread it belongs to (absent: the one unnamed thread)
  * @property {*} author text, or a restricted value
- * @property {string} [role]
- * @property {(number|string|Date)} at
+ * @property {string} [role] the author's role, in the host's words
+ * @property {(number|string|Date)} at when it was written
  * @property {*} body text (untrusted), or a restricted value
  * @property {string} [state] a host word, a key of `states`
- * @property {string[]} [labels]
- * @property {string} [link]
+ * @property {string[]} [labels] short words shown on the message
+ * @property {string} [link] where the message leads
  */
 
 

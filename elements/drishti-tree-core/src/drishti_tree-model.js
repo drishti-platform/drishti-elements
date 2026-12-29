@@ -44,11 +44,11 @@ import { searchWords } from '../../drishti-values/src/drishti_index.js';
 /**
  * A node of the hierarchy.
  * @typedef {Object} TreeNode
- * @property {string} id
- * @property {string} label
+ * @property {string} id a unique name for the node
+ * @property {string} label the words shown
  * @property {string} kind its type (a level's name: division, desk, book ...)
- * @property {?TreeNode} parent
- * @property {TreeNode[]} children
+ * @property {?TreeNode} parent the node above, or null at a root
+ * @property {TreeNode[]} children the nodes below
  * @property {string[]} also further parents' ids (a DAG), shown, never walked
  * @property {number} depth 0 at the root
  * @property {Object<string, *>} values the measures' figures by field (the data's, the host's answers and the roll-ups)
@@ -63,15 +63,15 @@ import { searchWords } from '../../drishti-values/src/drishti_index.js';
  * @typedef {Object} HierarchySource
  * @property {Object[]} [rows] rows naming their parent (parentField), or each with a path (pathField or getPath)
  * @property {Object} [root] nested: a node with its children (childrenField)
- * @property {string} [idField='id']
- * @property {string} [parentField='parent']
- * @property {string} [labelField='label']
- * @property {string} [kindField='kind']
- * @property {string} [childrenField='children']
+ * @property {string} [idField='id'] the row field holding the node's id
+ * @property {string} [parentField='parent'] the row field naming the parent's id
+ * @property {string} [labelField='label'] the row field holding the words shown
+ * @property {string} [kindField='kind'] the row field holding the node's type
+ * @property {string} [childrenField='children'] the field of a nested node holding its children
  * @property {string} [alsoField='also'] further parents' ids (a DAG)
  * @property {function(Object): string[]} [getPath] a row's path of ids or names from the top (instead of parentField)
  * @property {string} [lazyField='lazy'] a row's field that is true when the node has children the host gives later (addChildren)
- * @property {TreeMeasure[]} [measures]
+ * @property {TreeMeasure[]} [measures] the figures: field, words, format and how they add up
  */
 
 const SEP = '\u001f';

@@ -22,9 +22,9 @@
 /**
  * The view's transform: screen = layout × k + (tx, ty).
  * @typedef {Object} Transform
- * @property {number} k
- * @property {number} tx
- * @property {number} ty
+ * @property {number} k the zoom factor
+ * @property {number} tx the shift across, in pixels
+ * @property {number} ty the shift down, in pixels
  */
 
 /**
@@ -108,17 +108,17 @@ export function shapePath(ctx, shape, x, y, r) {
  * @typedef {Object} Frame
  * @property {Object[]} nodes the visible nodes (id, label, status, pinned, _group)
  * @property {Object[]} edges the visible edges (id, source, target, label)
- * @property {Map<string, {x: number, y: number}>} pos
- * @property {Map<string, {r: number, colour: string, shape: string}>} look
- * @property {Map<string, {width: number, colour: ?string, line: string, end: string, flow: boolean}>} edgeLook
+ * @property {Map<string, {x: number, y: number}>} pos each node's place in layout coordinates, by id
+ * @property {Map<string, {r: number, colour: string, shape: string}>} look each node's radius, colour and shape, by id
+ * @property {Map<string, {width: number, colour: ?string, line: string, end: string, flow: boolean}>} edgeLook each edge's width, colour, line, end and flow, by id
  * @property {Array<{id: string, label: string, x: number, y: number, w: number, h: number}>} frames group frames
- * @property {Set<string>} selected
- * @property {?{nodes: Set<string>, edges: Set<string>}} path
- * @property {?string} hover
+ * @property {Set<string>} selected the ids of the selected nodes
+ * @property {?{nodes: Set<string>, edges: Set<string>}} path the nodes and edges of the shortest path shown, or null
+ * @property {?string} hover the node under the pointer, or null
  * @property {?string} focus the keyboard's node
- * @property {boolean} directed
+ * @property {boolean} directed draw arrowheads
  * @property {Object} theme drishti-core's VisualTheme
- * @property {number} labelSize
+ * @property {number} labelSize the size of the node names in pixels
  * @property {?Array<{x: number, y: number}>} lasso screen points
  * @property {?Set<string>} [highlight] nodes a search or a host marked: each drawn with a ring, the others dimmed unless dim is false
  * @property {boolean} [dim=true] false: the highlight rings its nodes and dims nothing

@@ -28,8 +28,8 @@ export const FUNCTION_KEYS = Object.freeze({ F1: 'help', F2: 'explain', F3: 'exp
 /**
  * One line of a command's answer.
  * @typedef {Object} TerminalLine
- * @property {string} text
- * @property {('ok'|'error'|'dim'|'echo'|'')} [tone]
+ * @property {string} text the words of the line
+ * @property {('ok'|'error'|'dim'|'echo'|'')} [tone] how the line is coloured
  * @property {string} [node] a node the line names (the line is a link that selects it)
  */
 

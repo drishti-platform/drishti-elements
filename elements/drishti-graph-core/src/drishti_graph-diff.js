@@ -25,9 +25,9 @@ export const DIFF_MARKS = Object.freeze({ added: { tone: 'good', glyph: '+' }, r
 /**
  * The diff a host computed: what is new, what is gone, what changed (by id, with the names of the fields that changed).
  * @typedef {Object} GraphDiff
- * @property {{nodes: ?import('./drishti_graph-model.js').GraphNodeInput[], edges: ?import('./drishti_graph-model.js').GraphEdgeInput[]}} [added]
- * @property {{nodes: ?string[], edges: ?string[]}} [removed]
- * @property {{nodes: ?Array<{id: string, fields: ?string[]}>, edges: ?Array<{id: string, fields: ?string[]}>}} [changed]
+ * @property {{nodes: ?import('./drishti_graph-model.js').GraphNodeInput[], edges: ?import('./drishti_graph-model.js').GraphEdgeInput[]}} [added] the new nodes and edges
+ * @property {{nodes: ?string[], edges: ?string[]}} [removed] the ids of the nodes and edges that are gone
+ * @property {{nodes: ?Array<{id: string, fields: ?string[]}>, edges: ?Array<{id: string, fields: ?string[]}>}} [changed] the ids of what changed, each with the names of the changed fields
  */
 
 /**

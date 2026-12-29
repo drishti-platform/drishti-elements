@@ -86,12 +86,12 @@ export function geoHelper(o) {
  * @property {Array<{code: string, lon: number, lat: number, value: number, name: string, text: string}>} [bubbles] a layer of circles sized
  *   by value, each at a place (code) or a longitude and latitude
  * @property {string} [legend] the title of the colour scale; unit: appended to a figure
- * @property {string} [unit]
+ * @property {string} [unit] written after a figure in a hover text
  * @property {function(number): string} [numText] a figure as text (default panelCompact)
  * @property {string} [openText] the hover text of a place a click opens; closedText: of one it does not
- * @property {string} [closedText]
+ * @property {string} [closedText] the hover text of a place that a click does not open
  * @property {number} [width] the drawing's width and height in pixels (fit the map to it; default 800 by 400)
- * @property {number} [height]
+ * @property {number} [height] the drawing's height in pixels (default 400)
  */
 
 /**

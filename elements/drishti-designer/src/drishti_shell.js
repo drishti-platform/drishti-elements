@@ -59,15 +59,15 @@ export function statusWords(s) {
 /**
  * @typedef {Object} ShellOptions
  * @property {string[]} [crumbs] where you are (the last one is the group)
- * @property {string} [title]
+ * @property {string} [title] the heading of the designer
  * @property {import('./drishti_shell-parts.js').ShellAction[]} [actions] default SHELL_ACTIONS (a button each; links, toggles and
  *   choices too, with the host's data-* attributes)
  * @property {Array<{id: string, label: string}>} [newItems] + New's menu (none: no + New)
  * @property {boolean} [modes=true] the Visual / YAML / Both toggle
- * @property {string} [mode='both']
+ * @property {string} [mode='both'] which view shows first: 'visual', 'yaml' or 'both'
  * @property {string} [search] the objects' search placeholder (none: no objects pane)
  * @property {boolean} [preview=true] the right pane
- * @property {string} [label='Designer']
+ * @property {string} [label='Designer'] the name for a screen reader
  * @property {Array<{id: string, label: string}>} [rail] the left rail's tabs besides the objects (palette, outline); shell.rail(id) is
  *   each tab's element
  * @property {boolean} [inspector=false] an inspector pane (shell.inspector)
