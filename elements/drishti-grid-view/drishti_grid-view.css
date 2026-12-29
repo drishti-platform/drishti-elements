@@ -98,6 +98,7 @@
 .dg-chip-menu:hover, .dg-chip-x:hover, .dg-ctoggle:hover, .dg-hmenu:hover { color: var(--d-accent); }
 .dg-add-vf { background: none; border: 1px dashed var(--d-link); color: var(--d-link); border-radius: var(--d-radius-14); padding: 2px 8px; cursor: pointer; }
 .dg-na { color: var(--d-accent); font-size: 0.8em; }
+.dg-hnote { color: var(--d-warn); font-size: 0.7em; margin-inline-start: var(--d-sp-4, 4px); cursor: help; }
 .dg-blank .dg-text { color: var(--d-muted); font-style: italic; }   /* (Blank): an empty member */
 .dg-blank-q { display: inline-block; margin-left: 6px; width: 14px; height: 14px; line-height: 13px; text-align: center; border: 1px solid var(--d-border);
   border-radius: 50%; font-size: 0.75em; color: var(--d-faint); cursor: help; }

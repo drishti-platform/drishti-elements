@@ -25,6 +25,12 @@ Power BI
 Tableau
 Qlik
 Looker
+Metabase
+ThoughtSpot
+MicroStrategy
+Spotfire
+Sisense
+DAX
 Bloomberg
 MUI
 allow: tests/baseline_v3_6_0/bodies.json             # the module bodies recorded from the released 3.6.0 tag (equal to the tag by test)

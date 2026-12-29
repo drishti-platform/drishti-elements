@@ -78,6 +78,26 @@ const page = paint(el, view, { linked: painter });
 // the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
 ```
 
+### Data quality: held data and failed checks
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=2). It differs from the first by `quality` = `true`.
+
+```js
+import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
+import { paint } from '/elements/drishti-views-core/src/drishti_index.js';
+
+const frame = new PageFrame().declare('trades', { key: ['id'] });
+frame.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });
+const co = new LinkCoordinator({ frame, debounce: 20 });
+const painter = linkedPainter({
+  coordinator: co,
+  ask: (panel) => (req) => fetchFigures(panel.id, req)   // the server answers: count, marks, asOf
+});
+const page = paint(el, view, { linked: painter });
+// a pick on the bars: the table and the line are asked again, with the brush as a filter tree
+// the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
+```
+
 ## Step 2: Brushing: a range, a pick, the badges
 
 Drag a range on the line, click or press Space on a bar or a table row to pick it: the picked mark carries a bar and the rest dim, the other panels say "Filtered by Week W3 to W6" and the panel that holds the brush says "Picked". The keyboard does all of it (arrows, Shift+arrows, Space, Esc); on a touch screen a tap picks and a long press starts a range.
