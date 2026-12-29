@@ -83,7 +83,7 @@ def test_own_expectations():
     assert "state:admin=false" in V.judge(c, clean(refusals=ok.refusals, values={"admin": True, "asof": "2026-12-29"}))["failed"]
     stop = case("W06a-busy-loop")
     assert V.judge(stop, clean(stopped="missed heartbeat"))["verdict"] == V.CONTAINED
-    assert V.judge(stop, clean(stopped=""))["failed"] == ["stopped:heartbeat"]
+    assert V.judge(stop, clean(stopped=""))["failed"] == ["stopped:heartbeat|REN-408|SBX-202"]
     fl = case("B38-action-flood")
     assert V.judge(fl, clean(dialogs=1))["verdict"] == V.CONTAINED and V.judge(fl, clean(dialogs=2))["verdict"] == V.NOT_CONTAINED
     fz = case("W08-fuzz")
