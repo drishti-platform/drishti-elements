@@ -44,6 +44,35 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 Use it to choose parts of a hierarchy, such as desks, books and traders. Checking a node stands for everything under it, so the value stays short.
 Children can be fetched from your server the first time a node opens. For a flat list use a multi-select.
 
+## Examples
+
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example tree-picker-every-field
+<drishti-tree-picker label="Books" placeholder="Choose books"></drishti-tree-picker>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.nodes: the example data, nodes, synthetic (your own)
+//   data.loadChildren: a stand-in for your own loadChildren
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree-picker');
+  Drishti.elements.kits.bindElement(el, {
+    options: { nodes: data.nodes, loadChildren: data.loadChildren, inline: true, label: 'Books' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onLoadFailed: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#tree-picker-every-field)
+
 ## API
 
 ### Attributes

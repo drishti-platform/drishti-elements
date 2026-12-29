@@ -63,6 +63,26 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#button-toggle)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example button-every-field
+<drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button');
+  Drishti.elements.kits.bindElement(el, {
+    disabled: false,
+    onClick: function () { console.log('approve pressed'); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#button-every-field)
+
 ## API
 
 ### Attributes

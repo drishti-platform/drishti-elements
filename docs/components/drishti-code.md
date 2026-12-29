@@ -112,6 +112,41 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#code-editor-json-with-a-schema-completion)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example code-every-field
+<drishti-code label="Rule editor" mode="yaml"></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.catalogue: the example data, catalogue, synthetic (your own)
+//   data.lint: a stand-in for your own lint
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)',
+      catalogue: data.catalogue,
+      lint: data.lint,
+      mode: 'rachana',
+      height: 140,
+      label: 'Limit rule'
+    },
+    value: 'limit: 5000000',
+    onReady: function (detail) { console.log(detail); },
+    onChange: function (detail) { console.log(detail); },
+    onCursor: function (detail) { console.log(detail); },
+    onCompleted: function (detail) { console.log(detail); },
+    onLint: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#code-every-field)
+
 ## API
 
 ### Attributes

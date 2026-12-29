@@ -41,6 +41,30 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 Use it for a time of day. It reads `14:05`, `1405`, `2pm` and similar, and offers times every `step` minutes. The value is 24-hour `HH:MM`.
 
+## Examples
+
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example time-every-field
+<drishti-time label="Cut-off" placeholder="HH:mm"></drishti-time>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-time');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '16:00', step: 30, min: '09:00', max: '18:00' },
+    value: '16:00',
+    onChange: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#time-every-field)
+
 ## API
 
 ### Attributes

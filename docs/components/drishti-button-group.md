@@ -52,6 +52,39 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 Use it for two to five choices that are all worth showing at once: a time window, a view switch. In the default `single` mode exactly one stays
 pressed. For longer lists use a select.
 
+## Examples
+
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example button-group-every-field
+<drishti-button-group label="Window" mode="single"></drishti-button-group>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button-group');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Window',
+      mode: 'single',
+      value: '1y',
+      buttons: [
+        { action: '1m', label: '1 month' },
+        { action: '3m', label: '3 months' },
+        { action: '1y', label: '1 year' },
+        { action: '5y', label: '5 years' }
+      ]
+    },
+    value: '1y',
+    onChange: function (detail) { console.log('window', detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#button-group-every-field)
+
 ## API
 
 ### Attributes

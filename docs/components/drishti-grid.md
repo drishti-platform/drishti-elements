@@ -72,6 +72,53 @@ Do not use it for a handful of values (a plain table or a form reads better), or
 
 ## Examples
 
+### When the grid is made
+
+ready hands you the grid, its plain API.
+
+```example grid-ready-event
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: [
+        { field: 'id', header: 'Trade', width: 130, pinned: 'left' },
+        { field: 'desk', header: 'Desk', width: 90 },
+        { field: 'counterparty', header: 'Counterparty', width: 160 },
+        { field: 'currency', header: 'Ccy', width: 70 },
+        { field: 'notional', header: 'Notional', type: 'number', format: 'amount0', width: 140 },
+        { field: 'rate', header: 'Rate %', type: 'number', format: { decimals: 3 }, width: 90 },
+        { field: 'mtm', header: 'MTM', type: 'number', format: 'amount0', width: 120 }
+      ],
+      rows: data.swapTrades,
+      getRowId: data.tradeId,
+      detail: {
+        grid: {
+          columns: [
+            { field: 'leg', header: 'Leg' },
+            { field: 'frequency', header: 'Pays' },
+            { field: 'dayCount', header: 'Day count' },
+            { field: 'accrued', header: 'Accrued', type: 'number', format: 'amount0' }
+          ],
+          rows: function (row) { return row.legs; }
+        },
+        height: 'auto'
+      }
+    },
+    onReady: function (detail) { console.log('rows', detail.grid.model.rowCount()); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-detail&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-detail&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-ready-event)
+
 ### Yearly coupon from notional and rate
 
 Calculated in the browser and never editable. A risk figure your server owns belongs in the data, not in a formula.

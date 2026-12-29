@@ -21,7 +21,23 @@ Filters as chips with a quick search.
 
 library [`drishti-inputs-filters`](../api/drishti-inputs-filters.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 28,143 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example filter-bar-every-field
+<drishti-filter-bar label="Filters" calendar="US" as-of="2026-11-06"></drishti-filter-bar>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.filterFields: the fields a reader can filter by (your columns and their members)
+Drishti.elements.load(['drishti-inputs-filters', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-filter-bar');
+  Drishti.elements.kits.bindElement(el, {
+    options: { fields: data.filterFields },
+    onChange: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#filter-bar-every-field)
 
 ## When to use
 

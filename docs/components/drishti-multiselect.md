@@ -63,6 +63,32 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#multiselect-at-most-three)
 
+### Every attribute and event
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```example multiselect-every-field
+<drishti-multiselect label="Desks" placeholder="All desks"></drishti-multiselect>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.options: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-multiselect');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#multiselect-every-field)
+
 ## API
 
 ### Attributes

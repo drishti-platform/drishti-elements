@@ -107,6 +107,57 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=3).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button');
+  Drishti.elements.kits.bindElement(el, {
+    disabled: false,
+    onClick: function () { console.log('approve pressed'); }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=4).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-button-group label="Window" mode="single"></drishti-button-group>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button-group');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Window',
+      mode: 'single',
+      value: '1y',
+      buttons: [
+        { action: '1m', label: '1 month' },
+        { action: '3m', label: '3 months' },
+        { action: '1y', label: '1 year' },
+        { action: '5y', label: '5 years' }
+      ]
+    },
+    value: '1y',
+    onChange: function (detail) { console.log('window', detail.value); }
+  });
+});
+</script>
+```
+
 ## Step 2: Switch
 
 An on/off setting that takes effect at once, with words beside it and an optional explanation on ?.
@@ -153,6 +204,27 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-switch label="Live prices" help="Update the table as quotes arrive"></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    value: 'true',
+    disabled: false,
+    onChange: function (detail) { console.log('live', detail.value); }
+  });
+});
+</script>
+```
+
 ## Step 3: Time and date-time
 
 A time of day read from what people type (1405, 2pm) and a date with a time in a named zone.
@@ -194,6 +266,50 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
   Drishti.elements.kits.bindElement(el, {
     options: { value: '2026-11-06T16:00', timeZone: 'America/New_York', calendar: 'US', businessOnly: true },
     onChange: function (detail) { console.log(detail.value); }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-time label="Cut-off" placeholder="HH:mm"></drishti-time>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-time');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '16:00', step: 30, min: '09:00', max: '18:00' },
+    value: '16:00',
+    onChange: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=3).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-datetime label="Valuation cut-off" calendar="US"></drishti-datetime>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-datetime');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-06T16:00', timeZone: 'America/New_York', calendar: 'US', businessOnly: true },
+    value: '2026-11-06T16:00',
+    onChange: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -247,6 +363,30 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-date label="Business date" calendar="US" as-of="2026-11-06" placeholder="yyyy-mm-dd"></drishti-date>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' },
+    value: '2026-11-05',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
 ## Step 5: Date range
 
 A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range.
@@ -267,6 +407,30 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-date-range');
   Drishti.elements.kits.bindElement(el, {
     options: { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=1).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-date-range label="Trade dates" calendar="US" as-of="2026-11-06"></drishti-date-range>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date-range');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -295,6 +459,33 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-tree-picker');
   Drishti.elements.kits.bindElement(el, {
     options: { nodes: data.nodes, loadChildren: data.loadChildren, inline: true, label: 'Books' }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=1).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-tree-picker label="Books" placeholder="Choose books"></drishti-tree-picker>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.nodes: the example data, nodes, synthetic (your own)
+//   data.loadChildren: a stand-in for your own loadChildren
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree-picker');
+  Drishti.elements.kits.bindElement(el, {
+    options: { nodes: data.nodes, loadChildren: data.loadChildren, inline: true, label: 'Books' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onLoadFailed: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -346,6 +537,32 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-multiselect label="Desks" placeholder="All desks"></drishti-multiselect>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.options: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-multiselect');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
 ## Step 8: Combobox
 
 Type-ahead over a server search (debounced, cancelled when the text changes), or a list; free text when allowed.
@@ -368,6 +585,31 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-combobox');
   Drishti.elements.kits.bindElement(el, {
     options: { source: data.search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=1).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-combobox label="Counterparty" placeholder="Type a name"></drishti-combobox>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.search: a stand-in for your own search
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-combobox');
+  Drishti.elements.kits.bindElement(el, {
+    options: { source: data.search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onSearch: function (detail) { console.log(detail); },
+    onError: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -450,6 +692,33 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=3).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-select label="Currency" name="currency" placeholder="Pick a currency"></drishti-select>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.selectOptions: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-select');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.selectOptions, value: 'USD', label: 'Reporting currency', search: 'auto' },
+    value: 'USD',
+    disabled: false,
+    onChange: function (detail) { console.log(detail); },
+    onPick: function (detail) { console.log(detail); },
+    onOpen: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
 ## Step 10: Split pane
 
 Two or more panes with a draggable separator: minimum and maximum sizes, the arrows, Home, End and Enter on the separator, sizes kept as shares of the container and remembered when asked.
@@ -503,6 +772,35 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
       direction: 'vertical',
       label: 'Editor and preview'
     }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-split label="Panes"></drishti-split>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-split');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      panes: [
+        { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+        { id: 'preview', content: 'Preview', size: 2, min: 120 },
+        { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+      ],
+      direction: 'horizontal',
+      label: 'Editor and preview'
+    },
+    onResize: function (detail) { console.log(detail); },
+    onResized: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -569,6 +867,37 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-tabs label="Views"></drishti-tabs>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tabs');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      tabs: [
+        { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+        { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+        { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+        { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+      ],
+      orientation: 'horizontal',
+      label: 'Sections'
+    },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onClose: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
 ## Step 12: Navigator list
 
 A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match's parents; the arrows, Right and Left, Enter.
@@ -610,6 +939,31 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-nav-list');
   Drishti.elements.kits.bindElement(el, {
     options: { items: data.items, label: 'Blocks', placeholder: 'Search blocks', expanded: true }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-nav-list label="Screens" placeholder="Filter screens"></drishti-nav-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.items: the example data, items, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-nav-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { items: data.items, label: 'Blocks', placeholder: 'Search blocks' },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onExpand: function (detail) { console.log(detail); },
+    onSearch: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -681,6 +1035,40 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-column-map label="Match your columns"></drishti-column-map>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-column-map');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      targets: [
+        { name: 'TRADE_ID', type: 'string', required: true },
+        { name: 'NOTIONAL', type: 'number', required: true },
+        { name: 'DESK', type: 'string' },
+        { name: 'TRADE_DATE', type: 'date', required: true }
+      ],
+      columns: data.columns,
+      label: 'Trade columns',
+      unique: false
+    },
+    value: '',
+    disabled: false,
+    onChange: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
 ## Step 14: File drop
 
 A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.
@@ -701,6 +1089,32 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-file-drop');
   Drishti.elements.kits.bindElement(el, {
     options: { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=examples&ex=1).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-file-drop label="Upload positions"></drishti-file-drop>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-file-drop');
+  Drishti.elements.kits.bindElement(el, {
+    options: { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' },
+    disabled: false,
+    onPick: function (detail) { console.log(detail); },
+    onRefused: function (detail) { console.log(detail); },
+    onProgress: function (detail) { console.log(detail); },
+    onFile: function (detail) { console.log(detail); },
+    onDone: function (detail) { console.log(detail); },
+    onCancel: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -782,6 +1196,52 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
       readOnly: true,
       layout: 'columns'
     }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=2).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-form label="Trade details"></drishti-form>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.schema: the example data, schema, synthetic (your own)
+//   data.submit: a stand-in for your server's proposal call: answers { id, status } after 40 ms (your own submit)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-form');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      schema: data.schema,
+      value: {
+        book: 'RT-101',
+        side: 'BUY',
+        product: 'SWAP',
+        notional: 25000000,
+        currency: 'USD',
+        tradeDate: '2026-11-02'
+      },
+      fourEyes: {
+        approvers: [{ value: 'M. Chen', label: 'M. Chen' }, { value: 'J. Smith', label: 'J. Smith' }],
+        submit: data.submit
+      },
+      submitLabel: 'Propose',
+      layout: 'columns'
+    },
+    value: '',
+    onChange: function (detail) { console.log(detail); },
+    onStep: function (detail) { console.log(detail); },
+    onInvalid: function (detail) { console.log(detail); },
+    onSubmitted: function (detail) { console.log(detail); },
+    onProposed: function (detail) { console.log(detail); },
+    onCancel: function (detail) { console.log(detail); },
+    onReset: function (detail) { console.log(detail); }
   });
 });
 </script>
@@ -882,6 +1342,41 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=3).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-code label="Rule editor" mode="yaml"></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.catalogue: the example data, catalogue, synthetic (your own)
+//   data.lint: a stand-in for your own lint
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)',
+      catalogue: data.catalogue,
+      lint: data.lint,
+      mode: 'rachana',
+      height: 140,
+      label: 'Limit rule'
+    },
+    value: 'limit: 5000000',
+    onReady: function (detail) { console.log(detail); },
+    onChange: function (detail) { console.log(detail); },
+    onCursor: function (detail) { console.log(detail); },
+    onCompleted: function (detail) { console.log(detail); },
+    onLint: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
 ## Step 17: Code diff
 
 Two versions side by side, lines added and removed marked, the counts in words (a Sutra's published and draft versions).
@@ -954,6 +1449,28 @@ Drishti.elements.load('drishti-inputs-filters').then(() => {
     return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
   };
   const made = create(host, data);
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=1).
+
+All the attributes this element reads, and a handler for each event (see the console).
+
+```js
+<drishti-filter-bar label="Filters" calendar="US" as-of="2026-11-06"></drishti-filter-bar>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.filterFields: the fields a reader can filter by (your columns and their members)
+Drishti.elements.load(['drishti-inputs-filters', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-filter-bar');
+  Drishti.elements.kits.bindElement(el, {
+    options: { fields: data.filterFields },
+    onChange: function (detail) { console.log(detail); }
+  });
 });
 </script>
 ```
