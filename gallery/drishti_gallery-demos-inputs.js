@@ -848,16 +848,22 @@
     examples: [{ id: 'filter-bar-grid', title: 'A grid following the bar', words: 'Give both the same bus: the bar emits, the grid follows.', height: 520,
       data: ['filter-fields', 'trades', 'trade-columns', 'row-id'], component: 'drishti-inputs-filters#FilterBar',
       create: function (host, data) {
-        const bus = Drishti.elements.kernel.createBus();
-        const barHost = document.createElement('div');
-        const gridHost = document.createElement('div');
-        gridHost.style.height = '420px';
-        host.appendChild(barHost);
-        host.appendChild(gridHost);
-        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
-        const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
-        const off = grid.followFilters(bus);
-        return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+        let made = null;
+        const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+          made = (function () {
+            const bus = Drishti.elements.kernel.createBus();
+            const barHost = document.createElement('div');
+            const gridHost = document.createElement('div');
+            gridHost.style.height = '420px';
+            host.appendChild(barHost);
+            host.appendChild(gridHost);
+            const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
+            const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
+            const off = grid.followFilters(bus);
+            return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+          }());
+        });
+        return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
       } }] });
 
   demos.push({ id: 'data-source', library: 'drishti-data-core', title: 'Data sources', about: 'drishti_sources.js', types: [],
@@ -865,21 +871,33 @@
     examples: [{ id: 'source-memory', title: '20,000 rows paged from a source', words: 'memorySource stands in for restSource(url), serverSideSource(url) or arrowSource(url).', height: 440,
       data: ['trades-20000', 'trade-columns', 'row-id'], component: 'drishti-data-core#memorySource',
       create: function (host, data) {
-        const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
-        const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
-        return { destroy: function () { grid.destroy(); } };
+        let made = null;
+        const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+          made = (function () {
+            const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
+            const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
+            return { destroy: function () { grid.destroy(); } };
+          }());
+        });
+        return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
       } }] });
 
   demos.push({ id: 'frames', library: 'drishti-data-core', title: 'Frames (Arrow and JSON)', about: 'drishti_arrow.js', types: [],
     summary: 'A frame: typed columns (numbers as Float64Array), rows as views over them, from Arrow (Flight over HTTP where offered) or JSON; toGrid() gives a grid its columns and rows.',
     examples: [{ id: 'frame-to-grid', title: 'A JSON answer as a frame and a grid', words: 'fromJson takes your server\'s columns and rows; ArrowClient reads Arrow the same way.', height: 440, component: 'drishti-data-core#fromJson',
       create: function (host) {
-        const rows = [];
-        for (let i = 0; i < 40; i++) { rows.push(['T' + (i + 1), ['Rates', 'Credit', 'FX'][i % 3], (i - 18) * 125000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]); }
-        const frame = Drishti.elements.data_core.fromJson({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: rows });
-        const table = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
-        const grid = new Drishti.elements.grid_view.Grid(host, { columns: table.columns, rows: table.rows, getRowId: table.getRowId, title: 'From a frame' });
-        return { destroy: function () { grid.destroy(); } };
+        let made = null;
+        const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+          made = (function () {
+            const rows = [];
+            for (let i = 0; i < 40; i++) { rows.push(['T' + (i + 1), ['Rates', 'Credit', 'FX'][i % 3], (i - 18) * 125000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]); }
+            const frame = Drishti.elements.data_core.fromJson({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: rows });
+            const table = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
+            const grid = new Drishti.elements.grid_view.Grid(host, { columns: table.columns, rows: table.rows, getRowId: table.getRowId, title: 'From a frame' });
+            return { destroy: function () { grid.destroy(); } };
+          }());
+        });
+        return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
       } }] });
 
   demos.push({ id: 'guarded-action', library: 'drishti-inputs-forms', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],

@@ -93,7 +93,10 @@
         const palette = new app.CommandPalette(document);
         palette.register(data.commandList.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
         const off = app.bindPaletteKey(window, palette);
-        const button = Drishti.elements.inputs_core.button(document, { label: 'Open the palette (Ctrl+K)', onClick: function () { palette.open(); } });
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Open the palette (Ctrl+K)';
+        button.addEventListener('click', function () { palette.open(); });
         host.appendChild(button);
         return { destroy: function () { off(); palette.destroy(); button.remove(); } };
       } }] });
@@ -191,7 +194,10 @@
         const app = Drishti.elements.app;
         const chip = new app.SelectionChip(host, { channel: 'example-chip', describe: function (ids) { return ids.length + ' trades: ' + ids.join(', '); } });
         const buttons = [['IRS-1', 'IRS-2', 'FX-9'], ['BND-4'], ['IRS-7', 'IRS-8']].map(function (ids, i) {
-          const b = Drishti.elements.inputs_core.button(document, { label: 'Select set ' + (i + 1), onClick: function () { Drishti.elements.kernel.publishSelection('example-chip', ids); } });
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = 'Select set ' + (i + 1);
+          b.addEventListener('click', function () { Drishti.elements.kernel.publishSelection('example-chip', ids); });
           host.appendChild(b);
           return b;
         });

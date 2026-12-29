@@ -54,38 +54,44 @@
     examples: [{ id: 'showcase-blotter-live', title: 'Trade blotter', words: 'Edit a status or a notional, filter with the chips, group by dragging a heading. Your server gets each edit in writeBack.', height: 720,
       data: ['blotter-trades', 'blotter-columns', 'blotter-fields', 'row-id'], component: 'drishti-grid-view#Grid',
       create: function (host, data) {
-        const rows = data.blotterTrades.map(function (r) { return Object.assign({}, r); });
-        const bus = Drishti.elements.kernel.createBus();
-        const barHost = document.createElement('div');
-        const gridHost = document.createElement('div');
-        const note = document.createElement('p');
-        note.setAttribute('role', 'status');
-        gridHost.style.height = '620px';
-        host.appendChild(barHost);
-        host.appendChild(gridHost);
-        host.appendChild(note);
-        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Blotter filters', fields: data.blotterFields, bus: bus });
-        const grid = new Drishti.elements.grid_view.Grid(gridHost, { columns: data.blotterColumns, rows: rows, getRowId: data.getRowId, title: 'Trade blotter', density: 'compact', layout: 'wells',
-          groupWell: true, headingDrag: true, openLevels: -1, groupFooters: false, grandTotalAt: 'bottom', checkboxes: true,
-          live: { flashMs: 900, asyncWaitMs: 80 },
-          editing: { undoLimit: 50, writeBack: function (tx) { note.textContent = 'Sent to your server: ' + JSON.stringify(tx).slice(0, 120); return Promise.resolve({ status: 'applied' }); } } });
-        const off = grid.followFilters(bus);
-        grid.model.setRowGroups(['DESK']);
-        const feed = Drishti.elements.grid_live.manualFeed();
-        grid.connectLive(feed);
-        let turn = 0;
-        const timer = setInterval(function () {
-          const update = [];
-          for (let i = 0; i < 4; i++) {
-            const row = rows[(turn * 37 + i * 211) % rows.length];
-            row.PNL += (turn + i) % 3 === 0 ? -9000 : 7000;
-            row.MTM += (turn + i) % 3 === 0 ? -15000 : 11000;
-            update.push(Object.assign({}, row));
-          }
-          turn += 1;
-          feed.push({ type: 'transaction', update: update });
-        }, 800);
-        return { destroy: function () { clearInterval(timer); off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); note.remove(); } };
+        let made = null;
+        const ready = Drishti.elements.load(['drishti-inputs-filters', 'drishti-grid-live']).then(function () {
+          made = (function () {
+            const rows = data.blotterTrades.map(function (r) { return Object.assign({}, r); });
+            const bus = Drishti.elements.kernel.createBus();
+            const barHost = document.createElement('div');
+            const gridHost = document.createElement('div');
+            const note = document.createElement('p');
+            note.setAttribute('role', 'status');
+            gridHost.style.height = '620px';
+            host.appendChild(barHost);
+            host.appendChild(gridHost);
+            host.appendChild(note);
+            const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Blotter filters', fields: data.blotterFields, bus: bus });
+            const grid = new Drishti.elements.grid_view.Grid(gridHost, { columns: data.blotterColumns, rows: rows, getRowId: data.getRowId, title: 'Trade blotter', density: 'compact', layout: 'wells',
+              groupWell: true, headingDrag: true, openLevels: -1, groupFooters: false, grandTotalAt: 'bottom', checkboxes: true,
+              live: { flashMs: 900, asyncWaitMs: 80 },
+              editing: { undoLimit: 50, writeBack: function (tx) { note.textContent = 'Sent to your server: ' + JSON.stringify(tx).slice(0, 120); return Promise.resolve({ status: 'applied' }); } } });
+            const off = grid.followFilters(bus);
+            grid.model.setRowGroups(['DESK']);
+            const feed = Drishti.elements.grid_live.manualFeed();
+            grid.connectLive(feed);
+            let turn = 0;
+            const timer = setInterval(function () {
+              const update = [];
+              for (let i = 0; i < 4; i++) {
+                const row = rows[(turn * 37 + i * 211) % rows.length];
+                row.PNL += (turn + i) % 3 === 0 ? -9000 : 7000;
+                row.MTM += (turn + i) % 3 === 0 ? -15000 : 11000;
+                update.push(Object.assign({}, row));
+              }
+              turn += 1;
+              feed.push({ type: 'transaction', update: update });
+            }, 800);
+            return { destroy: function () { clearInterval(timer); off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); note.remove(); } };
+          }());
+        });
+        return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
       } }] });
 
   demos.push({ id: 'showcase-pivot', library: 'drishti-grid-view', title: 'Pivot analysis', tags: ['showcase'],

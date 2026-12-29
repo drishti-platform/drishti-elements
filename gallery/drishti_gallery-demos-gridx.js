@@ -87,7 +87,7 @@
     examples: [{ id: 'grid-charts-pivot', title: 'MTM by desk and currency', words: 'F7 also opens the chart from the keyboard.', height: 520,
       data: ['swap-trades', 'trade-id'],
       element: { tag: 'drishti-grid', props: { options: { columns: COLUMNS, rows: { $data: 'swap-trades' }, getRowId: { $data: 'trade-id' }, pivot: { rows: ['desk'], columns: ['currency'], values: [{ colId: 'mtm', agg: 'sum' }] },
-        charts: { open: 'pivot', dock: 'right' } } } } }]
+        charts: { open: 'pivot', dock: 'bottom' } } } } }]
   });
 
   demos.push({
