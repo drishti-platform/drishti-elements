@@ -15,7 +15,7 @@
  */
 /* The gallery's demos of the foundation and input libraries, one descriptor per example (the single source of what runs and what is
    shown): the buttons, switches and time fields, the icon set, the semantic document table, resizable panels, the key registry, the
-   shared formats and limit bars, the change-approval panel and the framework kits' binding. All figures are invented. */
+   shared formats and limit bars, the framework kits' binding. All figures are invented. */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
@@ -189,26 +189,6 @@
           onChange: function (detail) { log.textContent = 'Picked ' + detail.value; }
         });
         return { destroy: function () { binding.release(); select.remove(); log.remove(); } };
-      } }]
-  });
-
-  dataset('limit-request', { words: 'a proposed limit change as your server would give it (synthetic)',
-    make: () => ({ subject: 'Raise the VaR limit of Interest rate swaps from 10.0m to 12.0m', hash: 'd41f0c9a',
-      payload: { desk: 'Interest rate swaps', measure: 'VaR 99% 1-day', currentLimit: 10000000, proposedLimit: 12000000, validUntil: '2027-03-31' },
-      risky: ['proposedLimit'], context: [{ label: 'Used today', text: '87%', tone: 'warn' }, { label: 'Proposed by', text: 'A. Rao' }],
-      deadline: '2030-01-01T17:00:00Z', approvals: [] }) });
-
-  demos.push({
-    id: 'approval-panel', library: 'drishti-inputs-approval', title: 'Approval panel', summary: 'A proposed change for a second person to decide: the whole proposal, the values to check first, a reason, Approve and Reject.',
-    about: 'drishti_approval-view.js', types: ['ApprovalOptions'],
-    examples: [{ id: 'approval-limit', title: 'A limit increase waiting for a second person', words: 'The hash you give is sent back unchanged with the decision; your server decides what it means.', height: 520,
-      data: ['limit-request'], component: 'drishti-inputs-approval#ApprovalPanel',
-      create: function (host, data) {
-        return new Drishti.elements.inputs_approval.ApprovalPanel(host, {
-          request: data.limitRequest,
-          reason: 'required',
-          decide: function (d) { console.log(d.decision, d.hash, d.reason); return Promise.resolve(); }
-        });
       } }]
   });
 
