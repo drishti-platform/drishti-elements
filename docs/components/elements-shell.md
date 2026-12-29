@@ -194,6 +194,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 | `--d-swatch-blue-ground` | `#f0f5fa` |  |
 | `--d-swatch-blue-mark` | `#0079c1` |  |
+| `--d-swatch-contrast-ground` | `#000000` |  |
+| `--d-swatch-contrast-mark` | `#ffd400` |  |
 | `--d-swatch-crimson-dark-ground` | `#151517` |  |
 | `--d-swatch-crimson-dark-mark` | `#de6b81` |  |
 | `--d-swatch-crimson-ground` | `#f7f5f2` |  |
