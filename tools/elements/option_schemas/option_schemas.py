@@ -430,6 +430,9 @@ def event_detail(word: str, text: str, reader: Reader, lib: str, override: dict)
     if not t or t == "null":
         return {"type": "null"}, []
     s = reader.type_of(t, lib)
+    ref = s.get("$ref", "")
+    if ref.startswith("#/$defs/") and reader.defs.get(ref.split("/")[-1], {}).get("type") != "object":
+        s = {k: v for k, v in reader.defs[ref.split("/")[-1]].items() if k not in ("description", "x-code-dropped")}   # a named union (one record or null): written in place, the forms a detail takes
     if s.get("type") == "object" and "properties" in s:
         props = {k: (reader.finish_node(override[k]) if k in override else v) for k, v in s["properties"].items()}
         s = {**s, "properties": props}
@@ -651,12 +654,14 @@ def _build(only: list[str] | None) -> tuple[dict[Path, bytes], dict]:
 
 def finish_overrides(tag: str) -> int:
     """How many shapes an element's finish file writes by hand (option schemas, named-type properties, named types, event fields): the
-    ceiling of rules.json bounds it; classes and marks (class, host) are not counted."""
+    ceiling of rules.json bounds it; classes and marks (class, host, and a named-type property that is only an ``x-code`` mark) are not
+    counted."""
     f = FINISH / f"{tag}.json"
     if not f.is_file():
         return 0
     d = json.loads(f.read_text(encoding="utf-8"))
-    return (sum(1 for o in d.get("options", {}).values() if "schema" in o) + sum(len(v) for v in d.get("def_patch", {}).values())
+    mark = lambda s: isinstance(s, dict) and set(s) == {"x-code"}
+    return (sum(1 for o in d.get("options", {}).values() if "schema" in o) + sum(1 for v in d.get("def_patch", {}).values() for s in v.values() if not mark(s))
             + len(d.get("defs", {})) + sum(len(v) for v in d.get("events", {}).values()))
 
 

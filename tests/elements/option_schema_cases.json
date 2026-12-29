@@ -651,6 +651,169 @@
    "expect": [
     "pattern columns[1].cellClass"
    ]
+  },
+  {
+   "name": "a form field's widget options: a combobox's choices",
+   "kind": "el.form",
+   "props": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "book": {
+       "type": "string",
+       "widget": "combobox",
+       "options": {
+        "source": [
+         "RATES",
+         {
+          "value": "FX",
+          "label": "Foreign exchange"
+         }
+        ],
+        "minChars": 0
+       }
+      }
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "a form field's widget options: a textarea's rows and a code editor's mode",
+   "kind": "el.form",
+   "props": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "note": {
+       "type": "string",
+       "widget": "textarea",
+       "options": {
+        "rows": 5
+       }
+      },
+      "rule": {
+       "type": "string",
+       "widget": "code",
+       "options": {
+        "mode": "yaml",
+        "height": 160
+       }
+      }
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "a form field's widget options that no widget takes",
+   "kind": "el.form",
+   "props": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "book": {
+       "type": "string",
+       "widget": "combobox",
+       "options": {
+        "source": [
+         "RATES"
+        ],
+        "colour": "red"
+       }
+      }
+     }
+    }
+   },
+   "expect": [
+    "type schema.properties.book.options"
+   ]
+  },
+  {
+   "name": "a form field's widget options mixing two widgets' keys",
+   "kind": "el.form",
+   "props": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "book": {
+       "type": "string",
+       "widget": "textarea",
+       "options": {
+        "rows": 3,
+        "nodes": []
+       }
+      }
+     }
+    }
+   },
+   "expect": [
+    "type schema.properties.book.options"
+   ]
+  },
+  {
+   "name": "grid editing is a page's script until the grid types its edit event",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "limit",
+      "editable": true,
+      "editor": "number"
+     }
+    ],
+    "editing": {
+     "batch": true
+    }
+   },
+   "expect": [
+    "code-only columns[0].editable",
+    "code-only columns[0].editor",
+    "code-only editing"
+   ]
+  },
+  {
+   "name": "a date as a date state holds it",
+   "kind": "el.date",
+   "props": {
+    "value": "2026-11-06",
+    "min": "2026-01-01"
+   },
+   "expect": []
+  },
+  {
+   "name": "a date not written yyyy-mm-dd",
+   "kind": "el.date",
+   "props": {
+    "value": "6 Nov 2026"
+   },
+   "expect": [
+    "pattern value"
+   ]
+  },
+  {
+   "name": "a date range's ends as a date state holds them",
+   "kind": "el.date-range",
+   "props": {
+    "value": {
+     "from": "2026-11-02",
+     "to": "2026-11-06"
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "a date range's end not written yyyy-mm-dd",
+   "kind": "el.date-range",
+   "props": {
+    "value": {
+     "from": "2026-11-02",
+     "to": "2026/11/06"
+    }
+   },
+   "expect": [
+    "type value"
+   ]
   }
  ]
 }

@@ -25,6 +25,11 @@
 import { parseDate, isoDate, daysInMonth, today } from '../../drishti-values/src/drishti_index.js';
 import { pad, tx } from '../../drishti-kernel/src/drishti_index.js';
 
+/**
+ * A calendar day as ISO text, yyyy-mm-dd ("2026-11-06"): what a date field holds and sends (a Sutra's `date` state takes it as it is).
+ * @typedef {string} IsoDate
+ */
+
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 /**

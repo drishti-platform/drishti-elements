@@ -168,8 +168,20 @@
    "properties": {
     "source": {
      "type": "array",
-     "items": {},
-     "description": "the options, or a server search: (text, signal) to options",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "$ref": "#/$defs/ChoiceOption"
+       }
+      ]
+     },
+     "description": "the options (strings, numbers or choices), or a server search: (text, signal) to options",
      "x-class": "data",
      "x-code-dropped": [
       "$|function"

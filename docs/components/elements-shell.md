@@ -102,7 +102,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` | `{ shell: object }` | After the element has drawn; `detail.shell` is the plain JavaScript Shell. |
+| `drishti:ready` | `{ shell: import('./drishti_shell-view.js').Shell }` | After the element has drawn; `detail.shell` is the plain JavaScript Shell. |
 | `drishti:shell-<name>` |  |  |
 
 ### Methods

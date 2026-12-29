@@ -6,13 +6,13 @@
  "schemas": {
   "drishti-chart-core/drishti_options.schema.json": "730ac95eafd22ef1457ac7ef79ad40d0ee90de1730fdd3ae0a164360bb0a99ea",
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
-  "drishti-grid-view/drishti_options.schema.json": "5eba8de965d4eed0b8443f70a051ad0a4fd81ea0e5971edf862498921766e39a",
+  "drishti-grid-view/drishti_options.schema.json": "0d31bf25c96979b09af6c0072afbfe198859ffcba158acba09f077df7d7d1362",
   "drishti-inputs-code/drishti_options.schema.json": "1dcffe26e7642e520dcf0462e5b860589967d474af6433e36c6aa3f83d78ed75",
-  "drishti-inputs-core/drishti_options.schema.json": "efe6696f2165898bfe495ba1a74b148e3dbdde10d4053195635f3b82ea36bbcf",
-  "drishti-inputs-dates/drishti_options.schema.json": "2180e2ef6b2e5ee5d0c45017547d3cf5c23e175170672a7fea520aba697ddd3e",
+  "drishti-inputs-core/drishti_options.schema.json": "958e5109118c4834e82b3a0097699a8dad95368962abe95e52fd1117b8d11594",
+  "drishti-inputs-dates/drishti_options.schema.json": "c068e0ff93366424ac8185ca1cf4460f2976967a7ae540a5ba1f76ed84f76005",
   "drishti-inputs-filters/drishti_options.schema.json": "f8ef185ada6805c10897e895b9cb87dada6040e8ee7dd92ce6eadb49a866e8b7",
-  "drishti-inputs-forms/drishti_options.schema.json": "812170760b0d185a8367f849039f31f209c69129fb8f4ee68ce3fd1130f0def5",
-  "drishti-inputs-more/drishti_options.schema.json": "ce12d29d6b31ae9266f296b5f05cac2764a70f7106dcd4921bc0d15b2bd3fb04",
+  "drishti-inputs-forms/drishti_options.schema.json": "9217f44148e26d67caf8b7a98d61b9536cc7ab790841d1afb9b7b521177c9f4b",
+  "drishti-inputs-more/drishti_options.schema.json": "89eadf0c2c6b3b739b0a5d2f6b1f1ed790b454f07700fb8cd87074264495898c",
   "drishti-tree-core/drishti_options.schema.json": "a1dfef19547a483aed3e587b798385afbfe5a98dec291ee63f3008c058da3b0f",
   "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
   "drishti-tree-spans/drishti_options.schema.json": "2b4f92287763e3dc4011a04b98c951d725e820ac89f01c47189c184eb37c9e8c",
@@ -325,7 +325,12 @@
      "doc": "Pressed; detail.event is the browser's event."
     }
    },
-   "bind": {},
+   "bind": {
+    "pressed": {
+     "event": "change",
+     "detail": "pressed"
+    }
+   },
    "data": [],
    "slots": [],
    "alt": "A button"
@@ -906,7 +911,7 @@
      "class": "data",
      "type": "json",
      "required": true,
-     "doc": "the options, or a server search: (text, signal) to options"
+     "doc": "the options (strings, numbers or choices), or a server search: (text, signal) to options"
     },
     "value": {
      "class": "value",
@@ -1069,7 +1074,7 @@
     "value": {
      "class": "expression",
      "type": "expression",
-     "doc": "the date (ISO)"
+     "doc": "the date"
     },
     "calendar": {
      "class": "expression",
@@ -1138,20 +1143,7 @@
     "change": {
      "dom": "drishti:change",
      "detail": {
-      "type": "object",
-      "properties": {
-       "value": {
-        "anyOf": [
-         {
-          "type": "string"
-         },
-         {
-          "type": "null"
-         }
-        ]
-       }
-      },
-      "additionalProperties": false
+      "$ref": "#/$defs/DateChange"
      },
      "doc": "A date was chosen or cleared (yyyy-mm-dd)."
     },
@@ -1277,10 +1269,10 @@
         "type": "object",
         "properties": {
          "from": {
-          "type": "string"
+          "$ref": "#/$defs/IsoDate"
          },
          "to": {
-          "type": "string"
+          "$ref": "#/$defs/IsoDate"
          }
         },
         "additionalProperties": false
@@ -1320,7 +1312,12 @@
      "doc": "The calendars opened."
     }
    },
-   "bind": {},
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "."
+    }
+   },
    "data": [],
    "slots": [],
    "alt": "A date range"
@@ -1700,7 +1697,12 @@
      "doc": "The filters changed; detail is the filter model and the quick filter, as they also go on the bus."
     }
    },
-   "bind": {},
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "."
+    }
+   },
    "data": [],
    "slots": [],
    "alt": "A filter bar"
@@ -2300,9 +2302,9 @@
      "doc": "the live data's timings (drishti_grid-live.js)"
     },
     "editing": {
-     "class": "value",
-     "type": "json",
-     "doc": "cell editing; the write itself is the host's (a level 1.10 form.action contract), never the Sutra's"
+     "class": "code-only",
+     "type": "code",
+     "doc": "cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)"
     },
     "locale": {
      "class": "expression",
@@ -3177,6 +3179,7 @@
    "stability": "stable",
    "genui": "not-offered",
    "genuiWhy": "a wrapper that switches a part of the page off: the painter's own business",
+   "use": "when / requires on the panel: Core shows, hides and switches off a part of the screen by a rule or a permission",
    "doc": "Untrusted text shown safely: no script, handler, image load or link.",
    "schema": "drishti-views-core/drishti_options.schema.json#/$defs/drishti-inert",
    "options": {
@@ -3653,7 +3656,7 @@
    "library": "drishti-inputs-more",
    "stability": "stable",
    "genui": "offered",
-   "doc": "",
+   "doc": "A number field with a stepper.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-number",
    "options": {
     "label": {
@@ -3748,17 +3751,46 @@
     "change": {
      "dom": "drishti:change",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The value changed (typed and committed, or stepped); null when the field was emptied."
     },
     "invalid": {
      "dom": "drishti:invalid",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The typed text is not a number, or is outside min and max."
     }
    },
-   "bind": {},
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
    "data": [],
    "slots": [],
    "alt": "A number field"
@@ -4123,6 +4155,7 @@
    "stability": "stable",
    "genui": "not-offered",
    "genuiWhy": "the page's own frame: an application's shell is the host's, never a panel",
+   "use": "the application's shell: the host draws the frame of the page; a Sutra writes its pages, never the shell",
    "doc": "The page chrome of an application: navigation, command line, as-of control, notices and the main region.",
    "schema": "drishti-views-shell/drishti_options.schema.json#/$defs/elements-shell",
    "options": {
@@ -4239,15 +4272,12 @@
       "type": "object",
       "properties": {
        "shell": {
-        "type": "object"
+        "x-code": "Shell"
        }
       },
       "additionalProperties": false
      },
-     "doc": "After the element has drawn; `detail.shell` is the plain JavaScript Shell.",
-     "untyped": [
-      "shell: $: open (says nothing about what it holds)"
-     ]
+     "doc": "After the element has drawn; `detail.shell` is the plain JavaScript Shell."
     },
     "shell-action": {
      "dom": "drishti:shell-action",
@@ -4332,22 +4362,20 @@
     "shell-find": {
      "dom": "drishti:shell-find",
      "detail": {
-      "type": "object"
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
      },
-     "doc": "When the find button is pressed.",
-     "untyped": [
-      "$: $: open (says nothing about what it holds)"
-     ]
+     "doc": "When the find button is pressed."
     },
     "shell-keys": {
      "dom": "drishti:shell-keys",
      "detail": {
-      "type": "object"
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
      },
-     "doc": "When the keyboard help is asked for.",
-     "untyped": [
-      "$: $: open (says nothing about what it holds)"
-     ]
+     "doc": "When the keyboard help is asked for."
     },
     "shell-link": {
      "dom": "drishti:shell-link",
@@ -4439,12 +4467,11 @@
     "shell-sign-out": {
      "dom": "drishti:shell-sign-out",
      "detail": {
-      "type": "object"
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
      },
-     "doc": "When sign out is picked.",
-     "untyped": [
-      "$: $: open (says nothing about what it holds)"
-     ]
+     "doc": "When sign out is picked."
     },
     "shell-theme": {
      "dom": "drishti:shell-theme",
@@ -4485,7 +4512,7 @@
    "library": "drishti-inputs-more",
    "stability": "stable",
    "genui": "offered",
-   "doc": "",
+   "doc": "A slider of one value or of a range.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-slider",
    "options": {
     "label": {
@@ -4573,17 +4600,56 @@
     "change": {
      "dom": "drishti:change",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "number"
+          }
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The value came to rest (a key, or the pointer let go); a range sends [low, high]."
     },
     "input": {
      "dom": "drishti:input",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "number"
+          }
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The value while it moves."
     }
    },
-   "bind": {},
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
    "data": [],
    "slots": [],
    "alt": "A slider"
@@ -4959,7 +5025,12 @@
      "doc": "The reader turned the switch; detail.value is the new state."
     }
    },
-   "bind": {},
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
    "data": [],
    "slots": [],
    "alt": "An on-off switch"
@@ -5802,6 +5873,7 @@
    "stability": "stable",
    "genui": "not-offered",
    "genuiWhy": "it paints a ViewModel itself: a Sutra inside a Sutra is a fragment or a page, not a kind",
+   "use": "a fragment or a page: a Sutra inside a Sutra is a fragment (fragments:) or a page of the application, never a panel",
    "doc": "Paints a whole page described by a ViewModel: header, panels, tables and charts from data, not code.",
    "schema": "drishti-views-core/drishti_options.schema.json#/$defs/elements-view",
    "options": {

@@ -17,7 +17,7 @@
 
 # `<drishti-slider>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+A slider of one value or of a range.
 
 library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · form-associated · light DOM
 
@@ -115,8 +115,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:input` |  |  |
+| `drishti:change` | `{ value: (number\|number[]) }` | The value came to rest (a key, or the pointer let go); a range sends [low, high]. |
+| `drishti:input` | `{ value: (number\|number[]) }` | The value while it moves. |
 
 ### Methods
 

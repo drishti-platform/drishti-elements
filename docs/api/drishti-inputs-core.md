@@ -1385,7 +1385,7 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `source` | `(Array\|function(string, AbortSignal): Promise&lt;Array&gt;)` | the options, or a server search: (text, signal) to options |
+| `source` | `(Array&lt;(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)&gt;\|function(string, AbortSignal): Promise&lt;Array&gt;)` | the options (strings, numbers or choices), or a server search: (text, signal) to options |
 | `[value]` | `({value: (string\|number\|boolean), label: string}\|'')` |  |
 | `[debounceMs=200]` | `number` |  |
 | `[minChars=1]` | `number` |  |

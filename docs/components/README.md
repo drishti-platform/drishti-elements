@@ -58,9 +58,9 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-masked>`](drishti-masked.md) | A text field whose value follows a shape. |
 | [`<drishti-multiselect>`](drishti-multiselect.md) | Several choices from a list, shown as chips. |
 | [`<drishti-nav-list>`](drishti-nav-list.md) | A filterable list of pages or items. |
-| [`<drishti-number>`](drishti-number.md) | Number input, slider, masked text, tags input, accordion and wizard |
+| [`<drishti-number>`](drishti-number.md) | A number field with a stepper. |
 | [`<drishti-select>`](drishti-select.md) | One choice from a list, with a search box for long lists. |
-| [`<drishti-slider>`](drishti-slider.md) | Number input, slider, masked text, tags input, accordion and wizard |
+| [`<drishti-slider>`](drishti-slider.md) | A slider of one value or of a range. |
 | [`<drishti-split>`](drishti-split.md) | Panes with a divider the reader can drag. |
 | [`<drishti-switch>`](drishti-switch.md) | An on and off setting that takes effect at once. |
 | [`<drishti-tabs>`](drishti-tabs.md) | Tabs over panels of your own content. |

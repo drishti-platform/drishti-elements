@@ -14,14 +14,6 @@
    "when": {
     "x-jsdoc": "Condition"
    },
-   "options": {
-    "type": "object",
-    "description": "the widget's options (a combobox's source, a tree's nodes, a code editor's mode; a columnmap's targets, columns and unique): plain JSON, the widget reads its own keys",
-    "x-loose": true,
-    "additionalProperties": {
-     "x-jsdoc": "JsonValue"
-    }
-   },
    "nameValue": {
     "x-jsdoc": "Scalar"
    }

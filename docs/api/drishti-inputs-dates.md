@@ -638,6 +638,10 @@ Returns `void`.
 
 ## Types of drishti-inputs-dates
 
+### `IsoDate` : `string`
+
+A calendar day as ISO text, yyyy-mm-dd ("2026-11-06"): what a date field holds and sends (a Sutra's `date` state takes it as it is).
+
 ### `HolidayRule` : `Object`
 
 A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: the last), {before: 'MM-DD', weekday} (the weekday strictly before a day: Victoria Day), {easter: offset} (days from Easter Sunday: -2 Good Friday, 1 Easter Monday). roll for a fixed day on a weekend: 'nearest' (Saturday to Friday, Sunday to Monday), 'monday' (to the next Monday, or Tuesday when Monday is taken), 'none'. from and to bound the years the rule holds.
@@ -655,11 +659,19 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 | `[from]` | `number` | the first year |
 | `[to]` | `number` | the last year |
 
+### `DateChange` : `Object`
+
+What a date field sends when its date changes.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `value` | `?import('./drishti_calendar.js').IsoDate` | the date chosen, or null when it was cleared |
+
 ### `DatePickerOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[value]` | `string` | the date (ISO) |
+| `[value]` | `import('./drishti_calendar.js').IsoDate` | the date |
 | `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `[asOf]` | `string` | the business date T (default today rolled back to a business day) |
 | `[businessOnly=true]` | `boolean` | only business days may be picked |
@@ -676,9 +688,13 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[from]` | `?string` | ISO |
-| `[to]` | `?string` | ISO |
+| `[from]` | `?import('./drishti_calendar.js').IsoDate` |  |
+| `[to]` | `?import('./drishti_calendar.js').IsoDate` |  |
 | `[preset]` | `?string` | the preset's id when the range is one (it moves with the business date) |
+
+### `DateRangeChange` : `?{from: import('./drishti_calendar.js').IsoDate, to: import('./drishti_calendar.js').IsoDate}`
+
+What a date range field sends when its range changes: both ends, or null when it was cleared.
 
 ### `DateRangeOptions` : `Object`
 

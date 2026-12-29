@@ -91,7 +91,8 @@ export class TypeAhead {
 
 /**
  * @typedef {Object} ComboboxOptions
- * @property {(Array|function(string, AbortSignal): Promise<Array>)} source the options, or a server search: (text, signal) to options
+ * @property {(Array<(string|number|import('./drishti_inputs-dom.js').ChoiceOption)>|function(string, AbortSignal): Promise<Array>)} source the options
+ *   (strings, numbers or choices), or a server search: (text, signal) to options
  * @property {({value: (string|number|boolean), label: string}|'')} [value]
  * @property {number} [debounceMs=200]
  * @property {number} [minChars=1]
