@@ -126,7 +126,7 @@ def frame_document(bundle: str, page_origin: str, mid: str) -> tuple[bytes, str]
 
 
 PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>drishti-sandbox proof</title>
-<link rel="stylesheet" href="/css/drishti_tokens.css"></head><body><main id="host"></main>
+<link rel="stylesheet" href="/css/drishti_tokens.css"><link rel="stylesheet" href="/elements/drishti-sandbox/drishti_sandbox.css"></head><body><main id="host"></main>
 <script type="module" src="/elements/drishti-sandbox/test/browser/drishti_sandbox_proof_page.mjs"></script></body></html>"""
 
 
