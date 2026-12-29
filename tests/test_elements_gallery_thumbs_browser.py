@@ -33,7 +33,12 @@ pytestmark = pytest.mark.skipif(os.environ.get("DRISHTI_GALLERY_THUMBS") != "wri
 
 def save(png: bytes, name: str) -> None:
     from PIL import Image
-    img = Image.open(io.BytesIO(png)).convert("RGB").resize(gallery_thumbs.SIZE, Image.LANCZOS)
+    shot = Image.open(io.BytesIO(png)).convert("RGB")
+    W, H = gallery_thumbs.SIZE
+    k = min(W / shot.width, H / shot.height)                 # the whole stage, kept in proportion, centred on the page's own colour
+    part = shot.resize((max(1, round(shot.width * k)), max(1, round(shot.height * k))), Image.LANCZOS)
+    img = Image.new("RGB", (W, H), shot.getpixel((2, 2)))
+    img.paste(part, ((W - part.width) // 2, (H - part.height) // 2))
     out = STATIC / gallery_thumbs.THUMBS
     out.mkdir(parents=True, exist_ok=True)
     img.save(out / f"{name}.jpg", "JPEG", quality=72, optimize=True, progressive=True)
@@ -52,9 +57,9 @@ def test_take_the_thumbnails(browsers):
                 await pg.click(f".gx-nav-item[data-c='{cid}']")
                 await audited(pg, cid)
                 await frames(pg, 6)
-                box = await pg.evaluate("() => { const r = document.querySelector('.gx-stage').getBoundingClientRect(); return { x: r.left, y: r.top + window.scrollY, w: r.width }; }")
-                w = min(box["w"], gallery_thumbs.SHOT[0])
-                png = await pg.screenshot(clip={"x": box["x"], "y": box["y"], "width": w, "height": w * 10 / 16}, full_page=True)
+                box = await pg.evaluate("() => { const r = document.querySelector('.gx-stage').getBoundingClientRect(); return { x: r.left, y: r.top + window.scrollY, w: r.width, h: r.height }; }")
+                w = min(box["w"], gallery_thumbs.SHOT[0], max(box["h"] * 16 / 10, 480))     # a short stage (one input): its left part, larger
+                png = await pg.screenshot(clip={"x": box["x"], "y": box["y"], "width": w, "height": min(box["h"], w * 10 / 16)}, full_page=True)   # the stage only
                 save(png, cid)
                 taken[cid] = fps[cid]
         for sid in gallery_thumbs.showcases():
