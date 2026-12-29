@@ -236,7 +236,7 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-table { position: relative; }
 .dv-sp { flex: 1; }
 .dv-tool-btn { border: 1px solid var(--d-border); background: var(--d-surface); color: var(--d-link); border-radius: var(--d-radius-4); font: inherit; font-size: var(--d-fs-12); padding: var(--d-sp-1) var(--d-sp-8); cursor: pointer; }
-.dv-funnel { border: 0; background: none; padding-block: 0 0; padding-inline: var(--d-sp-2) 0; font: inherit; color: var(--d-faint); cursor: pointer; }
+.dv-funnel { border: 0; background: none; padding-block: 0 0; padding-inline: var(--d-sp-2) 0; min-inline-size: 24px; min-block-size: 24px; /* a 24px target (WCAG 2.5.8) */ font: inherit; color: var(--d-faint); cursor: pointer; }
 .dv-funnel.dv-on { color: var(--d-accent); }
 .dv-cf { position: absolute; z-index: 20; top: 2.4em; left: var(--dv-cf-left, 0); width: 17rem; max-width: calc(100% - 8px); display: flex; flex-direction: column; gap: var(--d-sp-6); padding: var(--d-sp-8); background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
 .dv-cf .dv-filter { min-width: 0; width: 100%; box-sizing: border-box; }
@@ -247,7 +247,7 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-cf-all { border-bottom: 1px solid var(--d-border); }
 .dv-cf-note { margin: 0; color: var(--d-bad); font-size: var(--d-fs-12); }
 .dv-cf-foot { display: flex; gap: var(--d-sp-6); justify-content: flex-end; }
-.dv-hmenu { border: 0; background: none; padding-block: 0 0; padding-inline: var(--d-sp-2) 0; font: inherit; color: var(--d-faint); cursor: pointer; }
+.dv-hmenu { border: 0; background: none; padding-block: 0 0; padding-inline: var(--d-sp-2) 0; min-inline-size: 24px; min-block-size: 24px; /* a 24px target (WCAG 2.5.8) */ font: inherit; color: var(--d-faint); cursor: pointer; }
 .dv-hm { position: absolute; z-index: 20; top: 2.4em; left: var(--dv-cf-left, 0); min-width: 11rem; display: flex; flex-direction: column; padding: var(--d-sp-2); background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
 .dv-hm-item { border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: var(--d-sp-6) var(--d-sp-8); cursor: pointer; border-radius: var(--d-radius-4); }
 .dv-hm-item:hover, .dv-hm-item:focus-visible { background: color-mix(in srgb, var(--d-accent) 14%, transparent); outline: none; }

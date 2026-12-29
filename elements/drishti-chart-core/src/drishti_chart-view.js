@@ -121,7 +121,7 @@ export class Chart extends ChartIO {
     this.head = h(doc, 'div', { cls: 'dc-head' }, [this.titleEl, this.kindEl, this.badgeEl, this.headExtra, h(doc, 'span', { cls: 'dc-sp' }),
       h(doc, 'span', { cls: 'dc-tools', attrs: { role: 'toolbar', 'aria-label': tx('Chart tools') } }, [this.zoomReset, this.tableBtn, tool('export', '⤓', 'Export'), tool('explain', '?', 'Explain'), tool('full', '⛶', 'Full screen')])]);
     this.subEl = h(doc, 'div', { cls: 'dc-sub' });
-    this.canvas = h(doc, 'div', { cls: 'dc-canvas', attrs: { role: 'img', tabindex: '0' }, on: { keydown: (e) => this.key(e) } });
+    this.canvas = h(doc, 'div', { cls: 'dc-canvas', attrs: { role: 'img', tabindex: '0', 'aria-label': tx('Chart') /* until a spec draws: then its summary */ }, on: { keydown: (e) => this.key(e) } });
     this.tableEl = h(doc, 'div', { cls: 'dc-table', attrs: { hidden: true } });
     this.loadingEl = stateBlock(doc, 'loading', { overlay: true });
     this.loadingEl.hidden = true;

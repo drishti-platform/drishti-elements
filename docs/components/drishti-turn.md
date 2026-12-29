@@ -19,7 +19,7 @@
 
 One run of an agent, streamed: what it said, which tools it called, and how the state changed. Feed it protocol events through its `reducer`.
 
-library [`drishti-events-agui`](../api/drishti-events-agui.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 42,406 bytes · not form-associated · light DOM
+library [`drishti-events-agui`](../api/drishti-events-agui.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 42,510 bytes · not form-associated · light DOM
 
 ```example turn-tool-call
 <drishti-turn label="Stock check"></drishti-turn>

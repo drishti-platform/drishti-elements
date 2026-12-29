@@ -474,10 +474,10 @@
   demos.push({ id: 'export', library: 'drishti-grid-view', title: 'Export (CSV, Excel)', about: 'drishti_grid-view.js', types: [],
     summary: 'CSV and a real .xlsx (values, outline levels, number formats) written in the browser by the grid\'s own writer: no dependency.',
     examples: [{ id: 'export-pivot', title: 'Export a pivot', words: 'runAction does what the Export menu does; the download option says where a file goes.', height: 440, data: trades,
-      element: { tag: 'drishti-grid', props: { options: { rows: { $data: 'trades' }, columns: { $data: 'trade-columns' }, getRowId: { $data: 'row-id' }, title: 'Export',
+      element: { tag: 'drishti-grid', props: { options: { rows: { $data: 'trades' }, columns: { $data: 'trade-columns' }, getRowId: { $data: 'row-id' }, title: 'Export', download: { $data: 'download' },
         pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] } } } },
       after: function (el) {
-        const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', onClick: function () { el.grid.runAction('export-xlsx'); } });
+        const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', action: 'export-xlsx', onClick: function () { el.grid.runAction('export-xlsx'); } });
         el.parentNode.insertBefore(button, el);
       } }] });
 

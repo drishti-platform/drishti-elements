@@ -62,7 +62,7 @@
   ds('world-place-data', { as: 'placeData', words: 'a stand-in for your server\'s figures of a drilled-into country\'s regions, (level) => Promise of rows', make: (G) => G.data.placeData(G.E.chart_maps.geoLoader(G.mapsBase || '../vendor/echarts/maps/')) });
   ds('chart-series', { as: 'series', words: 'the chart samples: backtest, scenarios, desks, tenors, exposure, flows, prices (your series)', make: (G) => G.data.chart() });
   ds('world-exposure', { as: 'world', words: 'exposure by country, ISO codes (your figures by place)', make: (G) => G.data.world });
-  ds('download', { words: 'a stand-in for saving a file, (name, content) => ... (your page saves or sends it)', make: () => (name) => console.log('download', name) });
+  ds('download', { words: 'a stand-in for saving a file, (name, content) => ... (your page saves or sends it)', make: (G) => G.download || ((name) => console.log('download', name)) });   // the gallery hands its own (its downloads list)
   const chart = (key, words) => ds('chart-' + key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), { as: key === 'trades' ? 'book' : key, words: words, make: (G) => G.data.chart()[key] });
   chart('backtest', '250 business days of hypothetical and actual P&L against VaR 99% (your backtest rows)');
   chart('scenarios', '509 scenario P&L figures, id and pnl (your scenario vector)');

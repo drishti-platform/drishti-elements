@@ -145,7 +145,7 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
                 assert await pg.locator(".gx-stage [role=grid], .gx-stage [role=treegrid], .gx-stage canvas, .gx-stage svg").count() >= 1, d["id"]
             if d["id"] == "graph-marks":                                                       # the host's path, mark and restricted label are drawn
                 await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Given path')", timeout=10000)
-                await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Marked by the host: 2 marked')", timeout=10000)
+                await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Marked by the application: 2 marked')", timeout=10000)
             await pg.click(".gx-codebox [data-tab=plain]" if d["described"] else ".gx-codebox [data-tab=element]")
     run(browsers, body)
 

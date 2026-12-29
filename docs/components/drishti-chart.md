@@ -19,7 +19,7 @@
 
 Draw a chart by describing it: a `spec` names the kind, the rows and the fields. Set the spec and the element draws; set it again and it redraws.
 
-library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 145,044 bytes · not form-associated · light DOM
+library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 145,114 bytes · not form-associated · light DOM
 
 ```example chart-bar
 <drishti-chart density="compact"></drishti-chart>

@@ -1690,6 +1690,7 @@ runAction does what the Export menu does; the download option says where a file 
 //   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
 //   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
 //   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
 Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-grid');
   Drishti.elements.kits.bindElement(el, {
@@ -1698,10 +1699,11 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
       columns: data.columns,
       getRowId: data.getRowId,
       title: 'Export',
+      download: data.download,
       pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] }
     }
   });
-  const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', onClick: function () { el.grid.runAction('export-xlsx'); } });
+  const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', action: 'export-xlsx', onClick: function () { el.grid.runAction('export-xlsx'); } });
   el.parentNode.insertBefore(button, el);
 });
 </script>

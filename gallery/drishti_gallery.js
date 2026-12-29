@@ -60,7 +60,7 @@
       const s = this.readAddress();
       this.mode = MODES.indexOf(s.mode) >= 0 ? s.mode : s.c ? 'playground' : (MODES.indexOf(o.mode) >= 0 ? o.mode : 'home');
       this.id = this.demos.some((d) => d.id === s.c) ? s.c : (this.demo(o.start || 'grid') || this.demos[0]).id;
-      this.G = GAL.mount ? GAL.mount.context({ E: this.E, data: o.data, mapsBase: o.mapsBase }) : null;
+      this.G = GAL.mount ? GAL.mount.context({ E: this.E, data: o.data, mapsBase: o.mapsBase, download: (name, content) => this.ctx.download(name, content) }) : null;
       this.codeTab = FORM_TABS.some((t) => t[0] === s.fw) ? s.fw : 'plain';
       this.docTab = DOC_TABS.some((t) => t[0] === s.tab) ? s.tab : 'examples';
       this.q = '';

@@ -19,7 +19,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-library [`drishti-grid-view`](../api/drishti-grid-view.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 259,342 bytes
+library [`drishti-grid-view`](../api/drishti-grid-view.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 259,357 bytes
 
 ```example columnar-grid
 <div id="example" style="height: 460px"></div>

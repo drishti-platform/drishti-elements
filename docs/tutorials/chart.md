@@ -1855,7 +1855,7 @@ Drishti.elements.load('drishti-maps').then(() => {
     data.regionExposure('continents').then(function (rows) {
       el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rows }, place: 'code', id: 'code',
         metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
-      el.options = { mapsBase: Drishti.elements.kernel.url('vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
+      el.options = { mapsBase: Drishti.elements.kernel.url('/vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
     });
     return { destroy: function () { if (el.chart) { el.chart.destroy(); } el.remove(); } };
   };

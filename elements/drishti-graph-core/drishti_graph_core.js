@@ -1034,7 +1034,7 @@
       P.adj = h(doc, 'div', { cls: 'dn-adj', attrs: { hidden: true, 'aria-label': tx('Adjacency table') } });
       P.status = h(doc, 'div', { cls: 'dn-status', attrs: { role: 'status' } });
       P.tableHost = h(doc, 'div', { cls: 'dn-grid' });
-      P.tabs = h(doc, 'div', { cls: 'dn-tabs', attrs: { role: 'tablist', 'aria-label': tx('Tables') } });
+      P.tabs = h(doc, 'div', { cls: 'dn-tabs' });   // the tables' bar: its tab list (role tablist) and the filter (drishti-graph-table)
       if (mode === 'inspector') {
         P.rail = h(doc, 'div', { cls: 'dn-rail', attrs: { 'aria-label': tx('Filters and encodings') } });
         P.insp = h(doc, 'div', { cls: 'dn-insp', attrs: { 'aria-label': tx('Inspector'), 'aria-live': 'polite' } });

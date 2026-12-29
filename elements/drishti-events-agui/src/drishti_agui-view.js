@@ -87,7 +87,7 @@ export class TurnView {
     this.host.textContent = '';
     this.root = h(d, 'section', { cls: 'dag', attrs: { 'aria-label': this.o.label } });
     this.head = h(d, 'div', { cls: 'dag-head' });
-    this.list = h(d, 'div', { cls: 'dag-items', attrs: { role: 'group', 'aria-label': this.o.label + tx(': messages and tool calls') } });
+    this.list = h(d, 'div', { cls: 'dag-items', attrs: { role: 'list', 'aria-label': this.o.label + tx(': messages and tool calls') } });
     this.stateBox = h(d, 'details', { cls: 'dag-state' });
     this.alert = h(d, 'p', { cls: 'dag-error', attrs: { role: 'alert' } });
     this.status = h(d, 'p', { cls: 'dag-status', attrs: { 'aria-live': 'polite' } });
@@ -143,7 +143,7 @@ export class TurnView {
     const calls = t.toolCalls.slice(), take = (mid) => { const out = calls.filter((c) => c.messageId === mid); out.forEach((c) => calls.splice(calls.indexOf(c), 1)); return out; };
     t.messages.forEach((m) => { this.list.appendChild(this.messageEl(m)); take(m.id).forEach((c) => this.list.appendChild(this.toolEl(c))); });
     calls.forEach((c) => this.list.appendChild(this.toolEl(c)));
-    if (!t.messages.length && !t.toolCalls.length) { this.list.appendChild(h(d, 'p', { cls: 'dag-empty', text: w.empty })); }
+    if (!t.messages.length && !t.toolCalls.length) { this.list.appendChild(h(d, 'p', { cls: 'dag-empty', text: w.empty, attrs: { role: 'listitem' } })); }   // every child of the list is an item, as its messages and tool calls are
     this.rove.refresh();
     const rows = flatten(t.state, this.o.maxState);
     this.stateBox.textContent = '';
