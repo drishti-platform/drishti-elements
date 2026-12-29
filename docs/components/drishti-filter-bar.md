@@ -72,8 +72,8 @@ The `options` property takes [`FilterBarOptions`](../api/drishti-inputs-filters.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `fields` | `FilterField[]` |  |  |
-| `model` | `Object<string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter>` |  | the filters at the start (a column id to its filter) |
-| `bus` | `import('../../drishti-kernel/src/drishti_events.js').EventBus` |  | the drishti-core EventBus it emits on (default: the page's shared bus) |
+| `model` | `Object<string, import('../../drishti-values/src/drishti_index.js').ColumnFilter>` |  | the filters at the start (a column id to its filter) |
+| `bus` | `import('../../drishti-kernel/src/drishti_index.js').EventBus` |  | the drishti-core EventBus it emits on (default: the page's shared bus) |
 | `coordinator` | `Object` |  | a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus) |
 | `channel` | `string` |  | the filter channel's name (default 'default'); the topic is 'ui.filter.&lt;channel&gt;' (filterTopic) |
 | `quick` | `boolean` | `true` | the quick-search field |

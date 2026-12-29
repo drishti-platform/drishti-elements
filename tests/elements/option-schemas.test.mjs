@@ -27,9 +27,9 @@ import { checkProps, CODES } from '../../tools/elements/option_schemas/check_pro
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KINDS = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti_kinds.json'), 'utf8')).kinds;
-const kind = (tag) => KINDS.find((k) => k.tag === tag);
+const kind = (id) => KINDS.find((k) => k.kind === id);
 const docOf = (k) => JSON.parse(readFileSync(join(ROOT, 'elements', k.schema.split('#')[0]), 'utf8'));
-const check = (tag, props) => { const k = kind(tag); return checkProps(k, docOf(k), props); };
+const check = (id, props) => { const k = kind(id); return checkProps(k, docOf(k), props); };
 const codes = (problems) => problems.map((p) => p.code + ' ' + p.path);
 
 /** The gallery's examples, each element's props by tag (the demo files run in a sandbox with no DOM: they only describe). */
@@ -90,8 +90,8 @@ test('the shipped cases: each kind\'s properties give exactly the problems expec
 });
 
 test('a function is refused wherever it stands (JSON cannot hold this case)', () => {
-  assert.deepEqual(codes(check('drishti-grid', { columns: [{ field: 'a', format: () => '' }] })), ['code columns[0].format']);
-  assert.deepEqual(codes(check('drishti-chart', { spec: { kind: 'bar', title: () => 'x' } })), ['code spec.title']);
+  assert.deepEqual(codes(check('el.grid', { columns: [{ field: 'a', format: () => '' }] })), ['code columns[0].format']);
+  assert.deepEqual(codes(check('el.chart', { spec: { kind: 'bar', title: () => 'x' } })), ['code spec.title']);
 });
 
 test('the manifest head pins the Elements version, the subset and each schema file\'s hash', () => {
@@ -108,7 +108,7 @@ test('the manifest head pins the Elements version, the subset and each schema fi
 });
 
 test('the grid offers every event its view dispatches', () => {
-  const grid = kind('drishti-grid');
+  const grid = kind('el.grid');
   const ui = readFileSync(join(ROOT, 'elements', 'drishti-grid-view', 'src', 'drishti_grid-ui.js'), 'utf8');
   const names = /VIEW_EVENTS = Object\.freeze\(\[([^\]]*)\]/.exec(ui)[1].match(/'([A-Za-z]+)'/g).map((x) => x.slice(1, -1).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()));
   assert.ok(names.length >= 18);
@@ -148,7 +148,7 @@ test('ChartSpec offers exactly the chart libraries\' own kinds (BUILT_IN), and t
   const core = await import('../../elements/drishti-chart-core/src/drishti_index.js');
   await import('../../elements/drishti-chart-kinds/src/drishti_index.js');
   await import('../../elements/drishti-chart-maps/src/drishti_index.js');
-  const doc = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti-chart-core', 'options.schema.json'), 'utf8'));
+  const doc = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti-chart-core', 'drishti_options.schema.json'), 'utf8'));
   const offered = doc.$defs.ChartSpec.properties.kind.enum.slice().sort();
   assert.deepEqual(offered, core.kindList().map((k) => k.name).sort());
 });

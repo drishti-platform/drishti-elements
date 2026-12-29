@@ -68,7 +68,7 @@ export interface DrishtiButtonEvents {
 export interface DrishtiButtonElement extends HTMLElement {
   disabled: boolean;
   options: ButtonOptions;
-  value: unknown;
+  value: boolean;
 }
 
 /** The detail of each event of <drishti-button-group> that its library types. */

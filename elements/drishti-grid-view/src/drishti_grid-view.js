@@ -252,9 +252,9 @@ let seq = 0;
  * @property {number} [headingLines=1] the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis
  * @property {function(Object, number): ?number} [getRowHeight] the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The
  *   scroll stays exact (client rows, up to 100,000)
- * @property {Array<{when: (import('../../drishti-grid-model/src/drishti_grid-look.js').DataRule|Function), height: number}>} [rowHeightRules] the same as data: the first rule that holds gives the row's height; a
+ * @property {Array<{when: (import('../../drishti-grid-model/src/drishti_index.js').DataRule|Function), height: number}>} [rowHeightRules] the same as data: the first rule that holds gives the row's height; a
  *   rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule}
- * @property {(function(Object, number): ?string|{when: (import('../../drishti-grid-model/src/drishti_grid-look.js').DataRule|Function), text: string})} [fullWidthRow] a row drawn as one cell over the whole width
+ * @property {(function(Object, number): ?string|{when: (import('../../drishti-grid-model/src/drishti_index.js').DataRule|Function), text: string})} [fullWidthRow] a row drawn as one cell over the whole width
  *   (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records
  * @property {GridEditing} [editing] cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with
  *   Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)

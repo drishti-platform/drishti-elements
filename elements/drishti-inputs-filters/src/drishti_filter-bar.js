@@ -149,15 +149,15 @@ export class FilterModelBar {
 /**
  * What the bar holds and emits: the filter model (a column id to its filter) and the quick search text.
  * @typedef {Object} FilterBarValue
- * @property {Object<string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter>} model
+ * @property {Object<string, import('../../drishti-values/src/drishti_index.js').ColumnFilter>} model
  * @property {string} quickFilter
  */
 
 /**
  * @typedef {Object} FilterBarOptions
  * @property {FilterField[]} fields
- * @property {Object<string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter>} [model] the filters at the start (a column id to its filter)
- * @property {import('../../drishti-kernel/src/drishti_events.js').EventBus} [bus] the drishti-core EventBus it emits on (default: the page's shared bus)
+ * @property {Object<string, import('../../drishti-values/src/drishti_index.js').ColumnFilter>} [model] the filters at the start (a column id to its filter)
+ * @property {import('../../drishti-kernel/src/drishti_index.js').EventBus} [bus] the drishti-core EventBus it emits on (default: the page's shared bus)
  * @property {Object} [coordinator] a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus)
  * @property {string} [channel] the filter channel's name (default 'default'); the topic is 'ui.filter.<channel>' (filterTopic)
  * @property {boolean} [quick=true] the quick-search field

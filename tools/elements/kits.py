@@ -62,10 +62,9 @@ OPTIONS = {
 }
 #: a property typed otherwise: a typedef of the element's library (a bare name) or a TypeScript type of plain words
 PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("drishti-graph", "data"): "GraphData",   # keys: custom element tags
-                  ("drishti-chart", "spec"): "ChartSpec", ("drishti-filter-bar", "value"): "FilterBarValue", ("elements-view", "controls"): "string | null"}   # keys: custom element tags
+                  ("drishti-chart", "spec"): "ChartSpec", ("drishti-filter-bar", "value"): "FilterBarValue", ("drishti-button", "value"): "boolean", ("elements-view", "controls"): "string | null"}   # keys: custom element tags
 #: the properties left unknown, each because its library has no typedef for it
 UNTYPED = {
-    ("drishti-button", "value"): "ButtonOptions has no value (a toggle's state is its pressed option)",
     ("drishti-file-drop", "value"): "FileDropOptions has no value (the files picked)",
     ("drishti-palette", "options"): "drishti-designer types the palette's options inline, with no typedef",
     ("drishti-split", "value"): "SplitPaneOptions has no value (the panes' sizes)",

@@ -4,22 +4,22 @@
  "elementsVersion": "5.0.0",
  "schemaSubset": 1,
  "schemas": {
-  "drishti-chart-core/options.schema.json": "52d044622b9acd82022c9c2a5abfad107e2a3f9101be5e14a5553a7327dbf8e2",
-  "drishti-graph-core/options.schema.json": "7cefde4cf83878f7a50b480a0e3bbcab6c3c2c7e6bdfdb31499b4a81d9ccddad",
-  "drishti-grid-view/options.schema.json": "e9715769f19923e941a5eccae02d21ee544b87e337114e61e6a7f5b72773458e",
-  "drishti-inputs-code/options.schema.json": "1d3e729933d3172f4826bd1295d70aea31cd30d8cd5efb43c9ba5dd6b4414da0",
-  "drishti-inputs-core/options.schema.json": "b5a207c4af4d83807a78ccf8fe58771610a9810d635968c1505de08972bc3296",
-  "drishti-inputs-dates/options.schema.json": "6e815b37f3f6bfd7ee001ee1b81102e961ef15cd4a978bb21b45d8bc6273c53b",
-  "drishti-inputs-filters/options.schema.json": "b141fe202f00099f188b7667852595d03bccc617c36a040f397d58e45f4b2e73",
-  "drishti-inputs-forms/options.schema.json": "8d527b9f51d6ebd8b2947eaacd988b8ddd1ef764b03a77e9c56b501ad1d297db",
-  "drishti-inputs-more/options.schema.json": "a51c2a8f3711415e7b02781dc6bf3bfb4505bf19c10f1a1a2d2f82766209b487",
-  "drishti-tree-core/options.schema.json": "cd7f08fa1ee628d4fd0c2845f9c99967523ca2268d53138fc57e744194c3b2d8",
-  "drishti-tree-sequence/options.schema.json": "fa4ef09b7222d7e748e4d3ee2264fe276ce5476a6ba48365a3d13fb9903c2819",
-  "drishti-tree-spans/options.schema.json": "f31da0dd99964e73470b3b5a9212480874069284bc4780526671b78a983f832f",
-  "drishti-views-board/options.schema.json": "7efe17d7aa517f412e981cbb0360e7d3c842859ab49f7aa27a1aa8bcbd5b5884",
-  "drishti-views-core/options.schema.json": "c56a3ab84fa3d3108db14babe557b45e8376b08ce9803283d2cca981158bac97",
-  "drishti-views-shell/options.schema.json": "55be1a1e285dc95a45716d3f0313a2cbdce9c7576ed519ba2e5ad54954f5f273",
-  "drishti-views-threads/options.schema.json": "7712634d2856a100fa05ac4b1fa361ea708abbbf05503ac70ab34e74681e0b04"
+  "drishti-chart-core/drishti_options.schema.json": "730ac95eafd22ef1457ac7ef79ad40d0ee90de1730fdd3ae0a164360bb0a99ea",
+  "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
+  "drishti-grid-view/drishti_options.schema.json": "5eba8de965d4eed0b8443f70a051ad0a4fd81ea0e5971edf862498921766e39a",
+  "drishti-inputs-code/drishti_options.schema.json": "1dcffe26e7642e520dcf0462e5b860589967d474af6433e36c6aa3f83d78ed75",
+  "drishti-inputs-core/drishti_options.schema.json": "efe6696f2165898bfe495ba1a74b148e3dbdde10d4053195635f3b82ea36bbcf",
+  "drishti-inputs-dates/drishti_options.schema.json": "2180e2ef6b2e5ee5d0c45017547d3cf5c23e175170672a7fea520aba697ddd3e",
+  "drishti-inputs-filters/drishti_options.schema.json": "f8ef185ada6805c10897e895b9cb87dada6040e8ee7dd92ce6eadb49a866e8b7",
+  "drishti-inputs-forms/drishti_options.schema.json": "812170760b0d185a8367f849039f31f209c69129fb8f4ee68ce3fd1130f0def5",
+  "drishti-inputs-more/drishti_options.schema.json": "ce12d29d6b31ae9266f296b5f05cac2764a70f7106dcd4921bc0d15b2bd3fb04",
+  "drishti-tree-core/drishti_options.schema.json": "a1dfef19547a483aed3e587b798385afbfe5a98dec291ee63f3008c058da3b0f",
+  "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
+  "drishti-tree-spans/drishti_options.schema.json": "2b4f92287763e3dc4011a04b98c951d725e820ac89f01c47189c184eb37c9e8c",
+  "drishti-views-board/drishti_options.schema.json": "c3f41af9ffb323e67f8775c977b84f7d0505f59c38bb29d11dcf4d483eec9b57",
+  "drishti-views-core/drishti_options.schema.json": "e6c31495fd557ba7a12dda52a14f17bed477cc3c2074f9b6b2c9408a372b1a5b",
+  "drishti-views-shell/drishti_options.schema.json": "5d3d375ff220c012eb1adc5a2b3753ff30f2be8279f2e638d9af4373f1878649",
+  "drishti-views-threads/drishti_options.schema.json": "2d5babe55a8d4c403cbb74fc7136d6e76ef2250b6aface11eb175db57afc8f75"
  },
  "kinds": [
   {
@@ -32,7 +32,7 @@
    "genuiWhy": "the Core language does this job: write layout.sections with collapsible on a panel: Core folds sections of the screen",
    "use": "layout.sections with collapsible on a panel: Core folds sections of the screen",
    "doc": "",
-   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-accordion",
+   "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-accordion",
    "options": {
     "sections": {
      "class": "value",
@@ -95,7 +95,7 @@
    "genuiWhy": "the Core language does this job: write a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes",
    "use": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes",
    "doc": "Cards in columns (and lanes) by status, moved by drag or keyboard.",
-   "schema": "drishti-views-board/options.schema.json#/$defs/drishti-board",
+   "schema": "drishti-views-board/drishti_options.schema.json#/$defs/drishti-board",
    "options": {
     "rows": {
      "class": "data",
@@ -210,7 +210,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A button with a variant, an optional toggle and an action name.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-button",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-button",
    "options": {
     "label": {
      "class": "expression",
@@ -288,10 +288,9 @@
      "doc": "a click listener"
     },
     "value": {
-     "class": "value",
-     "type": "json",
-     "doc": "The pressed state of a toggle button (false for other buttons); set it without an event.",
-     "untyped": true
+     "class": "expression",
+     "type": "expression",
+     "doc": "The pressed state of a toggle button (false for other buttons); set it without an event."
     }
    },
    "events": [
@@ -339,7 +338,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A row of buttons where one, or several actions, can be pressed.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-button-group",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-button-group",
    "options": {
     "label": {
      "class": "expression",
@@ -408,7 +407,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A chart drawn from one declarative spec: line, bar, scatter, heatmap, candlestick, map and more.",
-   "schema": "drishti-chart-core/options.schema.json#/$defs/drishti-chart",
+   "schema": "drishti-chart-core/drishti_options.schema.json#/$defs/drishti-chart",
    "options": {
     "mode": {
      "class": "expression",
@@ -542,7 +541,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A code editor with completion and checks.",
-   "schema": "drishti-inputs-code/options.schema.json#/$defs/drishti-code",
+   "schema": "drishti-inputs-code/drishti_options.schema.json#/$defs/drishti-code",
    "options": {
     "value": {
      "class": "expression",
@@ -749,7 +748,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Two texts side by side with their differences.",
-   "schema": "drishti-inputs-code/options.schema.json#/$defs/drishti-code-diff",
+   "schema": "drishti-inputs-code/drishti_options.schema.json#/$defs/drishti-code-diff",
    "options": {
     "original": {
      "class": "expression",
@@ -803,7 +802,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Match the columns of a file to the fields you need.",
-   "schema": "drishti-inputs-forms/options.schema.json#/$defs/drishti-column-map",
+   "schema": "drishti-inputs-forms/drishti_options.schema.json#/$defs/drishti-column-map",
    "options": {
     "targets": {
      "class": "value",
@@ -901,7 +900,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A text field that searches as the reader types and offers matches.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-combobox",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-combobox",
    "options": {
     "source": {
      "class": "data",
@@ -1065,7 +1064,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A date typed or picked from a calendar.",
-   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-date",
+   "schema": "drishti-inputs-dates/drishti_options.schema.json#/$defs/drishti-date",
    "options": {
     "value": {
      "class": "expression",
@@ -1205,7 +1204,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A from and to date, with presets.",
-   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-date-range",
+   "schema": "drishti-inputs-dates/drishti_options.schema.json#/$defs/drishti-date-range",
    "options": {
     "value": {
      "class": "value",
@@ -1334,7 +1333,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A date and a time in a named zone.",
-   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-datetime",
+   "schema": "drishti-inputs-dates/drishti_options.schema.json#/$defs/drishti-datetime",
    "options": {
     "value": {
      "class": "expression",
@@ -1444,7 +1443,7 @@
    "genui": "not-offered",
    "genuiWhy": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA",
    "doc": "A place to drop or pick files, with progress while they upload.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-file-drop",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-file-drop",
    "options": {
     "label": {
      "class": "expression",
@@ -1632,7 +1631,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Filters as chips with a quick search.",
-   "schema": "drishti-inputs-filters/options.schema.json#/$defs/drishti-filter-bar",
+   "schema": "drishti-inputs-filters/drishti_options.schema.json#/$defs/drishti-filter-bar",
    "options": {
     "fields": {
      "class": "value",
@@ -1714,7 +1713,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A form drawn from a schema, with checks, steps and proposals.",
-   "schema": "drishti-inputs-forms/options.schema.json#/$defs/drishti-form",
+   "schema": "drishti-inputs-forms/drishti_options.schema.json#/$defs/drishti-form",
    "options": {
     "schema": {
      "class": "value",
@@ -1982,7 +1981,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "An interactive node and edge graph with layouts, filters, paths and tables.",
-   "schema": "drishti-graph-core/options.schema.json#/$defs/drishti-graph",
+   "schema": "drishti-graph-core/drishti_options.schema.json#/$defs/drishti-graph",
    "options": {
     "data": {
      "class": "data",
@@ -2206,7 +2205,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "The data grid as an element: give it `options`; it makes a Grid and reports it.",
-   "schema": "drishti-grid-view/options.schema.json#/$defs/drishti-grid",
+   "schema": "drishti-grid-view/drishti_options.schema.json#/$defs/drishti-grid",
    "options": {
     "columns": {
      "class": "value",
@@ -3179,7 +3178,7 @@
    "genui": "not-offered",
    "genuiWhy": "a wrapper that switches a part of the page off: the painter's own business",
    "doc": "Untrusted text shown safely: no script, handler, image load or link.",
-   "schema": "drishti-views-core/options.schema.json#/$defs/drishti-inert",
+   "schema": "drishti-views-core/drishti_options.schema.json#/$defs/drishti-inert",
    "options": {
     "text": {
      "class": "expression",
@@ -3245,7 +3244,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A text field whose value follows a shape.",
-   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-masked",
+   "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-masked",
    "options": {
     "mask": {
      "class": "expression",
@@ -3380,7 +3379,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Several choices from a list, shown as chips.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-multiselect",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-multiselect",
    "options": {
     "options": {
      "class": "value",
@@ -3532,7 +3531,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A filterable list of pages or items.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-nav-list",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-nav-list",
    "options": {
     "items": {
      "class": "value",
@@ -3655,7 +3654,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "",
-   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-number",
+   "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-number",
    "options": {
     "label": {
      "class": "expression",
@@ -3772,7 +3771,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "One choice from a list, with a search box for long lists.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-select",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-select",
    "options": {
     "options": {
      "class": "value",
@@ -3935,7 +3934,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Messages between participants over time, as lifelines and arrows.",
-   "schema": "drishti-tree-sequence/options.schema.json#/$defs/drishti-sequence",
+   "schema": "drishti-tree-sequence/drishti_options.schema.json#/$defs/drishti-sequence",
    "options": {
     "participants": {
      "class": "value",
@@ -4125,7 +4124,7 @@
    "genui": "not-offered",
    "genuiWhy": "the page's own frame: an application's shell is the host's, never a panel",
    "doc": "The page chrome of an application: navigation, command line, as-of control, notices and the main region.",
-   "schema": "drishti-views-shell/options.schema.json#/$defs/elements-shell",
+   "schema": "drishti-views-shell/drishti_options.schema.json#/$defs/elements-shell",
    "options": {
     "model": {
      "class": "code-only",
@@ -4487,7 +4486,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "",
-   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-slider",
+   "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-slider",
    "options": {
     "label": {
      "class": "expression",
@@ -4597,7 +4596,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Spans of work over time: a trace tree, a Gantt chart or a timeline.",
-   "schema": "drishti-tree-spans/options.schema.json#/$defs/drishti-spans",
+   "schema": "drishti-tree-spans/drishti_options.schema.json#/$defs/drishti-spans",
    "options": {
     "rows": {
      "class": "data",
@@ -4813,7 +4812,7 @@
    "genuiWhy": "the Core language does this job: write layout.split on the screen: Core splits the screen into resizable areas",
    "use": "layout.split on the screen: Core splits the screen into resizable areas",
    "doc": "Panes with a divider the reader can drag.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-split",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-split",
    "options": {
     "direction": {
      "class": "expression",
@@ -4920,7 +4919,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "An on and off setting that takes effect at once.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-switch",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-switch",
    "options": {
     "label": {
      "class": "expression",
@@ -4975,7 +4974,7 @@
    "genuiWhy": "the Core language does this job: write layout.tabs on the screen, or a tabs panel (each, tabTitle, panels): Core lays panels out in tabs",
    "use": "layout.tabs on the screen, or a tabs panel (each, tabTitle, panels): Core lays panels out in tabs",
    "doc": "Tabs over panels of your own content.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-tabs",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-tabs",
    "options": {
     "tabs": {
      "class": "value",
@@ -5066,7 +5065,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Words typed as chips, with suggestions.",
-   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-tags",
+   "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-tags",
    "options": {
     "label": {
      "class": "expression",
@@ -5205,7 +5204,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Threads of messages with authors, states and a composer of your own.",
-   "schema": "drishti-views-threads/options.schema.json#/$defs/drishti-threads",
+   "schema": "drishti-views-threads/drishti_options.schema.json#/$defs/drishti-threads",
    "options": {
     "messages": {
      "class": "data",
@@ -5387,7 +5386,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "A time of day read from what people type.",
-   "schema": "drishti-inputs-dates/options.schema.json#/$defs/drishti-time",
+   "schema": "drishti-inputs-dates/drishti_options.schema.json#/$defs/drishti-time",
    "options": {
     "value": {
      "class": "expression",
@@ -5487,7 +5486,7 @@
    "genuiWhy": "the Core language does this job: write a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
    "use": "a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
    "doc": "A hierarchy as a tree grid, org chart, sunburst or icicle, with measures.",
-   "schema": "drishti-tree-core/options.schema.json#/$defs/drishti-tree",
+   "schema": "drishti-tree-core/drishti_options.schema.json#/$defs/drishti-tree",
    "options": {
     "data": {
      "class": "data",
@@ -5678,7 +5677,7 @@
    "stability": "stable",
    "genui": "offered",
    "doc": "Choices from a hierarchy, opened under a button.",
-   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-tree-picker",
+   "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-tree-picker",
    "options": {
     "nodes": {
      "class": "value",
@@ -5804,7 +5803,7 @@
    "genui": "not-offered",
    "genuiWhy": "it paints a ViewModel itself: a Sutra inside a Sutra is a fragment or a page, not a kind",
    "doc": "Paints a whole page described by a ViewModel: header, panels, tables and charts from data, not code.",
-   "schema": "drishti-views-core/options.schema.json#/$defs/elements-view",
+   "schema": "drishti-views-core/drishti_options.schema.json#/$defs/elements-view",
    "options": {
     "shadow": {
      "class": "expression",
@@ -6001,7 +6000,7 @@
    "genuiWhy": "the Core language does this job: write form: with steps: a Core form takes its fields in steps, with rules and drafts",
    "use": "form: with steps: a Core form takes its fields in steps, with rules and drafts",
    "doc": "",
-   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-wizard",
+   "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-wizard",
    "options": {
     "steps": {
      "class": "value",

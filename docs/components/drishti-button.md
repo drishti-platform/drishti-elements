@@ -103,7 +103,7 @@ Every input element also reads `as-of`, `calendar`, `help`, `mask`, `max`, `min`
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `ButtonOptions` | read and write | Every option at once (`ButtonOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write | The pressed state of a toggle button (false for other buttons); set it without an event. |
+| `value` | `boolean` | read and write | The pressed state of a toggle button (false for other buttons); set it without an event. |
 
 ### Options
 

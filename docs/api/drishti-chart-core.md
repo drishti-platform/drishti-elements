@@ -1462,7 +1462,7 @@ What a kind builds.
 | `[badge]` | `Object` | a status the card shows beside its title ({tone, text}: the backtest's zone) |
 | `[notes]` | `string[]` | words about what the kind did not draw, and why (a bound on a stacked series) |
 
-### `ChartAxis` : `(string\|{field: string, type: ('value'\|'category'\|'time'\|'log'\|'temporal'\|'quantitative'\|'nominal'\|'ordinal'), title: string, format: (string\|import('../../drishti-values/src/drishti_format.js').NumberOptions), domain: Array&lt;(number\|string\|null)&gt;, labels: boolean, order: string[], scale: string, min: number, max: number, tones: Object&lt;string, string&gt;, legend: Array&lt;{name: string, value: (string\|number\|boolean\|null)}&gt;})`
+### `ChartAxis` : `(string\|{field: string, type: ('value'\|'category'\|'time'\|'log'\|'temporal'\|'quantitative'\|'nominal'\|'ordinal'), title: string, format: (string\|import('../../drishti-values/src/drishti_index.js').NumberOptions), domain: Array&lt;(number\|string\|null)&gt;, labels: boolean, order: string[], scale: string, min: number, max: number, tones: Object&lt;string, string&gt;, legend: Array&lt;{name: string, value: (string\|number\|boolean\|null)}&gt;})`
 
 An axis or a channel of a spec (x, y, value, size, colour, category, z, axes): a field's name, or the field with how it is drawn.
 
@@ -1525,8 +1525,8 @@ What a chart draws: one engine-neutral spec. The keys every kind reads, then the
 | `[trackSize]` | `number` | heatmap: a track's height in pixels |
 | `[brush]` | `('rect'\|{type: 'rect'})` | a rectangle that selects points (a scatter) |
 | `[frames]` | `{field: string, play: boolean, interval: number, mode: ('only'\|'upto'), label: string}` | steps a field of the rows with a slider and Play |
-| `[format]` | `(string\|import('../../drishti-values/src/drishti_format.js').NumberOptions)` | the values' format |
-| `[tooltipFormat]` | `(string\|import('../../drishti-values/src/drishti_format.js').NumberOptions)` |  |
+| `[format]` | `(string\|import('../../drishti-values/src/drishti_index.js').NumberOptions)` | the values' format |
+| `[tooltipFormat]` | `(string\|import('../../drishti-values/src/drishti_index.js').NumberOptions)` |  |
 | `[labels]` | `boolean` | a label on each bar or point |
 | `[scale]` | `{type: ('sequential'\|'diverging'\|'quantile'), mid: number, classes: number}` | the colour scale (heatmap, calendar, map) |
 | `[live]` | `{throttleMs: number}` | live updates: at most one draw per window |
@@ -1575,7 +1575,7 @@ What a chart draws: one engine-neutral spec. The keys every kind reads, then the
 | `[place]` | `string` | map: the field holding the place's code |
 | `[level]` | `string` | map: the level drawn (world, or a country's ISO alpha-3) |
 | `[drill]` | `string` | map: what a double-click opens (regions) |
-| `[metrics]` | `Array&lt;{field: string, title: string, format: (string\|import('../../drishti-values/src/drishti_format.js').NumberOptions)}&gt;` | map: the figures a reader can switch between |
+| `[metrics]` | `Array&lt;{field: string, title: string, format: (string\|import('../../drishti-values/src/drishti_index.js').NumberOptions)}&gt;` | map: the figures a reader can switch between |
 | `[bubbles]` | `(string\|{field: string, lon: string, lat: string, label: string, title: string})` | map: bubbles sized by a field (at a place, or at lon and lat) |
 | `[flows]` | `{from: string, to: string, value: string, title: string, rows: Object[]}` | map: lines between two places sized by a figure |
 | `[disclaimer]` | `(boolean\|string)` | map: the words on borders (true: the standard words) |

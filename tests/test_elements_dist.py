@@ -56,7 +56,7 @@ def built(tmp_path_factory):
 # what only the release tree holds, and why: the ES modules and bundles (the pack is ONE bundled file), declarations and the per-library
 # and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
 DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|drishti_[\w-]+\.min\.js(\.map)?|[^/]+\.d\.ts|[^/]+\.css)"
-                       r"|elements/drishti-[\w-]+/options\.schema\.json|elements/drishti_kinds\.json|option_schema_cases\.json"
+                       r"|elements/drishti-[\w-]+/drishti_options\.schema\.json|elements/drishti_kinds\.json|option_schema_cases\.json"
                        r"|elements/drishti_(?:elements|train)\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
                        r"|LICENSE|README\.md|CHANGELOG\.md|SECURITY\.md|docs/POLICY\.md|drishti-elements-[\w.+-]+\.tgz|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE|PATCHED\.md))$")
 
@@ -457,7 +457,7 @@ def test_the_release_carries_the_custom_elements_manifest_read_from_the_code(bui
 
 
 def test_the_release_carries_the_option_schemas_the_kind_manifests_and_their_cases(built):
-    """Each library's options.schema.json beside its modules, elements/drishti_kinds.json (its schema pointers relative to it, each schema
+    """Each library's drishti_options.schema.json beside its modules, elements/drishti_kinds.json (its schema pointers relative to it, each schema
     file's sha256 in its head) and option_schema_cases.json at the root: all in the signed file list and in the bill of materials."""
     files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
     kinds = json.loads(files["elements/drishti_kinds.json"])

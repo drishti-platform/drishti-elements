@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The check of an element panel's properties against its kind manifest and option schema (elements/drishti_kinds.json,
-   elements/<library>/options.schema.json): the rule a compiler of the level 1.11 `elements` profile applies, kept here so the schemas
+   elements/<library>/drishti_options.schema.json): the rule a compiler of the level 1.11 `elements` profile applies, kept here so the schemas
    are proved by the same reading. It checks the values a painter would hand to the element (after Rachana expressions are evaluated).
 
    Refused: a key the element does not have; a `code-only` option (a function, a node, a live object: a page's script sets it, a Sutra
@@ -29,7 +29,7 @@ export const CODES = Object.freeze(['unknown', 'code-only', 'untyped', 'data', '
 /**
  * The problems of one panel's properties.
  * @param {Object} kind a manifest of drishti_kinds.json
- * @param {Object} doc the library's options.schema.json
+ * @param {Object} doc the library's drishti_options.schema.json
  * @param {Object<string, *>} props the panel's properties, evaluated
  * @returns {Array<{path: string, code: string, message: string}>}
  */

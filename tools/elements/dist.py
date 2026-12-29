@@ -51,7 +51,7 @@ SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "docs/PO
                  "tools/elements/build.py", "tools/elements/manifest.py", "tools/elements/minify.cjs")   # build.py imports manifest.py: both ship, or the vendored tool cannot run
 
 
-OPTION_SCHEMA = "options.schema.json"
+OPTION_SCHEMA = "drishti_options.schema.json"
 OPTION_CASES = ("tests/elements/option_schema_cases.json", "option_schema_cases.json")   # the cases every reader of the schemas passes: repository path, tree path
 
 

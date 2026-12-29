@@ -5,7 +5,7 @@
   "attr-words": 18,
   "attr-example": 52,
   "prop-words": 6,
-  "prop-type": 5,
+  "prop-type": 4,
   "event-words": 10,
   "event-detail": 10,
   "event-example": 15,
@@ -105,7 +105,6 @@
    "drishti-wizard:disabled"
   ],
   "prop-type": [
-   "drishti-button:value",
    "drishti-file-drop:value",
    "drishti-palette:options",
    "drishti-split:value",

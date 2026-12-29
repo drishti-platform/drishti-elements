@@ -55,7 +55,7 @@ const registry = new Map();
 
 /**
  * An axis or a channel of a spec (x, y, value, size, colour, category, z, axes): a field's name, or the field with how it is drawn.
- * @typedef {(string|{field: string, type: ('value'|'category'|'time'|'log'|'temporal'|'quantitative'|'nominal'|'ordinal'), title: string, format: (string|import('../../drishti-values/src/drishti_format.js').NumberOptions),
+ * @typedef {(string|{field: string, type: ('value'|'category'|'time'|'log'|'temporal'|'quantitative'|'nominal'|'ordinal'), title: string, format: (string|import('../../drishti-values/src/drishti_index.js').NumberOptions),
  *   domain: Array<(number|string|null)>, labels: boolean, order: string[], scale: string, min: number, max: number, tones: Object<string, string>,
  *   legend: Array<{name: string, value: (string|number|boolean|null)}>})} ChartAxis
  */
@@ -116,8 +116,8 @@ const registry = new Map();
  * @property {number} [trackSize] heatmap: a track's height in pixels
  * @property {('rect'|{type: 'rect'})} [brush] a rectangle that selects points (a scatter)
  * @property {{field: string, play: boolean, interval: number, mode: ('only'|'upto'), label: string}} [frames] steps a field of the rows with a slider and Play
- * @property {(string|import('../../drishti-values/src/drishti_format.js').NumberOptions)} [format] the values' format
- * @property {(string|import('../../drishti-values/src/drishti_format.js').NumberOptions)} [tooltipFormat]
+ * @property {(string|import('../../drishti-values/src/drishti_index.js').NumberOptions)} [format] the values' format
+ * @property {(string|import('../../drishti-values/src/drishti_index.js').NumberOptions)} [tooltipFormat]
  * @property {boolean} [labels] a label on each bar or point
  * @property {{type: ('sequential'|'diverging'|'quantile'), mid: number, classes: number}} [scale] the colour scale (heatmap, calendar, map)
  * @property {{throttleMs: number}} [live] live updates: at most one draw per window
@@ -166,7 +166,7 @@ const registry = new Map();
  * @property {string} [place] map: the field holding the place's code
  * @property {string} [level] map: the level drawn (world, or a country's ISO alpha-3)
  * @property {string} [drill] map: what a double-click opens (regions)
- * @property {Array<{field: string, title: string, format: (string|import('../../drishti-values/src/drishti_format.js').NumberOptions)}>} [metrics] map: the figures a reader can switch between
+ * @property {Array<{field: string, title: string, format: (string|import('../../drishti-values/src/drishti_index.js').NumberOptions)}>} [metrics] map: the figures a reader can switch between
  * @property {(string|{field: string, lon: string, lat: string, label: string, title: string})} [bubbles] map: bubbles sized by a field (at a place, or at lon and lat)
  * @property {{from: string, to: string, value: string, title: string, rows: Object[]}} [flows] map: lines between two places sized by a figure
  * @property {(boolean|string)} [disclaimer] map: the words on borders (true: the standard words)

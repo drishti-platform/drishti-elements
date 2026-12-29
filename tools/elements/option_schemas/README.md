@@ -20,7 +20,7 @@ The compiler takes the manifest and the schemas as input files from the release 
 
 | File | What |
 |---|---|
-| `elements/<library>/options.schema.json` | generated: one JSON Schema per element under `$defs/<tag>`, beside copies of the named types it uses (no `$ref` across files) |
+| `elements/<library>/drishti_options.schema.json` | generated: one JSON Schema per element under `$defs/<tag>`, beside copies of the named types it uses (no `$ref` across files) |
 | `elements/drishti_kinds.json` | generated: the head (`manifestVersion`, `elementsVersion`, `schemaSubset`, the sha256 of each schema file) and one manifest per element |
 | `tests/elements/option_schema_cases.json` | the cases every reader passes: a kind, the properties, the problems expected; shipped as `option_schema_cases.json` |
 | `option_schemas.py` | the generator: `--write`, `--check`, `--measure [--alone] [--only TAG ...]` |

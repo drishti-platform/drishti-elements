@@ -14,7 +14,7 @@
 # See the LICENSE file in the root of this repository.
 """The option schemas and the kind manifests of the custom elements (Elements 5.1): what a Sutra may write on an element, typed.
 
-One JSON Schema per element (draft 2020-12), kept per library in ``elements/<library>/options.schema.json`` under ``$defs/<tag>``, with the
+One JSON Schema per element (draft 2020-12), kept per library in ``elements/<library>/drishti_options.schema.json`` under ``$defs/<tag>``, with the
 library's named types beside it. Each schema is generated from the code's own words: the element's options typedef (and the typedefs it
 names or extends), its other properties and attributes, read by ``custom_elements.py``; a **finish file**
 (``tools/elements/option_schemas/finish/<tag>.json``) says by hand what the JSDoc leaves open (a bare ``Object``, ``*``) or classes an
@@ -53,7 +53,7 @@ import elements_api as API                                # noqa: E402
 ROOT = HERE.parents[2]
 FINISH = HERE / "finish"
 RULES = json.loads((HERE / "rules.json").read_text(encoding="utf-8"))
-SCHEMA_FILE = "options.schema.json"
+SCHEMA_FILE = "drishti_options.schema.json"
 KINDS_FILE = ROOT / "elements" / "drishti_kinds.json"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 CLASSES = ("value", "expression", "data", "code-only")

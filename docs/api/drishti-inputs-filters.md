@@ -315,7 +315,7 @@ What the bar holds and emits: the filter model (a column id to its filter) and t
 
 | Name | Type | Meaning |
 |---|---|---|
-| `model` | `Object&lt;string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter&gt;` |  |
+| `model` | `Object&lt;string, import('../../drishti-values/src/drishti_index.js').ColumnFilter&gt;` |  |
 | `quickFilter` | `string` |  |
 
 ### `FilterBarOptions` : `Object`
@@ -323,8 +323,8 @@ What the bar holds and emits: the filter model (a column id to its filter) and t
 | Name | Type | Meaning |
 |---|---|---|
 | `fields` | `FilterField[]` |  |
-| `[model]` | `Object&lt;string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter&gt;` | the filters at the start (a column id to its filter) |
-| `[bus]` | `import('../../drishti-kernel/src/drishti_events.js').EventBus` | the drishti-core EventBus it emits on (default: the page's shared bus) |
+| `[model]` | `Object&lt;string, import('../../drishti-values/src/drishti_index.js').ColumnFilter&gt;` | the filters at the start (a column id to its filter) |
+| `[bus]` | `import('../../drishti-kernel/src/drishti_index.js').EventBus` | the drishti-core EventBus it emits on (default: the page's shared bus) |
 | `[coordinator]` | `Object` | a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus) |
 | `[channel]` | `string` | the filter channel's name (default 'default'); the topic is 'ui.filter.&lt;channel&gt;' (filterTopic) |
 | `[quick=true]` | `boolean` | the quick-search field |

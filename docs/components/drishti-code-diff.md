@@ -19,7 +19,7 @@
 
 Two texts side by side with their differences.
 
-library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,615 bytes · not form-associated · light DOM
+library [`drishti-inputs-code`](../api/drishti-inputs-code.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,751 bytes · not form-associated · light DOM
 
 ```example code-diff
 <drishti-code-diff></drishti-code-diff>
