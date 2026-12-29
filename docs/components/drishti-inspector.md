@@ -113,7 +113,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiInspector` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiInspector` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiInspector` (standalone directive, selector `drishti-inspector`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiInspector` (a standalone directive on `<drishti-inspector>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiInspector` | `@drishti/elements/kits/svelte` |
 
 ## Related

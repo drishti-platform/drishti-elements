@@ -115,7 +115,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiCodeDiff` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiCodeDiff` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiCodeDiff` (standalone directive, selector `drishti-code-diff`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiCodeDiff` (a standalone directive on `<drishti-code-diff>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiCodeDiff` | `@drishti/elements/kits/svelte` |
 
 ## Related

@@ -120,7 +120,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiYamlPane` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiYamlPane` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiYamlPane` (standalone directive, selector `drishti-yaml-pane`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiYamlPane` (a standalone directive on `<drishti-yaml-pane>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiYamlPane` | `@drishti/elements/kits/svelte` |
 
 ## Related

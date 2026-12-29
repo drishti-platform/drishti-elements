@@ -123,7 +123,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiSequence` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiSequence` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiSequence` (standalone directive, selector `drishti-sequence`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiSequence` (a standalone directive on `<drishti-sequence>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiSequence` | `@drishti/elements/kits/svelte` |
 
 ## Related

@@ -118,7 +118,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiSpans` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiSpans` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiSpans` (standalone directive, selector `drishti-spans`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiSpans` (a standalone directive on `<drishti-spans>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiSpans` | `@drishti/elements/kits/svelte` |
 
 ## Related

@@ -187,7 +187,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiSpansCompare` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiSpansCompare` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiSpansCompare` (standalone directive, selector `drishti-spans-compare`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiSpansCompare` (a standalone directive on `<drishti-spans-compare>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiSpansCompare` | `@drishti/elements/kits/svelte` |
 
 ## Related

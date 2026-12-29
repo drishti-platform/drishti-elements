@@ -205,7 +205,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `ElementsShell` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `ElementsShell` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `ElementsShell` (standalone directive, selector `elements-shell`) | `@drishti/elements/kits/angular` |
+| Angular | `ElementsShell` (a standalone directive on `<elements-shell>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `ElementsShell` | `@drishti/elements/kits/svelte` |
 
 ## Related

@@ -151,7 +151,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiNavList` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiNavList` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiNavList` (standalone directive, selector `drishti-nav-list`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiNavList` (a standalone directive on `<drishti-nav-list>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiNavList` | `@drishti/elements/kits/svelte` |
 
 ## Related

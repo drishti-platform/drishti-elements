@@ -137,7 +137,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiFileDrop` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiFileDrop` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiFileDrop` (standalone directive, selector `drishti-file-drop`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiFileDrop` (a standalone directive on `<drishti-file-drop>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiFileDrop` | `@drishti/elements/kits/svelte` |
 
 ## Related

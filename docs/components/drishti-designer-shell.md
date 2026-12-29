@@ -159,7 +159,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiDesignerShell` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiDesignerShell` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiDesignerShell` (standalone directive, selector `drishti-designer-shell`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiDesignerShell` (a standalone directive on `<drishti-designer-shell>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiDesignerShell` | `@drishti/elements/kits/svelte` |
 
 ## Related

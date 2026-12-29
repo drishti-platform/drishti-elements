@@ -417,7 +417,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiGrid` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiGrid` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiGrid` (standalone directive, selector `drishti-grid`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiGrid` (a standalone directive on `<drishti-grid>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiGrid` | `@drishti/elements/kits/svelte` |
 
 ## Related

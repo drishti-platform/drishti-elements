@@ -160,7 +160,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiSplit` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiSplit` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiSplit` (standalone directive, selector `drishti-split`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiSplit` (a standalone directive on `<drishti-split>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiSplit` | `@drishti/elements/kits/svelte` |
 
 ## Related

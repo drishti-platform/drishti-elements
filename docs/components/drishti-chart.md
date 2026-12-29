@@ -147,7 +147,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiChart` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiChart` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiChart` (standalone directive, selector `drishti-chart`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiChart` (a standalone directive on `<drishti-chart>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiChart` | `@drishti/elements/kits/svelte` |
 
 ## Related

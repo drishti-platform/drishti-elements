@@ -131,7 +131,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiLayoutCanvas` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiLayoutCanvas` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiLayoutCanvas` (standalone directive, selector `drishti-layout-canvas`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiLayoutCanvas` (a standalone directive on `<drishti-layout-canvas>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiLayoutCanvas` | `@drishti/elements/kits/svelte` |
 
 ## Related

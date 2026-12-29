@@ -234,7 +234,7 @@ def framework_table(e: dict) -> list[str]:
             "| Framework | Component | From |", "|---|---|---|",
             f"| React | `{name}` | `reactKit(React)` of `@drishti/elements/kits/react` |",
             f"| Vue 3 | `{name}` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |",
-            f"| Angular | `{name}` (standalone directive, selector `{e['tag']}`) | `@drishti/elements/kits/angular` |",
+            f"| Angular | `{name}` (a standalone directive on `<{e['tag']}>`) | `@drishti/elements/kits/angular` |",
             f"| Svelte 5 | `{name}` | `@drishti/elements/kits/svelte` |", ""]
 
 

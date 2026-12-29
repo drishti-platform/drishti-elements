@@ -99,7 +99,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiPalette` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiPalette` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiPalette` (standalone directive, selector `drishti-palette`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiPalette` (a standalone directive on `<drishti-palette>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiPalette` | `@drishti/elements/kits/svelte` |
 
 ## Related

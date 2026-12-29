@@ -131,7 +131,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiOutline` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiOutline` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiOutline` (standalone directive, selector `drishti-outline`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiOutline` (a standalone directive on `<drishti-outline>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiOutline` | `@drishti/elements/kits/svelte` |
 
 ## Related

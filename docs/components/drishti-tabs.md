@@ -164,7 +164,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiTabs` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiTabs` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiTabs` (standalone directive, selector `drishti-tabs`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiTabs` (a standalone directive on `<drishti-tabs>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiTabs` | `@drishti/elements/kits/svelte` |
 
 ## Related

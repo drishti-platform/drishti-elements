@@ -117,7 +117,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiBoard` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiBoard` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiBoard` (standalone directive, selector `drishti-board`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiBoard` (a standalone directive on `<drishti-board>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiBoard` | `@drishti/elements/kits/svelte` |
 
 ## Related

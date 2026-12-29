@@ -106,7 +106,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiTurn` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiTurn` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiTurn` (standalone directive, selector `drishti-turn`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiTurn` (a standalone directive on `<drishti-turn>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiTurn` | `@drishti/elements/kits/svelte` |
 
 ## Related

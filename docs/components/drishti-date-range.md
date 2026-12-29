@@ -123,7 +123,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiDateRange` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiDateRange` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiDateRange` (standalone directive, selector `drishti-date-range`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiDateRange` (a standalone directive on `<drishti-date-range>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiDateRange` | `@drishti/elements/kits/svelte` |
 
 ## Related

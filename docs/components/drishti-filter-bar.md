@@ -118,7 +118,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiFilterBar` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiFilterBar` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiFilterBar` (standalone directive, selector `drishti-filter-bar`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiFilterBar` (a standalone directive on `<drishti-filter-bar>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiFilterBar` | `@drishti/elements/kits/svelte` |
 
 ## Related

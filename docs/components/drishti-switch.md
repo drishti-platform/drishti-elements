@@ -127,7 +127,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiSwitch` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiSwitch` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiSwitch` (standalone directive, selector `drishti-switch`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiSwitch` (a standalone directive on `<drishti-switch>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiSwitch` | `@drishti/elements/kits/svelte` |
 
 ## Related

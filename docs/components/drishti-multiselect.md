@@ -152,7 +152,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiMultiselect` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiMultiselect` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiMultiselect` (standalone directive, selector `drishti-multiselect`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiMultiselect` (a standalone directive on `<drishti-multiselect>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiMultiselect` | `@drishti/elements/kits/svelte` |
 
 ## Related

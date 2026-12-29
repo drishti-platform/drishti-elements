@@ -158,7 +158,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiForm` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiForm` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiForm` (standalone directive, selector `drishti-form`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiForm` (a standalone directive on `<drishti-form>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiForm` | `@drishti/elements/kits/svelte` |
 
 ## Related

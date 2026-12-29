@@ -140,7 +140,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiTreePicker` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiTreePicker` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiTreePicker` (standalone directive, selector `drishti-tree-picker`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiTreePicker` (a standalone directive on `<drishti-tree-picker>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiTreePicker` | `@drishti/elements/kits/svelte` |
 
 ## Related

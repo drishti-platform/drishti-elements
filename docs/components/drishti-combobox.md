@@ -142,7 +142,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiCombobox` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiCombobox` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiCombobox` (standalone directive, selector `drishti-combobox`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiCombobox` (a standalone directive on `<drishti-combobox>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiCombobox` | `@drishti/elements/kits/svelte` |
 
 ## Related

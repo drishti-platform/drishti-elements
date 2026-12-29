@@ -12,7 +12,8 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""The Drishti Elements API reference, written from the libraries' typed JSDoc (docs/API.md), and the gallery's
+"""The Drishti Elements API reference, written from the libraries' typed JSDoc (docs/API.md), the component and feature pages and the
+token reference (docs/components/, docs/features/, docs/TOKENS.md; tools/docs/elements_pages.py), and the gallery's
 catalogue from the same parse (gallery/drishti_catalogue.js; tools/docs/elements_catalogue.py), and the
 old-to-new name table of docs/USING.md (between its markers).
 

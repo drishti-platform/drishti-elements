@@ -137,7 +137,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiDate` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiDate` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiDate` (standalone directive, selector `drishti-date`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiDate` (a standalone directive on `<drishti-date>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiDate` | `@drishti/elements/kits/svelte` |
 
 ## Related

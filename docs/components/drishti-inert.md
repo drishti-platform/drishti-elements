@@ -197,7 +197,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiInert` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiInert` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiInert` (standalone directive, selector `drishti-inert`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiInert` (a standalone directive on `<drishti-inert>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiInert` | `@drishti/elements/kits/svelte` |
 
 ## Related

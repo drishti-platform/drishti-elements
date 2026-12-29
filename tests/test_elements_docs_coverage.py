@@ -132,3 +132,28 @@ def test_the_example_records_take_the_descriptor_json_and_the_older_entries():
 def test_the_repository_findings_are_its_baseline():
     """The gate line (tools/gates.yaml, docs-coverage): today's findings equal tests/docs_coverage_baseline.json."""
     assert cov.main(["--check"]) == 0
+
+
+def test_the_element_words_come_from_an_element_block_and_type_the_kits(tmp_path):
+    """tools/elements/custom_elements.py reads an ``@element <tag>`` JSDoc block (the lead, @fires with the detail type, @attr, @prop, @method);
+    tools/elements/kits.py types the kits' handlers with each @fires type."""
+    import custom_elements
+    import kits
+    src = tmp_path / "elements" / "drishti-things" / "src"
+    src.mkdir(parents=True)
+    (src / "drishti_thing.js").write_text("export class Thing {}\n\n/**\n * A thing that picks.\n * @element drishti-thing\n"
+                                          " * @fires drishti:change {{ value: string, at: number }} When the value changes;\n *   detail.value is the new value.\n"
+                                          " * @fires drishti:open {null} When the list opens.\n * @attr label {string} The words beside it.\n"
+                                          " * @prop value The value picked.\n * @method refresh Draws again.\n */\n", encoding="utf-8")
+    a = custom_elements.anchors(tmp_path)["drishti-thing"]
+    assert a["lead"] == "A thing that picks." and a["where"] == ["elements/drishti-things/src/drishti_thing.js"]
+    assert a["fires"]["drishti:change"] == {"detail": "{ value: string, at: number }", "words": "When the value changes; detail.value is the new value."}
+    assert a["fires"]["drishti:open"]["detail"] == "null" and a["attr"] == {"label": "The words beside it."} and a["attr_type"] == {"label": "string"}
+    assert a["prop"] == {"value": "The value picked."} and a["method"] == {"refresh": "Draws again."}
+    row = {"tag": "drishti-thing", "name": "DrishtiThing", "library": "drishti-inputs-core", "attributes": [], "properties": [], "methods": [],
+           "events": ["drishti:change", "drishti:open"], "details": {"drishti:change": "{ value: string }", "drishti:open": "null"}}
+    assert "  'drishti:change': { value: string };" in kits.element_types([row])
+    assert "  onChange?: KitHandler<DrishtiThingEvents['drishti:change']>;" in kits.react_types([row])
+    assert "readonly drishtiOpen: EventEmitter<DrishtiThingEvents['drishti:open']>;" in kits.angular_types([row])
+    plain = dict(row, details={})
+    assert "onChange?: KitHandler;" in kits.react_types([plain]) and "Events" not in kits.element_types([plain]).split("KitHandler<D")[1]

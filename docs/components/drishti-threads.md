@@ -119,7 +119,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiThreads` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiThreads` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiThreads` (standalone directive, selector `drishti-threads`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiThreads` (a standalone directive on `<drishti-threads>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiThreads` | `@drishti/elements/kits/svelte` |
 
 ## Related

@@ -110,7 +110,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiTime` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiTime` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiTime` (standalone directive, selector `drishti-time`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiTime` (a standalone directive on `<drishti-time>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiTime` | `@drishti/elements/kits/svelte` |
 
 ## Related

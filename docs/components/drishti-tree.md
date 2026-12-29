@@ -140,7 +140,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiTree` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiTree` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiTree` (standalone directive, selector `drishti-tree`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiTree` (a standalone directive on `<drishti-tree>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiTree` | `@drishti/elements/kits/svelte` |
 
 ## Related

@@ -138,7 +138,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiButton` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiButton` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiButton` (standalone directive, selector `drishti-button`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiButton` (a standalone directive on `<drishti-button>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiButton` | `@drishti/elements/kits/svelte` |
 
 ## Related

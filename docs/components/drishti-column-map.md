@@ -139,7 +139,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `DrishtiColumnMap` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `DrishtiColumnMap` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `DrishtiColumnMap` (standalone directive, selector `drishti-column-map`) | `@drishti/elements/kits/angular` |
+| Angular | `DrishtiColumnMap` (a standalone directive on `<drishti-column-map>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `DrishtiColumnMap` | `@drishti/elements/kits/svelte` |
 
 ## Related

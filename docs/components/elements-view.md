@@ -181,7 +181,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 |---|---|---|
 | React | `ElementsView` | `reactKit(React)` of `@drishti/elements/kits/react` |
 | Vue 3 | `ElementsView` | `vueKit(Vue)` of `@drishti/elements/kits/vue` |
-| Angular | `ElementsView` (standalone directive, selector `elements-view`) | `@drishti/elements/kits/angular` |
+| Angular | `ElementsView` (a standalone directive on `<elements-view>`) | `@drishti/elements/kits/angular` |
 | Svelte 5 | `ElementsView` | `@drishti/elements/kits/svelte` |
 
 ## Related
