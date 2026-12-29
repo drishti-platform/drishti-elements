@@ -95,7 +95,7 @@ function stoppedWith(p, code) {
 
 test('available(): ok on a listed browser; the codes for a server refusal, an unlisted browser, a missing feature, the same origin, no server', async () => {
   setup();
-  assert.deepEqual(await DrishtiSandbox.available(), { ok: true, origin: SANDBOX });
+  assert.deepEqual(await DrishtiSandbox.available(), { ok: true });
   setup({ status: { ok: false, code: 'SBX-100', reason: 'the code layer is off' } });
   assert.equal((await DrishtiSandbox.available()).code, 'SBX-100');
   setup({ navigator: { userAgent: 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/18 Safari/605.1.15' } });

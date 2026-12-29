@@ -147,14 +147,7 @@ function validOrigin(o, here) {
   return !!u && u === o && u !== 'null' && u !== here && /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|$))/.test(u);
 }
 
-/**
- * Whether generated code can run here: the server's status (cached 60 s for the page), then this browser against the supported list.
- * Never rejects.
- * @param {{apiBase: string}} [opts]
- * @returns {Promise<({ok: true}|{ok: false, code: string, reason: string})>}
- */
-function available(opts) {
-  const base = (opts && opts.apiBase) || API_BASE;
+function check(base) {
   return status(base).then((s) => {
     if (!isObj(s) || typeof s.ok !== 'boolean') { return refusal('SBX-109'); }
     if (majorOf(s.contract) !== MAJOR) { return refusal('SBX-208'); }
@@ -170,6 +163,16 @@ function available(opts) {
     }
     return { ok: true, origin: s.origin };
   }).catch(() => refusal('SBX-109'));
+}
+
+/**
+ * Whether generated code can run here: the server's status (cached 60 s for the page), then this browser against the supported list.
+ * Never rejects.
+ * @param {{apiBase: string}} [opts]
+ * @returns {Promise<({ok: true}|{ok: false, code: string, reason: string})>}
+ */
+function available(opts) {
+  return check((opts && opts.apiBase) || API_BASE).then((a) => (a.ok ? { ok: true } : a));
 }
 
 function onViolation(ev) {
@@ -450,7 +453,7 @@ function mount(container, opts) {
 
   if (live.size >= PANELS_PER_PAGE) { stopWith('SBX-108'); return Promise.resolve(handle); }
   live.add(entry);
-  return available({ apiBase: base })
+  return check(base)
     .then((a) => {
       if (snap.stopped) { return null; }
       if (!a.ok) { stopWith(a.code, a.reason); return null; }
