@@ -112,7 +112,11 @@
         panels: [{ id: 'facts', kind: 'kv', title: 'Summary', span: 4, data: { fields: [{ label: 'Owner', text: 'A. Novak' }, { label: 'Terms', text: '30 days' }] } },
           { id: 'spend', kind: 'hbar', title: 'Spend by category', span: 8, data: { bars: [{ label: 'Hardware', value: 21000, text: '21,000' }, { label: 'Services', value: 18400, text: '18,400' }, { label: 'Travel', value: 8800, text: '8,800' }] } },
           { id: 'trend', kind: 'line', title: 'Orders by month', data: { x: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov'], series: [{ label: 'Orders', values: [42, 48, 45, 57, 61] }], unit: '' } }] } },
-        on: { painted: function () { console.log('painted'); } } } }]
+        on: { painted: function () { console.log('painted'); } } } },
+      { id: 'view-src', title: 'The ViewModel from an address', words: 'src fetches the JSON from your server; here it is a file beside the gallery.', height: 420,
+        element: { tag: 'elements-view', attrs: { src: 'drishti_view-sample.json', complete: true, label: 'Depot stock' } } },
+      { id: 'view-live-stream', title: 'A screen with a live stream', words: 'live names the events address; frames change only the figures they carry. The stand-in events here send one a second.', height: 460, data: ['orders-view', 'view-events'],
+        element: { tag: 'elements-view', attrs: { live: '/api/events', label: 'Live orders', density: 'compact' }, props: { options: { live: { events: { $data: 'view-events' } } }, viewModel: { $data: 'orders-view' } } } }]
   });
 
   demos.push({
