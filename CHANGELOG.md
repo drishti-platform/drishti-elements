@@ -36,6 +36,8 @@ Each release lists what changed, by library. One version for every library: the 
 - **An example alone in a frame** (`gallery/drishti_example-frame.html#<example id>`), for documentation pages: it draws one example with its own
   libraries and reports when it is ready.
 
+- **New guides and gallery showcases for the grid, the inputs and the foundation.** Getting started, theming, accessibility and testing guides;
+  notes on when to use each component; examples for every library of these families; an editable trade blotter and a pivot analysis to copy from.
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 

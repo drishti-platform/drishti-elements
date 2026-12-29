@@ -53,12 +53,7 @@ const DEMOS = GAL.demos.filter(described);
 const EXAMPLES = [].concat(...DEMOS.map((d) => d.examples.map((x) => ({ demo: d, x }))));
 
 /* The demos still written the older way (build and mount; some with a hand-written code field). Shrinks to none: C and D convert theirs. */
-const LEGACY = [
-  'a11y', 'api-client', 'app-shell', 'approval', 'as-of', 'columnar-rows', 'command-palette', 'dock', 'events',
-  'explain',
-  'export', 'figure', 'filter-bar', 'formats', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
-  'grid-rules', 'guarded-action', 'layouts', 'live', 'module-switcher', 'overlays', 'query-builder', 'restricted', 'selection-chip', 'server-blocks', 'states', 'theme', 'tour', 'what-if'
-];
+const LEGACY = [];
 
 test('the older demos are a shrinking list: none added, each converted one taken off', () => {
   const now = Array.from(GAL.demos.filter((d) => !described(d)).map((d) => d.id)).sort();

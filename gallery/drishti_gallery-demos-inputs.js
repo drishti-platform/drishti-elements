@@ -22,6 +22,7 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
+  const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
   const INPUT_EVENTS = ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed'];
   const later = (v, ms) => new Promise((resolve) => setTimeout(() => resolve(v), ms === undefined ? 30 : ms));
 
@@ -705,30 +706,6 @@
     ]
   });
 
-  demos.push(inputDemo({
-    id: 'filter-bar', title: 'Filter bar', about: 'drishti_filter-bar.js', types: ['FilterBarOptions'],
-    summary: 'Filters as chips (sets, numbers, text, dates with presets) and a quick search; its filter model goes out on a bus, and a grid follows it.',
-    values: { label: 'Filters', asOf: '2026-11-06', calendar: 'US' },
-    examples: [{ title: 'A grid following the bar', values: {} }],
-    build: function (values, ctx) {
-      const fields = ctx.memo('fbar-fields', () => [{ id: 'DESK', label: 'Desk', type: 'set', options: Object.keys(DESKS) }, { id: 'CCY', label: 'Currency', type: 'set', options: CCYS.slice(0, 6) },
-        { id: 'MTM', label: 'MTM', type: 'number' }, { id: 'BOOK', label: 'Book', type: 'text' }]);
-      const bus = ctx.memo('fbar-bus', () => ctx.E.kernel.createBus());
-      return build('drishti-filter-bar', 'FilterBar', Object.assign({ fields: fields, bus: bus }, typed(values, ['quick', 'asOf', 'calendar', 'label', 'channel'])), new Map([[fields, 'fields'], [bus, 'bus']]));
-    },
-    mount: function (host, values, ctx) {
-      const b = this.build(values, ctx), m = mountInput(host, b);
-      const g = host.ownerDocument.createElement('drishti-grid');
-      g.setAttribute('density', 'compact');
-      host.appendChild(g);
-      g.options = { columns: ctx.data.COLUMNS, rows: ctx.memo('trades:231', () => ctx.data.trades(231)), getRowId: ctx.getRowId, title: 'Trades, following the filters', checkboxes: false };
-      const off = g.grid.followFilters ? g.grid.followFilters(b.options.bus) : null;
-      const destroy = m.destroy;
-      m.destroy = () => { if (typeof off === 'function') { off(); } g.grid.destroy(); g.remove(); destroy(); };
-      return m;
-    },
-    code: function (values, ctx) { const c = ctx.code.elementCode(this.build(values, ctx)); c.js += '\n\ngrid.followFilters(bus);   // a drishti-grid on the same bus follows the bar'; return c; }
-  }));
 
   GAL.dataset('code-editor-catalogue', { as: 'catalogue', words: 'the example data, catalogue, synthetic (your own)', make: (G) => ([
       { name: 'sum', signature: 'sum(measure)', description: 'adds the members' },
@@ -856,106 +833,97 @@
   });
 
   /* ---------------- drishti-data ---------------- */
-  GAL.dataset('source-rows', { as: 'sourceRows', words: '20,000 synthetic positions (your rows)', make: () => Array.from({ length: 20000 }, (_, i) => ({ id: 'T-' + (100000 + i), desk: ['Rates', 'FX', 'Credit'][i % 3], mtm: ((i * 7919) % 200001) - 100000 })) });
-  GAL.dataset('frame-answer', { as: 'answer', words: 'a JSON answer of columns and rows, synthetic (your server\'s answer)', make: () => ({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'],
-    rows: Array.from({ length: 40 }, (_, i) => ['T-' + (100000 + i), ['Rates', 'FX', 'Credit'][i % 3], ((i * 7919) % 200001) - 100000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]) }) });
 
-  demos.push({ id: 'data-source', library: 'drishti-data-core', title: 'Data sources', about: 'drishti_sources.js', types: [], events: [], keys: [],
-    summary: 'One data-source contract the grid and the chart share: rows in memory, REST pages, server-side rows, Arrow and live. Here a memory source pages rows into a grid as a server would.',
-    examples: [{ id: 'memory-source', title: '20,000 rows from a memory source', words: 'The grid asks for blocks of 100; delay stands for the server.', height: 420, data: ['source-rows'], component: 'drishti-data-core#memorySource', options: { delay: 30 },
-      create: function (host, data, options) {
-        const grid = host.appendChild(document.createElement('drishti-grid'));
-        grid.style.height = '400px';
-        let gone = false;
-        const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
-          if (gone) { return; }
-          grid.options = { columns: [{ field: 'id', header: 'Trade', width: 120 }, { field: 'desk', header: 'Desk', width: 120 }, { field: 'mtm', header: 'MTM', type: 'number', width: 120 }],
-            datasource: Drishti.elements.data_core.memorySource(data.sourceRows, { delay: options.delay }), getRowId: (r) => r.id, title: 'Trades', blockSize: 100 };
-        });
-        return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); } };
-      } }] });
 
-  demos.push({ id: 'frames', library: 'drishti-data-core', title: 'Frames (Arrow and JSON)', about: 'drishti_arrow.js', types: [], events: [], keys: [],
-    summary: 'A frame holds typed columns, with rows as views over them, from Arrow or JSON; toGrid() gives a grid its columns and rows.',
-    examples: [{ id: 'json-frame', title: 'A JSON answer as a frame and a grid', words: 'fromJson(answer).toGrid({ id }) feeds the grid.', height: 420, data: ['frame-answer'], component: 'drishti-data-core#fromJson',
-      create: function (host, data) {
-        const note = host.appendChild(document.createElement('p'));
-        const grid = host.appendChild(document.createElement('drishti-grid'));
-        grid.style.height = '360px';
-        let gone = false;
-        const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
-          if (gone) { return; }
-          const frame = Drishti.elements.data_core.fromJson(data.answer);
-          const parts = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
-          note.textContent = frame.length + ' rows: ' + frame.fields().map((f) => f.name + ' ' + f.type).join(', ');
-          grid.options = { columns: parts.columns, rows: parts.rows, getRowId: parts.getRowId, title: 'From a frame', checkboxes: false };
-        });
-        return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); note.remove(); } };
-      } }] });
 
-  demos.push({
-    id: 'guarded-action', library: 'drishti-inputs-forms', kind: 'function', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],
-    events: [], keys: [], sutra: () => null,
-    summary: 'The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands the host one answer with the hash it gave. The host owns the words and the hook that applies it.',
-    extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
-      { name: 'typed', control: { kind: 'switch' }, desc: 'Ask the person to type APPLY before the main action.' },
-      { name: 'expires', control: { kind: 'select', values: ['never', '5 minutes', 'already'] }, desc: 'When the preview stops being good.' },
-      { name: 'secondary', control: { kind: 'switch' }, desc: 'A second named action (Reject).' }],
-    values: { reason: 'required', typed: false, expires: 'never', secondary: true },
-    examples: [{ title: 'A reason, then apply', values: {} }, { title: 'Typed word', values: { typed: true } }, { title: 'An expired preview', values: { expires: 'already' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, out = doc.createElement('p');
-      const open = ctx.E.inputs_core.button(doc, { label: 'Review 2 changes…', onClick: () => {
-        const at = values.expires === '5 minutes' ? Date.now() + 300000 : values.expires === 'already' ? Date.now() - 1000 : undefined;
-        ctx.E.inputs_forms.guardedAction({
-          title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
-          preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
-          form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
-          reason: values.reason, typedConfirm: values.typed ? 'APPLY' : undefined, expiresAt: at, hash: 'sha256:9f2c…',
-          actions: [{ id: 'apply', label: 'Apply' }].concat(values.secondary ? [{ id: 'reject', label: 'Reject', tone: 'bad' }] : []),
-          run: (a) => { ctx.log('run', JSON.stringify({ action: a.action, reason: a.reason, hash: a.hash, values: a.values })); }
-        }).then((r) => { out.textContent = r.ok ? 'Answered: ' + r.action + (r.reason ? ' (' + r.reason + ')' : '') : 'Walked away: ' + r.why; });
-      } });
-      host.append(open, out);
-      return { target: host, element: open, ready: Promise.resolve(), destroy: () => { open.remove(); out.remove(); } };
-    },
-    code: () => ({ js: "const answer = await Drishti.elements.inputs_forms.guardedAction({\n  title: 'Switch off 2 engines',\n  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],\n  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },\n  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,\n  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],\n  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged\n});\nif (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }", element: '<!-- any host element; the dialog is placed in the body -->' })
-  });
 
   /** A synthetic change request: a limit raised on a desk, with the figure and the date to check. */
-  function limitRequest(values) {
-    const day = 86400000, at = values.deadline === 'passed' ? Date.now() - 3600000 : values.deadline === 'in 5 minutes' ? Date.now() + 300000 : undefined;
-    return {
-      subject: 'Raise the limit of the Rates desk', hash: 'sha256:9f2c61d0a47be83c5a1f0d2e7b94c6a83e51d7f0b2a4c96e8d13f57a0c2b9e44', deadline: at,
-      payload: { desk: 'Rates', limit: { amount: 5000000, currency: 'USD' }, effective: '2026-12-02', owner: 'A. Rao', review: { cadence: 'monthly', next: '2027-01-02' }, note: 'Seasonal increase' },
-      schema: { type: 'object', properties: { desk: { type: 'string', title: 'Desk' }, limit: { type: 'object', title: 'Limit', properties: { amount: { type: 'money', title: 'Amount' }, currency: { type: 'string', title: 'Currency' } } },
-        effective: { type: 'string', title: 'Effective' }, owner: { type: 'string', title: 'Owner' }, note: { type: 'string', title: 'Note' } } },
-      risky: ['limit.amount', 'effective', 'limit.hedge'],
-      context: [{ label: 'Current limit', text: '3,500,000 USD' }, { label: 'Used today', text: '82%', tone: 'warn' }],
-      approvals: [{ who: 'M. Chen', at: Date.now() - day, state: 'approved', reason: 'within appetite' }, { who: 'J. Smith', at: Date.now() - day / 2, state: 'void', reason: 'the amount changed' }]
-    };
-  }
 
-  demos.push({
-    id: 'approval', library: 'drishti-inputs-core', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], sutra: () => null,
-    summary: 'The page a person reads before deciding on a proposed change: the fields to check first (marked by the word, not only the colour), the whole request as a read-only tree, the hash in full with a Copy button, the earlier approvals (a void one struck through and said), a reason, and the decisions. The hash sent back is the hash shown. An edit is a form; the host re-hashes it, earlier approvals read void on screen, and another person must approve. A change under the person is caught (a stale answer asks for a reload). A part of drishti-inputs, loaded when a page draws it.',
-    extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
-      { name: 'deadline', control: { kind: 'select', values: ['none', 'in 5 minutes', 'passed'] }, desc: 'When the request stops being open.' },
-      { name: 'stale', control: { kind: 'switch' }, desc: 'The host answers "this request changed" to the decision.' }],
-    values: { reason: 'optional', deadline: 'none', stale: false },
-    examples: [{ title: 'Optional reason', values: {} }, { title: 'A reason is required', values: { reason: 'required' } }, { title: 'Past its deadline', values: { deadline: 'passed' } }, { title: 'The request changed under the person', values: { stale: true } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, el = doc.createElement('div');
-      host.appendChild(el);
-      let panel = null;
-      const ready = ctx.E.kernel.load('drishti-inputs-approval').then((AP) => {
-        panel = new AP.ApprovalPanel(el, { request: limitRequest(values), reason: values.reason, keys: true,
-          decide: (d) => { ctx.log('decide', JSON.stringify({ decision: d.decision, hash: d.hash.slice(0, 14) + '…', reason: d.reason, amended: !!d.amended })); return values.stale ? Promise.reject(Object.assign(new Error('changed'), { stale: true })) : Promise.resolve(); },
-          check: (amended) => Promise.resolve({ hash: 'sha256:' + Array.from(JSON.stringify(amended)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).padStart(8, '0') + '7d1e0c93b5a2468f' }) });
-        return panel;
-      });
-      return { target: el, element: el, ready: ready.then(() => {}), destroy: () => { if (panel) { panel.destroy(); } el.remove(); } };
-    },
-    code: () => ({ js: "const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');\nconst panel = new AP.ApprovalPanel(host, {\n  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },\n  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged\n  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment\n});\npanel.on('decided', (d) => next());", element: '<!-- any host element; the panel fills it -->' })
-  });
+  dataset('filter-fields', { words: 'the fields a reader can filter by (your columns and their members)', make: () => [
+    { id: 'DESK', label: 'Desk', type: 'set', options: ['Rates', 'Credit', 'FX', 'Equities'] }, { id: 'CCY', label: 'Currency', type: 'set', options: ['USD', 'EUR', 'GBP', 'JPY', 'CHF'] },
+    { id: 'MTM', label: 'MTM', type: 'number' }, { id: 'BOOK', label: 'Book', type: 'text' }] });
+
+  demos.push({ id: 'filter-bar', library: 'drishti-inputs-filters', title: 'Filter bar', about: 'drishti_filter-bar.js', types: ['FilterBarOptions'],
+    summary: 'Filters as chips (sets, numbers, text, dates with presets) and a quick search; its filter model goes out on a bus, and a grid follows it.',
+    examples: [{ id: 'filter-bar-grid', title: 'A grid following the bar', words: 'Give both the same bus: the bar emits, the grid follows.', height: 520,
+      data: ['filter-fields', 'trades', 'trade-columns', 'row-id'], component: 'drishti-inputs-filters#FilterBar',
+      create: function (host, data) {
+        const bus = Drishti.elements.kernel.createBus();
+        const barHost = document.createElement('div');
+        const gridHost = document.createElement('div');
+        gridHost.style.height = '420px';
+        host.appendChild(barHost);
+        host.appendChild(gridHost);
+        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
+        const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
+        const off = grid.followFilters(bus);
+        return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+      } }] });
+
+  demos.push({ id: 'data-source', library: 'drishti-data-core', title: 'Data sources', about: 'drishti_sources.js', types: [],
+    summary: 'One data-source contract the grid and the chart share: rows in memory, REST pages, server-side rows, Arrow and live; here a memory source paged into a grid as a server would.',
+    examples: [{ id: 'source-memory', title: '20,000 rows paged from a source', words: 'memorySource stands in for restSource(url), serverSideSource(url) or arrowSource(url).', height: 440,
+      data: ['trades-20000', 'trade-columns', 'row-id'], component: 'drishti-data-core#memorySource',
+      create: function (host, data) {
+        const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
+        const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
+        return { destroy: function () { grid.destroy(); } };
+      } }] });
+
+  demos.push({ id: 'frames', library: 'drishti-data-core', title: 'Frames (Arrow and JSON)', about: 'drishti_arrow.js', types: [],
+    summary: 'A frame: typed columns (numbers as Float64Array), rows as views over them, from Arrow (Flight over HTTP where offered) or JSON; toGrid() gives a grid its columns and rows.',
+    examples: [{ id: 'frame-to-grid', title: 'A JSON answer as a frame and a grid', words: 'fromJson takes your server\'s columns and rows; ArrowClient reads Arrow the same way.', height: 440, component: 'drishti-data-core#fromJson',
+      create: function (host) {
+        const rows = [];
+        for (let i = 0; i < 40; i++) { rows.push(['T' + (i + 1), ['Rates', 'Credit', 'FX'][i % 3], (i - 18) * 125000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]); }
+        const frame = Drishti.elements.data_core.fromJson({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: rows });
+        const table = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
+        const grid = new Drishti.elements.grid_view.Grid(host, { columns: table.columns, rows: table.rows, getRowId: table.getRowId, title: 'From a frame' });
+        return { destroy: function () { grid.destroy(); } };
+      } }] });
+
+  demos.push({ id: 'guarded-action', library: 'drishti-inputs-forms', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],
+    events: [], keys: [],
+    summary: 'The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands you one answer with the hash you gave.',
+    examples: [['guard-reason', 'A reason, then apply', {}], ['guard-typed', 'Type APPLY to confirm', { typedConfirm: 'APPLY' }]].map((x) => ({
+      id: x[0], title: x[1], words: 'run receives the action, the reason and your hash; your server applies it.', height: 560, component: 'drishti-inputs-forms#guardedAction',
+      options: x[2],
+      create: function (host, data, options) {
+        const out = document.createElement('p');
+        const open = Drishti.elements.inputs_core.button(document, { label: 'Review 2 changes…', onClick: function () {
+          Drishti.elements.inputs_forms.guardedAction(Object.assign({
+            title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
+            preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
+            form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
+            reason: 'required', hash: 'sha256:9f2c', actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
+            run: function (a) { console.log(a.action, a.reason, a.hash, a.values); }
+          }, options)).then(function (r) { out.textContent = r.ok ? 'Answered: ' + r.action : 'Walked away: ' + r.why; });
+        } });
+        host.appendChild(open);
+        host.appendChild(out);
+        return { destroy: function () { open.remove(); out.remove(); } };
+      } })) });
+
+  dataset('limit-change', { words: 'a proposed limit change with its earlier approvals, as your server would give it (invented)', make: () => ({
+    subject: 'Raise the limit of the Rates desk', hash: 'sha256:9f2c61d0a47be83c5a1f0d2e7b94c6a83e51d7f0b2a4c96e8d13f57a0c2b9e44',
+    payload: { desk: 'Rates', limit: { amount: 5000000, currency: 'USD' }, effective: '2026-12-02', owner: 'A. Rao', note: 'Seasonal increase' },
+    schema: { type: 'object', properties: { desk: { type: 'string', title: 'Desk' }, limit: { type: 'object', title: 'Limit', properties: { amount: { type: 'money', title: 'Amount' }, currency: { type: 'string', title: 'Currency' } } },
+      effective: { type: 'string', title: 'Effective' }, owner: { type: 'string', title: 'Owner' }, note: { type: 'string', title: 'Note' } } },
+    risky: ['limit.amount', 'effective'], context: [{ label: 'Current limit', text: '3,500,000 USD' }, { label: 'Used today', text: '82%', tone: 'warn' }],
+    approvals: [{ who: 'M. Chen', at: '2026-11-05T14:00:00Z', state: 'approved', reason: 'within appetite' }, { who: 'J. Smith', at: '2026-11-05T16:30:00Z', state: 'void', reason: 'the amount changed' }] }) });
+
+  demos.push({ id: 'approval', library: 'drishti-inputs-approval', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [],
+    summary: 'What a person reads before deciding a proposed change: the fields to check first, the whole request, the hash with Copy, earlier approvals, a reason and the decisions. The hash sent back is the hash shown; an edit is re-hashed by your server and needs another approver.',
+    examples: [['approval-decide', 'Read and decide', 'optional'], ['approval-reason', 'A reason is required', 'required']].map((x) => ({
+      id: x[0], title: x[1], words: 'decide receives the decision and the hash; check lets the reader edit and re-hash.', height: 640, component: 'drishti-inputs-approval#ApprovalPanel',
+      data: ['limit-change'], options: { reason: x[2] },
+      create: function (host, data, options) {
+        const box = document.createElement('div');
+        host.appendChild(box);
+        const panel = new Drishti.elements.inputs_approval.ApprovalPanel(box, { request: data.limitChange, reason: options.reason, keys: true,
+          decide: function (d) { console.log(d.decision, d.hash, d.reason); return Promise.resolve(); },
+          check: function (amended) { return Promise.resolve({ hash: 'sha256:amended-' + JSON.stringify(amended).length }); } });
+        return { destroy: function () { panel.destroy(); box.remove(); } };
+      } })) });
+
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -55,7 +55,7 @@
     };
   }
 
-  GAL.dataset('rdp-table-host', { as: 'standInFetch', words: 'a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)', make: () => host() });
+  GAL.dataset('rdp-table-host', { as: 'tableHost', words: 'a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)', make: () => host() });
 
   const rdpEx = (id, title, words, asOf) => ({ id, title, words, height: 460, data: ['rdp-table-host'], component: 'drishti-data-rdp#rdpSource', options: asOf ? { asOf } : {},
     create: function (host, data, options) {
@@ -67,7 +67,7 @@
         if (gone) { return null; }
         const slot = Drishti.elements.values.noticeSlot(document, []);
         notices.appendChild(slot.el);
-        const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.standInFetch, asOf: options.asOf, onNotices: (list) => slot.set(list) });
+        const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.tableHost, asOf: options.asOf, onNotices: (list) => slot.set(list) });
         grid.options = { datasource: source, getRowId: (r) => r.id, title: 'Positions (Data Protocol)', blockSize: 100, checkboxes: false,
           columns: [{ field: 'id', header: 'Trade', flex: 1 }, { field: 'desk', header: 'Desk', width: 110 }, { field: 'pnl', header: 'P&L', type: 'number', width: 110 }, { field: 'limit', header: 'Limit', type: 'number', width: 110, restricted: 'role' }] };
         return source.schema().then(() => source.getRows({ startRow: 0, endRow: 1 }));
