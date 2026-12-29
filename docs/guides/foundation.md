@@ -57,7 +57,6 @@ Each link opens the gallery's Documentation page on the example, running; every 
 
 | Component | What it shows | Examples |
 |---|---|---|
-| [What-if: resize the books](../../gallery/drishti_gallery.html#mode=docs&c=showcase-what-if&tab=examples) | Change the size of three books and see historical value at risk and expected shortfall follow, computed in the browser. Every figure is a preview: an official figure is the server's. | [Value at risk of a resized portfolio](../../gallery/drishti_gallery.html#mode=docs&c=showcase-what-if&tab=examples&ex=0) |
 | [Resizable panels](../../gallery/drishti_gallery.html#mode=docs&c=resize-panels&tab=examples) | A side panel the reader can widen, declared in the markup: no script of your own, the width is kept. | [A panel with a drag handle](../../gallery/drishti_gallery.html#mode=docs&c=resize-panels&tab=examples&ex=0) |
 | [Icons](../../gallery/drishti_gallery.html#mode=docs&c=icons&tab=examples) | The icon set as one-colour SVG that follows the text colour; names by meaning (limit, breach, counterparty) or by Bootstrap Icons id. | [Icons beside their words](../../gallery/drishti_gallery.html#mode=docs&c=icons&tab=examples&ex=0) |
 | [Key registry](../../gallery/drishti_gallery.html#mode=docs&c=key-registry&tab=examples) | One place for every shortcut of a page: sequences such as G then R, scopes, a list for a help sheet, and a clear error when two bindings claim one key. | [Shortcuts for a risk page](../../gallery/drishti_gallery.html#mode=docs&c=key-registry&tab=examples&ex=0) |

@@ -89,7 +89,9 @@ def findings(els: list[dict], demo_list: list[dict], libraries: dict, root: Path
         if t not in shown:
             out.add(f"example {t}")
         mine = [x for x in exs if x["component"] == t]
-        set_attrs = {a for x in mine for a in x["coverage"].get("attributes", [])}
+        # one rule with the descriptor checker: an attribute the kits drive as a property (value, disabled) is set by an example that sets the
+        # property of the same name; a descriptor writes it under props, never attrs
+        set_attrs = {a for x in mine for a in x["coverage"].get("attributes", []) + x["coverage"].get("properties", [])}
         heard = {v for x in mine for v in x["coverage"].get("events", [])}
         for a in e.get("attributes", []):
             if a["ignored"]:

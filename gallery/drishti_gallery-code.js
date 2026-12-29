@@ -357,7 +357,8 @@
     if (m.kind === 'class') {
       lines.push('<div id="example" style="height: ' + m.height + 'px"></div>', '<script src="/elements/drishti-kernel/drishti_kernel.js"></script>', '<script>');
       dataLines(m, '// ').forEach((l) => lines.push(l));
-      lines.push("Drishti.elements.load('" + m.library + "').then(() => {", "  const host = document.getElementById('example');");
+      const libs = (G && G.librariesFor) ? G.librariesFor(m.library) : [m.library];          // the libraries the mounter loads (a family's together)
+      lines.push('Drishti.elements.load(' + (libs.length === 1 ? "'" + libs[0] + "'" : "['" + libs.join("', '") + "']") + ').then(() => {', "  const host = document.getElementById('example');");
       if (m.options !== undefined) { const t = literal(m.options, N, '  '); bindings.push({ name: 'options', kind: 'options', text: t }); lines.push('  const options = ' + t + ';'); }
       const p = fnParts(m.create);
       if (p && p.params.join(',') === ['host', 'data', 'options'].slice(0, p.params.length).join(',') && !/\breturn\b/.test(p.body.replace(/\breturn\s+[^;]*;?\s*$/, ''))) {

@@ -16,7 +16,7 @@
 
 # The libraries of Drishti Elements 5.0.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **80 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **80 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [Installing and using](topics/installing.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
@@ -54,7 +54,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-designer-rules`](api/drishti-designer-rules.md) | preview | 1 | 33,536 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
+| [`drishti-designer-rules`](api/drishti-designer-rules.md) | preview | 1 | 33,588 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
 | [`drishti-designer`](api/drishti-designer.md) | preview | 5 | 167,813 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
 | [`drishti-designer-graph`](api/drishti-designer-graph.md) | preview | 6 | 56,480 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 

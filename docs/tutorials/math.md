@@ -32,7 +32,91 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: Maths in the browser: a what-if on a P&L sample
+## Step 1: What-if: resize the books
+
+Change the size of three books and see historical value at risk and expected shortfall follow, computed in the browser. Every figure is a preview: an official figure is the server's.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=showcase-what-if&tab=examples).
+
+### Value at risk of a resized portfolio
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=showcase-what-if&tab=examples&ex=0).
+
+Sliders scale each book; the P&L vector is summed again and measured with the server's definitions. markPreview writes the word Preview.
+
+```js
+<div id="example" style="height: 640px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bookPnl: 500 synthetic scenario P&L figures, in thousands, of a rates, an equity and an FX book (your scenario vector)
+Drishti.elements.load('drishti-math-finance').then(() => {
+  const host = document.getElementById('example');
+  const options = { books: ['rates', 'equity', 'fx'], names: ['Rates', 'Equity', 'FX'], confidence: 0.99 };
+  const create = function (host, data, options) {
+    const M = Drishti.elements.math;
+    const F = Drishti.elements.math_finance;
+    const make = function (parent, tag, text) {
+      const el = parent.appendChild(document.createElement(tag));
+      if (text !== undefined) { el.textContent = text; }
+      return el;
+    };
+    const root = make(host, 'div');
+    const size = {};
+    options.books.forEach(function (book, i) {
+      size[book] = 100;
+      const label = make(root, 'label', options.names[i] + ' book size (percent) ');
+      const slider = make(label, 'input');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = '200';
+      slider.value = '100';
+      const shown = make(label, 'output', ' 100');
+      label.style.display = 'block';
+      slider.addEventListener('input', function () {
+        size[book] = Number(slider.value);
+        shown.textContent = ' ' + slider.value;
+        update();
+      });
+    });
+    const table = make(root, 'table');
+    make(table, 'caption', 'Against the books as they are (thousands)');
+    const head = make(make(table, 'thead'), 'tr');
+    ['Measure', 'As they are', 'What if'].forEach(function (t) { make(head, 'th', t).scope = 'col'; });
+    const body = make(table, 'tbody');
+    const measures = [['Value at risk ' + options.confidence * 100 + '%', function (pnl) { return F.historicalVar(pnl, options.confidence, 'INTERPOLATED'); }],
+      ['Expected shortfall 97.5%', function (pnl) { return F.expectedShortfall(pnl, 0.975); }]];
+    const total = function (sizes) {
+      return Float64Array.from(data.bookPnl, function (s) { return options.books.reduce(function (t, b) { return t + s[b] * sizes[b] / 100; }, 0); });
+    };
+    const current = total({ rates: 100, equity: 100, fx: 100 });
+    const cells = measures.map(function (m) {
+      const row = make(body, 'tr');
+      make(row, 'th', m[0]).scope = 'row';
+      make(row, 'td', m[1](current).toFixed(0));
+      const cell = make(row, 'td');
+      const value = make(cell, 'span');
+      M.markPreview(cell);
+      return { measure: m[1], value: value };
+    });
+    const chart = make(root, 'drishti-chart');
+    chart.style.display = 'block';
+    chart.style.height = '320px';
+    const update = function () {
+      const pnl = total(size);
+      cells.forEach(function (c) { c.value.textContent = c.measure(pnl).toFixed(0); });
+      const bins = M.histogram(pnl, 30, -2500, 2500);
+      chart.spec = { kind: 'bar', title: 'What-if P&L across the scenarios', data: { rows: Array.from(bins.counts, function (n, i) { return { bin: Math.round(bins.edges[i]), days: n }; }) }, x: 'bin', y: 'days' };
+    };
+    const ready = Drishti.elements.load(['drishti-chart-core', 'drishti-chart-kinds']).then(update);
+    return { ready: ready, destroy: function () { root.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 2: Maths in the browser: a what-if on a P&L sample
 
 Moments, an empirical quantile under a named rule and the quantile of a normal fit of a made-up P&L sample, computed in the browser as the person changes the inputs. Every figure is a preview with the word Preview beside it: an official figure is the server's.
 

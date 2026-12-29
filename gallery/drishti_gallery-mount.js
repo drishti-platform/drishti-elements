@@ -47,7 +47,7 @@
    */
   function context(o) {
     const E = (o && o.E) || NS.elements, made = new Map();
-    const G = { kits: (E.kits && E.kits.KIT_ELEMENTS) || [], datasets: GAL.datasets || {}, data: (o && o.data) || GAL.data, E: E, mapsBase: (o && o.mapsBase) || '' };
+    const G = { kits: (E.kits && E.kits.KIT_ELEMENTS) || [], datasets: GAL.datasets || {}, data: (o && o.data) || GAL.data, E: E, mapsBase: (o && o.mapsBase) || '', librariesFor: librariesFor };
     G.make = (name) => {
       if (!made.has(name)) {
         const d = G.datasets[name];

@@ -19,7 +19,7 @@
 
 The page chrome (the Shell and &lt;elements-shell&gt;) drawn from a host's shell model and a view's page asks
 
-library [`drishti-views-shell`](../api/drishti-views-shell.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 46,965 bytes
+library [`drishti-views-shell`](../api/drishti-views-shell.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 47,002 bytes
 
 ```example shell-admin
 <div id="example" style="height: 480px"></div>

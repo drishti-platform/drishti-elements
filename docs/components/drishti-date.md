@@ -17,7 +17,7 @@
 
 # `<drishti-date>`
 
-Date, date-range, time and date-time pickers with holiday calendars
+A date typed or picked from a calendar.
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,914 bytes · form-associated · light DOM
 
@@ -38,7 +38,8 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a single business date. It understands typed text (`2026-11-06`, `6 Nov 2026`, `T-1`, `ME`), knows holiday calendars and, by default,
+refuses days that are not business days. For any calendar day set `businessOnly: false`.
 
 ## Examples
 
@@ -101,7 +102,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | `max` | `string` |  | once, when it joins the page |  |
 | `min` | `string` |  | once, when it joins the page |  |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `placeholder` | `string` |  | once, when it joins the page |  |
+| `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
 | `required` | `boolean` | `false` | once, when it joins the page |  |
 | `value` | `string` |  | once, when it joins the page | the date (ISO) |
 
@@ -111,7 +112,7 @@ Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `na
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `DatePickerOptions` | read and write | Every option at once (`DatePickerOptions`); setting it draws the element again. |
 | `value` | `DatePickerOptions['value']` | read and write | the date (ISO) |
 
@@ -140,10 +141,10 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
-| `drishti:invalid` |  |  |
-| `drishti:open` |  |  |
+| `drishti:change` | `{ value: string \| null }` | A date was chosen or cleared (yyyy-mm-dd). |
+| `drishti:close` | `null` | The calendar closed. |
+| `drishti:invalid` | `{ text: string, reason: string }` | What was typed is not an allowed date. |
+| `drishti:open` | `null` | The calendar opened. |
 
 ### Methods
 
@@ -173,6 +174,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+In the calendar the arrows move by a day or a week, Page Up and Page Down by a month (with Shift, a year), Home and End to the week's ends,
+Enter or Space picks and Escape closes. Holidays are named. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

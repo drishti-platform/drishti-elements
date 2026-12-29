@@ -17,7 +17,7 @@
 
 # `<drishti-date-range>`
 
-Date, date-range, time and date-time pickers with holiday calendars
+A from and to date, with presets.
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,914 bytes · form-associated · light DOM
 
@@ -38,7 +38,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a period: month to date, last quarter, or two dates. A preset is kept as its name, so it moves with the business date.
 
 ## Examples
 
@@ -73,12 +73,12 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `as-of` | `string` |  | once, when it joins the page | the business date the presets count from Sets the option `asOf`. |
-| `calendar` | `(string\|Object)` | `'weekends'` | once, when it joins the page |  |
-| `label` | `string` |  | once, when it joins the page |  |
+| `calendar` | `(string\|Object)` | `'weekends'` | once, when it joins the page | The holiday calendar that marks non business days. |
+| `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `max` | `string` |  | once, when it joins the page |  |
 | `min` | `string` |  | once, when it joins the page |  |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `value` | `DateRange` |  | once, when it joins the page |  |
+| `value` | `DateRange` |  | once, when it joins the page | The range when the element joins the page. |
 
 Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -86,9 +86,9 @@ Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `na
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `DateRangeOptions` | read and write | Every option at once (`DateRangeOptions`); setting it draws the element again. |
-| `value` | `DateRangeOptions['value']` | read and write |  |
+| `value` | `DateRangeOptions['value']` | read and write | The range chosen, or null. |
 
 ### Options
 
@@ -114,16 +114,16 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
-| `drishti:invalid` |  |  |
-| `drishti:open` |  |  |
+| `drishti:change` | `{ from: string, to: string } \| null` | A range was chosen or cleared. |
+| `drishti:close` | `null` | The calendars closed. |
+| `drishti:invalid` | `{ reason: string }` | The range is not allowed. |
+| `drishti:open` | `null` | The calendars opened. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 
@@ -147,6 +147,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The button reads the chosen range in words. The panel's calendar uses the date picker's keys, both ends can be typed, and Escape or Cancel leaves the range as it was.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

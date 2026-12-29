@@ -19,9 +19,30 @@
 
 The rules editor of a designer's Format pane: the conditional formatting a format schema holds under x-control rules and conditional, as a card per rule (a rule on a measure, a colour scale, icons, a colour per value) with Add a rule, move, remove, a preview and the words of what is wrong, and the 2.1 short form as rows; the value in and out is the JSON the key already holds (loaded only by a Format pane that draws such a key)
 
-library [`drishti-designer-rules`](../api/drishti-designer-rules.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 33,536 bytes
+library [`drishti-designer-rules`](../api/drishti-designer-rules.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 33,588 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+
+```example rules-editor
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-designer-rules').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    label: 'Highlight stock levels',
+    measures: ['onHand', 'reorder'],
+    value: [{ kind: 'rule', when: 'onHand', op: 'lt', value: 50, fill: '#fde2e1' }]
+  };
+  const create = function (host, data, options) {
+    return new Drishti.elements.designer_rules.RulesEditor(host, Object.assign({}, options, { onChange: function (rules) { console.log(rules); } }));
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-rules&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=designer-rules&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#rules-editor)
 
 ## When to use
 

@@ -43,30 +43,30 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | Page | What it is |
 |---|---|
 | [`<drishti-accordion>`](drishti-accordion.md) | Number input, slider, masked text, tags input, accordion and wizard |
-| [`<drishti-button-group>`](drishti-button-group.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
-| [`<drishti-button>`](drishti-button.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
-| [`<drishti-code-diff>`](drishti-code-diff.md) | The code editor and diff over CodeMirror |
-| [`<drishti-code>`](drishti-code.md) | The code editor and diff over CodeMirror |
-| [`<drishti-column-map>`](drishti-column-map.md) | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded |
-| [`<drishti-combobox>`](drishti-combobox.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
-| [`<drishti-date-range>`](drishti-date-range.md) | Date, date-range, time and date-time pickers with holiday calendars |
-| [`<drishti-date>`](drishti-date.md) | Date, date-range, time and date-time pickers with holiday calendars |
-| [`<drishti-datetime>`](drishti-datetime.md) | Date, date-range, time and date-time pickers with holiday calendars |
-| [`<drishti-file-drop>`](drishti-file-drop.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
-| [`<drishti-filter-bar>`](drishti-filter-bar.md) | The filter bar, the query builder and the what-if controls |
-| [`<drishti-form>`](drishti-form.md) | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded |
+| [`<drishti-button-group>`](drishti-button-group.md) | A row of buttons where one, or several actions, can be pressed. |
+| [`<drishti-button>`](drishti-button.md) | A button with a variant, an optional toggle and an action name. |
+| [`<drishti-code-diff>`](drishti-code-diff.md) | Two texts side by side with their differences. |
+| [`<drishti-code>`](drishti-code.md) | A code editor with completion and checks. |
+| [`<drishti-column-map>`](drishti-column-map.md) | Match the columns of a file to the fields you need. |
+| [`<drishti-combobox>`](drishti-combobox.md) | A text field that searches as the reader types and offers matches. |
+| [`<drishti-date-range>`](drishti-date-range.md) | A from and to date, with presets. |
+| [`<drishti-date>`](drishti-date.md) | A date typed or picked from a calendar. |
+| [`<drishti-datetime>`](drishti-datetime.md) | A date and a time in a named zone. |
+| [`<drishti-file-drop>`](drishti-file-drop.md) | A place to drop or pick files, with progress while they upload. |
+| [`<drishti-filter-bar>`](drishti-filter-bar.md) | Filters as chips with a quick search. |
+| [`<drishti-form>`](drishti-form.md) | A form drawn from a schema, with checks, steps and proposals. |
 | [`<drishti-masked>`](drishti-masked.md) | Number input, slider, masked text, tags input, accordion and wizard |
-| [`<drishti-multiselect>`](drishti-multiselect.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
-| [`<drishti-nav-list>`](drishti-nav-list.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
+| [`<drishti-multiselect>`](drishti-multiselect.md) | Several choices from a list, shown as chips. |
+| [`<drishti-nav-list>`](drishti-nav-list.md) | A filterable list of pages or items. |
 | [`<drishti-number>`](drishti-number.md) | Number input, slider, masked text, tags input, accordion and wizard |
-| [`<drishti-select>`](drishti-select.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
+| [`<drishti-select>`](drishti-select.md) | One choice from a list, with a search box for long lists. |
 | [`<drishti-slider>`](drishti-slider.md) | Number input, slider, masked text, tags input, accordion and wizard |
-| [`<drishti-split>`](drishti-split.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
-| [`<drishti-switch>`](drishti-switch.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
-| [`<drishti-tabs>`](drishti-tabs.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
+| [`<drishti-split>`](drishti-split.md) | Panes with a divider the reader can drag. |
+| [`<drishti-switch>`](drishti-switch.md) | An on and off setting that takes effect at once. |
+| [`<drishti-tabs>`](drishti-tabs.md) | Tabs over panels of your own content. |
 | [`<drishti-tags>`](drishti-tags.md) | Number input, slider, masked text, tags input, accordion and wizard |
-| [`<drishti-time>`](drishti-time.md) | Date, date-range, time and date-time pickers with holiday calendars |
-| [`<drishti-tree-picker>`](drishti-tree-picker.md) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls |
+| [`<drishti-time>`](drishti-time.md) | A time of day read from what people type. |
+| [`<drishti-tree-picker>`](drishti-tree-picker.md) | Choices from a hierarchy, opened under a button. |
 | [`<drishti-wizard>`](drishti-wizard.md) | Number input, slider, masked text, tags input, accordion and wizard |
 
 ## The designer kit
@@ -84,7 +84,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 
 | Page | What it is |
 |---|---|
-| [`<drishti-grid>`](drishti-grid.md) | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings |
+| [`<drishti-grid>`](drishti-grid.md) | The data grid as an element: give it `options`; it makes a Grid and reports it. |
 
 ## Trees and flows
 

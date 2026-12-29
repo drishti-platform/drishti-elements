@@ -1529,7 +1529,7 @@ Editable columns: a value set by row id becomes a transaction and a cellValueCha
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
-//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.editableColumns: the same columns with Trader and MTM editable (your column definitions, editable: true where a person may change a value)
 //   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
 //   data.getRowId: the row identity, (row) => row.ID (your key)
 //   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
@@ -1538,7 +1538,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-grid');
   Drishti.elements.kits.bindElement(el, {
     options: {
-      columns: data.columns,
+      columns: data.editableColumns,
       rows: data.trades,
       getRowId: data.getRowId,
       explain: data.explain,
@@ -1546,6 +1546,16 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
       title: 'Editable trades'
     }
   });
+  (function (el) {
+    // a button that writes into the focused editable cell: the value becomes a transaction and a cellValueChanged event
+    const set = Drishti.elements.inputs_core.button(document, { label: 'Set the focused cell to 1,250,000', action: 'set', onClick: function () {
+      const grid = el.grid, focus = grid.model.navigator.focus;
+      if (!focus) { console.log('Click an editable cell (Trader or MTM) first.'); return; }
+      const column = grid.model.shownColumns()[focus.col];
+      grid.model.setCellValue(focus.row, focus.col, column && column.type === 'number' ? 1250000 : 'A. Rao');
+    } });
+    el.before(set);
+  })(el, data);
 });
 </script>
 ```
