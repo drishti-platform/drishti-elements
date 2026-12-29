@@ -233,3 +233,39 @@ def test_no_expression_option_is_loose():
     """Gate GA B6 (first half): an option a Rachana expression may fill is a scalar with a schema, never a loose place."""
     bad = [f"{k['kind']}.{n}" for k in _kinds().values() for n, o in k["options"].items() if o["class"] == "expression" and o.get("loose")]
     assert not bad, bad
+
+
+SINK = re.compile(r"\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment|\bsrcdoc\b|markupNodes\(")
+
+
+@pytest.mark.static
+def test_no_option_text_reaches_html_and_the_markdown_and_attribute_places_are_listed():
+    """Gate GA B6 (second half) and b7: in the libraries of the kinds, nothing writes HTML from text (no innerHTML, outerHTML,
+    insertAdjacentHTML, document.write, DOMParser, srcdoc); every basic-markup drawing (markupNodes, DOM nodes) and every option that
+    names attributes of the page is on the `sinks` list of rules.json, which containment gate GC reads. A listed option is a real one."""
+    kinds = _kinds()
+    sinks = OS.RULES["sinks"]
+    assert sinks["innerHTML"] == {}, "an option whose text reaches innerHTML is code-only, never listed as allowed"
+    libs = sorted({k["library"] for k in kinds.values()})
+    html, markup = [], set()
+    for lib in libs:
+        for f in sorted((ROOT / "elements" / lib / "src").glob("*.js")):
+            for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                s = line.strip()
+                if s.startswith(("*", "//", "/*")) or not SINK.search(line):
+                    continue
+                if "markupNodes(" in line:
+                    if not s.startswith("export function"):
+                        markup.add(f.name)
+                else:
+                    html.append(f"{f.relative_to(ROOT)}:{i}")
+    assert not html, f"text written as HTML in an element library: {html}"
+    assert markup <= {"drishti_views-inert.js", "drishti_views-words.js"}, f"a new basic-markup drawing: list it under sinks.markdown: {markup}"
+    by_tag = {k["tag"]: k for k in kinds.values()}
+    for place in list(sinks["markdown"]) + list(sinks["attributes"]):
+        tag, opt = place.rsplit(".", 1)
+        assert opt in by_tag[tag]["options"], place
+    for k in kinds.values():
+        for n, o in k["options"].items():
+            if n in ("attrs", "data") and o["class"] != "data" and o["class"] != "code-only":
+                assert f"{k['tag']}.{n}" in sinks["attributes"], f"{k['tag']}.{n} names attributes: list it under sinks.attributes"

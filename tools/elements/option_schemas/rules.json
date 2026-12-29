@@ -1,5 +1,5 @@
 {
- "$comment": "The rules of the option schemas (option_schemas.py). elements: the elements with a schema; pending: the stable elements whose schema is still to be written (may only shrink: the guard fails on a stable element in neither list). data_names: option names that are rows. never_offered, use (the Core construct to write instead), held (waiting for a gate): kinds not offered, and why. alt and alt_required: the text alternative, and the kinds that paint no text of their own. units: measured parts of an element. below_floor: an element whose generator-alone share is under 85 %, with the reason. finish_ceiling: the hand-written shapes of each finish file (may only fall). event_sources: where an element's dispatched event names are listed.",
+ "$comment": "The rules of the option schemas (option_schemas.py). elements: the elements with a schema; pending: the stable elements whose schema is still to be written (may only shrink: the guard fails on a stable element in neither list). data_names: option names that are rows. never_offered, use (the Core construct to write instead), held (waiting for a gate): kinds not offered, and why. alt and alt_required: the text alternative, and the kinds that paint no text of their own. units: measured parts of an element. below_floor: an element whose generator-alone share is under 85 %, with the reason. finish_ceiling: the hand-written shapes of each finish file (may only fall). event_sources: where an element's dispatched event names are listed. sinks (the b7 list, read by containment gate GC): where an option's text could become markup: innerHTML (must stay empty: such an option is code-only), markdown (drawn as DOM nodes by markupNodes, never as HTML), attributes (an option whose keys name attributes of the page).",
  "elements": [
   "drishti-accordion",
   "drishti-board",
@@ -104,5 +104,16 @@
   "drishti-form": 13,
   "drishti-graph": 2,
   "drishti-grid": 26
+ },
+ "sinks": {
+  "innerHTML": {},
+  "markdown": {
+   "drishti-inert.text": "markupNodes(doc, text, {inert: true}) in drishti_views-inert.js: headings, lists, code, emphasis as DOM nodes; links are not followed; never offered",
+   "drishti-threads.messages": "the bodies are rows of the data entry, drawn inert (markup basic or plain); a Sutra never writes them"
+  },
+  "attributes": {
+   "drishti-button.attrs": "any attribute name, set with setAttribute as given: an on* handler, style or href is not refused here (the kernel's attribute allow-list in drishti_dom.js is not used); for GC: allow-list or code-only",
+   "drishti-button.data": "data-<key> attributes: the name is always data-*, the value text; for GC: keys of letters, digits and -"
+  }
  }
 }
