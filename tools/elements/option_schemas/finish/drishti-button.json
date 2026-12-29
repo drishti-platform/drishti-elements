@@ -1,6 +1,9 @@
 {
- "$comment": "<drishti-button>: data and attrs name attributes of the page (a page's handlers key on data-*): a page's script sets them, never a Sutra, on a button and on each button of a group.",
+ "$comment": "<drishti-button>: action, data and attrs name attributes of the page (a page's handlers key on data-* and data-action): a page's script sets them, never a Sutra, on a button and on each button of a group.",
  "options": {
+  "action": {
+   "class": "code-only"
+  },
   "data": {
    "class": "code-only"
   },
@@ -10,6 +13,7 @@
  },
  "def_patch": {
   "ButtonOptions": {
+   "action": { "x-code": "set by a page's script" },
    "data": { "x-code": "set by a page's script" },
    "attrs": { "x-code": "set by a page's script" }
   }
