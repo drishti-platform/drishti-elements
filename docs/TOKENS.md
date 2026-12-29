@@ -17,7 +17,7 @@
 
 # Theme tokens
 
-Every page's look comes from **254 tokens** (CSS custom properties) that `css/drishti_tokens.css` sets once per theme (13 themes: `terminal`, `light`, `blue`, `green`, `wallstreet`, `crimson`, `crimson-dark`, `terminal-green`, `terminal-crimson`, `terminal-blue`, `simple`, `simple-dark`, `default`). A page picks a theme with `data-theme` on `<html>`; a host restyles Elements by setting a token, never by overriding a library's rules. Every text colour reads at 4.5:1 or more on every ground of its theme.
+Every page's look comes from **256 tokens** (CSS custom properties) that `css/drishti_tokens.css` sets once per theme (14 themes: `terminal`, `light`, `blue`, `green`, `wallstreet`, `crimson`, `crimson-dark`, `terminal-green`, `terminal-crimson`, `terminal-blue`, `simple`, `simple-dark`, `contrast`, `default`). A page picks a theme with `data-theme` on `<html>`; a host restyles Elements by setting a token, never by overriding a library's rules. Every text colour reads at 4.5:1 or more on every ground of its theme.
 
 | Token | Default theme | Meaning | Read by |
 |---|---|---|---|
@@ -234,6 +234,8 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg | [`drishti-chart-core`](api/drishti-chart-core.md), [`drishti-designer`](api/drishti-designer.md), [`drishti-designer-graph`](api/drishti-designer-graph.md), [`drishti-designer-rules`](api/drishti-designer-rules.md), [`drishti-events-agui`](api/drishti-events-agui.md), [`drishti-graph-core`](api/drishti-graph-core.md) and 22 more |
 | `--d-swatch-blue-ground` | `#f0f5fa` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-swatch-blue-mark` | `#0079c1` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
+| `--d-swatch-contrast-ground` | `#000000` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
+| `--d-swatch-contrast-mark` | `#ffd400` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-swatch-crimson-dark-ground` | `#151517` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-swatch-crimson-dark-mark` | `#de6b81` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-swatch-crimson-ground` | `#f7f5f2` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
@@ -736,6 +738,63 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 | `--d-warn` | `#e8a43a` |
 | `--d-world-teal` | `#4cc9b8` |
 
+### contrast
+
+| Name | Value |
+|---|---|
+| `--d-accent` | `#ffd400` |
+| `--d-accent-strong` | `#ffe14d` |
+| `--d-accent-tint` | `rgba(255, 212, 0, .25)` |
+| `--d-bad` | `#ff7070` |
+| `--d-bad-tint` | `rgba(255, 112, 112, .22)` |
+| `--d-band-button-ink` | `#000000` |
+| `--d-bg` | `#000000` |
+| `--d-bg-2` | `#000000` |
+| `--d-border` | `#ffffff` |
+| `--d-cap-teal` | `#33ffe0` |
+| `--d-cap-violet` | `#e0b3ff` |
+| `--d-emph-bg` | `rgba(255, 212, 0, .35)` |
+| `--d-faint` | `#e0e0e0` |
+| `--d-fill` | `#ffd400` |
+| `--d-fill-strong` | `#ffe14d` |
+| `--d-glow` | `#ffd400` |
+| `--d-gold-from` | `#ffd400` |
+| `--d-gold-to` | `#ffd400` |
+| `--d-grad-from` | `#ffd400` |
+| `--d-grad-to` | `#ffd400` |
+| `--d-highlight` | `rgba(255, 255, 255, .18)` |
+| `--d-ink` | `#ffffff` |
+| `--d-link` | `#66ccff` |
+| `--d-market-violet` | `#d0b3ff` |
+| `--d-muted` | `#f0f0f0` |
+| `--d-nav` | `#000000` |
+| `--d-nav-from` | `#000000` |
+| `--d-nav-to` | `#000000` |
+| `--d-nav-via` | `#000000` |
+| `--d-neg` | `#ff9e3d` |
+| `--d-ok` | `#33ff33` |
+| `--d-ok-tint` | `rgba(51, 255, 51, .22)` |
+| `--d-on-accent` | `#000000` |
+| `--d-on-fill` | `#000000` |
+| `--d-pos` | `#66ccff` |
+| `--d-radius` | `8px` |
+| `--d-radius-control` | `6px` |
+| `--d-series-1` | `#ffd400` |
+| `--d-series-2` | `#66ccff` |
+| `--d-series-3` | `#33ff33` |
+| `--d-series-4` | `#ff9e3d` |
+| `--d-series-5` | `#ff66ff` |
+| `--d-series-6` | `#ffffff` |
+| `--d-series-7` | `#ff7070` |
+| `--d-series-8` | `#33ffe0` |
+| `--d-shadow` | `none` |
+| `--d-surface` | `#000000` |
+| `--d-surface-2` | `#0a0a0a` |
+| `--d-trading-green` | `#33ff33` |
+| `--d-warn` | `#ffd400` |
+| `--d-warn-tint` | `rgba(255, 212, 0, .22)` |
+| `--d-world-teal` | `#33ffe0` |
+
 ### default
 
 | Name | Value |
@@ -909,6 +968,8 @@ Every page's look comes from **254 tokens** (CSS custom properties) that `css/dr
 | `--d-statement-focus` | `#2f6fde` |
 | `--d-swatch-blue-ground` | `#f0f5fa` |
 | `--d-swatch-blue-mark` | `#0079c1` |
+| `--d-swatch-contrast-ground` | `#000000` |
+| `--d-swatch-contrast-mark` | `#ffd400` |
 | `--d-swatch-crimson-dark-ground` | `#151517` |
 | `--d-swatch-crimson-dark-mark` | `#de6b81` |
 | `--d-swatch-crimson-ground` | `#f7f5f2` |
