@@ -32,3 +32,5 @@ export {
   ewma, ewmaVariance, difference, rollingMean, rollingVariance, rollingMax, rollingMin, INTERPOLATION_KINDS, EXTRAPOLATIONS, Curve, curve,
   simpleReturns, logReturns, cumulativeSum, cumulativeReturns, drawdown, resample
 } from './drishti_math-series.js';
+export { MATH_WORKER, MathRunner } from './drishti_math-runner.js';
+export { PREVIEW_TEXT, markPreview, unmarkPreview } from './drishti_math-preview.js';
