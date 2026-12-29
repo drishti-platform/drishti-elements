@@ -26,6 +26,8 @@ One release carries the legal and contract work, the proof, the kits, the compon
 ### Legal and contract
 
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
+- **`migrate.py --scan` no longer reports a row model's `applyTransaction`.** The row-model contract keeps that name (only the grid's own
+  methods were renamed); a call on the grid's row model, on a name set from `.rowModel`, or a row model's own method is not an `old-option`.
 - **Data quality on a linked page.** An answer's `marks.quality` gives two pills ahead of the others, Held and "N checks failed", with a popover
   of the holds, the counts and the links to the issues and the data-quality page; `qualityDots` of drishti-grid-headings marks the columns concerned.
   Words through the words hook; a gallery example (A linked page: Data quality).
