@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python3 tools/elements/cli.py dist --out dist
-      - run: python3 tools/docs/render_site.py --tree dist --out _site
+      - run: python3 tools/docs/render_site.py --tree dist --out _site --strict   # every document a page, every link a file, nothing loaded from elsewhere
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

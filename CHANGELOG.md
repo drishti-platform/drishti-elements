@@ -164,6 +164,19 @@ One release carries the legal and contract work, the proof, the kits, the compon
 - **The grid's first framework bindings are earlier spellings of the kits.** `reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` bind through
   the kits' one binding, warn once each and are removed in 6.0.0.
 
+### Launch
+
+- **A docs site with every document and a search.** `tools/docs/render_site.py` turns every document of the repository (the guides, tutorials,
+  reference pages, policy, security page and CHANGELOG) into pages with a contents bar and a search that runs in the page. Every asset is the
+  site's own: no CDN, no web font, a strict Content-Security-Policy, and the build refuses a page that would load anything from another address.
+  The product domain is set in `config/site.json` (empty until it is chosen).
+- **A software bill of materials in every release.** `drishti-elements.cdx.json` (CycloneDX 1.5) sits beside `THIRD-PARTY-NOTICES.txt` in the
+  release tree and in a pack: every library with its bundle's hashes and every vendored library with its version, licence and package address. It
+  is generated from `vendor/VENDOR.md` by the same reader as the notices, and a test keeps the two in step.
+- **A task guide for building a data screen.** `docs/TASKS.md` shows, task by task, how to show rows, sort, group and total, pin and size columns,
+  edit cells, filter, export, take live updates, follow a theme and work from the keyboard with Elements.
+- **Commercial and evaluation licences are available on request.** `LICENSE` stays the licence text of the repository.
+
 ## 4.2.1 (unreleased)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the

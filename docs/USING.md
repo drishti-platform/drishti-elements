@@ -33,6 +33,7 @@ drishti-elements-<version>/
   drishti-elements-<version>.tgz    the same libraries as a package a front-end project installs from the file (below)
   LICENSE  README.md  CHANGELOG.md  SECURITY.md  docs/POLICY.md   (the guides stay in the repository; the gallery is the tree's live documentation)
   THIRD-PARTY-NOTICES.txt      every vendored library with its version, licence and notice texts, and what was changed in it: ship it with your application
+  drishti-elements.cdx.json    the software bill of materials (CycloneDX 1.5): every library's bundle with its hashes and every vendored library
   elements/<library>/src/*.js  ES modules (tree-shakable)
   elements/<library>/drishti_<name>.js   the bundle: a classic script, registers Drishti.elements.<name>
   elements/<library>/drishti_<name>.min.js (+ .map)   the same, minified, with its source map
@@ -46,7 +47,7 @@ drishti-elements-<version>/
   tools/elements/  build.py and manifest.py (the build tool), with elements/drishti_train.json
 ```
 
-A two-file pack (below) carries the same `THIRD-PARTY-NOTICES.txt` beside its files.
+A two-file pack (below) carries the same `THIRD-PARTY-NOTICES.txt` beside its files, and a `drishti-elements.cdx.json` of what it holds.
 
 ## Install from the package file
 

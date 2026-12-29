@@ -187,6 +187,8 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [CHANGELOG.md](CHANGELOG.md) | what changed when, release by release; the only home of history (breaking changes and their replacements included) |
 | [docs/LIBRARIES.md](docs/LIBRARIES.md) | every library with its layer, size and requirements; what a page pays for the common screens; the registry (generated) |
 | [docs/USING.md](docs/USING.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, renaming the libraries of an existing page, theming, connecting to a server, integrity and CSP |
+| [docs/TASKS.md](docs/TASKS.md) | building a data screen task by task: show rows, sort, group and total, pin and size columns, edit, filter, export, live updates, themes, keyboard and accessibility, saving a view |
+| [docs/POLICY.md](docs/POLICY.md), [SECURITY.md](SECURITY.md) | versions, stability tiers, the upgrade promise and support; how to report a security problem |
 | [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
 | [docs/WEB_COMPONENTS.md](docs/WEB_COMPONENTS.md) | the custom elements: watched and read attributes, properties, events, shadow root, slots, `::part`, form association (generated from the code; `custom-elements.json` in the release tree) |
@@ -203,14 +205,17 @@ Each document has one job. Every other fact has one home and is linked, not repe
 Prepare once: `python3 -m pip install -r tests/requirements.txt` and `python3 -m playwright install chromium`. On Windows use `py -3.13` for `python3`; the Maven
 launchers need no bash (name the programs with `-Dnode=` / `-Dpython=` when they are not on the PATH).
 
-The gallery (`gallery/drishti_gallery.html`) shows every component live. The release tree carries this README and the CHANGELOG only;
-the documents under `docs/` are in the source repository at the release's tag.
+The gallery (`gallery/drishti_gallery.html`) shows every component live. The release tree carries this README, the CHANGELOG, the policy, the
+security page, `THIRD-PARTY-NOTICES.txt` and the bill of materials `drishti-elements.cdx.json` (CycloneDX); the documents under `docs/` are in the
+source repository at the release's tag and on the docs site, which `tools/docs/render_site.py` builds from them with every asset its own (no CDN)
+and an in-page search.
 
 ## Licence
 
 Proprietary. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. This repository is visible to the public, but no licence is granted: you may not copy,
 use, modify or distribute this code without the copyright holder's written permission. See [LICENSE](LICENSE). Third-party libraries under `vendor/` keep
-their own licences, listed in [vendor/VENDOR.md](vendor/VENDOR.md). Contributions are not accepted at this time.
+their own licences, listed in [vendor/VENDOR.md](vendor/VENDOR.md). Contributions are not accepted at this time. Commercial and evaluation licences are
+available on request.
 
 ## Ownership and contact
 
