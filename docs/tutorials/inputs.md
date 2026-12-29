@@ -40,7 +40,9 @@ A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and
 
 ### US calendar
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0). A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and the previous month-end as shortcuts, typed dates read, weekends and holidays refused.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0).
+
+A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and the previous month-end as shortcuts, typed dates read, weekends and holidays refused.
 
 ```js
 <drishti-date></drishti-date>
@@ -86,7 +88,9 @@ A range with presets (month to date, last quarter, year to date …) counted fro
 
 ### Month to date
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0). A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0).
+
+A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range.
 
 ```js
 <drishti-date-range></drishti-date-range>
@@ -109,7 +113,9 @@ A hierarchy (desks, books, traders): search, partial selection, a node standing 
 
 ### Desks, books and traders (traders from a stand-in server)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=0). A hierarchy (desks, books, traders): search, partial selection, a node standing for everything under it, children asked of a server the first time a node opens.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=0).
+
+A hierarchy (desks, books, traders): search, partial selection, a node standing for everything under it, children asked of a server the first time a node opens.
 
 ```js
 <drishti-tree-picker></drishti-tree-picker>
@@ -135,7 +141,9 @@ Many values with search, groups, chips with "+N", Select all and Clear, a most-p
 
 ### Currencies, G10 and emerging
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=0). Many values with search, groups, chips with "+N", Select all and Clear, a most-picked limit; keyboard first.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=0).
+
+Many values with search, groups, chips with "+N", Select all and Clear, a most-picked limit; keyboard first.
 
 ```js
 <drishti-multiselect></drishti-multiselect>
@@ -179,7 +187,9 @@ Type-ahead over a server search (debounced, cancelled when the text changes), or
 
 ### Counterparties from a stand-in search
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=0). Type-ahead over a server search (debounced, cancelled when the text changes), or a list; free text when allowed.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=0).
+
+Type-ahead over a server search (debounced, cancelled when the text changes), or a list; free text when allowed.
 
 ```js
 <drishti-combobox></drishti-combobox>
@@ -204,7 +214,9 @@ One value from a list (the ARIA select-only combobox): arrows, Home and End, Pag
 
 ### Currencies, G10 and emerging (searchable)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0). One value from a list (the ARIA select-only combobox): arrows, Home and End, Page keys, type-ahead, groups, disabled options; a search on top of a long list.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0).
+
+One value from a list (the ARIA select-only combobox): arrows, Home and End, Page keys, type-ahead, groups, disabled options; a search on top of a long list.
 
 ```js
 <drishti-select></drishti-select>
@@ -279,7 +291,9 @@ Two or more panes with a draggable separator: minimum and maximum sizes, the arr
 
 ### Side by side
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=0). Two or more panes with a draggable separator: minimum and maximum sizes, the arrows, Home, End and Enter on the separator, sizes kept as shares of the container and remembered when asked.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=0).
+
+Two or more panes with a draggable separator: minimum and maximum sizes, the arrows, Home, End and Enter on the separator, sizes kept as shares of the container and remembered when asked.
 
 ```js
 <drishti-split></drishti-split>
@@ -335,7 +349,9 @@ A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a 
 
 ### Horizontal
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=0). A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a closable tab, a panel made the first time it opens; horizontal or vertical.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=0).
+
+A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a closable tab, a panel made the first time it opens; horizontal or vertical.
 
 ```js
 <drishti-tabs></drishti-tabs>
@@ -394,7 +410,9 @@ A searchable list under headings that may nest into a tree: the search matches l
 
 ### Blocks by group
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0). A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match's parents; the arrows, Right and Left, Enter.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0).
+
+A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match's parents; the arrows, Right and Left, Enter.
 
 ```js
 <drishti-nav-list></drishti-nav-list>
@@ -438,7 +456,9 @@ A table of a program's own columns, each with a select of your columns: the same
 
 ### Trade columns (NOTIONAL is a string in your file)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=0). A table of a program's own columns, each with a select of your columns: the same names start mapped, a required column left out and a type that does not fit are said in words.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=0).
+
+A table of a program's own columns, each with a select of your columns: the same names start mapped, a required column left out and a type that does not fit are said in words.
 
 ```js
 <drishti-column-map></drishti-column-map>
@@ -502,7 +522,9 @@ A file to send: dropped or chosen, its type said and checked, then its name, a p
 
 ### JSON Lines and archives
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=examples&ex=0). A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=examples&ex=0).
+
+A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.
 
 ```js
 <drishti-file-drop></drishti-file-drop>
@@ -525,7 +547,9 @@ A form from a schema: validation in words, conditional fields, arrays, dates by 
 
 ### Amend a trade (four eyes)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=0). A form from a schema: validation in words, conditional fields, arrays, dates by a calendar, the server's checks, a four-eyes submit to a second person.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=0).
+
+A form from a schema: validation in words, conditional fields, arrays, dates by a calendar, the server's checks, a four-eyes submit to a second person.
 
 ```js
 <drishti-form></drishti-form>
@@ -614,7 +638,9 @@ The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion fr
 
 ### A Rachana rule with lint
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=0). The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host's own language is added with registerMode.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=0).
+
+The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host's own language is added with registerMode.
 
 ```js
 <drishti-code></drishti-code>
@@ -707,7 +733,9 @@ Two versions side by side, lines added and removed marked, the counts in words (
 
 ### Published against draft
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=0). Two versions side by side, lines added and removed marked, the counts in words (a Sutra's published and draft versions).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=0).
+
+Two versions side by side, lines added and removed marked, the counts in words (a Sutra's published and draft versions).
 
 ```js
 <drishti-code-diff></drishti-code-diff>

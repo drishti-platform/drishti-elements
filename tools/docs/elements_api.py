@@ -12,7 +12,8 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""The Drishti Elements API reference, written from the libraries' typed JSDoc (docs/API.md), and the gallery's
+"""The Drishti Elements API reference, written from the libraries' typed JSDoc (docs/API.md), the component and feature pages and the
+token reference (docs/components/, docs/features/, docs/TOKENS.md; tools/docs/elements_pages.py), and the gallery's
 catalogue from the same parse (gallery/drishti_catalogue.js; tools/docs/elements_catalogue.py), and the
 old-to-new name table of docs/USING.md (between its markers).
 
@@ -35,6 +36,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
 import elements_catalogue  # noqa: E402
 import elements_guides  # noqa: E402
+import elements_pages  # noqa: E402
+import custom_elements  # noqa: E402
 import manifest as manifest_reader  # noqa: E402
 import migrate  # noqa: E402
 import dist as dist_module  # noqa: E402
@@ -521,7 +524,11 @@ def build() -> tuple[dict[str, str], list[str], str, str, str]:
     files = render(libs)
     files["docs/LIBRARIES.md"] = libraries_page(manifest)
     files["gallery/drishti_libraries.html"] = libraries_html(manifest)
-    files.update(elements_guides.render(manifest, family_of, HEADER, manifest["elements"]))
+    demo_list = elements_guides.demos()
+    files.update(elements_guides.render(manifest, family_of, HEADER, manifest["elements"], demo_list))
+    guide_of = lambda n: elements_guides.family_of_library(n, family_of, manifest["libraries"])          # noqa: E731
+    files.update(elements_pages.render(manifest, manifest_reader.raw_libraries(ELEMENTS), libs, custom_elements.elements(), demo_list, guide_of,
+                                       lambda g: elements_guides.FAMILIES[g][0], HEADER, bundle_bytes))
     return files, problems, cat, with_name_table(guide), readme
 
 
@@ -531,7 +538,7 @@ def targets(files: dict[str, str], cat: str, guide: str, readme: str) -> list[tu
 
 def stale_pages(files: dict[str, str]) -> list[Path]:
     """Pages under docs/api/ that no library of the manifest owns any longer."""
-    return [f for sub in ("api", "guides", "tutorials") for f in sorted((ROOT / "docs" / sub).glob("*.md")) if f.relative_to(ROOT).as_posix() not in files]
+    return [f for sub in ("api", "guides", "tutorials", "components", "features") for f in sorted((ROOT / "docs" / sub).glob("*.md")) if f.relative_to(ROOT).as_posix() not in files]
 
 
 def main(argv: list[str] | None = None) -> int:

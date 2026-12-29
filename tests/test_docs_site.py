@@ -35,14 +35,26 @@ VERSION = "0.0.0-test"
 
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
+    import time
     out = tmp_path_factory.mktemp("site")
-    return out, site.render_docs(out, VERSION)
+    t = time.monotonic()
+    result = site.render_docs(out, VERSION)
+    result["seconds"] = time.monotonic() - t
+    return out, result
+
+
+def index_of(out):
+    raw = (out / "docs" / site.INDEX_JS).read_text(encoding="utf-8")
+    return json.loads(raw.split("window.DRISHTI_SITE_INDEX = ", 1)[1].rstrip().rstrip(";"))
 
 
 def test_every_document_has_a_page(made):
     out, result = made
     docs = [d for _, ds in site.documents() for d in ds]
-    assert {"README.md", "CHANGELOG.md", "SECURITY.md", "docs/POLICY.md", "docs/TASKS.md", "docs/USING.md", "docs/guides/grid.md", "docs/api/drishti-grid-model.md"} <= set(docs)
+    assert {"README.md", "CHANGELOG.md", "SECURITY.md", "docs/POLICY.md", "docs/guides/grid.md", "docs/api/drishti-grid-model.md",
+            "docs/components/drishti-select.md", "docs/components/drishti-grid.md", "docs/TOKENS.md"} <= set(docs)
+    for old, new in site.MOVED.items():                                    # a moved document: its page, or a stub at its old address
+        assert old in docs or (new in docs and (out / site.page_of(old)).is_file()), old
     assert len(docs) == len(set(docs))
     for d in docs:
         assert (out / site.page_of(d)).is_file(), d
@@ -70,8 +82,8 @@ def test_the_search_index_lists_every_page_with_its_words(made):
     data = json.loads(raw.split("window.DRISHTI_SITE_INDEX = ", 1)[1].rstrip().rstrip(";"))
     assert data["version"] == VERSION
     assert {p["u"] for p in data["pages"]} == {v[len("docs/"):] for v in result["pages"].values()}
-    tasks = next(p for p in data["pages"] if p["u"] == "TASKS.html")
-    assert "group" in tasks["x"].lower() and tasks["h"]
+    grid = next(p for p in data["pages"] if p["u"] == "components/drishti-grid.html")
+    assert "grid" in grid["x"].lower() and grid["h"]
     search = (out / "docs" / "search.html").read_text(encoding="utf-8")
     assert search.index(site.INDEX_JS) < search.index(site.SEARCH_JS)
 
@@ -179,8 +191,70 @@ def test_the_site_keeps_an_earlier_version_from_its_tag_with_a_banner(tmp_path):
 
 
 def test_the_site_assets_are_its_own_files():
-    for name in (site.CSS_FILE, site.SEARCH_JS):
+    for name in (site.CSS_FILE, site.SEARCH_JS, site.TABS_JS):
         f = site.ASSETS / name
         assert name.startswith("drishti_") and f.read_text(encoding="utf-8").startswith("/*\n * Drishti Elements"), name
-    js = (site.ASSETS / site.SEARCH_JS).read_text(encoding="utf-8")
-    assert "innerHTML" not in js and "eval(" not in js and "fetch(" not in js
+    for name in (site.SEARCH_JS, site.TABS_JS):
+        js = (site.ASSETS / name).read_text(encoding="utf-8")
+        assert "innerHTML" not in js and "eval(" not in js and "fetch(" not in js and "localStorage" not in js and "new Function" not in js, name
+
+
+# -- S14: live examples, symbol search, moved documents, build time ----------------------------------------------------------------------
+EXAMPLE = {"id": "select-currencies", "title": "Currencies", "height": 320, "sutra": "",
+           "code": {"plain": "plain <code>", "react": "react", "vue": "vue", "angular": "angular", "svelte": "svelte"},
+           "frame": "gallery/drishti_example-frame.html#select-currencies", "playground": "gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=0",
+           "gallery": "gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0"}
+
+
+def test_an_example_block_is_the_live_example_with_five_code_tabs_and_no_inline_script():
+    r = site.Renderer("docs/components/x.md", "docs/components/x.html", {}, lambda p: True, "5.4.0", examples={EXAMPLE["id"]: EXAMPLE})
+    body = r.markdown("# X\n\n```example select-currencies\nplain code\n```\n\n[Open in the gallery](../../gallery/a.html) · [b](c)\n\nAfter.\n")
+    assert body.count('role="tab"') == 5 and body.count('role="tabpanel"') == 5 and body.count(" hidden>") == 4
+    assert '<iframe class="example-frame" src="../../gallery/drishti_example-frame.html#select-currencies"' in body and 'loading="lazy" height="320"' in body
+    assert "plain &lt;code&gt;" in body and "Open in the gallery</a></div>" in body and "../../gallery/a.html" not in body   # the repository's link line is dropped
+    assert "<p>After.</p>" in body and "<script" not in body and "style=" not in body
+    assert ("Currencies", "example", "example-select-currencies") in r.symbols and not r.missing
+    r2 = site.Renderer("docs/x.md", "docs/x.html", {}, lambda p: True, "5.4.0", examples={})
+    body2 = r2.markdown("````example nobody\nconst a = '```';\n````\n")
+    assert r2.missing == ["nobody"] and "<pre id=\"example-nobody\"><code>const a = '```';</code></pre>" in body2
+
+
+def test_symbol_rows_get_anchors_and_search_entries():
+    r = site.Renderer("docs/components/x.md", "docs/components/x.html", {}, lambda p: True, "5.4.0", examples={})
+    body = r.markdown("### Events\n\n| Event | `detail` | When |\n|---|---|---|\n| `drishti:change` | `X` | w |\n\n| Name | Meaning |\n|---|---|\n| `a` | b |\n")
+    assert '<tr id="event-drishtichange">' in body and r.symbols == [("drishti:change", "event", "event-drishtichange")]
+
+
+def test_the_index_has_symbols_within_its_budget_and_every_page_has_the_search_box(made):
+    out, result = made
+    data = index_of(out)
+    assert result["index_bytes"] <= site.INDEX_BUDGET, result["index_bytes"]
+    kinds = {}
+    for name, kind, anchor, page in data["symbols"]:
+        kinds.setdefault(kind, set()).add(name)
+        assert anchor and 0 <= page < len(data["pages"])
+    assert "density" in kinds["attribute"] and "options" in kinds["property"] and "drishti:change" in kinds["event"] and "--d-bg" in kinds["token"]
+    assert kinds.get("example") or not site.site_examples(), "the examples are in the index"
+    for f in (out / "docs" / "components").glob("*.html"):
+        text = f.read_text(encoding="utf-8")
+        assert 'id="find-results"' in text and site.SEARCH_JS in text and 'data-index="../' + site.INDEX_JS + '"' in text, f
+        assert (site.TABS_JS in text) == ('class="example"' in text), f
+
+
+def test_the_site_builds_well_within_a_minute(made):
+    _, result = made
+    assert len(result["pages"]) >= 200 and result["seconds"] < 60, result["seconds"]
+
+
+def test_a_moved_document_keeps_its_old_address_as_a_stub(tmp_path):
+    root = small_repo(tmp_path)
+    (root / "docs" / "topics").mkdir()
+    (root / "docs" / "topics" / "getting-started.md").write_text("# Getting started\n\nWords.\n", encoding="utf-8")
+    (root / "docs" / "POLICY.md").write_text("# Policy\n\nRead [using](USING.md#install).\n", encoding="utf-8")
+    out = tmp_path / "out"
+    made = site.render_docs(out, "5.0.0", root=root, examples={})
+    assert not made["broken"]
+    assert 'href="topics/getting-started.html#install"' in (out / "docs" / "POLICY.html").read_text(encoding="utf-8")
+    stub = (out / "docs" / "USING.html").read_text(encoding="utf-8")
+    assert "This page moved" in stub and 'href="topics/getting-started.html"' in stub
+    assert not (out / "docs" / "TASKS.html").exists()                       # its new home does not exist in this tree

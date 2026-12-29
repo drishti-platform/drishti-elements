@@ -153,8 +153,9 @@ def rows(els: list[dict]) -> list[dict]:
     for e in els:
         props = [k for k, v in e["properties"].items() if v != "read"]
         attrs = sorted((set(e["observed"]) | set(e["read"])) - set(props))
+        details = {n: d["detail"] for n, d in (e.get("event_docs") or {}).items() if d.get("detail") and "<" not in n}
         out.append({"tag": e["tag"], "name": component_name(e["tag"]), "library": e["library"], "attributes": attrs, "properties": props,
-                    "methods": list(e["methods"]), "events": list(e["events"])})
+                    "methods": list(e["methods"]), "events": list(e["events"]), "details": details})
     return out
 
 
@@ -174,20 +175,42 @@ def table_js(rs: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def detail_ts(lib: str, t: str, named) -> str:
+    """An event's detail type as TypeScript: a typedef of the element's library (``SelectChange``) or of another (``drishti-x:Name``), else the text."""
+    if re.fullmatch(r"(drishti-[a-z-]+:)?[A-Z]\w*", t):
+        olib, name = t.split(":") if ":" in t else (lib, t)
+        return named(olib, name)
+    return "null" if t in ("void", "null") else t
+
+
 def element_types(rs: list[dict]) -> str:
     types, imports = property_types(rs)
+    cache: dict[str, dict] = {}
+
+    def named(lib: str, name: str) -> str:
+        if name not in cache.setdefault(lib, _typedefs(lib)):
+            raise ValueError(f"kits.py: {lib} has no typedef {name} (an @fires type)")
+        imports.setdefault(lib, set()).add(name)
+        return name
+    body = []
+    for r in rs:
+        if r.get("details"):                                    # the detail type of each event its @element block types (@fires event {Type})
+            body.append(f"/** The detail of each event of <{r['tag']}> that its library types. */")
+            body.append(f"export interface {r['name']}Events {{")
+            body += [f"  '{n}': {detail_ts(r['library'], t, named)};" for n, t in r["details"].items()]
+            body.append("}")
+            body.append("")
+        body.append(f"/** <{r['tag']}> of {r['library']}. */")
+        body.append(f"export interface {r['name']}Element extends HTMLElement {{")
+        body += [f"  {p}: {types[(r['tag'], p)]};" for p in r["properties"]]
+        body += [f"  {m}(...args: unknown[]): unknown;" for m in r["methods"] if m not in HTML_ELEMENT_METHODS]
+        body.append("}")
+        body.append("")
     out = [HEADER + GENERATED.rstrip("\n"), "/* Each Elements custom element's interface (its properties and methods, from the contract) and its entry in",
            "   HTMLElementTagNameMap. A property's type is its library's own typedef; unknown only where the library has none. */"]
     out += [f"import type {{ {', '.join(sorted(n))} }} from '@drishti/elements/{short(lib)}';" for lib, n in sorted(imports.items())]
     out += ["", "/** A kit handler: called with the event's detail and the event. */",
-            "export type KitHandler = { bivarianceHack(detail: unknown, event: CustomEvent<unknown>): void }['bivarianceHack'];", ""]
-    for r in rs:
-        out.append(f"/** <{r['tag']}> of {r['library']}. */")
-        out.append(f"export interface {r['name']}Element extends HTMLElement {{")
-        out += [f"  {p}: {types[(r['tag'], p)]};" for p in r["properties"]]
-        out += [f"  {m}(...args: unknown[]): unknown;" for m in r["methods"] if m not in HTML_ELEMENT_METHODS]
-        out.append("}")
-        out.append("")
+            "export type KitHandler<D = unknown> = { bivarianceHack(detail: D, event: CustomEvent<D>): void }['bivarianceHack'];", ""] + body
     out.append("declare global {")
     out.append("  interface HTMLElementTagNameMap {")
     out += [f"    '{r['tag']}': {r['name']}Element;   // the custom element <{r['tag']}>" for r in rs]
@@ -196,15 +219,25 @@ def element_types(rs: list[dict]) -> str:
 
 
 def _handlers(r: dict) -> list[str]:
-    seen = []
+    return list(_typed_handlers(r))
+
+
+def _typed_handlers(r: dict) -> dict[str, str]:
+    """on<Name> -> its KitHandler type (``KitHandler<SelectEvents['drishti:change']>`` where the library types the event's detail)."""
+    seen: dict[str, str] = {}
     for e in r["events"]:
         if "<" in e:
             continue
         n = camel(re.sub(r"^[a-z-]+:", "", e))
         h = "on" + n[:1].upper() + n[1:]
         if h not in seen:
-            seen.append(h)
+            seen[h] = f"KitHandler<{r['name']}Events['{e}']>" if e in r.get("details", {}) else "KitHandler"
     return seen
+
+
+def _events_names(rs: list[dict]) -> str:
+    """The Events interfaces a kit's types import (", AEvents, BEvents" or "")."""
+    return "".join(f", {r['name']}Events" for r in rs if r.get("details"))
 
 
 CELL_TYPES = [
@@ -258,7 +291,7 @@ def react_types(rs: list[dict]) -> str:
     out = [HEADER + GENERATED.rstrip("\n"),
            "/* The React kit: reactKit(React) gives a component per custom element. React is the application's own (a peer): these types read its types. */",
            "import type * as React from 'react';",
-           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + " } from './drishti_kits-elements.js';", "",
+           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + _events_names(rs) + " } from './drishti_kits-elements.js';", "",
            "export type { KitHandler } from './drishti_kits-elements.js';", "",
            "/** What every kit component takes besides the element's own attributes, properties and events. */",
            "export interface KitProps {",
@@ -274,7 +307,7 @@ def react_types(rs: list[dict]) -> str:
         out.append(f"export interface {r['name']}Props extends KitProps {{")
         out += [f"  {camel(a)}?: {ATTR};" for a in r["attributes"] if camel(a) not in KIT_PROPS]     # role, title ...: typed once, in KitProps
         out += [f"  {p}?: {r['name']}Element['{p}'];" for p in r["properties"]]
-        out += [f"  {h}?: KitHandler;" for h in _handlers(r)]
+        out += [f"  {h}?: {t};" for h, t in _typed_handlers(r).items()]
         out.append("}")
         out.append("")
     out.append("/** Every custom element as a React component, and component(tag) for another tag. */")
@@ -399,7 +432,7 @@ def angular_types(rs: list[dict]) -> str:
            "/* The Angular kit's types: each directive's inputs (the element's attributes and properties, with its library's own types), its outputs and",
            "   Angular's declarations, so an application with strict templates checks every binding. Angular is the application's own (a peer). */",
            "import * as i0 from '@angular/core';", "import type { EventEmitter, OnChanges, OnDestroy, OnInit } from '@angular/core';",
-           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + " } from './drishti_kits-elements.js';", "",
+           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + _events_names(rs) + " } from './drishti_kits-elements.js';", "",
            "export type { KitHandler } from './drishti_kits-elements.js';", "",
            "/** Handlers of DOM events that are not the element's own: on<Name> listens to drishti:<kebab-name> (onCellClicked: drishti:cell-clicked). */",
            "export type KitHandlers = { [handler: `on${Capitalize<string>}`]: KitHandler | undefined };", "",
@@ -424,7 +457,7 @@ def angular_types(rs: list[dict]) -> str:
         out.append(f"/** <{r['tag']}> of {r['library']} as an Angular standalone directive. */")
         out.append(f"export declare class {r['name']} extends KitDirective<{r['name']}Element> {{")
         out += [f"  {i}?: {ATTR};" if i in attrs else f"  {i}?: {r['name']}Element['{i}'];" for i in ins]
-        out += [f"  /** {e} */\n  readonly {o}: EventEmitter<unknown>;" for o, e in outs]
+        out += [f"  /** {e} */\n  readonly {o}: EventEmitter<" + (f"{r['name']}Events['{e}']" if e in r.get("details", {}) else "unknown") + ">;" for o, e in outs]
         imap = " ".join(f'"{i}": {{ "alias": "{i}"; "required": false; }};' for i in ins + ["handlers"])
         omap = " ".join(f'"{o}": "{o}";' for o, _ in outs)
         out.append(f"  static \u0275fac: i0.\u0275\u0275FactoryDeclaration<{r['name']}, never>;")
@@ -464,7 +497,7 @@ def svelte_types(rs: list[dict]) -> str:
            "/* The Svelte kit's types: each component's props (the element's attributes and properties, with its library's own types) and its handlers.",
            "   Svelte is the application's own (a peer): these types read its types. */",
            "import type { Component, Snippet } from 'svelte';",
-           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + " } from './drishti_kits-elements.js';", "",
+           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + _events_names(rs) + " } from './drishti_kits-elements.js';", "",
            "export type { KitHandler } from './drishti_kits-elements.js';", "",
            "/** What every component takes besides the element's own attributes, properties and events. */",
            "export interface KitSvelteProps {",
@@ -484,7 +517,7 @@ def svelte_types(rs: list[dict]) -> str:
         out.append(f"  element?: {r['name']}Element | null;")
         out += [f"  {camel(a)}?: {ATTR};" for a in r["attributes"] if camel(a) not in KIT_PROPS]
         out += [f"  {p}?: {r['name']}Element['{p}'];" for p in r["properties"]]
-        out += [f"  {h}?: KitHandler;" for h in _handlers(r)]
+        out += [f"  {h}?: {t};" for h, t in _typed_handlers(r).items()]
         out.append("}")
         out.append(f"export declare const {r['name']}: Component<{r['name']}SvelteProps, {{}}, 'element'>;")
         out.append("")

@@ -158,12 +158,13 @@ def tutorial(gid: str, mine: list[dict], hdr: str) -> str:
         n += 1
         out += [f"## Step {n}: {d['title']}", "", md(d["summary"]), "", f"[Open it in the gallery]({link(d['id'])}).", ""]
         for i, e in enumerate(d["examples"]):
-            values = e.get("values")   # an old-form demo's controls; a descriptor says what differs in its words
-            differs = " It differs from the first by " + ", ".join(f"`{k}` = `{json.dumps(v)}`" for k, v in values.items()) + "." if i and values else ""
-            words = " " + md(e["words"]) if e.get("words") else ""
-            out += [f"### {md(e['title'])}", "", f"[Run this example]({link(d['id'], i)}).{words}{differs}"]
-            if e["js"]:
-                out += ["", "```js", e["js"].rstrip(), "```"]
+            out += [f"### {md(e['title'])}", "", f"[Run this example]({link(d['id'], i)})."
+                    + (" It differs from the first by " + ", ".join(f"`{k}` = `{json.dumps(v)}`" for k, v in e["values"].items()) + "." if i and e.get("values") else "")]
+            if e.get("words"):
+                out += ["", md(e["words"])]
+            js = e.get("js") or (e.get("code") or {}).get("plain") or ""      # an example descriptor prints its plain form (gallery_demos.mjs)
+            if js:
+                out += ["", "```js", js.rstrip(), "```"]
             out.append("")
     if not mine:
         out.append("This family has no example in the gallery of this version.")
@@ -184,7 +185,7 @@ def index(counts: dict[str, int], hdr: str) -> str:
     return "\n".join(out)
 
 
-def render(manifest: dict, family_of, hdr: str, version: str) -> dict[str, str]:
+def render(manifest: dict, family_of, hdr: str, version: str, demo_list: list[dict] | None = None) -> dict[str, str]:
     libs = manifest["libraries"]
     names = {g: [] for g in FAMILIES}
     for n, spec in libs.items():
@@ -192,7 +193,7 @@ def render(manifest: dict, family_of, hdr: str, version: str) -> dict[str, str]:
             continue
         names[family_of_library(n, family_of, libs)].append(n)
     mine = {g: [] for g in FAMILIES}
-    for d in demos():
+    for d in (demos() if demo_list is None else demo_list):
         mine[family_of_library(d["library"], family_of, libs)].append(d)
     files = {}
     for g in FAMILIES:
