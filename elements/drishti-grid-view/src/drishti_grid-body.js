@@ -515,6 +515,8 @@ export class GridBody extends GridPointer {
         if (col.rowHeader || (!m.pivotMode && s.start === (all.find((q) => !q.col.rowNumber) || all[0]).i)) { this.allCheck(cell); }
         cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
         if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
+        const note = this.view.headNotes && this.view.headNotes[col.id];       // a data-quality dot (drishti-grid-headings qualityDots): its words are its name
+        if (note) { cell.appendChild(h(doc, 'span', { cls: 'dg-hnote', text: '●', attrs: { title: note, 'aria-label': note } })); }
         if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
         const rank = !m.pivotMode && m.sortModel.length > 1 ? m.sortModel.findIndex((x) => x.colId === col.id) + 1 : 0;      // E18: a sort of several columns numbers them
         if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: 'Sort order ' + rank } })); }

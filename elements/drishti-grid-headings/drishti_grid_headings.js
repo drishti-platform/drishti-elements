@@ -88,8 +88,15 @@
   })();
   /* ---- src/drishti_headings-ui.js ---- */
   __m["src/drishti_headings-ui.js"] = (function () {
-    var buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), buttonEl = __i.buttonEl, words = __i.words;
     var __i = __m["src/drishti_plan.js"], planMove = __i.planMove, applyPlan = __i.applyPlan, stepTarget = __i.stepTarget, canPick = __i.canPick;
+    function qualityDots(view, quality) {
+      const q = quality || {}, cols = Array.isArray(q.columns) ? q.columns : [], said = q.columnWords && typeof q.columnWords === 'object' ? q.columnWords : {}, notes = {};
+      cols.forEach((c) => { notes[c] = typeof said[c] === 'string' && said[c] ? said[c] : words('grid.quality.column', 'Checks failed on this column'); });
+      view.headNotes = notes;
+      view.refresh();
+      return notes;
+    }
     function layer(el, st) { Object.keys(st).forEach((k) => { el.style.setProperty(k, st[k]); }); }
     function groupsOf(m) {
       const rm = m.rowModel;
@@ -249,15 +256,15 @@
       }
       return { get well() { return well; }, move: step, pin: pin };
     }
-    return { groupsOf, canGroup, attach };
+    return { qualityDots, groupsOf, canGroup, attach };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
     var __i = __m["src/drishti_plan.js"], planMove = __i.planMove, applyPlan = __i.applyPlan, stepTarget = __i.stepTarget, canPick = __i.canPick, sortRank = __i.sortRank;
-    var __i = __m["src/drishti_headings-ui.js"], attach = __i.attach, canGroup = __i.canGroup, groupsOf = __i.groupsOf;
-    provide('grid.headings', 'headings', Object.freeze({ planMove: planMove, applyPlan: applyPlan, stepTarget: stepTarget, canPick: canPick, sortRank: sortRank, attach: attach, canGroup: canGroup, groupsOf: groupsOf }));
-    return { "planMove": __m["src/drishti_plan.js"].planMove, "applyPlan": __m["src/drishti_plan.js"].applyPlan, "stepTarget": __m["src/drishti_plan.js"].stepTarget, "canPick": __m["src/drishti_plan.js"].canPick, "sortRank": __m["src/drishti_plan.js"].sortRank, "attach": __m["src/drishti_headings-ui.js"].attach, "canGroup": __m["src/drishti_headings-ui.js"].canGroup, "groupsOf": __m["src/drishti_headings-ui.js"].groupsOf };
+    var __i = __m["src/drishti_headings-ui.js"], attach = __i.attach, canGroup = __i.canGroup, groupsOf = __i.groupsOf, qualityDots = __i.qualityDots;
+    provide('grid.headings', 'headings', Object.freeze({ planMove: planMove, applyPlan: applyPlan, stepTarget: stepTarget, canPick: canPick, sortRank: sortRank, attach: attach, canGroup: canGroup, groupsOf: groupsOf, qualityDots: qualityDots }));
+    return { "planMove": __m["src/drishti_plan.js"].planMove, "applyPlan": __m["src/drishti_plan.js"].applyPlan, "stepTarget": __m["src/drishti_plan.js"].stepTarget, "canPick": __m["src/drishti_plan.js"].canPick, "sortRank": __m["src/drishti_plan.js"].sortRank, "attach": __m["src/drishti_headings-ui.js"].attach, "canGroup": __m["src/drishti_headings-ui.js"].canGroup, "groupsOf": __m["src/drishti_headings-ui.js"].groupsOf, "qualityDots": __m["src/drishti_headings-ui.js"].qualityDots };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-headings", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

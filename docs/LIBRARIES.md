@@ -82,7 +82,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-clipboard`](api/drishti-grid-clipboard.md) | stable | 1 | 4,753 | HTML table copy and paste of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-detail`](api/drishti-grid-detail.md) | stable | 1 | 7,685 | Master-detail panels of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-groups`](api/drishti-grid-groups.md) | stable | 1 | 3,224 | Sticky group rows of a grouped grid (a lazy part) | `kernel` |
-| [`drishti-grid-headings`](api/drishti-grid-headings.md) | stable | 1 | 16,539 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
+| [`drishti-grid-headings`](api/drishti-grid-headings.md) | stable | 1 | 17,150 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-words`](api/drishti-grid-words.md) | stable | 1 | 10,574 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | stable | 2 | 13,268 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
 | [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 214,966 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
@@ -95,7 +95,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-xlsx`](api/drishti-grid-xlsx.md) | stable | 3 | 14,251 | Plain Excel export, the zip writer and Excel formats (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-charts`](api/drishti-grid-charts.md) | stable | 4 | 19,130 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | stable | 4 | 37,483 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model`, `grid-xlsx` |
-| [`drishti-grid-view`](api/drishti-grid-view.md) | stable | 5 | 255,687 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid-view`](api/drishti-grid-view.md) | stable | 5 | 255,990 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
 | [`drishti-grid-live`](api/drishti-grid-live.md) | stable | 6 | 79,342 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
 ## Inputs
@@ -113,7 +113,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-linked`](api/drishti-linked.md) | preview | 3 | 67,052 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
+| [`drishti-linked`](api/drishti-linked.md) | preview | 3 | 70,453 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
 | [`drishti-linked-brush`](api/drishti-linked-brush.md) | preview | 4 | 31,823 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-chips`](api/drishti-linked-chips.md) | preview | 4 | 22,441 | Chip strip and panel badges of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-live`](api/drishti-linked-live.md) | preview | 4 | 20,086 | Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
@@ -170,8 +170,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 101,023 bytes | 1 |
-| A grid | `grid-view` | 977,283 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,070,031 bytes | 12 |
+| A grid | `grid-view` | 977,586 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,070,334 bytes | 12 |
 | A chart | `chart-core` | 443,086 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 392,687 bytes | 5 |
 | A network | `graph-core` | 460,724 bytes | 5 |

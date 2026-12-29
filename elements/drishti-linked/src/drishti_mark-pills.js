@@ -17,12 +17,15 @@
    own words (cut, why, reason, rule, as given) and closes on Esc or its Close button with focus returned. A warn mark says its number without a click
    ("Stale 4 min", "Partial 200,000 of 1,412,330"); the glyph is aria-hidden, the word is the name, so colour is never alone. At most two pills sit
    beside the title, then "+N"; the past's pill is the "as of" tag. A partial answer on a row-listing panel also gets an inline note saying what it does
-   not affect. A panel becoming stale or partial is announced once, politely. The page only draws what the answer says: no mark is inferred. */
-import { h, buttonEl, announce as kernelAnnounce } from '../../drishti-kernel/src/drishti_index.js';
+   not affect. A panel becoming stale or partial is announced once, politely. The page only draws what the answer says: no mark is inferred.
+   Data quality comes first: "Held" (the data is held, tone danger) or, when nothing is held, "N checks failed" (warned or failed checks, tone warn);
+   their popover lists each hold's reason, who placed it and when, the counts in words and the links to the issues and the data-quality page.
+   Their words go through the words hook (keys linked.quality.*). */
+import { h, buttonEl, words, announce as kernelAnnounce } from '../../drishti-kernel/src/drishti_index.js';
 import { nf } from './drishti_marks.js';
 
 /** The fixed order of the pills. */
-export const PILL_ORDER = ['stale', 'partial', 'thinned', 'asOf', 'liveOnly'];
+export const PILL_ORDER = ['held', 'quality', 'stale', 'partial', 'thinned', 'asOf', 'liveOnly'];
 
 /** The kinds that list rows (the inline note of a partial answer is for these only). */
 export const ROW_LISTING = ['grid', 'table', 'live', 'list', 'pivot'];
@@ -30,9 +33,26 @@ export const ROW_LISTING = ['grid', 'table', 'live', 'list', 'pivot'];
 /** The pills shown beside a title before "+N". */
 export const MAX_PILLS = 2;
 
-const GLYPH = { stale: '⏱', partial: '◐', thinned: '⋯', asOf: '◷', liveOnly: '⊘' };
-const WORD = { stale: 'Stale', partial: 'Partial', thinned: 'Thinned', asOf: 'As of', liveOnly: 'Live only' };
-const TONE = { stale: 'warn', partial: 'warn', thinned: 'info', asOf: 'hist', liveOnly: 'muted' };
+const GLYPH = { held: '⛔', quality: '⚠', stale: '⏱', partial: '◐', thinned: '⋯', asOf: '◷', liveOnly: '⊘' };
+const WORD = { held: 'Held', quality: 'Checks failed', stale: 'Stale', partial: 'Partial', thinned: 'Thinned', asOf: 'As of', liveOnly: 'Live only' };
+const TONE = { held: 'danger', quality: 'warn', stale: 'warn', partial: 'warn', thinned: 'info', asOf: 'hist', liveOnly: 'muted' };
+
+/** @private a link the server gave: a web or page-relative address only (never a script) */
+const safeHref = (x) => (typeof x === 'string' && x && !/^\s*[a-z][a-z0-9+.-]*:/i.test(x.replace(/^\s*https?:/i, '')) ? x : null);
+
+/**
+ * The words of a data-quality summary (the popover of the held and quality pills): each hold, the counts, the links.
+ * @param {Object} q qualityOf(...)
+ * @returns {{holds: string[][], counts: string, links: {href: string, text: string}[]}} holds: [reason, "Placed by ..., ..."] per hold
+ */
+export function qualityWords(q) {
+  const holds = q.holds.map((x) => [x.reason || words('linked.quality.noReason', 'No reason given'),
+    words('linked.quality.placed', 'Placed by {who}, {when}', { who: x.placedBy || words('linked.quality.someone', 'someone'), when: x.placedAt || words('linked.quality.unknownTime', 'time not given') })]);
+  const counts = words('linked.quality.counts', '{fail} failed, {warn} warned, {notRun} not run', { fail: q.fail, warn: q.warn, notRun: q.notRun });
+  const links = [[q.links.issues, words('linked.quality.openIssues', 'Open issues')], [q.links.page, words('linked.quality.page', 'Data quality')]]
+    .map((l) => ({ href: safeHref(l[0]), text: l[1] })).filter((l) => l.href);
+  return { holds: holds, counts: counts, links: links };
+}
 
 /**
  * How long ago, in words ("under 1 min", "4 min", "2 h").
@@ -53,7 +73,11 @@ export function ageText(ms) {
  */
 export function pillsOf(m, o) {
   const now = o && typeof o.now === 'number' ? o.now : Date.now(), out = [], add = (key, number, why, fields) => out.push({ key: key, word: WORD[key], number: number, text: WORD[key] + (number ? ' ' + number : ''), glyph: GLYPH[key], tone: TONE[key], why: why.filter(Boolean), fields: fields.filter((f) => f[1] !== null && f[1] !== undefined) });
+  const q = m.quality || null, failed = q ? q.fail + q.warn : 0;
+  const qualityPill = (key, word) => { const qw = qualityWords(q); out.push({ key: key, word: word, number: null, text: word, glyph: GLYPH[key], tone: TONE[key], why: [], fields: [], quality: qw }); };
   const by = {
+    held: () => q && q.held && qualityPill('held', words('linked.quality.held', 'Held')),
+    quality: () => q && !q.held && (q.state === 'warned' || q.state === 'failed') && qualityPill('quality', failed === 1 ? words('linked.quality.oneFailed', '1 check failed') : words('linked.quality.nFailed', '{n} checks failed', { n: failed })),
     stale: () => m.stale && add('stale', m.staleSince !== null ? ageText(now - m.staleSince) : null, [m.why, m.reason], [['stale', 'true'], ['reason', m.reason]]),
     partial: () => m.partial && add('partial', m.cap !== null && m.rowsSeen !== null ? nf(m.cap) + ' of ' + nf(m.rowsSeen) : null, [m.cut, m.why], [['rowsSeen', m.rowsSeen === null ? null : nf(m.rowsSeen)], ['cap', m.cap === null ? null : nf(m.cap)], ['cut', m.cut], ['order', m.order]]),
     thinned: () => m.thinned && add('thinned', m.thinnedIn !== null && m.thinnedOut !== null ? nf(m.thinnedIn) + ' → ' + nf(m.thinnedOut) : null, [m.rule, m.why], [['in', m.thinnedIn === null ? null : nf(m.thinnedIn)], ['out', m.thinnedOut === null ? null : nf(m.thinnedOut)], ['method', m.method], ['rule', m.rule]]),
@@ -116,7 +140,7 @@ export class MarkPills {
       this.note.appendChild(nb);
     }
     this.note.hidden = !note;
-    ['stale', 'partial'].forEach((k) => {
+    ['held', 'stale', 'partial'].forEach((k) => {
       if (keys.indexOf(k) >= 0 && was.indexOf(k) < 0) { const p = pills.filter((x) => x.key === k)[0]; this.say((this.title ? this.title + ': ' : '') + p.text.toLowerCase()); }
     });
     return pills;
@@ -145,6 +169,11 @@ export class MarkPills {
       if (i) { body.push(h(doc, 'hr')); }
       body.push(h(doc, 'h5', {}, [h(doc, 'span', { cls: 'dl-pill dl-' + p.tone }, [h(doc, 'span', { cls: 'dl-glyph', text: p.glyph, attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { text: p.word })]), h(doc, 'span', { text: p.number || '' })]));
       p.why.forEach((w) => body.push(h(doc, 'p', { text: w })));
+      if (p.quality) {
+        p.quality.holds.forEach((x) => body.push(h(doc, 'p', { cls: 'dl-hold' }, [h(doc, 'span', { text: x[0] }), h(doc, 'br'), h(doc, 'small', { text: x[1] })])));
+        body.push(h(doc, 'p', { text: p.quality.counts }));
+        if (p.quality.links.length) { body.push(h(doc, 'p', { cls: 'dl-links' }, p.quality.links.map((l) => h(doc, 'a', { text: l.text, attrs: { href: l.href } })))); }
+      }
       if (p.fields.length) { body.push(h(doc, 'dl', {}, [].concat.apply([], p.fields.map((f) => [h(doc, 'dt', { text: f[0] }), h(doc, 'dd', { text: String(f[1]) })])))); }
     });
     const close = buttonEl(doc, { cls: 'dl-close', text: 'Close', on: { click: () => this.close(true) } });

@@ -21,6 +21,9 @@ Each release lists what changed, by library. One version for every library: the 
 
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
+- **Data quality on a linked page.** An answer's `marks.quality` gives two pills ahead of the others, Held and "N checks failed", with a popover
+  of the holds, the counts and the links to the issues and the data-quality page; `qualityDots` of drishti-grid-headings marks the columns concerned.
+  Words through the words hook; a gallery example (A linked page: Data quality).
 - **Twenty-two grid options, methods and events have clearer names; the earlier ones work and warn until 6.0.**
   `agg`, `canGroup`, `canPivot`, `canAggregate`, `showWhen`, `fixedPlace`, `fixedPin`, `cellRules`, `rowRules`, `getTreePath`, `hasChildren`,
   `getTreeKey`, `openLevels`, `alignWith`, `sidePanel`, `statusItems`, `filterRow`, `grandTotalAt`, `applyChanges`, `queueChanges`,

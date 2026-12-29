@@ -17,7 +17,8 @@
    the answer's `marks` (/pivot/chart, /pivot/rows, the m4 detail); the page adds {version: {epoch, seq}, historical, stale, liveOnly, asOfNotices} beside
    them. They are read as given: the browser never infers a mark from the rows it holds, and the server's `cut`, `rule` and `why` are words shown as
    given, never re-worded. A panel shows them in its status line. An official or sign-off figure is refused when an answer is partial or thinned, never
-   cut (C1). Pure functions. */
+   cut (C1). The data-quality summary of the data behind an answer, `marks.quality` = {state, warn, fail, notRun, held, runAt, holds: [{id, reason,
+   placedBy, placedAt, rule}], issues, links: {issues, page}, columns, columnWords}, is read as given too (qualityOf). Pure functions. */
 
 /** The names of the server's marks: the only place this library spells them (a renamed mark is one line). */
 export const MARK_NAMES = Object.freeze({
@@ -28,11 +29,30 @@ export const MARK_NAMES = Object.freeze({
 const text = (x) => (typeof x === 'string' ? x : null);
 const count = (x) => (typeof x === 'number' ? x : null);
 const labels = (x) => (Array.isArray(x) ? x.map(String) : []);
+const num = (x) => (typeof x === 'number' && x > 0 ? x : 0);
+
+/**
+ * The data-quality summary of an answer, normalised and frozen, or null when the answer carries none.
+ * @param {?Object} q the server's `marks.quality`
+ * @returns {?Readonly<{state: ?string, warn: number, fail: number, notRun: number, held: boolean, runAt: ?string, holds: {id: ?string, reason: ?string, placedBy: ?string, placedAt: ?string, rule: ?string}[], issues: number, links: {issues: ?string, page: ?string}, columns: string[], columnWords: Object<string, string>}>}
+ */
+export function qualityOf(q) {
+  if (!q || typeof q !== 'object') { return null; }
+  const links = q.links && typeof q.links === 'object' ? q.links : {}, words = q.columnWords && typeof q.columnWords === 'object' ? q.columnWords : {};
+  const columnWords = {};
+  Object.keys(words).forEach((k) => { if (typeof words[k] === 'string') { columnWords[k] = words[k]; } });
+  return Object.freeze({
+    state: text(q.state), warn: num(q.warn), fail: num(q.fail), notRun: num(q.notRun), held: q.held === true, runAt: text(q.runAt),
+    holds: (Array.isArray(q.holds) ? q.holds : []).filter((x) => x && typeof x === 'object')
+      .map((x) => Object.freeze({ id: text(x.id), reason: text(x.reason), placedBy: text(x.placedBy), placedAt: text(x.placedAt), rule: text(x.rule) })),
+    issues: num(q.issues), links: Object.freeze({ issues: text(links.issues), page: text(links.page) }), columns: labels(q.columns), columnWords: Object.freeze(columnWords)
+  });
+}
 
 /**
  * The marks of an answer, normalised and frozen.
  * @param {?Object} a an answer: the server's marks in `a.marks` (or the same names flat on `a`), and {version, historical, stale, liveOnly, asOfNotices?} on `a`
- * @returns {Readonly<{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, asOf: ?string, staleSince: ?number, count: ?number, highlighted: string[], historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}>}
+ * @returns {Readonly<{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, asOf: ?string, staleSince: ?number, count: ?number, highlighted: string[], historical: boolean, stale: boolean, liveOnly: boolean, notices: string[], quality: ?Object}>} quality: qualityOf(marks.quality)
  */
 export function marksOf(a) {
   a = a || {};
@@ -59,7 +79,8 @@ export function marksOf(a) {
     historical: !!a.historical,
     stale: !!a.stale,
     liveOnly: !!a.liveOnly,
-    notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : (Array.isArray(a.notices) ? a.notices.map(String) : [])
+    notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : (Array.isArray(a.notices) ? a.notices.map(String) : []),
+    quality: qualityOf(s.quality || a.quality)
   });
 }
 
