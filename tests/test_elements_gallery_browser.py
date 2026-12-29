@@ -119,7 +119,8 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
             if d["described"]:                                                                 # an example descriptor: its five forms (tests/elements/examples-code.test.mjs proves them)
                 assert tabs == ["JavaScript", "React", "Vue", "Angular", "Svelte"] + (["Sutra"] if d["sutra"] else []), (d["id"], tabs)
                 await pg.click(".gx-codebox [data-tab=react]")
-                assert "reactKit(React)" in await pg.text_content("#gx-code-panel"), d["id"]
+                react = await pg.text_content("#gx-code-panel")                                 # an element binds through the kit; a class is made in a ref
+                assert "reactKit(React)" in react or "React.useRef" in react, d["id"]
                 await pg.click(".gx-codebox [data-tab=plain]")
             else:
                 assert tabs == ["Web component", "JavaScript", "Sutra"], d["id"]
@@ -234,7 +235,13 @@ def test_the_keys_reach_the_grid_and_the_chart(browsers):
         await pg.keyboard.press("ArrowRight")
         await pg.keyboard.press("t")
         await pg.wait_for_selector(".gx-stage .dc-table:not([hidden])")
-        await choose(pg, "[data-opt=sample]", "heatmap")
+        # the chart demo is one example per kind (descriptors): its heatmap example opened in the playground, as its card's button does
+        at = await pg.evaluate("() => window.__gallery.demos.find((d) => d.id === 'chart').examples.findIndex((x) => x.id === 'chart-heatmap')")
+        assert at > 0
+        await pg.goto(ORIGIN + PAGE + "#mode=docs&c=chart")
+        await pg.reload()
+        await pg.wait_for_selector(".gx-example")
+        await pg.click(f"#gx-ex-{at} [data-action=open-playground]")
         await pg.wait_for_function("() => document.querySelector('.gx-stage drishti-chart').chart.spec.kind === 'heatmap'")
         assert "kind: 'heatmap'" in await pg.text_content("#gx-code-panel")
         await pg.click(".gx-nav-item[data-c=map]")
