@@ -18,12 +18,13 @@
    grid's earlier bindings as warned aliases that take only the binding. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as E from '../../elements/drishti-kits/src/drishti_index.js';
 import * as KR from '../../elements/drishti-kits/src/drishti_kits-react.js';
 import * as KV from '../../elements/drishti-kits/src/drishti_kits-vue.js';
+import * as KD from '../../elements/drishti-kits/src/drishti_kits-directive.js';
 import * as T from '../../elements/drishti-grid-tools/src/drishti_index.js';
 import { deprecations, resetDeprecations } from '../../elements/drishti-kernel/src/drishti_index.js';
 
@@ -184,6 +185,57 @@ test('elementAction: the Svelte action binds, updates and lets go', () => {
   assert.deepEqual([e.data, seen], [[2], ['r']]);
 });
 
+test('svelteValues and svelteMarkup: class becomes className; the tag is drawn with its own attributes and the plain ones, as React draws it', () => {
+  const v = K.svelteValues({ class: 'a', mode: 'org', data: [1], style: 'height: 2px', 'data-k': 3, 'aria-label': 'T', title: 'x', onReady: () => {} });
+  assert.equal(v.className, 'a'); assert.equal('class' in v, false);
+  assert.deepEqual(K.svelteMarkup('drishti-tree', v), { mode: 'org', style: 'height: 2px', 'data-k': 3, 'aria-label': 'T', title: 'x' });
+  const ref = {};
+  const { ref: r, ...react } = K.reactMarkup(v, K.kitElement('drishti-tree'), ref);
+  assert.equal(r, ref);
+  assert.deepEqual(react, K.svelteMarkup('drishti-tree', v), 'the React and Svelte kits draw the same attributes');
+});
+
+test('KitDirective (the typed Angular directives): binds at init outside the zone, passes changed inputs, emits an output only when listened to', () => {
+  const e = el('drishti-select'), zone = { inside: 0, outside: 0, run(f) { this.inside += 1; return f(); }, runOutsideAngular(f) { this.outside += 1; return f(); } };
+  const emitter = (observed) => ({ observed: observed, sent: [], emit(d) { this.sent.push(d); } });
+  const d = new KD.KitDirective({ nativeElement: e }, zone, 'drishti-select', ['label', 'options', 'value'], { drishtiChange: 'drishti:change', drishtiOpen: 'drishti:open' });
+  d.drishtiChange = emitter(true); d.drishtiOpen = emitter(false);
+  const seen = [];
+  d.label = 'Desk'; d.options = { options: ['Rates'] }; d.handlers = { onPick: (x) => seen.push(x) };
+  d.ngOnChanges();
+  assert.equal(e.options, undefined, 'nothing is bound before ngOnInit');
+  d.ngOnInit();
+  assert.equal(d.element, e);
+  assert.deepEqual([e.a.label, e.options], ['Desk', { options: ['Rates'] }]);
+  assert.equal(zone.outside, 1, 'the binding (and its listeners) is made outside Angular\'s zone');
+  e.fire('drishti:change', { value: 'Rates' }); e.fire('drishti:open', 1); e.fire('drishti:pick', 'p');
+  assert.deepEqual([d.drishtiChange.sent, d.drishtiOpen.sent, seen], [[{ value: 'Rates' }], [], ['p']]);
+  assert.equal(zone.inside, 2, 'the zone is entered for the output listened to and the handler, not for the output nobody listens to');
+  d.value = 'Credit'; d.label = undefined; d.ngOnChanges();
+  assert.deepEqual([e.value, e.a.label], ['Credit', undefined], 'a changed input is passed on; an input set back to undefined takes its attribute off');
+  d.ngOnDestroy(); e.fire('drishti:change', 2);
+  assert.equal(d.drishtiChange.sent.length, 1);
+  assert.deepEqual(['drishti:change', 'drishti:cell-clicked', 'elements-view:painted'].map(KD.angularOutputName), ['drishtiChange', 'drishtiCellClicked', 'drishtiPainted']);
+});
+
+test('the Angular and Svelte kits have a typed directive and a component for every element of the table, and import only their framework', () => {
+  const src = join(ROOT, 'elements', 'drishti-kits', 'src');
+  const ng = readFileSync(join(src, 'drishti_kits-angular.js'), 'utf8'), ngTypes = readFileSync(join(src, 'drishti_kits-angular.d.ts'), 'utf8');
+  const sv = readFileSync(join(src, 'drishti_kits-svelte.js'), 'utf8'), svTypes = readFileSync(join(src, 'drishti_kits-svelte.d.ts'), 'utf8');
+  const files = readdirSync(src).filter((f) => f.endsWith('.svelte')).sort();
+  assert.deepEqual(files, E.KIT_ELEMENTS.map((x) => 'drishti_kits-svelte-' + x.tag + '.svelte').sort());
+  E.KIT_ELEMENTS.forEach((x) => {
+    assert.ok(ng.includes('export class ' + x.name + ' extends KitDirective') && ng.includes('selector: "' + x.tag + '"'), x.tag);
+    assert.ok(ngTypes.includes('export declare class ' + x.name + ' extends KitDirective<' + x.name + 'Element>'), x.tag);
+    assert.ok(sv.includes('export { default as ' + x.name + ' }') && svTypes.includes('export declare const ' + x.name + ': Component<'), x.tag);
+    const c = readFileSync(join(src, 'drishti_kits-svelte-' + x.tag + '.svelte'), 'utf8');
+    assert.ok(c.includes('<' + x.tag + ' bind:this={element}') && c.includes('use:elementAction={values}'), x.tag);
+  });
+  assert.deepEqual([...new Set(ng.match(/from '[^.][^']*'/g))], ["from '@angular/core'"]);
+  assert.deepEqual([...new Set(svTypes.match(/from '[^.][^']*'/g))], ["from 'svelte'"]);
+  assert.equal(/from '[^.]/.test(readFileSync(join(src, 'drishti_kits-directive.js'), 'utf8')), false, 'the shared directive part imports no Angular');
+});
+
 test('the grid\'s earlier framework bindings work through the kits and warn once each', () => {
   resetDeprecations();
   const { React } = standInReact();
@@ -198,7 +250,7 @@ test('the grid\'s earlier framework bindings work through the kits and warn once
 });
 
 test('the entry holds the binding, the table, the action and the cell helpers; React and Vue are parts the grid tools never load', () => {
-  assert.deepEqual(['reactKit', 'vueKit', 'reactComponent', 'vueComponent'].filter((n) => n in E), []);
+  assert.deepEqual(['reactKit', 'vueKit', 'reactComponent', 'vueComponent', 'KitDirective', 'DrishtiGrid'].filter((n) => n in E), []);
   const lib = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti-kits', 'drishti_library.json'), 'utf8'));
   assert.deepEqual(Object.keys(lib.parts), ['react', 'vue']);
   const tools = readFileSync(join(ROOT, 'elements', 'drishti-grid-tools', 'src', 'drishti_tools-frameworks.js'), 'utf8');

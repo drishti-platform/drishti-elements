@@ -17,16 +17,19 @@
 
 Every Elements custom element works in any page as it is: an HTML tag with attributes, properties and `drishti:<name>` events
 ([the web components](WEB_COMPONENTS.md)). The kits of `drishti-kits` make them feel native in a framework: a typed component per
-element in **React** and **Vue 3**, an action for **Svelte**, and one binding that an **Angular** directive and a **plain page** call.
+element in **React** and **Vue 3**, a typed standalone directive per element in **Angular**, a typed component per element in **Svelte 5** (and an
+action for Svelte 4), and one binding that a **plain page** calls.
 
-- **No framework is shipped or imported.** The application passes its own copy (`reactKit(React)`, `vueKit(Vue)`), so React and Vue are
-  peers of the package, never a dependency, and any version the application chose is the one in use (React 18 and later, Vue 3.3 and later).
+- **No framework is shipped.** The application passes its own copy (`reactKit(React)`, `vueKit(Vue)`), and the Angular and Svelte kits are
+  compiled by the application's own build with its own Angular or Svelte, so every framework is a peer of the package, never a dependency, and
+  any version the application chose is the one in use (React 18 and later, Vue 3.3 and later, Angular 16 and later, Svelte 5).
 - **One binding.** Every kit binds an element through `bindElement`, so the rules below hold everywhere.
 - **Read from the code.** The list of elements, their attributes, properties and events (`KIT_ELEMENTS`) is generated with
   [WEB_COMPONENTS.md](WEB_COMPONENTS.md) from the code (`python3 tools/elements/custom_elements.py --write`); `--check` fails when either is stale.
 - **A page pays for its framework's kit only.** The library's bundle holds the binding, the element table, the Svelte action and the grid-cell
   helpers; the React kit and the Vue kit are parts of it (`Drishti.elements.kits_react`, `kits_vue` in a classic page), loaded only by a page
-  that uses them.
+  that uses them. The Angular and Svelte kits are typed entries of the package only (`@drishti/elements/kits/angular`, `/kits/svelte`): an
+  application's build compiles them, so they have no classic-script form.
 - **A kit binds; it does not define.** The custom elements come from their libraries: the packed file (`cli.py pack`), each library's bundle,
   or each library's `install(window)` in an ES module build. A kit component drawn before its element is defined waits for the definition
   before it sets a property.
@@ -134,9 +137,67 @@ const options = {
 - A plain page or another framework: `componentCell(mount)` and `componentEditor(mount)` of the entry take any `mount(host, props)` that
   answers the function taking the component down.
 
+## Angular
+
+Each element is a standalone directive whose selector is its tag: import the ones a component uses (or `DRISHTI_ELEMENTS`, all of them), and
+the template binds the element's attributes and properties as inputs and its events as outputs. No `CUSTOM_ELEMENTS_SCHEMA` is needed for an
+Elements tag, and with strict templates every binding is type-checked.
+
+```ts
+import { Component } from '@angular/core';
+import { DrishtiGrid, DrishtiSelect } from '@drishti/elements/kits/angular';
+
+@Component({
+  selector: 'app-desk',
+  standalone: true,
+  imports: [DrishtiGrid, DrishtiSelect],
+  template: `
+    <drishti-select label="Desk" [options]="deskChoices" [value]="desk" (drishtiChange)="pick($event)"></drishti-select>
+    <drishti-grid layout="panel" [options]="options" [handlers]="{ onCellClicked: picked }" #grid="drishtiGrid"></drishti-grid>`,
+})
+export class DeskComponent { /* ... */ }
+```
+
+- **Inputs** are the element's attributes (camelCase: `asOf` for `as-of`) and properties, with the same types as the React kit's props. An
+  attribute the element reads only once (an input's `label`, `calendar`, `as-of`) is written as a plain attribute in the template
+  (`label="Desk"`), so it is on the tag when the element joins the page; a bound input arrives after that.
+- **Outputs** are the element's own events, named `drishti` and the event's name (`drishti:change`: `(drishtiChange)`; `drishti:ready`:
+  `(drishtiReady)`; the view's `elements-view:painted`: `(drishtiPainted)`), each emitting the event's detail. The prefix keeps an output apart
+  from a native event of the same name sent by an input inside the element.
+- **Other events** (the grid's cell, selection and pivot events, which its drawn parts send) are reached through the `handlers` input:
+  `{ onCellClicked: fn }` listens to `drishti:cell-clicked`, as the binding rules say.
+- **Change detection.** The listeners run outside Angular's zone; the zone is entered only to emit to an output someone listens to, or to
+  call a handler, so an event nobody listens to (a cursor moving in a code editor) starts no change detection. With zoneless change
+  detection the same holds.
+- The directive's `element` is the element itself (`#grid="drishtiGrid"`, then `grid.element.grid` once `(drishtiReady)` fired).
+- The entry is written in Angular's partial-declaration form, the form Angular libraries ship: the application's Angular build links it with
+  its own Angular (16 and later). It imports `@angular/core` by name; nothing of Angular is in the package.
+
 ## Svelte
 
-Svelte (4 and 5) uses a custom element as it is; the action binds properties and events by the same rules:
+Svelte 5 gets a component per element, by the same names (`DrishtiGrid`, `DrishtiSelect`, `ElementsView` ...):
+
+```svelte
+<script>
+  import { DrishtiGrid, DrishtiSelect } from '@drishti/elements/kits/svelte';
+  let desk = $state('Rates');
+  let grid = $state(null);
+  let { options } = $props();
+</script>
+
+<DrishtiSelect label="Desk" options={{ options: ['Rates', 'Credit'] }} value={desk} onChange={(d) => (desk = d.value)} />
+<DrishtiGrid layout="panel" {options} onCellClicked={(d) => console.log(d.columnId)} bind:element={grid} />
+```
+
+- Props are the element's attributes (camelCase or as written) and properties, `on<Name>` handlers (Svelte 5's callback props) and `class`;
+  `bind:element` gives the element. Types come from `@drishti/elements/kits/svelte` (`DrishtiGridSvelteProps` ...), with the libraries' own
+  property types, for `svelte-check` and the editor.
+- A component draws its tag with the element's attributes (a page drawn on a server has them) and binds the rest through `elementAction`, the
+  same action a Svelte 4 page uses on the tag itself, so there is one binding.
+- The components are `.svelte` files that the application's Svelte compiles: the entry has the `svelte` export condition, which
+  Svelte's bundler plugin reads.
+
+Svelte 4 uses a custom element as it is; the action binds properties and events by the same rules:
 
 ```svelte
 <script>
@@ -145,17 +206,6 @@ Svelte (4 and 5) uses a custom element as it is; the action binds properties and
 </script>
 <drishti-grid layout="panel" use:elementAction={{ options, onCellClicked: (d) => console.log(d.columnId) }}></drishti-grid>
 ```
-
-## Angular
-
-Angular's decorators cannot be written without Angular, so the kit gives the binding and a directive of about twenty lines that the application
-keeps ([drishti-bind.directive.ts](kits/angular/src/drishti-bind.directive.ts)). Add `CUSTOM_ELEMENTS_SCHEMA` to the component that uses it:
-
-```html
-<drishti-grid layout="panel" [drishtiBind]="{ options: options, onCellClicked: picked }"></drishti-grid>
-```
-
-The directive calls `bindElement(el, values, { run })` with `run` as `NgZone.run`, so a handler's changes are seen by Angular.
 
 ## A plain page
 
@@ -175,8 +225,8 @@ The directive calls `bindElement(el, values, { run })` with `run` as `NgZone.run
 |---|---|
 | [kits/react](kits/react/README.md) | a desk picker and a grid in React with TypeScript |
 | [kits/vue](kits/vue/README.md) | the same page in Vue 3 with TypeScript |
-| [kits/angular](kits/angular/README.md) | the directive and a standalone component |
-| [kits/svelte](kits/svelte/README.md) | the action in a Svelte component |
+| [kits/angular](kits/angular/README.md) | the desk picker and grid as an Angular standalone component with the typed directives |
+| [kits/svelte](kits/svelte/README.md) | the same page as a Svelte 5 component with the typed components |
 | [kits/plain](kits/plain/index.html) | the binding in a page with no framework and no build |
 
 Each starter loads the elements from the packed file (`cli.py pack`) and imports only the kit, so the page pays for exactly the libraries it
@@ -187,11 +237,11 @@ dependencies.
 
 `reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` of `drishti-grid-tools` are earlier spellings of the kits: they bind the grid through
 `bindElement`, keep their own state shape (`{ options, layout, density, on: { cellClicked } }`), warn once each through the kernel's channel and
-work until the next major release. Write `reactKit(React).DrishtiGrid`, `vueComponent(Vue, 'drishti-grid', { events })` (the custom element's tag) and `bindElement` instead.
+work until the next major release. Write `reactKit(React).DrishtiGrid`, `vueComponent(Vue, 'drishti-grid', { events })` (the custom element's tag),
+the Angular kit's `DrishtiGrid` directive, and `bindElement` instead.
 
 ## Planned
 
-- Typed components per element for Angular and Svelte (today: the directive with `CUSTOM_ELEMENTS_SCHEMA`, and the action).
 - A grid header drawn by a framework component, and the host's own menu items through the kits.
 
 ## Not covered

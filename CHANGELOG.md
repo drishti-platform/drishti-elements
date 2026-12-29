@@ -76,16 +76,29 @@ A major release because a library is removed and twenty-two grid names change; t
 
 ### Kits
 
-- **Framework kits for every custom element (drishti-kits, preview).** React and Vue 3 get a typed component per element (`reactKit(React)`,
-  `vueKit(Vue)`: `DrishtiGrid`, `DrishtiSelect`, `ElementsView` ...), Svelte an action (`use:elementAction`), and Angular and plain pages the one
-  binding the kits share (`bindElement`, with a directive to copy in `docs/kits/angular`). Attributes are in the markup (server rendering keeps them),
+- **Framework kits for every custom element (drishti-kits, stable).** React and Vue 3 get a typed component per element (`reactKit(React)`,
+  `vueKit(Vue)`: `DrishtiGrid`, `DrishtiSelect`, `ElementsView` ...), Angular a typed directive and Svelte 5 a typed component per element (see
+  below), Svelte 4 an action (`use:elementAction`), and plain pages the one binding the kits share (`bindElement`). Attributes are in the markup (server rendering keeps them),
   properties are set only when they change and only after the element is defined, `on<Name>` handlers listen to `drishti:<name>`, and a
   `className` never wipes the classes an element gives itself. Property values carry their library's own types (`GridViewOptions` ...). The list
-  of elements is generated from the code with `docs/WEB_COMPONENTS.md`. No framework is imported or shipped: React and Vue are optional peers of
-  the package, which has typed entries `@drishti/elements/kits/react` and `/kits/vue`; the React and Vue kits load only on a page that uses them.
+  of elements is generated from the code with `docs/WEB_COMPONENTS.md`. No framework is shipped: React, Vue, Angular and Svelte are optional
+  peers of the package, which has typed entries `@drishti/elements/kits/react`, `/kits/vue`, `/kits/angular` and `/kits/svelte`; the React and
+  Vue kits load only on a page that uses them. The library is stable from its first release, as decided for 5.0.0: its browser, accessibility
+  (axe), right-to-left and phone tests are part of the stable tier's gate (`docs/POLICY.md`).
+- **Typed Angular directives for every custom element.** `@drishti/elements/kits/angular` gives a standalone directive per element whose
+  selector is its tag (`DrishtiGrid`, `DrishtiSelect` ..., or `DRISHTI_ELEMENTS` for all): attributes and properties are inputs with the
+  libraries' own types, so strict templates check every binding; the element's events are outputs named `drishti` and the event's name
+  (`(drishtiChange)`, `(drishtiReady)`), and other events go through the `handlers` input. No `CUSTOM_ELEMENTS_SCHEMA` is needed for an Elements
+  tag. Listeners run outside Angular's zone, which is entered only for an output someone listens to. The entry is in Angular's
+  partial-declaration form, linked by the application's own Angular (16 and later). The directive to copy into an application is gone from
+  the starter: the typed directives replace it.
+- **Typed Svelte 5 components for every custom element.** `@drishti/elements/kits/svelte` gives a component per element (`DrishtiGrid` ...): props
+  are the element's attributes and properties with the libraries' own types, `on<Name>` callback props and `class`; `bind:element` gives the
+  element. Each draws its tag with its attributes (server rendering keeps them) and binds through the same action a Svelte 4 page uses. The
+  components are `.svelte` files compiled by the application's own Svelte (the entry has the `svelte` export condition).
 - **Grid cells and editors from a React or Vue component.** `reactCellRenderer`, `reactCellEditor`, `vueCellRenderer` and `vueCellEditor` give
   the grid's own `cellRenderer` and `editors` a component; a cell's component is taken down when the cell leaves the page.
-- **Starters** for React, Vue, Angular, Svelte and a plain page in `docs/kits/`; the guide is `docs/KITS.md`.
+- **Starters** for React, Vue, Angular, Svelte and a plain page in `docs/kits/`, each with its framework's typed kit; the guide is `docs/KITS.md`.
 - **The grid's first framework bindings are earlier spellings of the kits.** `reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` bind through
   the kits' one binding, warn once each and are removed in 6.0.0.
 

@@ -19,7 +19,11 @@ kits never list an element, attribute, property or event the code does not have.
 * ``src/drishti_kits-table.js``     KIT_ELEMENTS: one row per custom element (tag, component name, library, attributes, properties, methods, events);
 * ``src/drishti_kits-elements.d.ts`` each element's interface and its entry in HTMLElementTagNameMap (for typed querySelector and refs);
 * ``src/drishti_kits-react.d.ts``    the React kit's types (the application's own React types: ``import type * as React from 'react'``);
-* ``src/drishti_kits-vue.d.ts``      the Vue kit's types (the application's own Vue types).
+* ``src/drishti_kits-vue.d.ts``      the Vue kit's types (the application's own Vue types);
+* ``src/drishti_kits-angular.js``   a typed Angular standalone directive per element (selector: the tag), in Angular's partial-declaration form,
+  which the application's Angular build links; with ``src/drishti_kits-angular.d.ts``, its types and Angular's declarations;
+* ``src/drishti_kits-svelte-<tag>.svelte`` a Svelte 5 component per element, ``src/drishti_kits-svelte.js`` exporting them all and
+  ``src/drishti_kits-svelte.d.ts`` their types (the application's own Svelte types).
 
 A property's type is the library's own: the typedef of the element's options (OPTIONS), a property of the same name in it (``SelectOptions['value']``),
 or an entry of PROPERTY_TYPES. ``unknown`` is left only where the library has no typedef: UNTYPED names each such property with the reason, and
@@ -34,6 +38,11 @@ ROOT = Path(__file__).resolve().parents[2]
 KITS = ROOT / "elements" / "drishti-kits" / "src"
 TABLE, ELEMENT_TYPES, REACT_TYPES, VUE_TYPES = (KITS / f for f in ("drishti_kits-table.js", "drishti_kits-elements.d.ts", "drishti_kits-react.d.ts",
                                                                        "drishti_kits-vue.d.ts"))
+ANGULAR, ANGULAR_TYPES, SVELTE, SVELTE_TYPES = (KITS / f for f in ("drishti_kits-angular.js", "drishti_kits-angular.d.ts", "drishti_kits-svelte.js",
+                                                                   "drishti_kits-svelte.d.ts"))
+SVELTE_COMPONENT = "drishti_kits-svelte-{tag}.svelte"
+#: the Angular version the partial declarations name: the linker of this version and every later one reads them (the kit's peer: @angular/core >=16)
+ANGULAR_DECLARED = "16.2.0"
 HTML_ELEMENT_METHODS = {"focus", "blur", "click"}     # already on HTMLElement: not declared again
 
 #: the typedef of each element's options property, in the element's library (or "<library>:<Typedef>" in another one)
@@ -48,6 +57,8 @@ OPTIONS = {
     "drishti-split": "SplitPaneOptions", "drishti-switch": "SwitchOptions", "drishti-tabs": "TabsOptions", "drishti-threads": "ThreadsOptions",
     "drishti-time": "TimePickerOptions", "drishti-tree": "TreeOptions", "drishti-tree-picker": "TreePickerOptions", "drishti-turn": "TurnOptions",   # keys: custom element tags
     "drishti-yaml-pane": "YamlPaneOptions", "elements-shell": "PageShellOptions", "elements-view": "PaintOptions",
+    "drishti-accordion": "AccordionOptions", "drishti-masked": "MaskedInputOptions", "drishti-number": "NumberInputOptions",   # drishti-inputs-more
+    "drishti-slider": "SliderOptions", "drishti-tags": "TagsInputOptions", "drishti-wizard": "WizardOptions",
 }
 #: a property typed otherwise: a typedef of the element's library (a bare name) or a TypeScript type of plain words
 PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("drishti-graph", "data"): "GraphData",   # keys: custom element tags
@@ -295,17 +306,166 @@ def vue_types(rs: list[dict]) -> str:
     return "\n".join(out)
 
 
+def _inputs(r: dict) -> list[str]:
+    """A typed directive's or Svelte component's attribute and property names (camelCase attributes; not the plain HTML ones of KIT_PROPS)."""
+    out = [camel(a) for a in r["attributes"] if camel(a) not in KIT_PROPS]
+    return out + [p for p in r["properties"] if p not in out]
+
+
+def _outputs(r: dict) -> list[tuple[str, str]]:
+    """(output name, DOM event) of each event of the element: drishti and the event's name (drishti:change: drishtiChange)."""
+    out = []
+    for e in r["events"]:
+        if "<" not in e:
+            n = camel(re.sub(r"^[a-z-]+:", "", e))
+            name = "drishti" + n[:1].upper() + n[1:]
+            if name not in [o for o, _ in out]:
+                out.append((name, e))
+    return out
+
+
+def _js_list(items: list[str]) -> str:
+    return "[" + ", ".join(f"'{i}'" for i in items) + "]"
+
+
+def angular_js(rs: list[dict]) -> str:
+    v = ANGULAR_DECLARED
+    out = [HEADER + GENERATED.rstrip("\n"),
+           "/* The Angular kit: a typed standalone directive per Elements custom element, its selector the tag, so a template binds the element's",
+           "   attributes and properties as inputs and its events as outputs: <drishti-grid [options]=\"options\" (drishtiReady)=\"ready($event)\">. Written in",
+           "   Angular's partial-declaration form (the form Angular libraries ship), which the application's Angular build links with its own Angular:",
+           "   Angular is a peer, never shipped. Each directive binds through KitDirective (the one binding, bindElement). */",
+           "import * as i0 from '@angular/core';", "import { KitDirective } from './drishti_kits-directive.js';", "",
+           "export { KitDirective, angularOutputName } from './drishti_kits-directive.js';", ""]
+    for r in rs:
+        ins, outs = _inputs(r), _outputs(r)
+        inputs = ", ".join(f'{i}: "{i}"' for i in ins + ["handlers"])
+        outputs = ", ".join(f'{o}: "{o}"' for o, _ in outs)
+        export_as = r["name"][:1].lower() + r["name"][1:]
+        out.append(f"/** <{r['tag']}> of {r['library']} as an Angular standalone directive (exportAs {export_as}). */")
+        out.append(f"export class {r['name']} extends KitDirective {{")
+        out.append("  constructor() {")
+        out.append(f"    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), '{r['tag']}', {_js_list(ins)}, "
+                   + "{ " + ", ".join(f"{o}: '{e}'" for o, e in outs) + " });")
+        out += [f"    /** @type {{*}} the output of {e} */\n    this.{o} = new i0.EventEmitter();" for o, e in outs]
+        out.append("  }")
+        out.append(f'  static {{ this.\u0275fac = i0.\u0275\u0275ngDeclareFactory({{ minVersion: "12.0.0", version: "{v}", ngImport: i0, type: {r["name"]}, deps: [], '
+                   'target: i0.\u0275\u0275FactoryTarget.Directive }); }')
+        out.append(f'  static {{ this.\u0275dir = i0.\u0275\u0275ngDeclareDirective({{ minVersion: "14.0.0", version: "{v}", type: {r["name"]}, isStandalone: true, '
+                   f'selector: "{r["tag"]}", inputs: {{ {inputs} }}, outputs: {{ {outputs} }}, exportAs: ["{export_as}"], usesOnChanges: true, ngImport: i0 }}); }}')
+        out.append("}")
+        out.append("")
+    out.append("/** Every typed directive, for a standalone component's imports: imports: [DRISHTI_ELEMENTS]. */")
+    out.append("export const DRISHTI_ELEMENTS = Object.freeze([" + ", ".join(r["name"] for r in rs) + "]);")
+    return "\n".join(out) + "\n"
+
+
+def angular_types(rs: list[dict]) -> str:
+    out = [HEADER + GENERATED.rstrip("\n"),
+           "/* The Angular kit's types: each directive's inputs (the element's attributes and properties, with its library's own types), its outputs and",
+           "   Angular's declarations, so an application with strict templates checks every binding. Angular is the application's own (a peer). */",
+           "import * as i0 from '@angular/core';", "import type { EventEmitter, OnChanges, OnDestroy, OnInit } from '@angular/core';",
+           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + " } from './drishti_kits-elements.js';", "",
+           "export type { KitHandler } from './drishti_kits-elements.js';", "",
+           "/** Handlers of DOM events that are not the element's own: on<Name> listens to drishti:<kebab-name> (onCellClicked: drishti:cell-clicked). */",
+           "export type KitHandlers = { [handler: `on${Capitalize<string>}`]: KitHandler | undefined };", "",
+           "/** The shared part of every typed directive: the element, the other handlers, and Angular's hooks. */",
+           "export declare abstract class KitDirective<E extends HTMLElement = HTMLElement> implements OnInit, OnChanges, OnDestroy {",
+           "  /** The element itself. */", "  readonly element: E;",
+           "  /** Handlers of DOM events that are not the element's own, each run in Angular's zone. */", "  handlers?: KitHandlers;",
+           "  ngOnInit(): void;", "  ngOnChanges(): void;", "  ngOnDestroy(): void;", "}", "",
+           "/** The output name a directive gives a DOM event (drishti:change: drishtiChange). */",
+           "export declare function angularOutputName(event: string): string;", ""]
+    for r in rs:
+        ins, outs = _inputs(r), _outputs(r)
+        attrs = {camel(a) for a in r["attributes"]}
+        export_as = r["name"][:1].lower() + r["name"][1:]
+        out.append(f"/** <{r['tag']}> of {r['library']} as an Angular standalone directive. */")
+        out.append(f"export declare class {r['name']} extends KitDirective<{r['name']}Element> {{")
+        out += [f"  {i}?: {ATTR};" if i in attrs else f"  {i}?: {r['name']}Element['{i}'];" for i in ins]
+        out += [f"  /** {e} */\n  readonly {o}: EventEmitter<unknown>;" for o, e in outs]
+        imap = " ".join(f'"{i}": {{ "alias": "{i}"; "required": false; }};' for i in ins + ["handlers"])
+        omap = " ".join(f'"{o}": "{o}";' for o, _ in outs)
+        out.append(f"  static \u0275fac: i0.\u0275\u0275FactoryDeclaration<{r['name']}, never>;")
+        out.append(f'  static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<{r["name"]}, "{r["tag"]}", ["{export_as}"], {{ {imap} }}, {{ {omap} }}, never, never, true, never>;')
+        out.append("}")
+        out.append("")
+    out.append("/** Every typed directive, for a standalone component's imports: imports: [DRISHTI_ELEMENTS]. */")
+    out.append("export declare const DRISHTI_ELEMENTS: readonly [" + ", ".join(f"typeof {r['name']}" for r in rs) + "];")
+    return "\n".join(out) + "\n"
+
+
+def svelte_component(r: dict) -> str:
+    head = HEADER.replace("/*\n", "<!--\n", 1).replace("\n */\n", "\n-->\n").replace("\n * ", "\n  ").replace("\n *\n", "\n\n")
+    return (head + "<!-- Generated by tools/elements/custom_elements.py --write from the code (tools/elements/kits.py). Do not edit by hand. -->\n"
+            f"<!-- <{r['tag']}> of {r['library']} as a Svelte 5 component: its props are the element's attributes (camelCase) and properties, on<Name>\n"
+            "     handlers and class; bind:element gives the element. It draws the tag with its attributes (in the server's markup too) and binds the\n"
+            "     rest through the kit's one action. -->\n"
+            "<script>\n"
+            "  import { elementAction, svelteValues, svelteMarkup } from './drishti_index.js';\n\n"
+            "  let { children, element = $bindable(null), ...props } = $props();\n"
+            "  const values = $derived(svelteValues(props));\n"
+            "</script>\n\n"
+            f"<{r['tag']} bind:this={{element}} {{...svelteMarkup('{r['tag']}', values)}} use:elementAction={{values}}>{{@render children?.()}}</{r['tag']}>\n")
+
+
+def svelte_js(rs: list[dict]) -> str:
+    out = [HEADER + GENERATED.rstrip("\n"),
+           "/* The Svelte kit: a Svelte 5 component per Elements custom element (drishti_kits-svelte-<tag>.svelte, compiled by the application's own",
+           "   Svelte: a peer, never shipped). Svelte 4 binds a tag with elementAction of @drishti/elements/kits. */"]
+    out += [f"export {{ default as {r['name']} }} from './{SVELTE_COMPONENT.format(tag=r['tag'])}';" for r in rs]
+    return "\n".join(out) + "\n"
+
+
+def svelte_types(rs: list[dict]) -> str:
+    out = [HEADER + GENERATED.rstrip("\n"),
+           "/* The Svelte kit's types: each component's props (the element's attributes and properties, with its library's own types) and its handlers.",
+           "   Svelte is the application's own (a peer): these types read its types. */",
+           "import type { Component, Snippet } from 'svelte';",
+           "import type { KitHandler, " + ", ".join(r["name"] + "Element" for r in rs) + " } from './drishti_kits-elements.js';", "",
+           "export type { KitHandler } from './drishti_kits-elements.js';", "",
+           "/** What every component takes besides the element's own attributes, properties and events. */",
+           "export interface KitSvelteProps {",
+           "  class?: string;", "  style?: string;", "  id?: string;", "  children?: Snippet;", "  role?: string;", "  title?: string;", "  hidden?: boolean;",
+           "  tabIndex?: number;", "  lang?: string;", "  dir?: string;", "  slot?: string;",
+           f"  [data: `data-${{string}}`]: {ATTR} | undefined;", f"  [aria: `aria-${{string}}`]: {ATTR} | undefined;",
+           "  /** Any other on<Name> handler listens to the DOM event drishti:<kebab-name> (onCellClicked: drishti:cell-clicked). */",
+           "  [handler: `on${Capitalize<string>}`]: KitHandler | undefined;", "}", ""]
+    for r in rs:
+        out.append(f"/** The props of <{r['tag']}> ({r['library']}); bind:element gives the element. */")
+        out.append(f"export interface {r['name']}SvelteProps extends KitSvelteProps {{")
+        out.append(f"  element?: {r['name']}Element | null;")
+        out += [f"  {camel(a)}?: {ATTR};" for a in r["attributes"] if camel(a) not in KIT_PROPS]
+        out += [f"  {p}?: {r['name']}Element['{p}'];" for p in r["properties"]]
+        out += [f"  {h}?: KitHandler;" for h in _handlers(r)]
+        out.append("}")
+        out.append(f"export declare const {r['name']}: Component<{r['name']}SvelteProps, {{}}, 'element'>;")
+        out.append("")
+    return "\n".join(out)
+
+
 def files(els: list[dict]) -> dict[Path, str]:
     rs = rows(els)
-    return {TABLE: table_js(rs), ELEMENT_TYPES: element_types(rs), REACT_TYPES: react_types(rs), VUE_TYPES: vue_types(rs)}
+    out = {TABLE: table_js(rs), ELEMENT_TYPES: element_types(rs), REACT_TYPES: react_types(rs), VUE_TYPES: vue_types(rs),
+           ANGULAR: angular_js(rs), ANGULAR_TYPES: angular_types(rs), SVELTE: svelte_js(rs), SVELTE_TYPES: svelte_types(rs)}
+    out.update({KITS / SVELTE_COMPONENT.format(tag=r["tag"]): svelte_component(r) for r in rs})
+    return out
+
+
+def _orphans(made: dict[Path, str]) -> list[Path]:
+    """Svelte components of elements the code no longer has."""
+    return [p for p in sorted(KITS.glob(SVELTE_COMPONENT.format(tag="*"))) if p not in made]
 
 
 def write(els: list[dict]) -> list[Path]:
     out = files(els)
     for p, text in out.items():
         p.write_text(text, encoding="utf-8")
+    for p in _orphans(out):
+        p.unlink()
     return list(out)
 
 
 def stale(els: list[dict]) -> list[Path]:
-    return [p for p, text in files(els).items() if not p.is_file() or p.read_text(encoding="utf-8") != text]
+    made = files(els)
+    return [p for p, text in made.items() if not p.is_file() or p.read_text(encoding="utf-8") != text] + _orphans(made)

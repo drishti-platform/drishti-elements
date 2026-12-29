@@ -30,8 +30,8 @@ jobs:
           node-version: "22"
       # a test tool only (the declarations are written by Python): pinned, outside the tree. The minifier is vendored (tools/vendor/terser).
       - run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/ts" typescript@6.0.3 && echo "DRISHTI_TYPESCRIPT=$RUNNER_TEMP/ts/node_modules/typescript" >> "$GITHUB_ENV"
-      # the frameworks the kits bind, as test tools only (the kits' peers test; never in the zip or the package): pinned, outside the tree
-      - run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/kits" react@18.3.1 react-dom@18.3.1 vue@3.5.39 @vue/server-renderer@3.5.39 jsdom@29.1.1 @types/react@18.3.31 @types/react-dom@18.3.7 && echo "DRISHTI_KIT_PEERS=$RUNNER_TEMP/kits/node_modules:$RUNNER_TEMP/ts/node_modules" >> "$GITHUB_ENV"
+      # the frameworks the kits bind, as test tools only (the kits' peers tests; never in the zip or the package): pinned, outside the tree
+      - run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/kits" react@18.3.1 react-dom@18.3.1 vue@3.5.39 @vue/server-renderer@3.5.39 jsdom@29.1.1 @types/react@18.3.31 @types/react-dom@18.3.7 @angular/core@18.2.14 @angular/compiler@18.2.14 @angular/common@18.2.14 @angular/platform-browser@18.2.14 rxjs@7.8.2 tslib@2.8.1 svelte@5.16.0 && echo "DRISHTI_KIT_PEERS=$RUNNER_TEMP/kits/node_modules:$RUNNER_TEMP/ts/node_modules" >> "$GITHUB_ENV"
       - run: pip install -r tests/requirements.txt
       - run: playwright install --with-deps chromium
       - run: python3 tools/elements/build.py --check && python3 tools/docs/elements_api.py --check && python3 tools/license_headers.py

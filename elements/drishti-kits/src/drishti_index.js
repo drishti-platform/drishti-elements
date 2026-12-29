@@ -19,6 +19,6 @@
    kits_vue; typed entries @drishti/elements/kits/react and /kits/vue). No framework is imported or shipped: the application passes its own. The
    custom elements themselves come from their libraries; a kit only binds them. */
 export { KIT_ELEMENTS } from './drishti_kits-table.js';
-export { KIT_RESERVED, kitElement, camelName, kebabName, handlerName, handlerEvent, sortValues, attributeText, markupAttributes, bindElement } from './drishti_kits-bind.js';
-export { elementAction } from './drishti_kits-action.js';
+export { KIT_RESERVED, KIT_PASSED, passedAttributes, kitElement, camelName, kebabName, handlerName, handlerEvent, sortValues, attributeText, markupAttributes, bindElement } from './drishti_kits-bind.js';
+export { elementAction, svelteValues, svelteMarkup } from './drishti_kits-action.js';
 export { CELL_SWEEP_MS, componentCell, componentEditor } from './drishti_kits-cells.js';

@@ -448,7 +448,7 @@ PACKAGE_LEFT_OUT = ("gallery/", "brand/", "tools/", "config/")          # for pe
 
 def package_json(train: Train) -> bytes:
     """The ``package.json`` of the npm-shaped tarball: an ``exports`` entry per library (its ES modules with their declarations, ``/bundle`` the
-    readable classic script, ``/min`` the minified one), a library's typed ``subpaths`` (``/kits/react``), and the folders of the tree by their own
+    readable classic script, ``/min`` the minified one), a library's typed ``subpaths`` (``/kits/react``, ``/kits/angular``, ``/kits/svelte``), and the folders of the tree by their own
     names. A library's ``peers`` (the frameworks a kit binds) are optional peer dependencies: never installed with the package, never bundled.
     ``private``: it is never published."""
     exports: dict = {}
@@ -460,8 +460,11 @@ def package_json(train: Train) -> bytes:
         exports[f"./{short(n)}/min"] = {"types": types, "default": f"./elements/{n}/{builder.min_name(bundle)}"}
     peers: dict = {}
     for n, written in sorted(train.written.items()):          # a library's typed entries beside its main one (drishti-kits: /kits/react, /kits/vue)
-        for sub, module in sorted((written.get("subpaths") or {}).items()):
-            exports[f"./{short(n)}/{sub}"] = {"types": f"./elements/{n}/{module}.d.ts", "default": f"./elements/{n}/{module}.js"}
+        for sub, given in sorted((written.get("subpaths") or {}).items()):   # a module path, or {module, conditions} (svelte: a bundler's Svelte condition)
+            module = given if isinstance(given, str) else given["module"]
+            entry = {"types": f"./elements/{n}/{module}.d.ts"}
+            entry.update({c: f"./elements/{n}/{module}.js" for c in ([] if isinstance(given, str) else given.get("conditions") or [])})
+            exports[f"./{short(n)}/{sub}"] = dict(entry, default=f"./elements/{n}/{module}.js")
         peers.update(written.get("peers") or {})              # a framework a kit binds: the application's own copy, never installed with the package
     for folder in ("elements", "css", "themes", "vendor", "data"):
         exports[f"./{folder}/*"] = f"./{folder}/*"

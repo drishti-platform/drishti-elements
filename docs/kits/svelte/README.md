@@ -15,8 +15,11 @@
 -->
 # Svelte starter
 
-Svelte (4 and 5) uses an Elements custom element as it is; the kit's action binds properties and events by the binding rules
-([KITS.md](../../KITS.md#the-binding-rules)). [App.svelte](src/App.svelte) is the desk picker and the grid of trades.
+The desk picker and the grid of trades as a Svelte 5 component, with the Svelte kit's typed components ([App.svelte](src/App.svelte)).
+Each component binds its element by the binding rules ([KITS.md](../../KITS.md#the-binding-rules)); a Svelte 4 page uses the kit's action on
+the tag instead ([KITS.md](../../KITS.md#svelte)).
 
 1. `python3 tools/elements/cli.py pack --libs grid-view,inputs-core --out public/drishti`, and load the two files in the page.
-2. `npm install ./drishti-elements-<version>.tgz`
+2. `npm install ./drishti-elements-<version>.tgz` beside the application's own `svelte` (5 and later).
+3. Build with the application's own Svelte tool: its bundler plugin compiles the kit's components (the entry's `svelte` export condition).
+   `svelte-check` checks every prop against the types of `@drishti/elements/kits/svelte`.

@@ -15,11 +15,11 @@
 -->
 # Angular starter
 
-Angular uses an Elements custom element with `CUSTOM_ELEMENTS_SCHEMA`; the directive [drishti-bind.directive.ts](src/drishti-bind.directive.ts)
-binds its properties and events through the kit's `bindElement`, running each handler in Angular's zone. Copy the directive into the
-application; [app.component.ts](src/app.component.ts) is a standalone component that uses it.
+The desk picker and the grid of trades as a standalone Angular component ([app.component.ts](src/app.component.ts)) with the Angular kit's
+typed directives: each Elements tag takes its attributes and properties as inputs and its events as outputs, with no `CUSTOM_ELEMENTS_SCHEMA`.
 
 1. `python3 tools/elements/cli.py pack --libs grid-view,inputs-core --out src/assets/drishti`, and load the two files in `index.html`
    (`<link rel="stylesheet" href="assets/drishti/drishti-elements.css">`, `<script src="assets/drishti/drishti-elements.js"></script>`).
-2. `npm install ./drishti-elements-<version>.tgz`
-3. Use `[drishtiBind]` on any Elements tag with the values of the binding rules ([KITS.md](../../KITS.md#the-binding-rules)).
+2. `npm install ./drishti-elements-<version>.tgz` beside the application's own Angular (16 and later).
+3. Import the directives a component uses from `@drishti/elements/kits/angular` (or `DRISHTI_ELEMENTS`, all of them); with strict templates
+   every binding is checked against the element's types ([KITS.md](../../KITS.md#angular)).

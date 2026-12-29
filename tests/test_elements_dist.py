@@ -81,7 +81,7 @@ def test_the_zip_holds_every_library_with_matching_hashes(built):
         for c in spec["css"]:
             assert c in files, (lib, c)
         srcdir = dist.ELEMENTS / lib / "src"
-        assert {p for p in files if p.startswith(f"elements/{lib}/src/")} == {f"elements/{lib}/src/{f.name}" for f in srcdir.glob("*.js")}
+        assert {p for p in files if p.startswith(f"elements/{lib}/src/")} == {f"elements/{lib}/src/{f.relative_to(srcdir).as_posix()}" for f in srcdir.rglob("*") if f.is_file()}
         assert files[spec["bundle"]] == (dist.ELEMENTS / lib / dist.bundle_name(lib)).read_bytes()
     for must in ("vendor/echarts/echarts.min.js", "vendor/echarts/LICENSE", "vendor/codemirror/codemirror.js", "vendor/VENDOR.md", "LICENSE",
                  "README.md", "CHANGELOG.md", "gallery/drishti_gallery.html", "data/world-regions.yaml", "data/formats.yaml", "tools/elements/build.py"):
@@ -519,12 +519,15 @@ def test_the_package_exports_every_library_and_every_target_exists(installed):
 def test_the_kits_have_typed_entries_and_their_frameworks_are_optional_peers_never_installed(installed):
     home = installed / "node_modules" / "@drishti" / "elements"
     pkg = json.loads((home / "package.json").read_text(encoding="utf-8"))
-    for sub in ("react", "vue"):
+    for sub in ("react", "vue", "angular", "svelte"):
         entry = pkg["exports"][f"./kits/{sub}"]
         assert (home / entry["default"]).is_file() and (home / entry["types"]).is_file(), sub
-    assert pkg["peerDependencies"] == {"react": ">=18", "vue": ">=3.3"}
-    assert pkg["peerDependenciesMeta"] == {"react": {"optional": True}, "vue": {"optional": True}}
-    assert not (installed / "node_modules" / "react").exists() and not (installed / "node_modules" / "vue").exists()
+    assert pkg["exports"]["./kits/svelte"]["svelte"] == pkg["exports"]["./kits/svelte"]["default"]      # a bundler's Svelte condition
+    assert all((home / "elements" / "drishti-kits" / "src" / f"drishti_kits-svelte-{e}.svelte").is_file() for e in ("drishti-grid", "elements-view"))
+    peers = {"@angular/core": ">=16", "react": ">=18", "svelte": ">=5", "vue": ">=3.3"}
+    assert pkg["peerDependencies"] == peers
+    assert pkg["peerDependenciesMeta"] == {k: {"optional": True} for k in peers}
+    assert not [k for k in peers if (installed / "node_modules" / k).exists()]
     (installed / "kits.mjs").write_text("import { reactKit } from '@drishti/elements/kits/react';\n"
                                         "import { vueKit } from '@drishti/elements/kits/vue';\n"
                                         "import { bindElement, KIT_ELEMENTS } from '@drishti/elements/kits';\n"

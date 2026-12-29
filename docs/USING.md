@@ -409,15 +409,16 @@ Twenty-two grid options, methods and events have clearer names in 5.0.0. The ear
 reads, its properties and events, whether it has a shadow root, slots, `::part` names or form association. The release tree carries the same
 list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0) for editors and documentation tools.
 
-In React, Vue 3, Svelte and Angular the kits of `drishti-kits` bind the same contract ([KITS.md](KITS.md)): a typed component per element in
-React and Vue (`reactKit(React)`, `vueKit(Vue)`, the application's own copy), a Svelte action and one binding for Angular's directive and plain pages.
+In React, Vue 3, Angular and Svelte the kits of `drishti-kits` bind the same contract ([KITS.md](KITS.md)): a typed component per element in
+React and Vue (`reactKit(React)`, `vueKit(Vue)`, the application's own copy), a typed standalone directive per element in Angular, a typed
+component per element in Svelte 5 (an action in Svelte 4), and one binding for plain pages.
 
 ## More
 
 - [API.md](API.md): the reference of every library, generated from the typed JSDoc (and the `.d.ts` files).
 - [DESIGN.md](DESIGN.md): how the libraries are built and the rules they keep.
 - [WEB_COMPONENTS.md](WEB_COMPONENTS.md): the contract of every custom element.
-- [KITS.md](KITS.md): the framework kits: a typed component for every custom element in React and Vue 3, a Svelte action, Angular's directive, starters.
+- [KITS.md](KITS.md): the framework kits: a typed component or directive for every custom element in React, Vue 3, Angular and Svelte, starters.
 - [POLICY.md](POLICY.md): earlier spellings and how the documents are written.
 - [CONTRACTS.md](CONTRACTS.md): the shapes a host's server answers in.
 - [TUTORIALS.md](TUTORIALS.md): four hands-on tutorials with commands.

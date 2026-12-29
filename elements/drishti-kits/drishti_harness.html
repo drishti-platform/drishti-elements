@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+
+  See the LICENSE file in the root of this repository.
+
+  drishti-kits' fixture harness: a page with no framework binding real Elements custom elements through the kits' one binding: a select
+  (drishti-inputs-core) made and bound with bindElement before it joins the page, and an inert text (drishti-views-core) bound with the
+  Svelte action's function. No server (static files only). By the address: ?dir=rtl (the page right to left). The browser test
+  (tests/test_elements_kits_browser.py) drives it. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="terminal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drishti-kits · fixture harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../css/drishti_states.css">
+<link rel="stylesheet" href="../drishti-inputs-core/drishti_inputs-core.css">
+<link rel="stylesheet" href="../drishti-inputs-core/drishti_inputs-core-pickers.css">
+<link rel="stylesheet" href="../drishti-inputs-core/drishti_inputs-core-select.css">
+<link rel="stylesheet" href="../drishti-inputs-core/drishti_inputs-core-controls.css">
+<link rel="stylesheet" href="../drishti-inputs-core/drishti_inputs-core-layout.css">
+<link rel="stylesheet" href="drishti_harness.css">
+</head>
+<body>
+<main class="hx-stage">
+  <h1 class="hx-brand">drishti-kits</h1>
+  <section class="hx-card" aria-label="Desk">
+    <div id="hx-desk"></div>
+    <p id="hx-picked" aria-live="polite"></p>
+  </section>
+  <section class="hx-card" aria-label="Note">
+    <drishti-inert id="hx-note" label="Note" max="12" markup="plain"></drishti-inert>
+  </section>
+</main>
+<script src="../drishti-kernel/drishti_kernel.js"></script>
+<script src="../drishti-values/drishti_values.js"></script>
+<script src="../drishti-visual/drishti_visual.js"></script>
+<script src="../drishti-keys/drishti_keys.js"></script>
+<script src="../drishti-resize/drishti_resize.js"></script>
+<script src="../drishti-app/drishti_app.js"></script>
+<script src="../drishti-inputs-core/drishti_inputs_core.js"></script>
+<script src="../drishti-views-spec/drishti_views_spec.js"></script>
+<script src="../drishti-views-core/drishti_views_core.js"></script>
+<script src="drishti_kits.js"></script>
+<script src="drishti_harness.js"></script>
+</body>
+</html>

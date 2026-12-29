@@ -39,6 +39,25 @@ import { KIT_ELEMENTS } from './drishti_kits-table.js';
  * @property {function(): void} release takes the listeners off (the element keeps its last properties and attributes)
  */
 
+/** Plain HTML attributes a kit passes to the element as they are, with primitive values only (data-* and aria-* too). */
+export const KIT_PASSED = Object.freeze(['role', 'title', 'hidden', 'tabIndex', 'lang', 'dir', 'id', 'slot']);
+
+/**
+ * The plain attributes a kit component gives the element it draws besides the element's own: style, and data-*, aria-* and the plain HTML
+ * attributes of KIT_PASSED with primitive values. The React and Svelte kits both draw them this way.
+ * @param {Object} values
+ * @returns {Object<string, *>}
+ */
+export function passedAttributes(values) {
+  const p = values || {}, out = {};
+  if (p.style) { out.style = p.style; }
+  Object.keys(p).forEach((k) => {
+    const v = p[k], plain = v === null || ['string', 'number', 'boolean'].indexOf(typeof v) >= 0;
+    if (plain && (KIT_PASSED.indexOf(k) >= 0 || /^(data|aria)-/.test(k))) { out[k] = v; }
+  });
+  return out;
+}
+
 /** The names a kit never forwards to the element: the framework's own and the ones each kit passes to the markup itself. */
 export const KIT_RESERVED = Object.freeze(['children', 'className', 'class', 'style', 'id', 'key', 'ref', 'slot']);
 

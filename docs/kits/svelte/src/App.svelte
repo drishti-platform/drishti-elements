@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 <script>
-  import { elementAction } from '@drishti/elements/kits';
+  import { DrishtiGrid, DrishtiSelect } from '@drishti/elements/kits/svelte';
 
   const trades = [
     { desk: 'Rates', book: 'Swaps', pnl: 1250000 },
@@ -22,12 +22,12 @@
     { desk: 'Credit', book: 'Indices', pnl: 420000 },
   ];
   const columns = [{ field: 'desk', header: 'Desk' }, { field: 'book', header: 'Book' }, { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' }];
-  let desk = 'Rates';
-  let picked = '';
-  $: options = { columns, rows: trades.filter((t) => t.desk === desk) };
+  const deskChoices = { options: ['Rates', 'Credit'] };
+  let desk = $state('Rates');
+  let picked = $state('');
+  const options = $derived({ columns, rows: trades.filter((t) => t.desk === desk) });
 </script>
 
-<drishti-select label="Desk" use:elementAction={{ options: { options: ['Rates', 'Credit'] }, value: desk, onChange: (d) => (desk = d.value) }}></drishti-select>
-<drishti-grid layout="panel" density="compact" style="display: block; height: 320px"
-              use:elementAction={{ options, onCellClicked: (d) => (picked = d.columnId) }}></drishti-grid>
+<DrishtiSelect label="Desk" options={deskChoices} value={desk} onChange={(d) => (desk = d.value)} />
+<DrishtiGrid layout="panel" density="compact" style="display: block; height: 320px" {options} onCellClicked={(d) => (picked = d.columnId)} />
 <p aria-live="polite">{picked ? 'Picked ' + picked : 'Pick a cell'}</p>

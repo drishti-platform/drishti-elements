@@ -19,28 +19,20 @@
    properties (options, data, rows ...) set when they changed, on<Name> handlers as listeners of drishti:<name>, className's classes. The ref is the
    element itself. A part of drishti-kits (Drishti.elements.kits_react): a page with no React never loads it. reactCellRenderer and reactCellEditor
    give the grid's own hooks (a column's cellRenderer, the editors option) a React component. */
-import { KIT_ELEMENTS, bindElement, kitElement, markupAttributes, camelName, componentCell, componentEditor } from './drishti_index.js';
-
-/** Plain attributes a React component passes to the element as they are (with primitive values only). */
-const PASSED = ['role', 'title', 'hidden', 'tabIndex', 'lang', 'dir', 'id', 'slot'];
+import { KIT_ELEMENTS, bindElement, kitElement, markupAttributes, passedAttributes, camelName, componentCell, componentEditor } from './drishti_index.js';
 
 /**
- * The props a React component gives the element it draws: the ref, style, the element's attributes among the props (true as present, false or
- * null left out), and data-*, aria-* and the plain HTML attributes with primitive values. className is not among them: the binding adds and takes
- * off its classes, so React never overwrites the classes the element gives itself.
+ * The props a React component gives the element it draws: the ref, the element's attributes among the props (true as present, false or null
+ * left out), style, and data-*, aria-* and the plain HTML attributes with primitive values (passedAttributes). className is not among them: the
+ * binding adds and takes off its classes, so React never overwrites the classes the element gives itself.
  * @param {Object} props
  * @param {?KitElement} spec
  * @param {Object} ref
  * @returns {Object}
  */
 export function reactMarkup(props, spec, ref) {
-  const p = props || {}, out = Object.assign({ ref: ref }, markupAttributes(p, spec));
-  if (p.style) { out.style = p.style; }
-  Object.keys(p).forEach((k) => {
-    const v = p[k], plain = v === null || ['string', 'number', 'boolean'].indexOf(typeof v) >= 0;
-    if (plain && (PASSED.indexOf(k) >= 0 || /^(data|aria)-/.test(k))) { out[k] = v; }
-  });
-  return out;
+  const p = props || {};
+  return Object.assign({ ref: ref }, markupAttributes(p, spec), passedAttributes(p));
 }
 
 /**

@@ -120,7 +120,7 @@ level (`.root()`) the rows whose parent column is blank; the source is passed in
 ## 3. The rules every library keeps
 
 - **No framework required.** Each component is a **web component** (`<drishti-grid>`, `<drishti-chart>`, ...) and a **plain JavaScript class** with the
-  same options (`new Grid(el, options)`); React, Angular and Vue use them as they use any custom element, and the kits of `drishti-kits` make them
+  same options (`new Grid(el, options)`); React, Vue, Angular and Svelte use them as they use any custom element, and the kits of `drishti-kits` make them
   typed components there ([KITS.md](KITS.md)) without importing or shipping any framework.
 - **Plain ES modules, no build step**, readable as served; one entry per library, its style sheet, a `.d.ts` and a bundle. The bundle is written by
   `python3 tools/elements/build.py` (offline, no npm): a classic script that registers the library on `window.Drishti.elements` and is a CommonJS module
