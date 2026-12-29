@@ -1,0 +1,56 @@
+[
+ {
+  "name": "sample.quantile",
+  "file": "quantiles.py",
+  "packages": [
+   "numpy"
+  ],
+  "in": {
+   "x": "float64[]",
+   "p": "number",
+   "rule": "string"
+  },
+  "out": "number",
+  "timeoutMs": 5000,
+  "mirrors": "drishti-math:quantile",
+  "url": "/tests/elements/python-functions/quantiles.py",
+  "sha256": "895714893f39b40b138c427caba1175e198da1a2b09699b8344ec3a778b4bb2b"
+ },
+ {
+  "name": "sample.quantiles",
+  "file": "quantiles.py",
+  "packages": [
+   "numpy"
+  ],
+  "in": {
+   "x": "float64[]",
+   "ps": "float64[]",
+   "rule": "string"
+  },
+  "out": "float64[]",
+  "timeoutMs": 5000,
+  "mirrors": "drishti-math:quantiles",
+  "url": "/tests/elements/python-functions/quantiles.py",
+  "sha256": "895714893f39b40b138c427caba1175e198da1a2b09699b8344ec3a778b4bb2b"
+ },
+ {
+  "name": "sample.fit_gamma",
+  "file": "gamma_fit.py",
+  "packages": [
+   "numpy",
+   "scipy"
+  ],
+  "in": {
+   "x": "float64[]"
+  },
+  "out": {
+   "shape": "number",
+   "scale": "number",
+   "loglik": "number"
+  },
+  "timeoutMs": 20000,
+  "vectors": "gamma_fit.vectors.json",
+  "url": "/tests/elements/python-functions/gamma_fit.py",
+  "sha256": "3f3e42be3edfec1f021196adb7421a3b96310ff708185aa237a3ae425fccfec9"
+ }
+]

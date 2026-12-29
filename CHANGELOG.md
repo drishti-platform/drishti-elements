@@ -59,6 +59,13 @@ Each release lists what changed, by library. One version for every library: the 
   record of the five facts a page may read (handle, name, bytes, mediaType, checks; null when the answer is not a JSON record), and `done`
   adds `replies`, one `{path, status, reply}` per file sent. `body` is unchanged. With a typed reply the element is now offered to a Sutra
   as `el.file-drop`; `replyFacts` moved to drishti-inputs-core (drishti-inputs-runs still exports it).
+- **New library: Python in the browser, as a preview.** `PythonRunner` calls host-declared, reviewed Python functions (NumPy, SciPy) by name
+  in a Pyodide worker: typed arrays in and out (copied, or moved with `transfer`), arguments and results checked against the declaration,
+  one call at a time, a timeout or a cancel of the running call ends the worker, idle shutdown, and every answer `{preview: true}`. Off
+  unless the host turns it on and the page asks for it; in no default bundle. Only the worker's response may allow WebAssembly.
+- **`tools/elements/python_runtime.py`** installs the pinned Pyodide runtime (profile `maths`: numpy and scipy) by command, never committed:
+  only the packages' closure, a lock file listing exactly those, and their licences. `tools/elements/python_vectors.py` writes a function's
+  vectors from the server's CPython. Guide: [Python in the browser](docs/topics/python-preview.md).
 
 ### Security
 
@@ -233,6 +240,7 @@ kernel theme; the server additions of drishti-math with their vectors.
   the server's acceptance vectors until its own functions compute them.
 
 ## 5.0.0 (2026-12-30)
+
 
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
