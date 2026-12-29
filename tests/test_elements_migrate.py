@@ -115,6 +115,16 @@ def test_an_earlier_spelling_of_a_grid_option_is_an_old_option_finding_and_stric
     assert "| `sideBar` | `sidePanel` |" in subprocess.run([sys.executable, str(TOOL), "--table"], capture_output=True, text=True).stdout
 
 
+
+def test_a_row_models_applytransaction_is_not_an_old_option(tmp_path):
+    """The row-model contract keeps applyTransaction (only GridModel's methods were renamed): a call on the grid's row model, on a name the
+    file set from .rowModel, and a row model's own method are not findings; the grid's own call beside them still is."""
+    write(tmp_path / "rows.js", "const g = createGrid(el, { columns: [] });\nvar rm = g.model.rowModel, n = 0;\nn += rm.applyTransaction({ remove: [] }).remove.length;\n"
+                                "g.model.rowModel.applyTransaction({ add: [] });\n"
+                                "  applyTransaction(t) {\ng.applyTransaction({ add: [] });\n")
+    got = [(f["line"], f["found"]) for f in migrate.scan(tmp_path)["findings"] if f["kind"] == "old-option"]
+    assert got == [(6, "applyTransaction")], got
+
 @pytest.mark.static
 def test_the_name_table_is_the_manifests_and_the_guide_carries_it():
     tree = migrate.Tree(ROOT / "elements")

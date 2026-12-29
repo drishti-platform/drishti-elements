@@ -29,7 +29,7 @@ file, line, the text found and what to write instead:
 
 * ``old-option``  an earlier spelling of a grid option, method or event (``aggFunc``, ``applyTransaction``, ``rowDataUpdated``: the table of 5.0.0,
   ``RENAMED`` in drishti-grid-model): it still works and warns until 6.0.0. The fix is the new name; a method's or an event's is a grid's only
-  (another library's own method of the same name is not one). The key of a datasource request (``valueCols``) is not an option.
+  (another library's own method of the same name is not one, nor a row model's ``applyTransaction``: the row-model contract keeps it). The key of a datasource request (``valueCols``) is not an option.
 
 A path in a comment (a JSDoc ``import('...')`` type) is reported as ``type-ref``: it costs nothing at run time and is not counted by ``--strict``.
 
@@ -304,10 +304,25 @@ def scan_file(tree: Tree, path: Path, rel: str, text: str) -> list[dict]:
             if r["kind"] == "method" and not GRID_FILE.search(text):
                 continue                                        # applyTransaction of a graph, a tree or a board: their own method, not the grid's
             for m in r["re"].finditer(line):
+                if r["kind"] == "method" and row_model_call(text, line, m.start()):
+                    continue                                    # a row model's applyTransaction: the row-model contract keeps its name
                 if "valueCols" in line or re.match(r"\s*\(", line[m.end():]) and r["old"] == "aggFunc" or "registerAggFunc" in line:
                     continue                                    # the datasource request's key, the values library's aggFunc(name)
                 add(n, "old-option", r["old"], f"write {r['new']} ({renamed.KIND[r['kind']]}); the earlier spelling works until {r['removed']}")
     return out
+
+
+RECEIVER = re.compile(r"([\w$]+)\s*\.\s*$")
+
+
+def row_model_call(text: str, line: str, at: int) -> bool:
+    """Whether the method at ``at`` is called on a row model (``grid.model.rowModel.applyTransaction``, or a name the file set from
+    ``.rowModel``) or defined by one (``applyTransaction(t) {``): the row-model contract was not renamed, only GridModel's methods were."""
+    m = RECEIVER.search(line[:at])
+    if m is None:                                               # a class method of a row model of the consumer's own: applyTransaction(t) {
+        return not line[:at].strip() and bool(re.match(r"[\w$]+\s*\([^)]*\)\s*\{", line[at:]))
+    name = m.group(1)
+    return name == "rowModel" or bool(re.search(r"(?<![\w$])" + re.escape(name) + r"\s*=\s*[^;,]*\.rowModel\b", text))
 
 
 GRID_FILE = re.compile(r"createGrid|GridModel|new\s+(?:\w+\.)*Grid\(|<drishti-grid|toGrid\(")

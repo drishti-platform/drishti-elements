@@ -20,6 +20,8 @@ Each release lists what changed, by library. One version for every library: the 
 ## 5.0.0 (unreleased)
 
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
+- **`migrate.py --scan` no longer reports a row model's `applyTransaction`.** The row-model contract keeps that name (only the grid's own
+  methods were renamed); a call on the grid's row model, on a name set from `.rowModel`, or a row model's own method is not an `old-option`.
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
 - **Data quality on a linked page.** An answer's `marks.quality` gives two pills ahead of the others, Held and "N checks failed", with a popover
