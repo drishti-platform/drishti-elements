@@ -103,3 +103,27 @@ test('the pane-cycling key goes round the shown panes and the drawers, forward a
   assert.equal(K.nextPane(t, 'page'), 'properties');                  // reaching a drawer opens it
   assert.equal(K.nextPane(t, 'properties'), 'fields');
 });
+
+test('the shell label: the option or the property names the shell; without one the host element is left alone', async () => {
+  const { makeDoc, El } = await import('../support/fake_dom.mjs');
+  if (!El.prototype.append) { El.prototype.append = function (...nodes) { nodes.forEach((n) => this.appendChild(n)); }; }
+  const doc = makeDoc(), mount = (o) => new K.DesignerShell(doc.body.appendChild(doc.createElement('div')), o);
+  const bare = mount({});
+  assert.equal(bare.label, '');
+  assert.equal(bare.el.getAttribute('aria-label'), null);
+  assert.equal(bare.el.getAttribute('role'), null);
+  const named = mount({ label: 'Report designer' });
+  assert.equal(named.label, 'Report designer');
+  assert.equal(named.el.getAttribute('aria-label'), 'Report designer');
+  assert.equal(named.el.getAttribute('role'), 'group');
+  named.label = 'Page designer';
+  assert.equal(named.el.getAttribute('aria-label'), 'Page designer');
+  named.label = '';
+  assert.equal(named.el.getAttribute('aria-label'), null);
+  assert.equal(named.el.getAttribute('role'), null);
+  const host = doc.body.appendChild(doc.createElement('div'));
+  host.setAttribute('role', 'main');
+  const kept = new K.DesignerShell(host, { label: 'Studio' });
+  kept.label = '';
+  assert.equal(host.getAttribute('role'), 'main');                          // the host's own role stays
+});

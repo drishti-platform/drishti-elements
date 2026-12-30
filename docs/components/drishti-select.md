@@ -19,7 +19,7 @@
 
 One choice from a list, with a search box for long lists.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · form-associated · light DOM
 
 ```example select
 <drishti-select></drishti-select>
@@ -134,7 +134,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 |---|---|---|---|---|
 | `disabled` | `boolean` | `false` | once, when it joins the page | Present: the list cannot be opened. |
 | `label` | `string` |  | once, when it joins the page | the control's accessible name |
-| `name` | `string` |  | once, when it joins the page | a hidden input of this name carries the value in a plain form |
+| `name` | `string` |  | once, when it joins the page | the field's name in a form: &lt;drishti-select&gt; is the field itself; a plain element gets a hidden input of this name |
 | `native` | `boolean` | `false` | once, when it joins the page | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` |  | once, when it joins the page | the words while nothing is picked (and nothing is picked at first) |
@@ -152,7 +152,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 ### Options
 
-The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#selectoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#selectoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -162,7 +162,7 @@ The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#sel
 | `placeholder` | `string` |  | the words while nothing is picked (and nothing is picked at first) |
 | `search` | `(boolean\|string)` | `'auto'` | the search field in the open list: true, false, or auto (more than searchMin options) |
 | `searchMin` | `number` | `8` | the number of options above which search=auto shows the search field |
-| `name` | `string` |  | a hidden input of this name carries the value in a plain form |
+| `name` | `string` |  | the field's name in a form: &lt;drishti-select&gt; is the field itself; a plain element gets a hidden input of this name |
 | `disabled` | `boolean` | `false` | the control cannot be opened or changed |
 | `renderOption` | `function(Object, HTMLElement): void` |  | draws an option's content |
 | `native` | `boolean` | `false` | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |

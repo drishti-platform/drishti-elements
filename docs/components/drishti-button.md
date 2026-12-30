@@ -19,7 +19,7 @@
 
 A button with a variant, an optional toggle and an action name.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · not form-associated · light DOM
 
 ```example button-primary
 <drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
@@ -107,7 +107,7 @@ Every input element also reads `as-of`, `calendar`, `help`, `mask`, `max`, `min`
 
 ### Options
 
-The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#buttonoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#buttonoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

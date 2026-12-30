@@ -92,7 +92,7 @@ Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `na
 
 ### Options
 
-The `options` property takes [`DateRangeOptions`](../api/drishti-inputs-dates.md#daterangeoptions) of `drishti-inputs-dates`; setting it draws the element again.
+The `options` property takes [`DateRangeOptions`](../api/drishti-inputs-dates.md#daterangeoptions--object) of `drishti-inputs-dates`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

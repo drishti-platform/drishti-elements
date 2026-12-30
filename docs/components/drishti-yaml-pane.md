@@ -19,7 +19,7 @@
 
 The text form of the design: edit YAML and see the model follow, or pick an item and see its lines.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
 
 ```example designer-yaml
 <drishti-yaml-pane></drishti-yaml-pane>
@@ -58,7 +58,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`YamlPaneOptions`](../api/drishti-designer.md#yamlpaneoptions) of `drishti-designer`; setting it draws the element again.
+The `options` property takes [`YamlPaneOptions`](../api/drishti-designer.md#yamlpaneoptions--object) of `drishti-designer`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

@@ -66,7 +66,7 @@ Every name below is on [the library's reference](../api/drishti-grid-xlsx.md) wi
 
 ### Types
 
-[`ExportTable`](../api/drishti-grid-xlsx.md#exporttable)
+[`ExportTable`](../api/drishti-grid-xlsx.md#exporttable--importdrishti-valuessrcdrishti_filesjsexporttable)
 
 ## Related
 

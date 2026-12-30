@@ -137,7 +137,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`AccordionOptions`](../api/drishti-inputs-more.md#accordionoptions) of `drishti-inputs-more`; setting it draws the element again.
+The `options` property takes [`AccordionOptions`](../api/drishti-inputs-more.md#accordionoptions--object) of `drishti-inputs-more`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

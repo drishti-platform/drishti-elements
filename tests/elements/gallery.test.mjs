@@ -92,6 +92,11 @@ test('option controls from JSDoc types; defaults read', () => {
   assert.equal(opts.filter((o) => o.name === 'layout').length, 1, 'a name once, the first typedef wins');
   assert.equal(opts.find((o) => o.name === 'layout').from, 'GridViewOptions');
   assert.ok(opts.find((o) => o.name === 'clientAggregation').control.kind === 'switch');
+  const date = code.optionsOf(cat, ['drishti-inputs-dates'], ['DatePickerOptions']).find((o) => o.name === 'value');
+  assert.match(date.type, /IsoDate$/, 'the type shown stays the named one');
+  assert.equal(date.control.kind, 'text', 'a named text type (YYYY-MM-DD) is editable');
+  const named = { libraries: [{ name: 'x', types: [{ name: 'Day', type: 'string', props: [] }, { name: 'O', props: [{ name: 'a', type: 'Day' }, { name: 'b', type: "?import('./d.js').Day" }, { name: 'c', type: 'Day[]' }] }] }] };
+  assert.deepEqual(code.optionsOf(named, 'x', ['O']).map((o) => o.control && o.control.kind), ['text', 'text', null]);
 });
 
 test('the code is the mounted object: shared values by name, shorthand, both forms', () => {

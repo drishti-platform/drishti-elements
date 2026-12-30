@@ -228,7 +228,7 @@ Every name below is on [the library's reference](../api/drishti-kernel.md) with 
 | [`endpoint`](../api/drishti-kernel.md#endpointname) | function | An address the host configured (configure({ endpoints })), or '' when it did not. |
 | [`register`](../api/drishti-kernel.md#registername-o) | function | Registers a library that lives outside the manifest (a host's own, or a domain module's): |
 | [`manifest`](../api/drishti-kernel.md#manifest) | function | The manifest: |
-| [`ELEMENTS_VERSION`](../api/drishti-kernel.md#elements_version) | constant | The version of Drishti Elements: |
+| [`ELEMENTS_VERSION`](../api/drishti-kernel.md#elements_version--string) | constant | The version of Drishti Elements: |
 | [`libraryVersion`](../api/drishti-kernel.md#libraryversionname) | function | A library's version: |
 | [`requirements`](../api/drishti-kernel.md#requirementsname) | function | A library and every library it requires, deepest first, each once. |
 | [`loaded`](../api/drishti-kernel.md#loadedname) | function | The library's API when it is loaded, else null. |
@@ -264,7 +264,7 @@ Every name below is on [the library's reference](../api/drishti-kernel.md) with 
 
 ### Types
 
-[`Listener`](../api/drishti-kernel.md#listener), [`ToastOptions`](../api/drishti-kernel.md#toastoptions), [`TrackHandlers`](../api/drishti-kernel.md#trackhandlers)
+[`Listener`](../api/drishti-kernel.md#listener), [`ToastOptions`](../api/drishti-kernel.md#toastoptions--object), [`TrackHandlers`](../api/drishti-kernel.md#trackhandlers--object)
 
 ## Related
 

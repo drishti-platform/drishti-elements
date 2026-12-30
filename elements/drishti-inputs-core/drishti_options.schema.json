@@ -533,7 +533,7 @@
     },
     "name": {
      "type": "string",
-     "description": "a hidden input of this name carries the value in a plain form",
+     "description": "the field's name in a form: <drishti-select> is the field itself; a plain element gets a hidden input of this name",
      "x-class": "expression"
     },
     "disabled": {

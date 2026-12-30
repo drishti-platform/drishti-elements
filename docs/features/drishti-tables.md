@@ -68,7 +68,7 @@ Every name below is on [the library's reference](../api/drishti-tables.md) with 
 
 ### Types
 
-[`DocTableHooks`](../api/drishti-tables.md#doctablehooks)
+[`DocTableHooks`](../api/drishti-tables.md#doctablehooks--object)
 
 ## Related
 

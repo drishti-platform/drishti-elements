@@ -82,7 +82,7 @@ Every name below is on [the library's reference](../api/drishti-designer-graph.m
 
 ### Types
 
-[`NodeKind`](../api/drishti-designer-graph.md#nodekind)
+[`NodeKind`](../api/drishti-designer-graph.md#nodekind--object)
 
 ## Related
 

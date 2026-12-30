@@ -8,7 +8,7 @@
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
   "drishti-grid-view/drishti_options.schema.json": "ed52cf4397d3c5a655db2ec61d42cc3259074b340f6dee309cd8cae44b3e9eb9",
   "drishti-inputs-code/drishti_options.schema.json": "3f4a86deba602577400b88e5d0187a96e6c0c96dc723fdce2486f1c10ff134d6",
-  "drishti-inputs-core/drishti_options.schema.json": "a7cc0ab158ad1d958571c6ff13e1288e26b74fad53e7610b3faae40116fccc2a",
+  "drishti-inputs-core/drishti_options.schema.json": "2f9565e85b7a758e73b1791bfa2909309d6e8c3fd6e9e82025f1a6c3b4c0bb0d",
   "drishti-inputs-dates/drishti_options.schema.json": "a21893f12fec8e60fde44cca261c92dec1d82191ec035db4337c3ef0f5a31b50",
   "drishti-inputs-filters/drishti_options.schema.json": "ca121af2f5310e2b38c0fcb7eb91ca767f0f04f148792bc1862a34409d981ca7",
   "drishti-inputs-forms/drishti_options.schema.json": "a28b66261562094f94cb01a126f70eaecaf2fc5e9ab92913760b35921af55cc3",
@@ -3868,7 +3868,7 @@
     "name": {
      "class": "expression",
      "type": "expression",
-     "doc": "a hidden input of this name carries the value in a plain form"
+     "doc": "the field's name in a form: <drishti-select> is the field itself; a plain element gets a hidden input of this name"
     },
     "disabled": {
      "class": "expression",

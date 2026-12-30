@@ -19,7 +19,7 @@
 
 An on and off setting that takes effect at once.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · form-associated · light DOM
 
 ```example switch-live
 <drishti-switch label="Live prices" help="Update the table as quotes arrive"></drishti-switch>
@@ -108,7 +108,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `max`, `mi
 
 ### Options
 
-The `options` property takes [`SwitchOptions`](../api/drishti-inputs-core.md#switchoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`SwitchOptions`](../api/drishti-inputs-core.md#switchoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

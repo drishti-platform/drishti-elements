@@ -23,5 +23,7 @@ The frame of a designer: breadcrumbs, actions, rail, document tabs, editor, prev
 
 ## Accessibility
 
+Name the shell for a screen reader with the option `label` or the property `shell.label`; a `div` or a custom element given a name becomes a `group`.
+
 - Buttons have names; the New menu closes with Escape and returns focus to its button.
 - Offer the keyboard alternative for every dock and rail action you add.

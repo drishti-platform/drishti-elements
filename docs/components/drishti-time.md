@@ -92,7 +92,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`TimePickerOptions`](../api/drishti-inputs-dates.md#timepickeroptions) of `drishti-inputs-dates`; setting it draws the element again.
+The `options` property takes [`TimePickerOptions`](../api/drishti-inputs-dates.md#timepickeroptions--object) of `drishti-inputs-dates`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

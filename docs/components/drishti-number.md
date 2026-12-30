@@ -114,7 +114,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `mode`, `n
 
 ### Options
 
-The `options` property takes [`NumberInputOptions`](../api/drishti-inputs-more.md#numberinputoptions) of `drishti-inputs-more`; setting it draws the element again.
+The `options` property takes [`NumberInputOptions`](../api/drishti-inputs-more.md#numberinputoptions--object) of `drishti-inputs-more`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

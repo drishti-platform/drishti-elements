@@ -1,0 +1,2 @@
+# 5.1: a form with a refused attribute name is reported and left undrawn; the other forms of the page are still drawn
+elements/drishti-inputs/src/drishti_form-host.js   # upgradeForms draws past a refused form (672f7dfb)

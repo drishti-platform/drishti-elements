@@ -19,7 +19,7 @@
 
 A property sheet for the selected items, made from a schema you give.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
 
 ```example designer-inspector
 <drishti-inspector></drishti-inspector>
@@ -59,7 +59,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`InspectorOptions`](../api/drishti-designer.md#inspectoroptions) of `drishti-designer`; setting it draws the element again.
+The `options` property takes [`InspectorOptions`](../api/drishti-designer.md#inspectoroptions--object) of `drishti-designer`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

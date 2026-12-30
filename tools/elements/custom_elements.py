@@ -373,7 +373,7 @@ def page(els: list[dict]) -> str:
              (f"- **`::part`.** {_cell(parts)} {'exposes' if len(parts) == 1 else 'expose'} `::part` names (see the table)." if parts else
               "- **`::part`.** No element exposes `::part` names. Styling goes through the theme tokens (`css/drishti_tokens.css`) and the "
               "documented class names of each library."),
-             (f"- **Forms.** {_cell(forms)} {'is' if len(forms) == 1 else 'are'} form-associated." if forms else
+             (f"- **Forms.** {_cell(forms)} {'is' if len(forms) == 1 else 'are'} form-associated: the element is the form's field, so a `name` on it is all a form needs (read, set and reset the value through the form; see [inputs in a form](guides/inputs.md#in-a-form))." if forms else
               "- **Forms.** No element is form-associated (no `ElementInternals`): an input element is not submitted by a surrounding `<form>`. "
               "Read `el.value` and listen for `drishti:change`; `<drishti-form>` gathers its own fields."), "",
              "## Every element", "",

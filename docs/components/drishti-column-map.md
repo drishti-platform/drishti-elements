@@ -19,7 +19,7 @@
 
 Match the columns of a file to the fields you need.
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 95,025 bytes · not form-associated · light DOM
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,851 bytes · not form-associated · light DOM
 
 ```example column-map
 <drishti-column-map></drishti-column-map>
@@ -142,7 +142,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 ### Options
 
-The `options` property takes [`ColumnMapOptions`](../api/drishti-inputs-forms.md#columnmapoptions) of `drishti-inputs-forms`; setting it draws the element again.
+The `options` property takes [`ColumnMapOptions`](../api/drishti-inputs-forms.md#columnmapoptions--object) of `drishti-inputs-forms`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

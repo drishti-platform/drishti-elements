@@ -20,7 +20,8 @@
    second). Keys in the open list: the arrows, Page Up and Down, Home and End move; Enter, Space or Alt+Up pick; Escape and Tab close
    without picking. A long list (more than searchMin options, or search: true) has a search field at the top of the open list, which
    then holds the focus: typing filters (drishti-inputs' searchOptions), the arrows still move. In a page's markup the options may be
-   <option> and <optgroup> children of <drishti-select> (selected marks the value); name makes a hidden input for a plain form. */
+   <option> and <optgroup> children of <drishti-select> (selected marks the value); name is the field's
+   name in a form: <drishti-select> is that field itself (form-associated); the class drawn into a plain element adds a hidden input. */
 import { announce, provide, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
@@ -33,7 +34,7 @@ import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } fro
  * @property {string} [placeholder] the words while nothing is picked (and nothing is picked at first)
  * @property {(boolean|string)} [search='auto'] the search field in the open list: true, false, or auto (more than searchMin options)
  * @property {number} [searchMin=8] the number of options above which search=auto shows the search field
- * @property {string} [name] a hidden input of this name carries the value in a plain form
+ * @property {string} [name] the field's name in a form: <drishti-select> is the field itself; a plain element gets a hidden input of this name
  * @property {boolean} [disabled=false] the control cannot be opened or changed
  * @property {function(Object, HTMLElement): void} [renderOption] draws an option's content
  * @property {boolean} [native=false] a change also fires input and change on the host, as a native select's did (a page's own listeners
@@ -114,6 +115,7 @@ export class Select extends InputBase {
     this.text.textContent = it ? it.label : this.value !== null ? String(this.value) : (this.o.placeholder || '');
     this.control.classList.toggle('di-placeholder', this.value === null);
     if (this.hidden) { this.hidden.setAttribute('value', this.value === null ? '' : String(this.value)); }
+    if (this.formSync) { this.formSync(); }                            // a form-associated element: its form value follows every change
   }
 
   /**
@@ -288,7 +290,7 @@ export class Select extends InputBase {
 
 /**
  * A Select in its own <drishti-select> element, for a screen or a library that draws one in code: the element carries the attributes
- * (an id, a hook, a class), its value and component are as on any page (el.value, el.component, el.disabled, el.focus()), and a pick fires input
+ * (an id, a hook, a class, a name), its value and component are as on any page (el.value, el.component, el.disabled, el.focus()), and a pick fires input
  * and change on it as a native select's did. options as the Select's; options.options may be values, [value, label] pairs or objects.
  * @param {Document} doc
  * @param {SelectOptions} options
@@ -296,10 +298,12 @@ export class Select extends InputBase {
  * @returns {HTMLElement} the <drishti-select>
  */
 export function selectElement(doc, options, attrs) {
-  const box = doc.createElement('drishti-select'), o = Object.assign({ native: true }, options);
+  const box = doc.createElement('drishti-select'), o = Object.assign({ native: true }, options), name = (attrs && attrs.name) || o.name;
   if (Array.isArray(o.options)) { o.options = o.options.map((x) => (Array.isArray(x) ? { value: x[0], label: String(x[1]) } : x)); }
   Object.keys(attrs || {}).forEach((k) => { const v = attrs[k]; if (v !== null && v !== undefined && v !== false) { box.setAttribute(k, v === true ? '' : String(v)); } });
-  box.component = new Select(box, o);                           // made here: the element does not make a second one when it joins the page
+  if (name) { o.name = name; }                                  // given in attrs or in options: one field of that name
+  if (box.make) { if (name) { box.setAttribute('name', name); } box.make(o); }      // the defined element is the form's field
+  else { box.component = new Select(box, o); }                  // made here: the element does not make a second one when it joins the page
   if (!('value' in box)) { selectProperties(box); }             // no custom elements here (a test's document): the same properties
   return box;
 }

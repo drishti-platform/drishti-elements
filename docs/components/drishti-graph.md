@@ -516,7 +516,7 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`GraphOptions`](../api/drishti-graph-core.md#graphoptions) of `drishti-graph-core`; setting it draws the element again.
+The `options` property takes [`GraphOptions`](../api/drishti-graph-core.md#graphoptions--object) of `drishti-graph-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

@@ -26,6 +26,9 @@ const msgs = [
   { id: 't1', thread: 'T1', author: 'eve', at: '2026-12-01T10:05:00Z', body: 'tie, after a2' }
 ];
 
+/** CPU time of this test process, in ms: what the work costs, not how long a busy machine kept it waiting. */
+const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 test('messages group by thread, in order by time then arrival, an unreadable time last', () => {
   const m = new ThreadsModel({ messages: msgs }), g = m.groups();
   assert.deepEqual(g.map((x) => x.id), ['T1', 'T2']);
@@ -84,7 +87,7 @@ test('the stream: words append to a provisional message; commit makes it normal 
 
 test('100,000 messages: the window holds a few rows, the spacers hold the rest, a measured height replaces the estimate', () => {
   const many = []; for (let i = 0; i < 100000; i++) { many.push({ id: 'm' + i, thread: 'T' + (i % 4), author: 'u', at: i, body: 'x' }); }
-  const m = new ThreadsModel({ messages: many }), t0 = Date.now();
+  const m = new ThreadsModel({ messages: many }), t0 = cpuMs();
   const total = m.window(0, 400).total;
   assert.equal(total, 4 * THREAD_ROW.head + 100000 * THREAD_ROW.message);
   const w = m.window(1000000, 400);
@@ -92,5 +95,5 @@ test('100,000 messages: the window holds a few rows, the spacers hold the rest, 
   assert.equal(w.before + w.after + (m.offsets()[w.end] - m.offsets()[w.start]), total);
   m.setHeight('m0', 200);
   assert.equal(m.window(0, 400).total, total + 200 - THREAD_ROW.message);
-  assert.ok(Date.now() - t0 < 3000);
+  assert.ok(cpuMs() - t0 < 3000);
 });

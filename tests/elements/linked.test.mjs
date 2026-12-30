@@ -35,6 +35,9 @@ function timers() {
   return t;
 }
 
+/** CPU time of this test process, in ms: what the work costs, not how long a busy machine kept it waiting. */
+const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 test('the mapping is read as given', () => {
   assert.equal(L.readInteract(panel('a', 'grid')), null);
   assert.deepEqual(L.readInteract(panel('a', 'grid', { as: 'filter' })), { joins: true, as: 'filter', brush: 'pick', by: [], group: 'page', publishes: true, to: {}, combine: 'all' });
@@ -611,9 +614,9 @@ test('the same headless pieces hold 1,000,000 rows without a row object, and a b
   const f = new L.PageFrame().declare('big', { key: ['id'] });
   f.ingest('big', {}, { table: t });
   const v = f.view('big');
-  const t0 = Date.now();
+  const t0 = cpuMs();
   v.setFilter({ filter: { field: 'desk', op: 'in', value: ['Rates', 'FX'] } });
   assert.equal(v.length, 500000);
-  assert.ok(Date.now() - t0 < 2000, 'a coarse bound for a slow machine; the budget is 50 ms on held rows on the benchmark machine');
+  assert.ok(cpuMs() - t0 < 2000, 'a coarse bound for a slow machine; the budget is 50 ms on held rows on the benchmark machine');
   assert.equal(t.View, null);
 });

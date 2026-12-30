@@ -19,7 +19,7 @@
 
 A filterable list of pages or items.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · not form-associated · light DOM
 
 ```example nav-list
 <drishti-nav-list></drishti-nav-list>
@@ -113,7 +113,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`NavListOptions`](../api/drishti-inputs-core.md#navlistoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`NavListOptions`](../api/drishti-inputs-core.md#navlistoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

@@ -234,24 +234,30 @@ def test_map_points_are_drawn_as_bubbles(browsers):
 
 
 def test_the_gallery_pages_of_datasets_draw_every_example_with_its_made_up_data(browsers):
-    from test_elements_gallery_browser import audited, choose, frames, run as gallery_run, shot as gallery_shot
+    from test_elements_gallery_browser import audited, frames, run as gallery_run, shot as gallery_shot
 
-    want = {"blotter": 3, "hierarchy": 3, "charts": 6, "pivot": 1}
+    want = {0: 3, 1: 3, 2: 6, 4: 1}                                        # example number -> the dataset panels it draws (blotter, hierarchy, charts, pivot)
+    blotter, live = 0, 5
+    show = "(i) => { const g = window.__gallery; g.exAt = { id: 'view-datasets', ex: i }; delete g.values['view-datasets']; g.render(); }"
+
+    # the demo is <elements-view>, which paints into its shadow root
+    root = "document.querySelector('.gx-stage elements-view').shadowRoot"
+    drawn = "(n) => " + root + " && " + root + ".querySelectorAll('.dv-ds[data-drawn]').length === n"
 
     async def body(pg):
         for example, n in want.items():
-            await choose(pg, "[data-opt=example]", example)
-            await pg.wait_for_function("(n) => document.querySelectorAll('.gx-stage .dv-ds[data-drawn]').length === n", arg=n, timeout=60000)
+            await pg.evaluate(show, example)
+            await pg.wait_for_function(drawn, arg=n, timeout=60000)
             assert (await audited(pg, "view-datasets"))["problems"] == []
             await frames(pg)
-            await gallery_shot(pg, "drishti-gallery-datasets-" + example + ".png", True)
-        assert await pg.evaluate("() => document.querySelector('.gx-stage .dv-ds-grid .dg-row') !== null")
-        await choose(pg, "[data-opt=example]", "blotter")
-        await pg.wait_for_function("() => document.querySelectorAll('.gx-stage .dv-ds[data-drawn]').length === 3", timeout=60000)
-        pv = "() => { const c = document.querySelector('.gx-stage [data-panel=by-desk] :is(.dc-canvas, .dv-report-chart)'); return c ? JSON.stringify(window.echarts.getInstanceByDom(c).getOption().series.map((x) => x.data)) : ''; }"
+            await gallery_shot(pg, "drishti-gallery-datasets-" + str(example) + ".png", True)
+        assert await pg.evaluate("() => " + root + ".querySelector('.dv-ds-grid .dg-row') !== null")
+        await pg.evaluate(show, blotter)
+        await pg.wait_for_function(drawn, arg=3, timeout=60000)
+        pv = "() => { const c = " + root + ".querySelector('[data-panel=by-desk] :is(.dc-canvas, .dv-report-chart)'); return c ? JSON.stringify(window.echarts.getInstanceByDom(c).getOption().series.map((x) => x.data)) : ''; }"
         await pg.wait_for_function(pv, timeout=20000)
-        await pg.click("[data-opt=live]")                                               # the blotter ticks: rows patches every second
-        await pg.wait_for_function("() => document.querySelectorAll('.gx-stage .dv-ds[data-drawn]').length === 3", timeout=60000)
+        await pg.evaluate(show, live)                                                   # the live blotter ticks: rows patches every second
+        await pg.wait_for_function(drawn, arg=3, timeout=60000)
         first = await pg.evaluate(pv)
         await pg.wait_for_function("(a) => { const now = (" + pv + ")(); return now && now !== a; }", arg=first, timeout=20000)   # the chart sharing the dataset follows
     gallery_run(browsers, body, "#c=view-datasets")

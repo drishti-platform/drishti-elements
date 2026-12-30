@@ -255,7 +255,7 @@
       for (let i = 0; i < n; i++) { const v = valid(i) ? vec.get(i) : null; data[i] = v === null || v === undefined ? null : conv ? conv(v, i) : v; }
       return { data: data, get: (i) => data[i], type: type, copied: true, vector: lv };
     }
-    const isList = (t, T, c = t.children[0].type) => t.typeId === T.FixedSizeList && c.typeId === T.Float && c.precision > 0;
+    const isList = (t, T) => t.typeId === T.FixedSizeList && (t = t.children[0].type).typeId === T.Float && t.precision > 0;
     function nullsOf(d) {
       const b = d.nullBitmap, n = d.length, out = d.nullCount ? new Uint8Array(n) : null;
       for (let i = 0, p = d.offset; out !== null && i < n; i++, p++) { out[i] = ((b[p >> 3] >> (p & 7)) & 1) ^ 1; }

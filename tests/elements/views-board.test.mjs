@@ -23,6 +23,9 @@ const rows = [
 ];
 const cols = { field: 'status', order: ['todo', 'doing', 'done'], labels: { todo: 'To do' } };
 
+/** CPU time of this test process, in ms: what the work costs, not how long a busy machine kept it waiting. */
+const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 test('rows bucket into the host\'s columns in the host\'s order; an unlisted or restricted value goes to Other', () => {
   const m = new BoardModel({ rows, columns: cols });
   assert.deepEqual(m.columns().map((c) => c.value), ['todo', 'doing', 'done', OTHER]);
@@ -70,8 +73,8 @@ test('a transaction that changes a card\'s column answers the move; the model ho
 
 test('10,000 cards bucket quickly and the table lists every one', () => {
   const many = []; for (let i = 0; i < 10000; i++) { many.push({ id: i, status: ['todo', 'doing', 'done'][i % 3], t: 'c' + i }); }
-  const m = new BoardModel({ rows: many, columns: cols }), t0 = Date.now();
+  const m = new BoardModel({ rows: many, columns: cols }), t0 = cpuMs();
   assert.equal(m.ids('', 'todo').length, 3334);
   assert.equal(m.table((r) => [r.t]).length, 10000);
-  assert.ok(Date.now() - t0 < 2000);
+  assert.ok(cpuMs() - t0 < 2000);
 });

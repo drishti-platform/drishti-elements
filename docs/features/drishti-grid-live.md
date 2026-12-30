@@ -95,7 +95,7 @@ Every name below is on [the library's reference](../api/drishti-grid-live.md) wi
 
 ### Types
 
-[`WriteSpec`](../api/drishti-grid-live.md#writespec), [`LiveSetOptions`](../api/drishti-grid-live.md#livesetoptions), [`LiveMessage`](../api/drishti-grid-live.md#livemessage), [`LiveFeed`](../api/drishti-grid-live.md#livefeed)
+[`WriteSpec`](../api/drishti-grid-live.md#writespec--object), [`LiveSetOptions`](../api/drishti-grid-live.md#livesetoptions--object), [`LiveMessage`](../api/drishti-grid-live.md#livemessage--object), [`LiveFeed`](../api/drishti-grid-live.md#livefeed--object)
 
 ## Related
 

@@ -20,10 +20,13 @@ component follows, charts included. There are no class overrides to chase.
 
 ## Pick a theme
 
-Load `css/drishti_tokens.css` and set `data-theme` on `<html>`. The themes are `terminal` (the default, dark), `light`, `blue`, `green`,
-`wallstreet`, `crimson`, `crimson-dark`, `terminal-green`, `terminal-crimson`, `terminal-blue`, `simple` and `simple-dark`. The list with each
-theme's label and light-or-dark mode is in `themes/drishti-themes.json`; read it rather than keeping your own list. Without the attribute you get
-the default, or the light theme when the reader's system prefers light.
+Load `css/drishti_tokens.css` and set `data-theme` on `<html>`, for example `light` or `terminal` (the default, dark). Each theme's name,
+label and light-or-dark mode is in `themes/drishti-themes.json` of the release; read it rather than keeping your own list. Without the
+attribute you get the default, or the light theme when the reader's system prefers light.
+
+The `contrast` theme is for readers who need strong contrast: black grounds, white text and lines, one yellow accent, no soft greys,
+gradients or shadows, a thick focus ring, and text at 7:1 or more on every ground. It is chosen like any other theme. The system's forced
+colours still win over it.
 
 To switch at run time, or to fix one theme, use:
 
@@ -39,7 +42,8 @@ document.addEventListener('drishti:theme', (e) => console.log(e.detail.theme));
 
 For no flash on first paint add `themes/drishti-theme-boot.js` in the `<head>` (an ordinary script file, so a strict content security policy allows it).
 The choice order is: an explicit pick now, the host's `data-user-theme`, the pick the browser kept, `data-default-theme`, the sheet's default.
-`Drishti.theme.onThemeSaved(fn)` lets your server keep the preference. A theme you never switch can be one sheet, `themes/drishti-theme-<name>.css`.
+`Drishti.theme.onThemeSaved(fn)` lets your server keep the preference. A theme you never switch can be one sheet, `themes/drishti-theme-<name>.css`;
+it holds that theme's rules alone, so a page that switches themes loads the token sheet.
 
 ## Brand it
 

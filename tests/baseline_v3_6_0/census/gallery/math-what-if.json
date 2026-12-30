@@ -75,7 +75,7 @@
   }
  },
  "gallery:math-what-if:docs:api": {
-  "box": "c17ccdd81643551acca83891310a85b01a866ad81f0fe46efe75fe7bc71f36ab",
+  "box": "40ed67f06caadf0f173fc6b449b5debed5d44b380d01816524e1921d028f87fd",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -121,7 +121,7 @@
    "gx-type": 44,
    "gx-ver": 75
   },
-  "dom": "8815ef4b1ab16e7bdd496efea6106c51be6ebfd9a69e54600da732a0609bf041",
+  "dom": "8729a4d654081f30fb8ef1df987d15576296b743eb77761bf1ab6765d0e22aeb",
   "nodes": 1282,
   "style": "4de37dddb275aac4d2373bd35395a842fc777e5f5a12685d09a5014009f60dc2",
   "tags": {

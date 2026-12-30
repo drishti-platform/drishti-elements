@@ -1141,7 +1141,7 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`GridViewOptions`](../api/drishti-grid-view.md#gridviewoptions) of `drishti-grid-view`; setting it draws the element again.
+The `options` property takes [`GridViewOptions`](../api/drishti-grid-view.md#gridviewoptions--object) of `drishti-grid-view`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

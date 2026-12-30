@@ -87,7 +87,8 @@ Drishti.elements.load('drishti-inputs-core').then(() => {
 
 - Events are DOM events named `drishti:<name>`; the data is in `event.detail`.
 - `el.value` reads and sets an input's value; `el.component` is the full programming interface.
-- The elements are not form-associated: read `el.value` yourself, or use `<drishti-form>`, which gathers its own fields.
+- The value inputs are form-associated: with a `name` inside a `<form>` they are submitted, reset and turned off with it
+  ([inputs in a form](../guides/inputs.md#in-a-form)). `<drishti-form>` draws a whole form from a schema and gathers its own fields.
 
 ## 4. React, Vue, Angular or Svelte
 

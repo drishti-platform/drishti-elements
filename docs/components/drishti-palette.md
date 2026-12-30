@@ -19,7 +19,7 @@
 
 The list of things that can be put on a canvas.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
 
 ```example designer-palette
 <drishti-palette></drishti-palette>

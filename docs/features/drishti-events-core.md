@@ -85,7 +85,7 @@ Every name below is on [the library's reference](../api/drishti-events-core.md) 
 
 ### Types
 
-[`Message`](../api/drishti-events-core.md#message), [`Validator`](../api/drishti-events-core.md#validator), [`Receipt`](../api/drishti-events-core.md#receipt), [`SubscribeOptions`](../api/drishti-events-core.md#subscribeoptions), [`PublishOptions`](../api/drishti-events-core.md#publishoptions), [`RequestOptions`](../api/drishti-events-core.md#requestoptions), [`EventsOptions`](../api/drishti-events-core.md#eventsoptions), [`GridSinkOptions`](../api/drishti-events-core.md#gridsinkoptions), [`RawMapping`](../api/drishti-events-core.md#rawmapping), [`Clock`](../api/drishti-events-core.md#clock), [`TestClock`](../api/drishti-events-core.md#testclock), [`RecorderOptions`](../api/drishti-events-core.md#recorderoptions)
+[`Message`](../api/drishti-events-core.md#message--object), [`Validator`](../api/drishti-events-core.md#validator), [`Receipt`](../api/drishti-events-core.md#receipt--object), [`SubscribeOptions`](../api/drishti-events-core.md#subscribeoptions--object), [`PublishOptions`](../api/drishti-events-core.md#publishoptions--object), [`RequestOptions`](../api/drishti-events-core.md#requestoptions--object), [`EventsOptions`](../api/drishti-events-core.md#eventsoptions--object), [`GridSinkOptions`](../api/drishti-events-core.md#gridsinkoptions--object), [`RawMapping`](../api/drishti-events-core.md#rawmapping--object), [`Clock`](../api/drishti-events-core.md#clock--object), [`TestClock`](../api/drishti-events-core.md#testclock--object), [`RecorderOptions`](../api/drishti-events-core.md#recorderoptions--object)
 
 ## Related
 

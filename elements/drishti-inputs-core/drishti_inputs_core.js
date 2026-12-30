@@ -1206,6 +1206,7 @@
         this.text.textContent = it ? it.label : this.value !== null ? String(this.value) : (this.o.placeholder || '');
         this.control.classList.toggle('di-placeholder', this.value === null);
         if (this.hidden) { this.hidden.setAttribute('value', this.value === null ? '' : String(this.value)); }
+        if (this.formSync) { this.formSync(); }                            // a form-associated element: its form value follows every change
       }
       open(at) {
         if (this.o.disabled) { return; }
@@ -1313,10 +1314,12 @@
       focus() { this.control.focus(); }
     }
     function selectElement(doc, options, attrs) {
-      const box = doc.createElement('drishti-select'), o = Object.assign({ native: true }, options);
+      const box = doc.createElement('drishti-select'), o = Object.assign({ native: true }, options), name = (attrs && attrs.name) || o.name;
       if (Array.isArray(o.options)) { o.options = o.options.map((x) => (Array.isArray(x) ? { value: x[0], label: String(x[1]) } : x)); }
       Object.keys(attrs || {}).forEach((k) => { const v = attrs[k]; if (v !== null && v !== undefined && v !== false) { box.setAttribute(k, v === true ? '' : String(v)); } });
-      box.component = new Select(box, o);                           // made here: the element does not make a second one when it joins the page
+      if (name) { o.name = name; }                                  // given in attrs or in options: one field of that name
+      if (box.make) { if (name) { box.setAttribute('name', name); } box.make(o); }      // the defined element is the form's field
+      else { box.component = new Select(box, o); }                  // made here: the element does not make a second one when it joins the page
       if (!('value' in box)) { selectProperties(box); }             // no custom elements here (a test's document): the same properties
       return box;
     }
@@ -1803,7 +1806,7 @@
             if (this.component) { this.component.destroy(); }
             if (this.internals) { o = Object.assign({}, o); delete o.name; }   // the element itself is the form's field (ElementInternals): no second field of the name (the Select's hidden input)
             this.component = new Cls(this, flag.native && this.hasAttribute('native') ? Object.assign({ native: true }, o) : o);   // <drishti-select native>: a pick fires change as a native select's did
-            if (this.internals) { this.initial = this.component.getValue(); ['change', 'input', 'invalid'].forEach((n) => this.component.on(n, () => this.toForm())); this.toForm(); }
+            if (this.internals) { this.initial = this.component.getValue(); this.component.formSync = () => this.toForm(); ['change', 'input', 'invalid'].forEach((n) => this.component.on(n, () => this.toForm())); this.toForm(); }
           }
           /** @private tells the surrounding form the value (formValue, or formEntry of getValue) and whether it is valid (validity, the component's own message, or required and empty) */ toForm() {
             const c = this.component, f = this.internals;

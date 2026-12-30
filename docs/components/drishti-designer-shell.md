@@ -19,7 +19,7 @@
 
 The frame of a designer: breadcrumbs, actions, rail, document tabs, editor, preview and dock.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
 
 ```example designer-shell-frame
 <drishti-designer-shell></drishti-designer-shell>
@@ -63,7 +63,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`ShellOptions`](../api/drishti-designer.md#shelloptions) of `drishti-designer`; setting it draws the element again.
+The `options` property takes [`ShellOptions`](../api/drishti-designer.md#shelloptions--object) of `drishti-designer`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -75,7 +75,7 @@ The `options` property takes [`ShellOptions`](../api/drishti-designer.md#shellop
 | `mode` | `string` | `'both'` | which view shows first: 'visual', 'yaml' or 'both' |
 | `search` | `string` |  | the objects' search placeholder (none: no objects pane) |
 | `preview` | `boolean` | `true` | the right pane |
-| `label` | `string` | `'Designer'` | the name for a screen reader |
+| `label` | `string` |  | the shell's name for a screen reader (also shell.label) |
 | `rail` | `Array<{id: string, label: string}>` |  | the left rail's tabs besides the objects (palette, outline); shell.rail(id) is each tab's element |
 | `inspector` | `boolean` | `false` | an inspector pane (shell.inspector) |
 | `layout` | `('studio'\|'side-by-side'\|'terminal')` | `'studio'` | the options A, B and C |
@@ -133,6 +133,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+Name the shell for a screen reader with the option `label` or the property `shell.label`; a `div` or a custom element given a name becomes a `group`.
 
 - Buttons have names; the New menu closes with Escape and returns focus to its button.
 - Offer the keyboard alternative for every dock and rail action you add.

@@ -57,8 +57,8 @@ Every name below is on [the library's reference](../api/drishti-views-spec.md) w
 
 | Name | Kind | What it is |
 |---|---|---|
-| [`CONTRACT`](../api/drishti-views-spec.md#contract) | constant | The contract the schema describes, major.minor. |
-| [`SCHEMA_SHA256`](../api/drishti-views-spec.md#schema_sha256) | constant | SHA-256 of the copy this form was made from (the pin). |
+| [`CONTRACT`](../api/drishti-views-spec.md#contract--string) | constant | The contract the schema describes, major.minor. |
+| [`SCHEMA_SHA256`](../api/drishti-views-spec.md#schema_sha256--string) | constant | SHA-256 of the copy this form was made from (the pin). |
 | [`LIMITS`](../api/drishti-views-spec.md#limits) | constant | The bounds a view is held to whatever its schema says: |
 | [`FORBIDDEN_KEYS`](../api/drishti-views-spec.md#forbidden_keys) | constant | Keys no object of a view or a frame may carry: |
 | [`validate`](../api/drishti-views-spec.md#validatevalue-o) | function | Validates a ViewModel (or, with as: |
@@ -78,7 +78,7 @@ Every name below is on [the library's reference](../api/drishti-views-spec.md) w
 
 ### Types
 
-[`ViewIssue`](../api/drishti-views-spec.md#viewissue), [`ValidateOptions`](../api/drishti-views-spec.md#validateoptions)
+[`ViewIssue`](../api/drishti-views-spec.md#viewissue--object), [`ValidateOptions`](../api/drishti-views-spec.md#validateoptions--object)
 
 ## Related
 

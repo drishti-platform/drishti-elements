@@ -1050,7 +1050,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`PaintOptions`](../api/drishti-views-core.md#paintoptions) of `drishti-views-core`; setting it draws the element again.
+The `options` property takes [`PaintOptions`](../api/drishti-views-core.md#paintoptions--object) of `drishti-views-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

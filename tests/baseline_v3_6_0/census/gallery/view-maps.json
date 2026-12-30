@@ -128,7 +128,7 @@
   }
  },
  "gallery:view-maps:docs:api": {
-  "box": "1bf884ba1bc5f42c1823bc5958e301d73049e87e6f770fba35e2dfaed5ee4b74",
+  "box": "a89e7df4a21183d145f7cc2bb25825eca616dd4dc5d142d7c0291e4a646b8ea7",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -176,7 +176,7 @@
    "gx-type": 3,
    "gx-ver": 75
   },
-  "dom": "ef9c2367dd46d94b78d858af4b6f0789de0e6509bdf98fd42236e1d65fffb91f",
+  "dom": "9d1f23eedcaa7986de04b1c64ca8b223ad53e4871e0af412d25535fd56342312",
   "nodes": 1210,
   "style": "a19aa3545b33e20fa9f7d0caa27872c2c37e08af1053f4ff4b18c44f998ca991",
   "tags": {
@@ -512,7 +512,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "d2bef89cc3a8ac0561b2145d39af45ca45ef12c30d3df3e9903e1bfb307d0b9e",
+  "dom": "728b4ec2e318862ce50e15509b9d18f65f178e964db35c45212d218c60360fb5",
   "nodes": 1510,
   "style": "94474f3c75fee8702c7a006dc952ecfaf5ebf97e855a89f577abce0b34cba3c4",
   "tags": {
@@ -541,7 +541,7 @@
   }
  },
  "gallery:view-maps:playground": {
-  "box": "9f6dc0673cbacc8ac3751873b67050bdb5dcc1ffc35152c5bd67effae1a5a0b3",
+  "box": "5c94d455272bf352121e22c396e6a5477e4c9c5787055510b3705a02e2ddce01",
   "classes": {
    "di": 4,
    "di-btn-bare": 171,
@@ -647,7 +647,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "672cbb837693d6669c2af9c37b11aba60c4221e07879edaa4c1849014c717184",
+  "dom": "d894a85d16f1cd67b9071e2cb4e0eacee266ad4928c98bea3e637734b38e3e37",
   "nodes": 1741,
   "page_errors": [
    "load: the folder of the libraries is not known (the core bundle was not loaded by a script tag, e.g. a JavaScript module import): call configure({ base: \"/path/to/elements/\" })"

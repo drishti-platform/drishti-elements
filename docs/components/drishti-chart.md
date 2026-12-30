@@ -1386,7 +1386,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`ChartOptions`](../api/drishti-chart-core.md#chartoptions) of `drishti-chart-core`; setting it draws the element again.
+The `options` property takes [`ChartOptions`](../api/drishti-chart-core.md#chartoptions--object) of `drishti-chart-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

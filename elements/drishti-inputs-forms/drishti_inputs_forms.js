@@ -440,13 +440,8 @@
       return /^data-[a-z0-9-]+$/.test(n) && attrAllowed(n) ? n : null;
     }
     function checkNames(options) {
-      const walk = (s) => {
-        if (!s || typeof s !== 'object') { return; }
-        [s.hook, s.optionHook].forEach((h) => { if (typeof h === 'string') { dataAttrOf(h); } });
-        Object.keys(s.properties || {}).forEach((k) => walk(s.properties[k]));
-        walk(s.items);
-      };
-      dataAttrOf(options.pathAttr); dataAttrOf(options.submitHook); walk(options.schema);
+      JSON.stringify(options.schema, (k, v) => ((k === 'hook' || k === 'optionHook') && dataAttrOf(v), v));   // every field at any depth
+      dataAttrOf(options.pathAttr); dataAttrOf(options.submitHook);
     }
     function applyHook(el, hook) {
       if (!el || !hook) { return; }

@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
 import elements_catalogue  # noqa: E402
 import elements_guides  # noqa: E402
 import elements_pages  # noqa: E402
+from elements_pages import md_escape, typed_heading  # noqa: E402
 import custom_elements  # noqa: E402
 import manifest as manifest_reader  # noqa: E402
 import migrate  # noqa: E402
@@ -249,10 +250,6 @@ def typedefs(src: Path) -> list[dict]:
     return out
 
 
-def md_escape(s: str) -> str:
-    return s.replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
-
-
 def sig(name: str, args: list[str]) -> str:
     return f"{name}({', '.join(args)})"
 
@@ -313,11 +310,11 @@ def lib_page(name: str, spec: dict, syms: list[dict], types: list[dict], written
                     out += [f"#### `{label}({', '.join(mth['args'])})`", ""]
                     render_fn(mth["doc"], out)
             else:
-                out += [f"### `{s['name']}`" + (f" : `{md_escape(d['type'])}`" if d["type"] else ""), "", md_escape(d["desc"]), ""]
+                out += [f"### {typed_heading(s['name'], d['type'])}", "", md_escape(d["desc"]), ""]
     if types:
         out += [f"## Types of {name}", ""]
         for t in types:
-            out += [f"### `{t['name']}`" + (f" : `{md_escape(t['type'])}`" if t["type"] else ""), ""]
+            out += [f"### {typed_heading(t['name'], t['type'])}", ""]
             if t["doc"]["desc"]:
                 out += [md_escape(t["doc"]["desc"]), ""]
             rows = t["doc"]["props"] or t["doc"]["params"]

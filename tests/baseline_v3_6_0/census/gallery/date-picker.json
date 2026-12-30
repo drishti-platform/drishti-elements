@@ -77,7 +77,7 @@
   }
  },
  "gallery:date-picker:docs:api": {
-  "box": "d5dbb719a4497964b153b5a8c952e5877d0520bd14f946f5655c30110b19c600",
+  "box": "a2cf1ecde9d492cea7518e9fd9fc345d1d19c8a6cc33c6a2a695a8cba9655400",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -126,7 +126,7 @@
    "gx-type": 10,
    "gx-ver": 75
   },
-  "dom": "63b2e846c3e5e4454c69fc2016d53669948fa95f844186471d6c2a6ef6b76fbb",
+  "dom": "39852bb455dcb874229534c13ee5e51b13d1abed4e02307cf8c9ceb84a9bdb41",
   "nodes": 1252,
   "style": "1206430d5b05f252d0a2fe3f15cd2f44ac70e7a495ae4ea22da38cf8bb4c9bef",
   "tags": {
@@ -404,7 +404,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "a17a7e25d2382a4a1878b0c79e14cd2b25c8b43e590218c0d5f598e3a70747c8",
+  "dom": "f1356db31886289ee52eb205947d0e1c9256c4cc23e3e4159127da389499b5f4",
   "nodes": 1211,
   "style": "399d012e9203cf09732c16391e884efd3c01de9a12e8d49d5730fb4c7d2f8fbf",
   "tags": {
@@ -453,7 +453,7 @@
   }
  },
  "gallery:date-picker:playground": {
-  "box": "71db4c2418735863cb9e7242b4259cdac70ea723e0863fde8c984841c4392374",
+  "box": "920eeb28465a8699bfdeb7c3c0481a2030f011701ce368a383b8265f3a47cb8e",
   "classes": {
    "di": 2,
    "di-btn-bare": 171,
@@ -518,7 +518,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "ce158deda47811fd6f44baeeda08253d8595817f0e814ecb9f3dce054f3926fa",
+  "dom": "2db8a693d17c3e10ea7f364b918d7c01977d6a81f8e4f50dfc46c08ba63d1c16",
   "nodes": 1079,
   "style": "acec8b1f4c72e90ad5fc272c238dbe51cf212daa08fd737c7b3f6b5b3537ec7f",
   "tags": {

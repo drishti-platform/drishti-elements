@@ -57,7 +57,7 @@ Every name below is on [the library's reference](../api/drishti-kits.md) with it
 
 | Name | Kind | What it is |
 |---|---|---|
-| [`KIT_ELEMENTS`](../api/drishti-kits.md#kit_elements) | constant | One row per custom element, by tag. |
+| [`KIT_ELEMENTS`](../api/drishti-kits.md#kit_elements--arrayltkitelementgt) | constant | One row per custom element, by tag. |
 | [`KIT_RESERVED`](../api/drishti-kits.md#kit_reserved) | constant | The names a kit never forwards to the element: |
 | [`KIT_PASSED`](../api/drishti-kits.md#kit_passed) | constant | Plain HTML attributes a kit passes to the element as they are, with primitive values only (data-* and aria-* too). |
 | [`passedAttributes`](../api/drishti-kits.md#passedattributesvalues) | function | The plain attributes a kit component gives the element it draws besides the element's own: |
@@ -96,7 +96,7 @@ Every name below is on [the library's reference](../api/drishti-kits.md) with it
 
 ### Types
 
-[`KitElement`](../api/drishti-kits.md#kitelement), [`KitBinding`](../api/drishti-kits.md#kitbinding), [`KitMount`](../api/drishti-kits.md#kitmount), [`KitCellContext`](../api/drishti-kits.md#kitcellcontext), [`KitEditorContext`](../api/drishti-kits.md#kiteditorcontext), [`KitHeaderContext`](../api/drishti-kits.md#kitheadercontext), [`KitMenuContext`](../api/drishti-kits.md#kitmenucontext), [`KitMenuItem`](../api/drishti-kits.md#kitmenuitem), [`KitMenuItems`](../api/drishti-kits.md#kitmenuitems)
+[`KitElement`](../api/drishti-kits.md#kitelement--object), [`KitBinding`](../api/drishti-kits.md#kitbinding--object), [`KitMount`](../api/drishti-kits.md#kitmount), [`KitCellContext`](../api/drishti-kits.md#kitcellcontext--object), [`KitEditorContext`](../api/drishti-kits.md#kiteditorcontext--object), [`KitHeaderContext`](../api/drishti-kits.md#kitheadercontext--object), [`KitMenuContext`](../api/drishti-kits.md#kitmenucontext--object), [`KitMenuItem`](../api/drishti-kits.md#kitmenuitem--object), [`KitMenuItems`](../api/drishti-kits.md#kitmenuitems--object)
 
 ## Related
 

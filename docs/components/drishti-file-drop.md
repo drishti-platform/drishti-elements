@@ -19,7 +19,7 @@
 
 A place to drop or pick files, with progress while they upload.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · not form-associated · light DOM
 
 ```example file-drop
 <drishti-file-drop></drishti-file-drop>
@@ -90,7 +90,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 ### Options
 
-The `options` property takes [`FileDropOptions`](../api/drishti-inputs-core.md#filedropoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`FileDropOptions`](../api/drishti-inputs-core.md#filedropoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

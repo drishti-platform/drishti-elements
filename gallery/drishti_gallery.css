@@ -111,7 +111,7 @@ html, body { margin: 0; background: var(--d-bg); color: var(--d-ink); font: 13px
 
 .gx-doctabs { border-bottom: 1px solid var(--d-border); margin: 6px 0 12px; }
 .gx-docpanel { outline: none; }
-.gx-example { border: 1px solid var(--d-border); border-radius: var(--d-radius-10); margin-bottom: 16px; overflow: hidden; background: var(--d-surface); }
+.gx-example { scroll-margin-top: 52px; border: 1px solid var(--d-border); border-radius: var(--d-radius-10); margin-bottom: 16px; overflow: hidden; background: var(--d-surface); }
 .gx-ex-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--d-border); }
 .gx-ex-head h2 { font-size: 14px; margin: 0; }
 .gx-example .gx-stage { border: 0; border-radius: 0; }

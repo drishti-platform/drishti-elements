@@ -19,7 +19,7 @@
 
 The surface where a person arranges items: a column grid, or areas that flow.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
 
 ```example designer-canvas
 <drishti-layout-canvas></drishti-layout-canvas>
@@ -59,7 +59,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`LayoutCanvasOptions`](../api/drishti-designer.md#layoutcanvasoptions) of `drishti-designer`; setting it draws the element again.
+The `options` property takes [`LayoutCanvasOptions`](../api/drishti-designer.md#layoutcanvasoptions--object) of `drishti-designer`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

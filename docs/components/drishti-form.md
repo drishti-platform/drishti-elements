@@ -19,7 +19,7 @@
 
 A form drawn from a schema, with checks, steps and proposals.
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 95,025 bytes · not form-associated · light DOM
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,851 bytes · not form-associated · light DOM
 
 ```example form
 <drishti-form></drishti-form>
@@ -169,7 +169,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`FormOptions`](../api/drishti-inputs-forms.md#formoptions) of `drishti-inputs-forms`; setting it draws the element again.
+The `options` property takes [`FormOptions`](../api/drishti-inputs-forms.md#formoptions--object) of `drishti-inputs-forms`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

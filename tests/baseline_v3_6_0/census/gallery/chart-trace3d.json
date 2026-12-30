@@ -115,7 +115,7 @@
   }
  },
  "gallery:chart-trace3d:docs:api": {
-  "box": "da28f20e59b4b234db9764ac9fc8b98570182e066120a3e8603742206566e564",
+  "box": "d05d1f3a02495bb58a4873299ac7a996dae5ac661c1fefb9d0c06476cf8e9d2f",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -163,7 +163,7 @@
    "gx-type": 13,
    "gx-ver": 75
   },
-  "dom": "98a83fc2b4c25cc9d75b92729eaa92705746cc2b369bd7d8c0b5ed632b794526",
+  "dom": "75724e52ddbc3ea2a24cf0c2a6df41e88f2c46174b51f2f2847f3e4d3dd4f738",
   "nodes": 1279,
   "style": "d6a1598b413e98acc77c10d5b85d09f33ee4287367397d10222b80479c67f38a",
   "tags": {
@@ -539,7 +539,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "981bdd64dae1f731510187f53fdb8dbb6dae503c3304220c663b83fc7bd16b59",
+  "dom": "9fdd5940639048af8ad88415f0e4fc0ebd8e7b69ecd928abcd0153947e056f46",
   "nodes": 3325,
   "style": "c3fdc79709b0c8c6f16fdfcc3680b0ac0e43476c7934fa198faf114d4e3c8a5c",
   "tags": {
@@ -628,7 +628,7 @@
   }
  },
  "gallery:chart-trace3d:playground": {
-  "box": "b1e54aebd5e44b51c0f3eff34b67672cdf8bd5a3eecd197e6e894270271bb64a",
+  "box": "c8a513e62027ff3511fb69cb8dedcf37472f0d70704a386844ee39eafbff322f",
   "classes": {
    "dc": 1,
    "dc-badge": 1,
@@ -733,7 +733,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "048bdad9e434cbca4b82d46850f061770a439aff94d56107e1afbefbbe45d86c",
+  "dom": "5be34d8e1057d9fae1d62532398676382f5c874041c69820564635d66a9446a1",
   "nodes": 1132,
   "style": "fc1cbf0d7210951dded0e69f8d82506a37635bb190fb05dc62521e994ec36c8c",
   "tags": {

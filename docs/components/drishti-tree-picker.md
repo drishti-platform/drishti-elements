@@ -19,7 +19,7 @@
 
 Choices from a hierarchy, opened under a button.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · form-associated · light DOM
 
 ```example tree-picker
 <drishti-tree-picker></drishti-tree-picker>
@@ -96,7 +96,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`TreePickerOptions`](../api/drishti-inputs-core.md#treepickeroptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`TreePickerOptions`](../api/drishti-inputs-core.md#treepickeroptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

@@ -427,7 +427,7 @@ Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`TreeOptions`](../api/drishti-tree-core.md#treeoptions) of `drishti-tree-core`; setting it draws the element again.
+The `options` property takes [`TreeOptions`](../api/drishti-tree-core.md#treeoptions--object) of `drishti-tree-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

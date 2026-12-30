@@ -105,7 +105,7 @@ export function defineInputElementSet(registry, win, names) {
         if (this.component) { this.component.destroy(); }
         if (this.internals) { o = Object.assign({}, o); delete o.name; }   // the element itself is the form's field (ElementInternals): no second field of the name (the Select's hidden input)
         this.component = new Cls(this, flag.native && this.hasAttribute('native') ? Object.assign({ native: true }, o) : o);   // <drishti-select native>: a pick fires change as a native select's did
-        if (this.internals) { this.initial = this.component.getValue(); ['change', 'input', 'invalid'].forEach((n) => this.component.on(n, () => this.toForm())); this.toForm(); }
+        if (this.internals) { this.initial = this.component.getValue(); this.component.formSync = () => this.toForm(); ['change', 'input', 'invalid'].forEach((n) => this.component.on(n, () => this.toForm())); this.toForm(); }
       }
       /** @private tells the surrounding form the value (formValue, or formEntry of getValue) and whether it is valid (validity, the component's own message, or required and empty) */ toForm() {
         const c = this.component, f = this.internals;

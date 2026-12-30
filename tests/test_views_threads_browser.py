@@ -27,28 +27,42 @@ STAGE = ".gx-stage"
 MAKE = """(opts) => { const host = document.createElement('div'); host.id = 'th-test'; document.body.prepend(host);
   return window.Drishti.elements.kernel.load('drishti-views-threads').then((P) => { window.__th = new P.Threads(host, opts); window.__P = P; return true; }); }"""
 
+#: the messages of the grouping test: two threads, a hostile body, a restricted author and body, a long one, three states
+MESSAGES = [
+    {"id": "m1", "thread": "Pricing review", "author": "Ana Ortiz", "role": "analyst", "at": "2026-12-01T09:02:00Z", "body": "The **curve** moved 4 bp overnight. See [the note](https://intranet.example/note) and ![chart](https://tracker.example/pixel.png).", "state": "open", "labels": ["curve"]},
+    {"id": "m2", "thread": "Pricing review", "author": "Ben Hale", "role": "reviewer", "at": "2026-12-01T09:10:00Z", "body": "Agreed. Please attach the source.\n\n- snapshot time\n- the curve id", "state": "open"},
+    {"id": "m3", "thread": "Pricing review", "author": {"$masked": True, "reason": "desk"}, "role": "desk", "at": "2026-12-01T09:14:00Z", "body": {"$masked": True, "reason": "desk"}, "state": "hold"},
+    {"id": "m4", "thread": "Limit breach", "author": "Chi Wu", "role": "risk", "at": "2026-12-01T08:30:00Z", "body": "<img src=x onerror=alert(1)> <script>steal()</script> [open it](javascript:alert(1))", "state": "done", "labels": ["urgent", "desk 4"]},
+    {"id": "m5", "thread": "Limit breach", "author": "Dee Park", "role": "desk", "at": "2026-12-01T08:41:00Z", "body": "A long comment that keeps going. " * 11, "state": "open"}]
+STATES = {"open": {"label": "Open", "tone": "accent", "glyph": "●"}, "hold": {"label": "On hold", "tone": "warn", "glyph": "⏸"}, "done": {"label": "Done", "tone": "ok", "glyph": "✓"}}
+
 
 def test_threads_group_by_thread_with_inert_bodies_restricted_chips_and_the_hosts_counts(browsers):
     async def body(pg):
-        await pg.wait_for_selector(STAGE + " .dv-th-msg")
-        feeds = await pg.eval_on_selector_all(STAGE + " [role=feed]", "els => els.map((e) => e.getAttribute('aria-label'))")
+        await pg.wait_for_selector(STAGE + " .dv-th-msg")                     # the gallery's own demo draws its threads
+        assert await pg.locator(STAGE + " .dv-th-msg").count() == 3
+        await pg.evaluate("window.Drishti.elements.values.registerMaskReasons({ desk: 'this desk is restricted to its members' })")
+        await pg.evaluate(MAKE, {"messages": MESSAGES, "states": STATES, "label": "Pricing discussion", "height": 360, "density": "compact"})
+        await pg.wait_for_selector("#th-test .dv-th-msg")
+        feeds = await pg.eval_on_selector_all("#th-test [role=feed]", "els => els.map((e) => e.getAttribute('aria-label'))")
         assert feeds == ["Limit breach", "Pricing review"] or sorted(feeds) == ["Limit breach", "Pricing review"]
-        first = pg.locator(STAGE + " .dv-th-msg").first
+        first = pg.locator("#th-test .dv-th-msg").first
         assert await first.get_attribute("role") == "article" and await first.get_attribute("aria-posinset") == "1"
         # the hostile body is words: nothing in the threads can act
-        assert await pg.locator(STAGE + " .dv-th a, " + STAGE + " .dv-th img, " + STAGE + " .dv-th script, " + STAGE + " .dv-th [onerror]").count() == 0
-        text = await pg.text_content(STAGE + " .dv-th")
+        assert await pg.locator("#th-test .dv-th a, #th-test .dv-th img, #th-test .dv-th script, #th-test .dv-th [onerror]").count() == 0
+        text = await pg.text_content("#th-test .dv-th")
         assert "[image: chart] (https://tracker.example/pixel.png)" in text and "javascript:alert(1)" in text and "<script>steal()</script>" in text
         # the restricted author and body are the one chip, with the reason's words
-        chips = pg.locator(STAGE + " .dv-th-msg .drishti-mask")
+        chips = pg.locator("#th-test .dv-th-msg .drishti-mask")
         assert await chips.count() == 2
         assert await chips.first.get_attribute("aria-label") == "Restricted: this desk is restricted to its members"
         # no count from the host: the messages held, said to be loaded
-        counts = await pg.eval_on_selector_all(STAGE + " .dv-th-count", "els => els.map((e) => e.textContent)")
+        counts = await pg.eval_on_selector_all("#th-test .dv-th-count", "els => els.map((e) => e.textContent)")
         assert sorted(counts) == ["2 loaded", "3 loaded"]
         # a state is its word and glyph
-        states = await pg.eval_on_selector_all(STAGE + " .dv-th-state", "els => els.map((e) => e.textContent)")
+        states = await pg.eval_on_selector_all("#th-test .dv-th-state", "els => els.map((e) => e.textContent)")
         assert "● Open" in states and "⏸ On hold" in states and "✓ Done" in states
+        await pg.evaluate("() => { window.__th.destroy(); document.getElementById('th-test').remove(); }")
         # the host's counts
         await pg.evaluate(MAKE, {"messages": [{"id": "a", "thread": "T", "author": "x", "at": 1, "body": "hi"}], "counts": {"T": 250}})
         await frames(pg)

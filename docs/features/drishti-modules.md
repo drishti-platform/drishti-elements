@@ -100,7 +100,7 @@ Every name below is on [the library's reference](../api/drishti-modules.md) with
 
 ### Types
 
-[`SetupStep`](../api/drishti-modules.md#setupstep), [`ChecklistItem`](../api/drishti-modules.md#checklistitem), [`TabSpec`](../api/drishti-modules.md#tabspec), [`DrawerSection`](../api/drishti-modules.md#drawersection), [`CardsOptions`](../api/drishti-modules.md#cardsoptions), [`ModuleEntry`](../api/drishti-modules.md#moduleentry), [`SwitcherOptions`](../api/drishti-modules.md#switcheroptions)
+[`SetupStep`](../api/drishti-modules.md#setupstep--object), [`ChecklistItem`](../api/drishti-modules.md#checklistitem--object), [`TabSpec`](../api/drishti-modules.md#tabspec--object), [`DrawerSection`](../api/drishti-modules.md#drawersection--object), [`CardsOptions`](../api/drishti-modules.md#cardsoptions--object), [`ModuleEntry`](../api/drishti-modules.md#moduleentry--object), [`SwitcherOptions`](../api/drishti-modules.md#switcheroptions--object)
 
 ## Related
 

@@ -19,7 +19,7 @@
 
 The structure of a design as a tree: select, rename your view of it, and move items by keyboard.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
 
 ```example designer-outline
 <drishti-outline></drishti-outline>
@@ -68,7 +68,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`OutlineOptions`](../api/drishti-tree-core.md#outlineoptions) of `drishti-tree-core`; setting it draws the element again.
+The `options` property takes [`OutlineOptions`](../api/drishti-tree-core.md#outlineoptions--object) of `drishti-tree-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

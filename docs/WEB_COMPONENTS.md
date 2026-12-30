@@ -26,7 +26,7 @@ Elements defines **45 custom elements** in 19 libraries. Each library's `install
 - **Shadow DOM.** `elements-view` draws into an open shadow root; every other element draws in the light DOM, so the page's theme tokens and the library's style sheet reach it.
 - **Slots.** No element has slots: an element draws its content from its properties and options; child content is not projected (`<elements-view>` reads an inline `<script type="application/json">` child as its ViewModel).
 - **`::part`.** No element exposes `::part` names. Styling goes through the theme tokens (`css/drishti_tokens.css`) and the documented class names of each library.
-- **Forms.** `<drishti-combobox>`, `<drishti-date-range>`, `<drishti-date>`, `<drishti-datetime>`, `<drishti-masked>`, `<drishti-multiselect>`, `<drishti-number>`, `<drishti-select>`, `<drishti-slider>`, `<drishti-switch>`, `<drishti-tags>`, `<drishti-time>`, `<drishti-tree-picker>` are form-associated.
+- **Forms.** `<drishti-combobox>`, `<drishti-date-range>`, `<drishti-date>`, `<drishti-datetime>`, `<drishti-masked>`, `<drishti-multiselect>`, `<drishti-number>`, `<drishti-select>`, `<drishti-slider>`, `<drishti-switch>`, `<drishti-tags>`, `<drishti-time>`, `<drishti-tree-picker>` are form-associated: the element is the form's field, so a `name` on it is all a form needs (read, set and reset the value through the form; see [inputs in a form](guides/inputs.md#in-a-form)).
 
 ## Every element
 

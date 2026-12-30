@@ -34,6 +34,9 @@ const STATUSES = { denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 
 const mk = (o) => new SequenceModel(Object.assign({ events: EV(), kinds: KINDS, statuses: STATUSES }, o));
 const W = { top: 0, height: 400, rowH: 40, colW: 100 };
 
+/** CPU time of this test process, in ms: what the work costs, not how long a busy machine kept it waiting. */
+const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 test('the part names the contract and exports the classes', () => {
   assert.equal(typeof S.Sequence, 'function');
   assert.equal(typeof S.SequenceModel, 'function');
@@ -142,7 +145,7 @@ test('the window of 20,000 events by 500 participants stays within three screens
   const parts = [], events = [];
   for (let i = 0; i < 500; i++) { parts.push({ id: 'p' + i, label: 'P' + i }); }
   for (let i = 0; i < 20000; i++) { events.push({ id: 'e' + i, from: 'p' + (i % 500), to: 'p' + ((i * 7 + 3) % 500), at: i, label: 'm' + i }); }
-  const t0 = Date.now(), m = new SequenceModel({ participants: parts, events: events });
+  const t0 = cpuMs(), m = new SequenceModel({ participants: parts, events: events });
   const view = { top: 200000, height: 400, rowH: 40, colW: 100, left: 20000, width: 800 }, L = m.layout(view);
   assert.ok(L.rows.length <= 3 * Math.ceil(view.height / view.rowH), 'rows in the window: ' + L.rows.length);
   assert.ok(L.lifelines.length <= 14, 'lifelines in the window: ' + L.lifelines.length);
@@ -150,7 +153,7 @@ test('the window of 20,000 events by 500 participants stays within three screens
   assert.equal(m.height(40), 800000);
   m.setAxis('time');
   assert.ok(m.layout(view).rows.length <= 3 * Math.ceil(view.height / view.rowH));
-  assert.ok(Date.now() - t0 < 8000, 'built and laid out in a few seconds');
+  assert.ok(cpuMs() - t0 < 8000, 'built and laid out in a few seconds');
 });
 
 test('zoom changes the row scale within bounds and reset restores it', () => {

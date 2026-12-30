@@ -126,7 +126,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `mode`, `n
 
 ### Options
 
-The `options` property takes [`SliderOptions`](../api/drishti-inputs-more.md#slideroptions) of `drishti-inputs-more`; setting it draws the element again.
+The `options` property takes [`SliderOptions`](../api/drishti-inputs-more.md#slideroptions--object) of `drishti-inputs-more`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

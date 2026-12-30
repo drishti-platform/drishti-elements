@@ -194,7 +194,7 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`SequenceOptions`](../api/drishti-tree-sequence.md#sequenceoptions) of `drishti-tree-sequence`; setting it draws the element again.
+The `options` property takes [`SequenceOptions`](../api/drishti-tree-sequence.md#sequenceoptions--object) of `drishti-tree-sequence`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

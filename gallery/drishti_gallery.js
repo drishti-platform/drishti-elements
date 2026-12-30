@@ -438,8 +438,8 @@
           h(doc, 'footer', { cls: 'gx-ex-foot', text: 'runs in the browser · ' + BADGES[l.server][1] })]);
         panel.appendChild(card);
         this.mountDemo(d, v, stage);
-        if (this.exAt && this.exAt.id === d.id && this.exAt.ex === i) { card.scrollIntoView({ block: 'start' }); }
       });
+      this.showNamedExample(d);
     }
 
     /** The Examples tab of a described demo: each example live, its words, the five forms with Copy, a link, the playground and its frame page. */
@@ -457,8 +457,19 @@
           h(doc, 'footer', { cls: 'gx-ex-foot', text: 'runs in the browser · ' + BADGES[l.server][1] + ' · example ' + ex.id })]);
         panel.appendChild(card);
         this.mountDemo(d, {}, stage, i);
-        if (this.exAt && this.exAt.id === d.id && this.exAt.ex === i) { card.scrollIntoView({ block: 'start' }); }
       });
+      this.showNamedExample(d);
+    }
+
+    /**
+     * Brings the example a shared link names to the top, once every example is on the page (a page still growing cannot scroll that far).
+     * The browser's own restoring of the place is off for such a page: after a reload it would undo this.
+     */
+    showNamedExample(d) {
+      const at = this.exAt && this.exAt.id === d.id ? this.exAt.ex : -1, card = this.doc.getElementById('gx-ex-' + at);
+      if (!card) { return; }
+      this.doc.defaultView.history.scrollRestoration = 'manual';
+      card.scrollIntoView({ block: 'start' });
     }
 
     /** The address of one example of the Documentation page, to copy and share: this page, the component, the Examples tab and the example's place. */

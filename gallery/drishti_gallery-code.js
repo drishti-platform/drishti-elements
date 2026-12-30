@@ -38,6 +38,18 @@
   }
 
   /**
+   * A typedef that only names a string (`IsoDate`), written bare, imported or nullable, is that string: the option is typed text, so a
+   * named text type stays editable.
+   * @param {string} type
+   * @param {Set<string>} texts the names of the catalogue's string typedefs
+   * @returns {string}
+   */
+  function plainType(type, texts) {
+    const m = /^\??(?:import\('[^']*'\)\.)?([A-Za-z_$][\w$]*)$/.exec(String(type || '').trim());
+    return m && texts.has(m[1]) ? 'string' : type;
+  }
+
+  /**
    * A component's options: the properties of its typedefs in order, each name once (the first typedef that has it wins).
    * @param {Object} catalogue
    * @param {string} library
@@ -47,12 +59,13 @@
   function optionsOf(catalogue, library, typeNames) {
     const names = [].concat(library), libs = catalogue.libraries.filter((l) => names.indexOf(l.name) >= 0);
     const seen = new Set(), out = [];
+    const texts = new Set(catalogue.libraries.flatMap((l) => l.types.filter((x) => x.type === 'string').map((x) => x.name)));
     (typeNames || []).forEach((tn) => {
       const t = libs.reduce((found, l) => found || l.types.find((x) => x.name === tn), null);
       (t ? t.props : []).forEach((p) => {
         if (seen.has(p.name) || p.name.indexOf('.') >= 0) { return; }
         seen.add(p.name);
-        out.push({ name: p.name, type: p.type, default: p.default, desc: p.desc, from: tn, optional: p.optional, control: controlOf(p.type) });
+        out.push({ name: p.name, type: p.type, default: p.default, desc: p.desc, from: tn, optional: p.optional, control: controlOf(plainType(p.type, texts)) });
       });
     });
     return out;
