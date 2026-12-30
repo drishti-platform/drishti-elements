@@ -25,6 +25,7 @@ are unchanged until then.
 |---|---|---|
 | `drishti-inputs-more/` | Elements 5.3 `<drishti-progress>` (`Progress`), `<drishti-notice-list>` (`NoticeList`), their model `drishti_runs-model.js` and style sheet | [drishti-progress](../docs/element-contracts/drishti-progress.md), [drishti-notice-list](../docs/element-contracts/drishti-notice-list.md) |
 | `drishti-inputs-more/` | Elements 5.3 upload file list (`UploadList`, over `FileDrop`), its model and style sheet | [drishti-upload-list](../docs/element-contracts/drishti-upload-list.md) |
+| `drishti-inputs-more/` | Elements 5.3 job run card (`JobCard`, over `Progress`), bulk bar (`BulkBar`), its model and style sheet | [drishti-job](../docs/element-contracts/drishti-job.md), [drishti-bulk-bar](../docs/element-contracts/drishti-bulk-bar.md) |
 | `drishti-inputs-forms/` | Elements 5.3 rows editor (`Rows`, over `Form`) and its model | [drishti-rows](../docs/element-contracts/drishti-rows.md) |
 
-Tests: `node --test tests/elements/progress-notices.test.mjs tests/elements/upload-rows.test.mjs`.
+Tests: `node --test tests/elements/progress-notices.test.mjs tests/elements/upload-rows.test.mjs tests/elements/job-bulk.test.mjs`.

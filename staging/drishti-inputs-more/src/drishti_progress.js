@@ -160,6 +160,13 @@ export class Progress extends InputBase {
   setRows(rows) { this.o.rows = rows; this.take(rows); this.pacer.request(); }
 
   /**
+   * The host did not cancel the run (refused, or the reader withdrew): Cancel is offered again.
+   * @param {string} id
+   * @returns {void}
+   */
+  cancelRefused(id) { if (this.asked.delete(id)) { this.paint(); } }
+
+  /**
    * The rows last given.
    * @returns {Array<Object>}
    */
