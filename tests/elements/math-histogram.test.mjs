@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { histogram } from '../../elements/drishti-math/src/drishti_math-stats.js';
+import { histogram } from '../../elements/drishti-math/src/drishti_index.js';
 
 test('a histogram keeps a given bound when it equals the data', () => {
   assert.deepEqual([...histogram([5, 5], 2, 5, NaN).edges], [5, 5.5, 6]);

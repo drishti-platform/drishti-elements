@@ -80,6 +80,21 @@
    ]
   },
   {
+   "name": "a chart's data source written in its spec: refused at spec.data, before its source (a place the host chooses) is read",
+   "kind": "el.chart",
+   "props": {
+    "spec": {
+     "kind": "bar",
+     "data": {
+      "source": "https://elsewhere.example/rows.json"
+     }
+    }
+   },
+   "expect": [
+    "data spec.data"
+   ]
+  },
+  {
    "name": "a form's submit function",
    "kind": "el.form",
    "props": {
