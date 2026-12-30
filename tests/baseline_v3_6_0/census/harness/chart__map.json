@@ -1,6 +1,6 @@
 {
  "harness:chart:map": {
-  "box": "2b3252bd1165ea2284589e8281fb029fabab85ee8de0703e7c8f73e7f53cd7a5",
+  "box": "354153e1b85ce24350e39a7088a4851881b0fb9b5ceb496da35d0d65789e6db3",
   "classes": {
    "dc": 1,
    "dc-badge": 1,
@@ -69,7 +69,7 @@
   },
   "dom": "4eea9b2f49e28085fe290c9de24831d5da2545268cd13980497e4e2812fb6af0",
   "nodes": 171,
-  "style": "b8954cff7b4eda7a2aed0711bdc5549116c0d81e65ab27b0e7956f8d63839a29",
+  "style": "4a61c20722685db0530cecffcdb49d4e883d3d58006128431a8b6164014bae4f",
   "tags": {
    "aside": 1,
    "b": 13,

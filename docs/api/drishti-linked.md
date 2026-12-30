@@ -571,7 +571,7 @@ Returns `void`.
 
 ### `LIMITS`
 
-The proposed caps (C1 and the owner's decision of 2026-12-11): rows and bytes per entry, bytes per page.
+The caps of a page's frame: rows and bytes per entry, bytes per page.
 
 ## drishti_coordinator.js
 

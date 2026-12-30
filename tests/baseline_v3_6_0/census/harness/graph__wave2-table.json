@@ -1,6 +1,6 @@
 {
  "harness:graph:wave2-table": {
-  "box": "152d46532b827a858eac337fce61f6138c18edd2bac4cdd4a8ef649bb7703aa0",
+  "box": "5decf858d8718300767fd4345ef714aaa8becf7bde20ab28b89fdcd318413b94",
   "classes": {
    "dg": 2,
    "dg-add": 4,
@@ -94,6 +94,7 @@
    "dn-sw-hexagon": 1,
    "dn-sw-square": 1,
    "dn-tab": 3,
+   "dn-tablist": 1,
    "dn-tabs": 1,
    "dn-tb": 1,
    "dn-tip": 1,
@@ -118,15 +119,15 @@
    "hx-top": 1,
    "on": 2
   },
-  "dom": "da3429d5dfc3ef9f879afaae131371f9b141f5456e571f9727872568dc67e47f",
-  "nodes": 554,
-  "style": "92932bbef4ccd54964d9b738c5ea9a516b032b964312b2b984ab2fa05133c2a4",
+  "dom": "11177491545354c42b420b741cd795f3595e8c3492312347d4caef565c1dfc93",
+  "nodes": 556,
+  "style": "747e031f2627a5caef828efb05f988b981d089974658c9e610a2ce0ebc37ee6e",
   "tags": {
    "aside": 2,
    "b": 3,
    "button": 63,
    "canvas": 2,
-   "div": 241,
+   "div": 243,
    "drishti-select": 3,
    "header": 1,
    "i": 4,

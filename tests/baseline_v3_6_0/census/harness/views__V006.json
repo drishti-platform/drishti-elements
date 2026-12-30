@@ -1,6 +1,6 @@
 {
  "harness:views:V006": {
-  "box": "46b7f6e5a9134c387608cc419570661726b12df9e9e2beb6d21d771d1b61b892",
+  "box": "ebf0a52d52d1dab83932a45f4d750ba1cc4a61d148d76e2753af5f3d45962e6f",
   "classes": {
    "di": 1,
    "di-caret": 1,
@@ -109,7 +109,7 @@
   },
   "dom": "1a385aec141f3b1bda3ba99f88ae23d6afaa27ab6e240290908bf3c7404ecb30",
   "nodes": 295,
-  "style": "a913ffee1e7ce12da92c0493c0124bd1aa1efc5fecf717795b97c3c184c950d6",
+  "style": "48cd6fcf6af2d4558cc6d36570f8bbcceb3c28f3a873b6cbc0c7aa9ef006a691",
   "tags": {
    "a": 1,
    "b": 1,

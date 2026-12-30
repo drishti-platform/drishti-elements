@@ -1,6 +1,6 @@
 {
  "harness:chart:studio-bar": {
-  "box": "7ca690cfbf477d3ebc92f625806d2c1ebbb2ae0490f3f16416874d14cb0f1cd1",
+  "box": "0dcf2d834b485113eadba23d040d4f63b337a082aaa5e6882a6884c39fc89216",
   "classes": {
    "dc": 1,
    "dc-badge": 1,
@@ -79,7 +79,7 @@
   },
   "dom": "3013642c31168e744636e0d29697ac72402ff2231283a1a23f255fd95527c88a",
   "nodes": 196,
-  "style": "30299c2ef08e48d5ca79ebbb88e294847b7b3210b2961d9d519698c6d67afb16",
+  "style": "d54cb1e229ceeafea38182a52f74625ef355c9680de35f7d969da090f82fc2aa",
   "tags": {
    "aside": 1,
    "b": 2,

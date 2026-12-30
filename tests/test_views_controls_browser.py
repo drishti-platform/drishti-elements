@@ -102,13 +102,13 @@ def test_the_controls_are_drawn_in_their_places_and_the_given_values_set_them(br
             kinds: {{ legs: !!{R}.querySelector('[data-ctl=legs] .di-multiselect input[role=combobox]'), when: !!{R}.querySelector('[data-ctl=when] .di-range-btn'),
               asset: !!{R}.querySelector('[data-ctl=asset] drishti-select').component, side: {R}.querySelectorAll('[data-ctl=side] .di-button-group button').length,
               status: !!{R}.querySelector('[data-ctl=status] button[role=switch]'), on: !!{R}.querySelector('[data-ctl=on] input[type=date]'),
-              notional: {R}.querySelectorAll('[data-ctl=notional] input[type=number]').length, tenor: {R}.querySelectorAll('[data-ctl=tenor] input[type=range]').length,
+              notional: {R}.querySelectorAll('[data-ctl=notional] input[type=number]').length, tenor: {R}.querySelectorAll('[data-ctl=tenor] .di-slider-thumb[role=slider]').length,
               top: [...{R}.querySelector('[data-ctl=top] drishti-select').component.options.map((o) => o.value)], q: !!{R}.querySelector('[data-ctl=q] input[type=search]') }} }})""")
         assert got["head"] and got["side"] and got["leaked"] == 0
         assert got["strip"] == ["side", "status", "on", "notional", "tenor", "top", "q"]
         assert got["chips"] == ["2"] and got["query"] == "ctl.legs=2" and set(got["rows"]) == {"deal", "2"}
         assert got["label"] == "Asset class"
-        assert got["kinds"] == {"legs": True, "when": True, "asset": True, "side": 3, "status": True, "on": True, "notional": 2, "tenor": 2, "top": ["5", "10"], "q": True}
+        assert got["kinds"] == {"legs": True, "when": True, "asset": True, "side": 3, "status": True, "on": True, "notional": 2, "tenor": 2, "top": ["5", "10"], "q": True}   # tenor: the range slider's two thumbs (role slider)
         assert got["w"]["held"] and got["w"]["tops"][0:2] == got["w"]["tops"][2:4]          # held in the first paint: nothing moved when the components came
         assert got["w"]["binds"] == []                                                       # drawing asks for nothing
     with_page(browsers, body)
