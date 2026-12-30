@@ -78,16 +78,16 @@ kernel theme; the server additions of drishti-math with their vectors.
 ### Data (Arrow stays columnar)
 
 - **`streamTable` / `TableStream` keep Arrow's columns**: a dictionary column is read as codes into one dictionary per column (each word decoded
-  once per batch, never once per row); number columns stay views on the batches' buffers; a table's columns read each cell from its batch and
-  are joined into one array only when a kernel (sort, filter, group) asks for it. The values, kinds, nulls, NaN and word order are the ones
-  the general reader makes (a test compares them cell by cell). Measured (BM-0 shapes): 100,000 × 9 in 160 -> 50–90 ms; 1,000,000 × 12
-  peak memory 2.3 -> 1.3 × the stream.
+  once per batch, never once per row; day dates and plain text likewise coded once per distinct value); float columns stay views on the
+  batches' buffers; a table's number and word columns read each cell from their batch and are joined into one array only when a kernel (sort,
+  filter, group) asks for it. The values, kinds, nulls, NaN and word order are the ones the general reader makes (a test compares them cell by
+  cell). Measured (BM-0 shapes, Node, one core): 100,000 × 9 130 -> 60 ms; 1,000,000 × 12 258 -> 74 ms, peak memory 2.3 -> 1.3 × the stream.
 - **A fixed-size list of floats is a list vector** (kind `list`): one typed array, a row a view of its numbers (a null row reads null, a
-  null number inside a row NaN), in a stream and in `ColumnTable.fromFrame`. It was a `"[…]"` word per row (P&L 20,000 × 509: 2.4 s and
-  196 MB, now about 15 ms and the stream's own buffer).
-- `concatVectors` joins lists of one size; it is exported from `drishti_vectors.js` (the same name in the library).
-- Smaller code elsewhere in drishti-data-core, behaviour unchanged (shared page address, JSON body and capabilities helpers), so the bundle
-  stays within its budgets (unchanged).
+  null number inside a row NaN), in a stream and in `ColumnTable.fromFrame`. It was a `"[…]"` word per row (P&L 20,000 × 509: 2.0 s and
+  558 MB peak, now 14 ms and 94 MB).
+- `concatVectors` joins lists of one size; it is defined in `drishti_vectors.js` (the same export of the library).
+- Smaller code elsewhere in drishti-data-core, behaviour unchanged (shared helpers for page addresses, JSON bodies, capabilities, row views,
+  query refusals, the worker's page-thread tables), so both bundle budgets hold unchanged.
 
 ### Maths (preview)
 
