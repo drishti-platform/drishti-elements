@@ -59,6 +59,11 @@
     "minimum": 0,
     "maximum": 1
    }
+  },
+  "ChartData": {
+   "source": {
+    "x-host": true
+   }
   }
  }
 }

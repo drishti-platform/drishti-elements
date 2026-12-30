@@ -286,17 +286,38 @@ FIXED_ATTR_NAMES = {
 }
 
 
+#: a name that is not ONE whole literal: a variable, a quoted prefix joined to a value ('data-' + x), a template with ${}
+DYNAMIC_ATTR = re.compile(r"setAttribute(?:NS)?\(\s*(?!'[^'\n]*'\s*,|\"[^\"\n]*\"\s*,|`[^`$\n]*`\s*,)[^,]+,")
+#: a computed key in the attrs or data map handed to the element maker (h, el): { [expr]: value }
+COMPUTED_ATTR = re.compile(r"\b(?:attrs|data)\s*:\s*\{(?:[^{}]*,)?\s*\[[^\]]+\]\s*:")
+
+
+@pytest.mark.static
+def test_the_attribute_guard_sees_a_quoted_prefix_a_template_and_a_computed_key():
+    """S15 review 6.3: the shapes el.form's optionHook, submitHook and pathAttr had are caught; plain literals and a ternary are not."""
+    caught = ["c.setAttribute('data-' + fs.optionHook, String(o.value));", "b.setAttribute(`data-${hook}`, '');", "el.setAttribute(name, v);",
+              "attrs: { [form.pathAttr || 'data-path']: f.path } });", "data: { act: 'x', [key]: 1 }"]
+    passed = ["x.setAttribute('role', 'group');", "x.setAttribute(\"aria-label\", t);", "attrs: { 'aria-label': text + (well ? ' in ' + NAMES[well] : ', a field') }"]
+    for line in caught:
+        assert DYNAMIC_ATTR.search(line) or COMPUTED_ATTR.search(line), line
+    for line in passed:
+        assert not (DYNAMIC_ATTR.search(line) or COMPUTED_ATTR.search(line)), line
+
+
 @pytest.mark.static
 def test_no_element_sets_an_attribute_named_from_outside_without_attr_allowed():
     """el.button attrs and data and a form field's hook: an attribute whose name comes from an option goes through the kernel's attrAllowed
     (on* handlers, style, src refused), the one shared check; a name that is not a literal is either checked there or in FIXED_ATTR_NAMES."""
     libs = sorted({k["library"] for k in _kinds().values()})
-    dynamic = re.compile(r"setAttribute\(\s*(?!['\"`])[^,]+,")
+    dynamic, computed = DYNAMIC_ATTR, COMPUTED_ATTR
+    checked = ("attrAllowed", "dataAttrOf")
     bad = []
     for lib in libs:
         for f in sorted((ROOT / "elements" / lib / "src").glob("*.js")):
             for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                if dynamic.search(line) and "attrAllowed" not in line and f.name not in FIXED_ATTR_NAMES:
+                if line.strip().startswith(("*", "//", "/*")):
+                    continue
+                if (dynamic.search(line) or computed.search(line)) and not any(c in line for c in checked) and f.name not in FIXED_ATTR_NAMES:
                     bad.append(f"{f.relative_to(ROOT)}:{i}")
     assert not bad, f"an attribute named from outside the library without attrAllowed: {bad}"
     button = _kinds()["el.button"]["options"]
@@ -317,38 +338,58 @@ def test_a_sutra_writes_no_data_or_named_attribute_on_a_button_or_a_form_control
     assert button["additionalProperties"] is False
     forms = json.loads((ROOT / "elements" / "drishti-inputs-forms" / "drishti_options.schema.json").read_text(encoding="utf-8"))
     field = forms["$defs"]["FieldSchema"]
-    assert "x-code" in field["properties"]["hook"] and field["additionalProperties"] is False
+    for name in ("hook", "optionHook", "itemHook", "addHook"):
+        assert "x-code" in field["properties"][name], f"a form field's {name} names attributes: a page's script's"
+    assert field["additionalProperties"] is False
+    for name in ("pathAttr", "submitHook"):
+        assert kinds["el.form"]["options"][name]["class"] == "code-only", f"el.form {name} names an attribute: a page's script's"
 
 
-ADDRESS = re.compile(r"^(src|url|href|routes|link)$|(Src|Url|URL|Href|Base)$")
+ADDRESS = re.compile(r"^(src|url|href|routes|link|source|path)$|(Src|Url|URL|Href|Base|Source|Path)$")
+
+
+def _stringy(v, defs, seen=frozenset()):
+    """A text, or a union (anyOf/oneOf) with a text in it, a $ref followed once."""
+    if not isinstance(v, dict):
+        return False
+    ref = v.get("$ref", "").split("/")[-1]
+    if ref and ref not in seen:
+        return _stringy(defs.get(ref, {}), defs, seen | {ref})
+    return v.get("type") == "string" or "string" in (v.get("type") or []) or any(_stringy(x, defs, seen) for x in (v.get("anyOf") or []) + (v.get("oneOf") or []))
 
 
 @pytest.mark.static
 def test_no_address_like_option_is_one_a_sutra_writes():
     """A Sutra names no address an element fetches, connects to or links to: such an option or member is code (stripped), code-only or
-    the host's (x-host). Rows of a data entry are not an address the Sutra writes."""
+    the host's (x-host). Unions with a text in them count, and so do the members of a data entry's spec (a chart's data.source is
+    fetched): only its rows are not an address the Sutra writes."""
     bad = []
-    names_a_field = {"drishti-board.card.link"}                        # the row's field a selection reports, not an address
-    def walk(n, where, defs, seen):
-        if not isinstance(n, dict) or n.get("x-code") or n.get("x-host") or n.get("x-class") in ("code-only", "data"):
+    # a member that names a field, never an address: the board card's link (the field a selection reports), a sankey's source (the
+    # field of a flow's start), a graph edge's source (a node's id)
+    names_a_field = {"drishti-board.card.link", "drishti-chart.spec.source", "drishti-chart.samples[].source", "drishti-graph.data.edges[].source"}
+    def walk(n, where, defs, seen, rows=True):
+        if not isinstance(n, dict) or n.get("x-code") or n.get("x-host") or n.get("x-class") == "code-only":
             return
+        if n.get("x-class") == "data":
+            rows = False                                              # the rows of a data entry are not an address; its spec's members are walked
         ref = n.get("$ref", "").split("/")[-1]
         if ref and ref not in seen:
-            walk(defs.get(ref, {}), where, defs, seen | {ref})
+            walk(defs.get(ref, {}), where, defs, seen | {ref}, rows)
         for name, v in (n.get("properties") or {}).items():
-            writable = not (v.get("x-code") or v.get("x-host") or v.get("x-class") in ("code-only", "data"))
+            writable = not (v.get("x-code") or v.get("x-host") or v.get("x-class") == "code-only")
             # an object is not an address (a chart's link is a selection bus, a view's links hold only hooks); routes is a map of them
-            if writable and ADDRESS.search(name) and (v.get("type") == "string" or name == "routes"):
+            if writable and ADDRESS.search(name) and (_stringy(v, defs) or name == "routes"):
                 bad.append(f"{where}.{name}")
             walk(v, f"{where}.{name}", defs, seen)
-        for key in ("items", "additionalProperties"):
-            walk(n.get(key), where + "[]", defs, seen)
-        for v in n.get("anyOf") or []:
-            walk(v, where, defs, seen)
+        if rows:
+            for key in ("items", "additionalProperties"):
+                walk(n.get(key), where + "[]", defs, seen)
+        for v in (n.get("anyOf") or []) + (n.get("oneOf") or []):
+            walk(v, where, defs, seen, rows)
     for kind in _kinds().values():
         lib = json.loads((ROOT / "elements" / kind["library"] / "drishti_options.schema.json").read_text(encoding="utf-8"))
         walk(lib["$defs"][kind["tag"]], kind["tag"], lib["$defs"], frozenset())
-    bad = sorted(set(bad) - names_a_field)
+    bad = sorted(b for b in set(bad) - names_a_field)
     assert not bad, f"an address a Sutra may write: {bad}"
 
 

@@ -83,6 +83,18 @@ export function defaultWidget(fs) {
 }
 
 /**
+ * The data attribute a hook name gives ("lookup-go" and "data-lookup-go" are data-lookup-go), through the kernel's attrAllowed; null when
+ * refused. pathAttr, optionHook and submitHook (code-only options) name their attribute only through it.
+ * @param {*} name
+ * @returns {?string}
+ */
+export function dataAttrOf(name) {
+  if (typeof name !== 'string' || !name) { return null; }
+  const n = name.indexOf('data-') === 0 ? name : 'data-' + name;
+  return /^data-[a-z0-9-]+$/.test(n) && attrAllowed(n) ? n : null;
+}
+
+/**
  * Puts a field's hook on its control: a name gives data-<name>, an object its attributes.
  * @param {Element} el
  * @param {(string|Object<string, string>)} hook
@@ -90,7 +102,7 @@ export function defaultWidget(fs) {
  */
 export function applyHook(el, hook) {
   if (!el || !hook) { return; }
-  if (typeof hook === 'string') { const n = hook.indexOf('data-') === 0 ? hook : 'data-' + hook; if (attrAllowed(n)) { el.setAttribute(n, ''); } return; }
+  if (typeof hook === 'string') { const n = dataAttrOf(hook); if (n && attrAllowed(n)) { el.setAttribute(n, ''); } return; }
   // the kernel's one attribute check: a hook never sets an on* handler, a style or a name outside the allow-list
   Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else if (attrAllowed(k)) { el.setAttribute(k, hook[k] === true ? '' : String(hook[k])); } });
 }
@@ -103,7 +115,7 @@ export function applyHook(el, hook) {
  */
 export function drawField(form, f) {
   const fs = f.field, id = form.id + '-' + f.path.replace(/[^\w]/g, '_'), ro = form.state !== 'editing' || !!fs.readOnly;
-  const wrap = form.el('div', { cls: 'di-form-field di-t-' + fs.type, attrs: { [form.pathAttr || 'data-path']: f.path } });
+  const wrap = form.el('div', { cls: 'di-form-field di-t-' + fs.type, attrs: { [dataAttrOf(form.pathAttr) || 'data-path']: f.path } });
   const part = { f: f, wrap: wrap, id: id, widget: null, input: null, custom: null, names: null };
   form.parts.set(f.path, part);
   const msg = form.el('div', { cls: 'di-msg', attrs: { id: id + '-msg', 'aria-live': 'polite' } });
@@ -161,7 +173,7 @@ export function drawField(form, f) {
       const chosen = (Array.isArray(v) ? v : []).map(String);
       opts().forEach((o, i) => {
         const c = named(form.el('input', { attrs: { type: 'checkbox', id: id + '-' + i, value: String(o.value), disabled: ro || null } }));
-        if (fs.optionHook) { c.setAttribute('data-' + fs.optionHook, String(o.value)); }
+        const oh = dataAttrOf(fs.optionHook); if (oh && attrAllowed(oh)) { c.setAttribute(oh, String(o.value)); }
         c.checked = chosen.indexOf(String(o.value)) >= 0;
         c.addEventListener('change', () => { set(Array.from(control.querySelectorAll('input:checked')).map((x) => opts().find((y) => String(y.value) === x.value).value)); touch(); });
         control.appendChild(form.el('label', { cls: 'di-check-label', attrs: { for: id + '-' + i } }, [c, ' ' + o.label]));
@@ -176,7 +188,7 @@ export function drawField(form, f) {
         control = form.el('div', { cls: 'di-radios', attrs: { role: 'radiogroup', 'aria-labelledby': id + '-label', 'aria-describedby': described } });
         list.forEach((o, i) => {
           const r = form.el('input', { attrs: { type: 'radio', name: fs.name || id, id: id + '-' + i, value: String(o.value), disabled: ro || null } });
-          if (fs.optionHook) { r.setAttribute('data-' + fs.optionHook, String(o.value)); }
+          const oh = dataAttrOf(fs.optionHook); if (oh && attrAllowed(oh)) { r.setAttribute(oh, String(o.value)); }
           r.checked = v === o.value;
           r.addEventListener('change', () => { if (r.checked) { set(o.value); touch(); } });
           control.appendChild(form.el('label', { cls: 'di-radio', attrs: { for: id + '-' + i } }, [r, ' ' + o.label]));

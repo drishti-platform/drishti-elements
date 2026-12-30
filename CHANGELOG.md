@@ -53,6 +53,14 @@ kernel theme; the server additions of drishti-math with their vectors.
   basic markup is drawn as DOM nodes (el.inert's text, el.threads' bodies); el.button's `attrs` and `data` name attributes of the page.
 - **Attributes from options pass the kernel's one check** (`attrAllowed`): el.button's `attrs` (now code-only) and `data`, and a form
   field's `hook`, never set an on* handler, a style, a src or a name outside the allow-list; such a name is left out.
+- **A Sutra names no attribute through el.form**: `pathAttr` and `submitHook` are code-only, and a field's `hook`, `optionHook`, `itemHook`
+  and `addHook` are code (`x-code`); each name passes `attrAllowed` (`dataAttrOf`: a `data-*` name, else `data-path` or nothing). The
+  attribute guard also sees a quoted prefix (`'data-' + x`), a template and a computed key of an `attrs` or `data` map.
+- **No address a Sutra writes**: a chart's `data.source` (the address the chart reads) is the host's (`x-host`, typed `ChartData`); the
+  address guard follows unions and the members of a data entry's spec, and knows `source` and `path`.
+- **No open nested object in an event detail or in an offered kind's options**: the live objects, tree columns (`TreeColumn`; `format` is a
+  named format or a page's function), the live connect (`LiveConnect`: `auth` and `headers` are code), upload answers, the shell's route and
+  effects are typed at source; a guard holds it. The view's `controls` values are typed.
 
 ### Theme
 
@@ -60,6 +68,8 @@ kernel theme; the server additions of drishti-math with their vectors.
   focus rings; text reads at 7:1 or more on every ground and tint, lines and chart series at 3:1 or more. The gallery, its example frames
   and the showcases use it (`?theme=contrast`, the High contrast button) instead of an override of their own. A contrast check covers every
   theme (text at 4.5:1 or more).
+- Budget: the kernel bundle 102,100 -> 105,000 bytes (the contrast theme's colour table, about 2,300 bytes; room for the manifest rows of
+  the libraries 5.1.0 adds).
 
 ### Maths (preview)
 

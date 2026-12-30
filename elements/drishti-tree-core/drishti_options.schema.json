@@ -295,7 +295,7 @@
     },
     "format": {
      "type": "string",
-     "description": "a named format (amount0, pct2, compact, dmy)"
+     "description": "a named format (amount0, pct2, compact, dmy), or a page's function (value, row) to text"
     },
     "width": {
      "type": "number"
@@ -332,6 +332,7 @@
    "x-code-dropped": [
     "$.cellClass|function",
     "$.cellRenderer",
+    "$.format|function",
     "$.valueGetter"
    ]
   },

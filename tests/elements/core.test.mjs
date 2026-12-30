@@ -117,9 +117,9 @@ test('theme tokens come from drishti_tokens.css: every theme light or dark, text
 
 const over = (fg, bg, a) => { const f = C.parseColor(fg), b = C.parseColor(bg); const m = (x, y) => Math.round(x * a + y * (1 - a)); return `rgb(${m(f.r, b.r)}, ${m(f.g, b.g)}, ${m(f.b, b.b)})`; };
 
-test('a theme that names its chart colours (simple, simple-dark): eight series, 3:1 on the surface and the page, none alike; status and accent text 4.5:1 on its tint', () => {
+test('a theme that names its chart colours (simple, simple-dark, contrast): eight series, 3:1 on the surface and the page, none alike; status and accent text 4.5:1 on its tint', () => {
   const named = C.themes().map((t) => t.name).filter((n) => C.tokens(n)['--d-series-1']);
-  assert.deepEqual(named, ['simple', 'simple-dark']);
+  assert.deepEqual(named, ['simple', 'simple-dark', 'contrast']);   // 5.1.0 high contrast names its eight series too
   named.forEach((n) => {
     const t = C.tokens(n), series = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => t['--d-series-' + i]);
     assert.equal(new Set(series.map((c) => c.toLowerCase())).size, 8, n);

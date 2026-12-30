@@ -1487,6 +1487,17 @@ One series of a spec: a field drawn as a line, bars or points, or a constant (a 
 | `[width]` | `number` | the line's width in pixels |
 | `[interval]` | `{low: string, high: string, label: string}` | the fields of the series' own bounds (one-sided, never summed) |
 
+### `ChartData` : `Object`
+
+A chart's data given as an object: rows (or values with their columns), or source, the address of a server answer the chart reads (the host's: a Sutra never names it).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[rows]` | `Object[]` | the rows |
+| `[values]` | `Object[]` | the rows as value lists, with columns |
+| `[columns]` | `string[]` | the names of the values' places |
+| `[source]` | `string` | the address of a server answer (same origin; read by the chart's fetch) |
+
 ### `ChartSpec` : `Object`
 
 What a chart draws: one engine-neutral spec. The keys every kind reads, then the keys of the chart libraries' own kinds (a domain library's registered kind reads keys of its own, not listed here). checkSpec says what is wrong with one.
@@ -1497,7 +1508,7 @@ What a chart draws: one engine-neutral spec. The keys every kind reads, then the
 | `[title]` | `string` |  |
 | `[subtitle]` | `string` |  |
 | `[asOf]` | `string` | the data's date, for the status line |
-| `[data]` | `(Object[]\|{rows: Object[], values: Object[], columns: string[], source: string})` | the rows, or {source}: the address of a server answer |
+| `[data]` | `(Object[]\|ChartData)` | the rows, or {source}: the address of a server answer |
 | `[id]` | `string` | the field that names a row (selection, live updates, Explain) |
 | `[x]` | `ChartAxis` |  |
 | `[y]` | `ChartAxis` |  |

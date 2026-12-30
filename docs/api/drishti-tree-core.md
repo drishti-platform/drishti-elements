@@ -1053,7 +1053,7 @@ A column of the tree grid as a host adds or changes it: drishti-grid's ColumnDef
 | `[field]` | `string` | the node row's property |
 | `[header]` | `string` | the heading |
 | `[type]` | `('text'\|'number'\|'date'\|'boolean')` |  |
-| `[format]` | `string` | a named format (amount0, pct2, compact, dmy) |
+| `[format]` | `(string\|function(*, Object): string)` | a named format (amount0, pct2, compact, dmy), or a page's function (value, row) to text |
 | `[width]` | `number` |  |
 | `[minWidth]` | `number` |  |
 | `[maxWidth]` | `number` |  |
@@ -1266,7 +1266,7 @@ The options of a tree.
 | `[serverMeasures]` | `function(Array&lt;{id: string, path: string[], fields: string[]}&gt;): Promise&lt;Array&lt;{id: string, values: Object}&gt;&gt;` | the non-additive figures of the nodes that lack them, asked of the host (debounced), never computed here |
 | `[serverDebounceMs=60]` | `number` | how long to wait before asking the host for figures, in milliseconds |
 | `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook: given a node's context ({id, label, kind, path, field, measure, value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node) |
-| `[link]` | `{channel: string, bus: import('../../drishti-kernel/src/drishti_events.js').EventBus}` | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
+| `[link]` | `{channel: string, bus: import('../../drishti-kernel/src/drishti_index.js').EventBus}` | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
 | `[editable=false]` | `boolean` | offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes |
 | `[proposalNote]` | `string` | words under the proposal (who approves, the impact) |
 | `[sizeBy]` | `string` | the additive measure that sizes a partition (default: the first additive one) |
