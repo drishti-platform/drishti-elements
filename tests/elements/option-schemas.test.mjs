@@ -137,6 +137,7 @@ test('the gallery\'s examples are accepted once their page-script parts and samp
       seen += 1;
       for (const x of checkProps(k, doc, props)) {
         if (x.code === 'required' || x.code === 'data') { continue; }   // a required option given as sample rows ($data), or a spec's rows
+        if (x.code === 'code-only') { continue; }                        // a nested part a page's script sets (a column's editable): out, as at the top
         if (!known.has(k.tag + ' ' + x.path)) { problems.push(k.tag + ' ' + x.code + ' ' + x.path + ': ' + x.message); }
       }
     }

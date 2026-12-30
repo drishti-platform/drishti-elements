@@ -23,13 +23,13 @@
    Live (no <form> of its own, no buttons: a change per field, for property panes and parts of a server form), steps (a field's step;
    Back and Next check the step's fields), named fields a surrounding server form submits, dependent lists, and custom widgets: the
    drawing is drishti_form-fields.js. */
-import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx, attrAllowed } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked } from '../../drishti-values/src/drishti_index.js';
 import { fieldsOf, defaults, getPath, setPath, conditionHolds, conditionProblems, validate, visibleValue, changes, currencyOf, offeredValues } from './drishti_schema.js';
 import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Combobox } from '../../drishti-inputs-core/src/drishti_index.js';
 import { button } from '../../drishti-inputs-core/src/drishti_index.js';
-import { drawField, defaultWidget, writeNames } from './drishti_form-fields.js';
+import { drawField, defaultWidget, writeNames, dataAttrOf } from './drishti_form-fields.js';
 
 /**
  * @typedef {Object} FourEyes
@@ -55,8 +55,8 @@ import { drawField, defaultWidget, writeNames } from './drishti_form-fields.js';
  * @property {boolean} [live=false] no Save or Reset: each change is the host's at once (a designer's inspector, a property pane)
  * @property {boolean} [embedded=false] no <form> element of its own (the fields sit inside a page's server form, which submits the fields
  *   that have a name); implies live
- * @property {string} [pathAttr='data-path'] the attribute each field's block carries its path in (a page whose own controls use
- *   data-path names another)
+ * @property {string} [pathAttr='data-path'] the data attribute each field's block carries its path in (a page whose own controls use
+ *   data-path names another); only a data-* name the kernel's attrAllowed accepts, else data-path
  * @property {boolean} [actions=true] the Save and Reset buttons (false: none, the page has its own)
  * @property {Array<{id: string, title: string, description: string}>} [steps] the form in steps: a field's step names one; Back and Next,
  *   Next checks the step's fields; the last step submits
@@ -98,7 +98,7 @@ export class Form extends InputBase {
     this.id = uid('form');
     this.at = 0;
     if (this.o.embedded) { this.o.live = true; }
-    this.pathAttr = this.o.pathAttr || 'data-path';
+    this.pathAttr = dataAttrOf(this.o.pathAttr) || 'data-path';   // a data-* name through the kernel's attrAllowed, never another attribute
     this.form = this.el(this.o.embedded ? 'div' : 'form', { cls: 'di-form-el' + (this.o.layout === 'columns' ? ' di-columns' : this.o.layout === 'inline' ? ' di-inline' : '') + (this.o.live ? ' di-live' : ''),
       attrs: { novalidate: this.o.embedded ? null : true, role: this.o.embedded ? 'group' : null, 'aria-label': this.o.label || this.schema.title || tx('Form') } });
     if (!this.o.embedded) { this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(); }); }
@@ -155,7 +155,7 @@ export class Form extends InputBase {
       });
     } else {
       this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? tx('Submit for approval') : (this.o.submitLabel || tx('Save')), attrs: { type: 'submit' }, data: { act: 'submit' } });
-      if (this.o.submitHook) { this.submitBtn.setAttribute('data-' + this.o.submitHook, ''); }
+      const sh = dataAttrOf(this.o.submitHook); if (sh && attrAllowed(sh)) { this.submitBtn.setAttribute(sh, ''); }
       bar.appendChild(this.submitBtn);
     }
     if (this.o.cancelLabel) {

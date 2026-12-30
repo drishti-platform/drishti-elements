@@ -431,14 +431,19 @@
       if (fs.format === 'code') { return 'code'; }
       return 'text';
     }
+    function dataAttrOf(name) {
+      if (typeof name !== 'string' || !name) { return null; }
+      const n = name.indexOf('data-') === 0 ? name : 'data-' + name;
+      return /^data-[a-z0-9-]+$/.test(n) && attrAllowed(n) ? n : null;
+    }
     function applyHook(el, hook) {
       if (!el || !hook) { return; }
-      if (typeof hook === 'string') { const n = hook.indexOf('data-') === 0 ? hook : 'data-' + hook; if (attrAllowed(n)) { el.setAttribute(n, ''); } return; }
+      if (typeof hook === 'string') { const n = dataAttrOf(hook); if (n && attrAllowed(n)) { el.setAttribute(n, ''); } return; }
       Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else if (attrAllowed(k)) { el.setAttribute(k, hook[k] === true ? '' : String(hook[k])); } });
     }
     function drawField(form, f) {
       const fs = f.field, id = form.id + '-' + f.path.replace(/[^\w]/g, '_'), ro = form.state !== 'editing' || !!fs.readOnly;
-      const wrap = form.el('div', { cls: 'di-form-field di-t-' + fs.type, attrs: { [form.pathAttr || 'data-path']: f.path } });
+      const wrap = form.el('div', { cls: 'di-form-field di-t-' + fs.type, attrs: { [dataAttrOf(form.pathAttr) || 'data-path']: f.path } });
       const part = { f: f, wrap: wrap, id: id, widget: null, input: null, custom: null, names: null };
       form.parts.set(f.path, part);
       const msg = form.el('div', { cls: 'di-msg', attrs: { id: id + '-msg', 'aria-live': 'polite' } });
@@ -496,7 +501,7 @@
           const chosen = (Array.isArray(v) ? v : []).map(String);
           opts().forEach((o, i) => {
             const c = named(form.el('input', { attrs: { type: 'checkbox', id: id + '-' + i, value: String(o.value), disabled: ro || null } }));
-            if (fs.optionHook) { c.setAttribute('data-' + fs.optionHook, String(o.value)); }
+            const oh = dataAttrOf(fs.optionHook); if (oh && attrAllowed(oh)) { c.setAttribute(oh, String(o.value)); }
             c.checked = chosen.indexOf(String(o.value)) >= 0;
             c.addEventListener('change', () => { set(Array.from(control.querySelectorAll('input:checked')).map((x) => opts().find((y) => String(y.value) === x.value).value)); touch(); });
             control.appendChild(form.el('label', { cls: 'di-check-label', attrs: { for: id + '-' + i } }, [c, ' ' + o.label]));
@@ -511,7 +516,7 @@
             control = form.el('div', { cls: 'di-radios', attrs: { role: 'radiogroup', 'aria-labelledby': id + '-label', 'aria-describedby': described } });
             list.forEach((o, i) => {
               const r = form.el('input', { attrs: { type: 'radio', name: fs.name || id, id: id + '-' + i, value: String(o.value), disabled: ro || null } });
-              if (fs.optionHook) { r.setAttribute('data-' + fs.optionHook, String(o.value)); }
+              const oh = dataAttrOf(fs.optionHook); if (oh && attrAllowed(oh)) { r.setAttribute(oh, String(o.value)); }
               r.checked = v === o.value;
               r.addEventListener('change', () => { if (r.checked) { set(o.value); touch(); } });
               control.appendChild(form.el('label', { cls: 'di-radio', attrs: { for: id + '-' + i } }, [r, ' ' + o.label]));
@@ -667,17 +672,17 @@
       const vals = Array.isArray(value) ? value : typeof value === 'object' ? [value.from ? value.from + '..' + (value.to || '') : ''] : [value === true ? (fs.nameValue !== undefined ? fs.nameValue : 'true') : value];
       vals.forEach((x) => { const i = doc.createElement('input'); i.type = 'hidden'; i.name = fs.name; i.value = String(x); part.names.appendChild(i); });
     }
-    return { defineWidget, defaultWidget, applyHook, drawField, writeNames };
+    return { defineWidget, defaultWidget, dataAttrOf, applyHook, drawField, writeNames };
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
-    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx, attrAllowed = __i.attrAllowed;
     var isMasked = __lib("drishti-values").isMasked;
     var __i = __m["src/drishti_schema.js"], fieldsOf = __i.fieldsOf, defaults = __i.defaults, getPath = __i.getPath, setPath = __i.setPath, conditionHolds = __i.conditionHolds, conditionProblems = __i.conditionProblems, validate = __i.validate, visibleValue = __i.visibleValue, changes = __i.changes, currencyOf = __i.currencyOf, offeredValues = __i.offeredValues;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
     var Combobox = __lib("drishti-inputs-core").Combobox;
     var button = __lib("drishti-inputs-core").button;
-    var __i = __m["src/drishti_form-fields.js"], drawField = __i.drawField, defaultWidget = __i.defaultWidget, writeNames = __i.writeNames;
+    var __i = __m["src/drishti_form-fields.js"], drawField = __i.drawField, defaultWidget = __i.defaultWidget, writeNames = __i.writeNames, dataAttrOf = __i.dataAttrOf;
     class Form extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-form');
@@ -695,7 +700,7 @@
         this.id = uid('form');
         this.at = 0;
         if (this.o.embedded) { this.o.live = true; }
-        this.pathAttr = this.o.pathAttr || 'data-path';
+        this.pathAttr = dataAttrOf(this.o.pathAttr) || 'data-path';   // a data-* name through the kernel's attrAllowed, never another attribute
         this.form = this.el(this.o.embedded ? 'div' : 'form', { cls: 'di-form-el' + (this.o.layout === 'columns' ? ' di-columns' : this.o.layout === 'inline' ? ' di-inline' : '') + (this.o.live ? ' di-live' : ''),
           attrs: { novalidate: this.o.embedded ? null : true, role: this.o.embedded ? 'group' : null, 'aria-label': this.o.label || this.schema.title || tx('Form') } });
         if (!this.o.embedded) { this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(); }); }
@@ -744,7 +749,7 @@
           });
         } else {
           this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? tx('Submit for approval') : (this.o.submitLabel || tx('Save')), attrs: { type: 'submit' }, data: { act: 'submit' } });
-          if (this.o.submitHook) { this.submitBtn.setAttribute('data-' + this.o.submitHook, ''); }
+          const sh = dataAttrOf(this.o.submitHook); if (sh && attrAllowed(sh)) { this.submitBtn.setAttribute(sh, ''); }
           bar.appendChild(this.submitBtn);
         }
         if (this.o.cancelLabel) {

@@ -186,10 +186,9 @@
      "x-class": "expression"
     },
     "pathAttr": {
-     "type": "string",
-     "description": "the attribute each field's block carries its path in (a page whose own controls use data-path names another)",
-     "default": "data-path",
-     "x-class": "expression"
+     "x-code": "set by a page's script",
+     "description": "the data attribute each field's block carries its path in (a page whose own controls use data-path names another); only a data-* name the kernel's attrAllowed accepts, else data-path",
+     "x-class": "code-only"
     },
     "actions": {
      "type": "boolean",
@@ -228,9 +227,9 @@
      "x-class": "expression"
     },
     "submitHook": {
-     "type": "string",
+     "x-code": "set by a page's script",
      "description": "a data attribute on the submit button (\"lookup-go\" is data-lookup-go), for tutorials and tests",
-     "x-class": "expression"
+     "x-class": "code-only"
     },
     "resetButton": {
      "type": "boolean",
@@ -1273,8 +1272,7 @@
      "description": "enum lists: for each value, the values of dependsOn it goes with"
     },
     "optionHook": {
-     "type": "string",
-     "description": "checkboxes and radios: each option's control gets data-<optionHook>=\"<value>\""
+     "x-code": "set by a page's script"
     },
     "allowEmpty": {
      "type": "boolean",
@@ -1297,32 +1295,10 @@
      "description": "an array of objects: the words of its Add button"
     },
     "itemHook": {
-     "description": "an array of objects: data attributes on each item's group (as hook)",
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "object",
-       "additionalProperties": {
-        "type": "string"
-       }
-      }
-     ]
+     "x-code": "set by a page's script"
     },
     "addHook": {
-     "description": "an array of objects: data attributes on its Add button (as hook)",
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "object",
-       "additionalProperties": {
-        "type": "string"
-       }
-      }
-     ]
+     "x-code": "set by a page's script"
     },
     "parseMessage": {
      "type": "string",

@@ -275,14 +275,40 @@
       },
       {
        "type": "object",
-       "additionalProperties": {}
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "null"
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         {
+          "type": "array",
+          "items": {
+           "type": "number"
+          }
+         }
+        ]
+       }
       },
       {
        "type": "boolean"
       }
      ],
-     "x-class": "value",
-     "x-untyped": "$|1: open (says nothing about what it holds)"
+     "x-class": "value"
     },
     "viewModel": {
      "x-code": "set by a page's script",
@@ -302,6 +328,30 @@
    },
    "additionalProperties": false
   },
+  "LiveConnect": {
+   "type": "object",
+   "properties": {
+    "auth": {
+     "x-code": "the page's credentials: set by a page's script"
+    },
+    "headers": {
+     "x-code": "the page's credentials: set by a page's script"
+    },
+    "namespace": {
+     "type": "string",
+     "description": "the namespace of the topics"
+    },
+    "share": {
+     "type": "boolean",
+     "description": "share one connection between the page's views"
+    }
+   },
+   "additionalProperties": false,
+   "description": "More options for drishti-events' connect. auth and headers carry the page's credentials: a page's script sets them, never a Sutra.",
+   "x-code-dropped": [
+    "$.auth|function"
+   ]
+  },
   "LiveOptions": {
    "type": "object",
    "properties": {
@@ -318,31 +368,12 @@
      "default": false
     },
     "connect": {
-     "type": "object",
-     "properties": {
-      "auth": {
-       "type": "string"
-      },
-      "headers": {
-       "type": "object",
-       "additionalProperties": {
-        "type": "string"
-       }
-      },
-      "namespace": {
-       "type": "string"
-      },
-      "share": {
-       "type": "boolean"
-      }
-     },
-     "additionalProperties": false,
+     "$ref": "#/$defs/LiveConnect",
      "description": "more options for drishti-events' connect (auth, headers, namespace, share)"
     }
    },
    "additionalProperties": false,
    "x-code-dropped": [
-    "$.connect.auth|function",
     "$.events",
     "$.resync"
    ]

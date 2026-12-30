@@ -19,7 +19,17 @@
  },
  "def_patch": {
   "LiveOptions": {
-   "url": { "x-code": "set by a page's script" }
+   "url": {
+    "x-code": "set by a page's script"
+   }
+  },
+  "LiveConnect": {
+   "auth": {
+    "x-code": "the page's credentials: set by a page's script"
+   },
+   "headers": {
+    "x-code": "the page's credentials: set by a page's script"
+   }
   }
  }
 }

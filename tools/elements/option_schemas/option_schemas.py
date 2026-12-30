@@ -157,6 +157,9 @@ class Reader:
                 self.busy.add(base)
                 d = self.typedef_schema(key)
                 for prop, ps in self.def_patch.get(base, {}).items():   # the finish files' word on one property of a named type
+                    if set(ps) == {"x-host"}:                                # a host mark: the property keeps its type and becomes the host's
+                        d.setdefault("properties", {})[prop] = {**d.get("properties", {}).get(prop, {}), "x-host": True}
+                        continue
                     d.setdefault("properties", {})[prop] = self.finish_node(ps)
                 self.defs[base] = d
                 self.busy.discard(base)
@@ -654,13 +657,13 @@ def _build(only: list[str] | None) -> tuple[dict[Path, bytes], dict]:
 
 def finish_overrides(tag: str) -> int:
     """How many shapes an element's finish file writes by hand (option schemas, named-type properties, named types, event fields): the
-    ceiling of rules.json bounds it; classes and marks (class, host, and a named-type property that is only an ``x-code`` mark) are not
+    ceiling of rules.json bounds it; classes and marks (class, host, and a named-type property that is only an ``x-code`` or ``x-host`` mark) are not
     counted."""
     f = FINISH / f"{tag}.json"
     if not f.is_file():
         return 0
     d = json.loads(f.read_text(encoding="utf-8"))
-    mark = lambda s: isinstance(s, dict) and set(s) == {"x-code"}
+    mark = lambda s: isinstance(s, dict) and set(s) in ({"x-code"}, {"x-host"})
     return (sum(1 for o in d.get("options", {}).values() if "schema" in o) + sum(1 for v in d.get("def_patch", {}).values() for s in v.values() if not mark(s))
             + len(d.get("defs", {})) + sum(len(v) for v in d.get("events", {}).values()))
 

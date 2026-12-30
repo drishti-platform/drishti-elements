@@ -4,20 +4,20 @@
  "elementsVersion": "5.0.0",
  "schemaSubset": 1,
  "schemas": {
-  "drishti-chart-core/drishti_options.schema.json": "730ac95eafd22ef1457ac7ef79ad40d0ee90de1730fdd3ae0a164360bb0a99ea",
+  "drishti-chart-core/drishti_options.schema.json": "d1ebad549cdbf5f48346ab6edd71e8d5620a3d778aa54c892e211570ee43490e",
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
   "drishti-grid-view/drishti_options.schema.json": "ed52cf4397d3c5a655db2ec61d42cc3259074b340f6dee309cd8cae44b3e9eb9",
   "drishti-inputs-code/drishti_options.schema.json": "3f4a86deba602577400b88e5d0187a96e6c0c96dc723fdce2486f1c10ff134d6",
   "drishti-inputs-core/drishti_options.schema.json": "a7cc0ab158ad1d958571c6ff13e1288e26b74fad53e7610b3faae40116fccc2a",
   "drishti-inputs-dates/drishti_options.schema.json": "a21893f12fec8e60fde44cca261c92dec1d82191ec035db4337c3ef0f5a31b50",
   "drishti-inputs-filters/drishti_options.schema.json": "ca121af2f5310e2b38c0fcb7eb91ca767f0f04f148792bc1862a34409d981ca7",
-  "drishti-inputs-forms/drishti_options.schema.json": "0027bfb2096c64421df6364103b97830575a77fe8ac275e610e535e742d82e7a",
+  "drishti-inputs-forms/drishti_options.schema.json": "a28b66261562094f94cb01a126f70eaecaf2fc5e9ab92913760b35921af55cc3",
   "drishti-inputs-more/drishti_options.schema.json": "c871e19bb00ae82c6642b82c758869d07b078e7f692cf812e73b22e46a916a81",
-  "drishti-tree-core/drishti_options.schema.json": "6902fc3b34c5d96b6120672e3160a44bd7185fa3defa9d8f009ad60610a4439d",
+  "drishti-tree-core/drishti_options.schema.json": "33b75335dbb693d249c18d99cf3ae4f7f293625472f69ccf8c03bbe92158e299",
   "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
   "drishti-tree-spans/drishti_options.schema.json": "2b4f92287763e3dc4011a04b98c951d725e820ac89f01c47189c184eb37c9e8c",
   "drishti-views-board/drishti_options.schema.json": "c3f41af9ffb323e67f8775c977b84f7d0505f59c38bb29d11dcf4d483eec9b57",
-  "drishti-views-core/drishti_options.schema.json": "ec8bd7542003347e9dea90dd4b5c9735dc071706d02c0eaab9b3032b81891365",
+  "drishti-views-core/drishti_options.schema.json": "93a739450cc4bc3e760be1e4f7818f186ec64dd11a2fee94770d66e6a65b41a6",
   "drishti-views-shell/drishti_options.schema.json": "7f43522d92d7fc84d3707689eeac7816f3c05f068b5dc28c2c38ff716f6f8044",
   "drishti-views-threads/drishti_options.schema.json": "2d5babe55a8d4c403cbb74fc7136d6e76ef2250b6aface11eb175db57afc8f75"
  },
@@ -1803,9 +1803,9 @@
      "doc": "no <form> element of its own (the fields sit inside a page's server form, which submits the fields that have a name); implies live"
     },
     "pathAttr": {
-     "class": "expression",
-     "type": "expression",
-     "doc": "the attribute each field's block carries its path in (a page whose own controls use data-path names another)"
+     "class": "code-only",
+     "type": "code",
+     "doc": "the data attribute each field's block carries its path in (a page whose own controls use data-path names another); only a data-* name the kernel's attrAllowed accepts, else data-path"
     },
     "actions": {
      "class": "expression",
@@ -1828,8 +1828,8 @@
      "doc": "the form's name for a reader (default: the schema's title)"
     },
     "submitHook": {
-     "class": "expression",
-     "type": "expression",
+     "class": "code-only",
+     "type": "code",
      "doc": "a data attribute on the submit button (\"lookup-go\" is data-lookup-go), for tutorials and tests"
     },
     "resetButton": {
@@ -6071,8 +6071,7 @@
     "controls": {
      "class": "value",
      "type": "json",
-     "doc": "the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text (\"legs=2&ctl.when=2026-01-01..\") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.<id>); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first.",
-     "untyped": true
+     "doc": "the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text (\"legs=2&ctl.when=2026-01-01..\") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.<id>); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first."
     },
     "viewModel": {
      "class": "code-only",

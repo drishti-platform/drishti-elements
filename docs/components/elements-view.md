@@ -1029,7 +1029,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `complete` | `boolean` | `false` | watched (a change draws again) | Fill in the fields the ViewModel contract requires and the producer left out. |
-| `controls` | `(string\|Object<string, *>\|boolean)` |  | watched (a change draws again) | The control values a reader has set, as query text, such as `legs=2`. |
+| `controls` | `(string\|Object<string, (string\|number\|boolean\|null\|string[]\|number[])>\|boolean)` |  | watched (a change draws again) | The control values a reader has set, as query text, such as `legs=2`. |
 | `density` | `('comfortable'\|'compact'\|'terminal')` |  | watched (a change draws again) | `comfortable`, `compact` or `terminal`. |
 | `header` | `('full'\|'strip'\|'none')` | `'full'` | watched (a change draws again) | `full`, `strip` or `none`: how much of the header is drawn. |
 | `label` | `string` |  | watched (a change draws again) | The name of the view for a screen reader. |
@@ -1082,7 +1082,7 @@ The `options` property takes [`PaintOptions`](../api/drishti-views-core.md#paint
 | `asOf` | `(boolean\|Object)` |  | the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so |
 | `live` | `import('./drishti_views-live.js').LiveOptions` |  | the view's live stream over drishti-events (subscribed after the first paint) |
 | `linked` | `{panel: function(Object, Object): void, gone: function(string): void}` |  | a linked painter (drishti-linked's linkedPainter): the view calls panel(frame, panel) each time it draws a panel and gone(id) when the panel leaves; it registers the panel with the page's coordinator and draws the panel's marks. This library never imports drishti-linked |
-| `controls` | `(string\|Object<string, *>\|boolean)` |  | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |
+| `controls` | `(string\|Object<string, (string\|number\|boolean\|null\|string[]\|number[])>\|boolean)` |  | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |
 
 ### Events
 

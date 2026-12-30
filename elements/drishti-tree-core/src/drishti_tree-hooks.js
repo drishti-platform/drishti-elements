@@ -25,7 +25,7 @@
  * @property {string} [field] the node row's property
  * @property {string} [header] the heading
  * @property {('text'|'number'|'date'|'boolean')} [type]
- * @property {string} [format] a named format (amount0, pct2, compact, dmy)
+ * @property {(string|function(*, Object): string)} [format] a named format (amount0, pct2, compact, dmy), or a page's function (value, row) to text
  * @property {number} [width]
  * @property {number} [minWidth]
  * @property {number} [maxWidth]
