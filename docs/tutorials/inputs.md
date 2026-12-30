@@ -794,7 +794,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```js
-<drishti-split label="Panes" step="20"></drishti-split>
+<drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
@@ -807,7 +807,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
         { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
       ],
       direction: 'horizontal',
-      label: 'Editor and preview'
+      label: 'Panes',
+      step: 20
     },
     onResize: function (detail) { console.log(detail); },
     onResized: function (detail) { console.log(detail); }
@@ -2161,7 +2162,7 @@ call asks your server; describe words the answer.
 <script>
 Drishti.elements.load('drishti-inputs-filters').then(() => {
   const host = document.getElementById('example');
-  const options = { mode: 'range', label: 'Parallel shock', min: -100, max: 100, step: 5, value: [-25, 25], debounce: 250 };
+  const options = { mode: 'range', label: 'Shock range', min: -100, max: 100, step: 5, value: [-25, 25], debounce: 250 };
   const create = function (host, data, options) {
     return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
       format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },

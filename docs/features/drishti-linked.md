@@ -306,7 +306,7 @@ Every name below is on [the library's reference](../api/drishti-linked.md) with 
 | [`PageClock`](../api/drishti-linked.md#class-pageclock) | class | The one clock of a page. |
 | [`PageFrame`](../api/drishti-linked.md#class-pageframe) | class | The one owner of the columns a page's panels show. |
 | [`FrameView`](../api/drishti-linked.md#class-frameview) | class | A panel's window over an entry's columns. |
-| [`LIMITS`](../api/drishti-linked.md#limits) | constant | The proposed caps (C1 and the owner's decision of 2026-12-11): |
+| [`LIMITS`](../api/drishti-linked.md#limits) | constant | The caps of a page's frame: |
 | [`LinkCoordinator`](../api/drishti-linked.md#class-linkcoordinator) | class | The one coordinator of a page's linking. |
 | [`MarkPills`](../api/drishti-linked.md#class-markpills) | class | The marks of one panel, drawn: |
 | [`pillsOf`](../api/drishti-linked.md#pillsofm-o) | function | The pills of a panel's marks, in the fixed order. |

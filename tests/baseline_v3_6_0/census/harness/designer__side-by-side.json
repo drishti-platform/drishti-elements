@@ -1,6 +1,6 @@
 {
  "harness:designer:side-by-side": {
-  "box": "2666755f59ad3f7426ce2d0e7cad43408a9c37bc17ea08d1bbbd93476c8ab8ea",
+  "box": "50b5d4428cd7cac3b59f2ccca3c789e190454f1959f533fe087aebd36c770c0f",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -218,16 +218,16 @@
    "rz-left": 1,
    "rz-panel": 2
   },
-  "dom": "47deed5246ee62b3685bfcd7951f7a453daf541796ce9e6119eb0fb7f56ebf2e",
-  "nodes": 542,
-  "style": "9fdc402d27aa100e526c4b7f77954c1c39aaf92fc82f553a16a211a14f847adb",
+  "dom": "b70a482815d14f2b418adc77750e873ce305c3fda790ae1906dbd5c2a169cc16",
+  "nodes": 543,
+  "style": "96e845a73940e2f8e7db6ec981cc0369a8d16a58f110542f29c26e01c5ddd433",
   "tags": {
    "a": 1,
    "aside": 5,
    "b": 7,
    "button": 42,
    "dialog": 1,
-   "div": 236,
+   "div": 237,
    "drishti-select": 2,
    "form": 1,
    "h1": 1,

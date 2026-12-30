@@ -55,7 +55,8 @@ HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; st
 FRAME_HEADERS = {"content-security-policy": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'self'"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 GALLERY = "/gallery/drishti_gallery.html"
-GALLERY_READY = "() => window.__gallery && document.querySelector('.gx-stage') && !document.querySelector('.drishti-state-loading:not([hidden])')"
+#: the gallery is ready on a demo's stage or, with no demo named, on its home page (the browser test's READY)
+GALLERY_READY = "() => window.__gallery && (document.querySelector('.gx-stage') || document.querySelector('.gx-home-hero')) && !document.querySelector('.drishti-state-loading:not([hidden])')"
 DOC_TABS = ["examples", "api", "a11y", "changelog", "page"]
 
 # What a page legitimately differs in between two runs or two releases, masked in the page before hashing. Each: (selector or '' for every
@@ -69,6 +70,7 @@ MASKS = [
     ("", r"\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\b", "<iso-time>", "a moment relative to now (a sample approval's times)"),
     ("", r"\b\d{4}-\d\d-\d\d \d\d:\d\d UTC\b", "<time UTC>", "a message's time in a thread sample, from now"),
     ("", r"\bdc-scale-\d+\b", "dc-scale-<n>", "a colour scale's gradient id is a random number"),
+    ('drishti-grid:has([aria-label="Live rates tools"])', r"-?\b\d+(?:\.\d+)?\b", "<n>", "a figure the Connection example's mock feed moves between frames (its grid, found by its toolbar's label)"),
     (".gx-status", r"\btests: \d+ in Node\b", "tests: <n> in Node", "the count of Node tests a demo lists (generated into the catalogue) grows whenever a test is added"),
 ]
 
@@ -107,6 +109,10 @@ NEW_LINKS = {
 
 SIGNATURE_JS = r"""
 (args) => {
+  // a page is read at rest: an animation that ends (a fade, a flash) is played to its end first, so how far it ran on a slow machine is not read
+  (document.getAnimations ? document.getAnimations() : []).forEach((a) => {
+    try { const t = a.effect && a.effect.getComputedTiming(); if (t && isFinite(t.endTime)) { a.finish(); } } catch (e) { /* an animation that cannot end is left as it is */ }
+  });
   const PROPS = ['display', 'position', 'color', 'background-color', 'font-size', 'font-weight', 'font-family', 'line-height', 'text-align', 'padding', 'margin',
                  'border-top-width', 'border-top-color', 'border-top-style', 'opacity', 'overflow', 'cursor'];
   const IDREF = new Set(['for', 'aria-controls', 'aria-labelledby', 'aria-describedby', 'aria-owns', 'aria-activedescendant', 'list', 'form']);
@@ -115,8 +121,18 @@ SIGNATURE_JS = r"""
   const idNo = (v) => { if (!ids.has(v)) { ids.set(v, '#' + (ids.size + 1)); } return ids.get(v); };
   const version = args.version.replace(/\./g, '\\.');
   const masks = args.masks.map((m) => [m[0], new RegExp(m[1].replace('{version}', version), 'g'), m[2]]);
+  /* a mask's selector is matched once per document or shadow root, then each node asks whether a match holds it (closest() with :has
+     on every node of a large page is far too slow) */
+  const hosts = new Map();
+  const within = (el, sel) => {
+    const root = el.getRootNode ? el.getRootNode() : document;
+    if (!hosts.has(root)) { hosts.set(root, new Map()); }
+    const byRoot = hosts.get(root);
+    if (!byRoot.has(sel)) { byRoot.set(sel, root.querySelectorAll ? Array.from(root.querySelectorAll(sel)) : []); }
+    return byRoot.get(sel).some((h) => h.contains(el));
+  };
   const mask = (el, text) => {
-    masks.forEach((m) => { if (!m[0] || (el.closest && el.closest(m[0]))) { text = text.replace(m[1], m[2]); } });
+    masks.forEach((m) => { if (!m[0] || within(el, m[0])) { text = text.replace(m[1], m[2]); } });
     return text;
   };
   const dom = [], sty = [], box = [], tags = {}, classes = {};
@@ -129,7 +145,9 @@ SIGNATURE_JS = r"""
     if (el.tagName === 'SECTION' && el.classList.contains('gx-nav-lib') && newOnly(el)) { return; }
     const tag = el.tagName.toLowerCase();
     tags[tag] = (tags[tag] || 0) + 1;
-    const cls = Array.from(el.classList).sort();
+    // a live grid marks a changed cell for a moment (dg-flash-up / dg-flash-down, a colour animation): which cells flash is the feed's timing, never the drawing
+    const flashing = Array.from(el.classList).some((c) => /^dg-flash-/.test(c));
+    const cls = Array.from(el.classList).filter((c) => !/^dg-flash-/.test(c)).sort();
     cls.forEach((c) => { classes[c] = (classes[c] || 0) + 1; });
     const attrs = [];
     Array.from(el.attributes).sort((a, b) => (a.name < b.name ? -1 : 1)).forEach((a) => {
@@ -144,7 +162,7 @@ SIGNATURE_JS = r"""
     const text = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(' ').replace(/\s+/g, ' ').trim();
     dom.push(depth + (shadow ? 's' : '') + '|' + tag + '|' + cls.join('.') + '|' + attrs.join(';') + '|' + mask(el, text));
     const cs = getComputedStyle(el);
-    sty.push(PROPS.map((p) => cs.getPropertyValue(p)).join('|'));
+    sty.push(PROPS.map((p) => (flashing && (p === 'color' || p === 'background-color') ? '<flash>' : cs.getPropertyValue(p))).join('|'));
     const r = el.getBoundingClientRect();
     box.push(Math.round(r.width) + 'x' + Math.round(r.height));
     if (el.shadowRoot) { Array.from(el.shadowRoot.children).forEach((c) => walk(c, depth + 1, true)); }
@@ -266,6 +284,15 @@ def left_out(page_id: str) -> str | None:
     return next((why for prefix, why in LEFT_OUT.items() if page_id.startswith(prefix)), None)
 
 
+CENSUS_DAY = "2026-12-29T21:00:00Z"
+"""The day the census pages are read on: the record was made that day, and a page that shows today's date (an as-of picker, a shell's
+date, a dataset's dates relative to today) draws the same on every later day. The page's clock still runs from that moment."""
+FIXED_DAY_JS = ("(() => { const R = Date; const off = R.parse('" + CENSUS_DAY + "') - R.now(); "
+                "class D extends R { constructor(...a) { if (a.length === 0) { super(R.now() + off); } else { super(...a); } } "
+                "static now() { return R.now() + off; } } "
+                "window.Date = D; })();")
+
+
 HOLD_TICKERS_JS = ("(() => { const set = window.setInterval; window.setInterval = function (fn, ms, ...rest) { "
                    "return set.call(window, (ms >= 1000 ? () => {} : fn), ms, ...rest); }; })();")
 """A page is read in its first state: a ticker of a second or slower (the live demos' patches, a clock) is held, so that the figure read does not
@@ -326,6 +353,7 @@ async def draw_harness(browsers, root: Path, spec, into: dict) -> None:
     pid, address, ready, width = spec
     async with browsers.page(width, 1000, route=router(root)) as pg:
         await pg.add_init_script(HOLD_TICKERS_JS)
+        await pg.add_init_script(FIXED_DAY_JS)
         await pg.goto(ORIGIN + address, wait_until="load")
         await pg.wait_for_function(ready, timeout=45000)
         await read(pg, root, pid, into, agree=4)                   # a harness page is drawn by several parts, some on timers
@@ -350,6 +378,7 @@ async def draw_gallery(browsers, root: Path, demo: str, into: dict) -> None:
 async def draw_gallery_page(browsers, root: Path, demo: str, into: dict) -> None:
     async with browsers.page(1500, 1000, route=router(root)) as pg:
         await pg.add_init_script(HOLD_TICKERS_JS)
+        await pg.add_init_script(FIXED_DAY_JS)
         await pg.goto(f"{ORIGIN}{GALLERY}#mode=playground&c={demo}", wait_until="load")
         await pg.wait_for_function(GALLERY_READY, timeout=45000)
         try:                                                       # a demo whose target is gone before the check never leaves "checking": its status says so
