@@ -698,7 +698,8 @@ def gen_themes() -> str:
     for n in order:                              # a theme names only what it changes; the rest is the default's (:root)
         themes[n]["tokens"] = {**base, **themes[n]["tokens"]}
         themes[n]["scheme"] = themes[n]["scheme"] or "dark"
-    body = json.dumps({n: themes[n] for n in order}, indent=2, ensure_ascii=False)
+    # compact, one theme a line: the table ships inside the kernel bundle, whose budget it must not eat
+    body = "{\n" + ",\n".join(json.dumps(n) + ": " + json.dumps(themes[n], separators=(",", ":"), ensure_ascii=False) for n in order) + "\n}"
     return (gen_header("The themes and their colour tokens", "css/drishti_tokens.css, the one home of every colour")
             + "\n/** Every theme (data-theme on <html>): light or dark, and each --d-* token's value. The first is the default.\n"
             " *  @type {Object<string, {scheme: string, tokens: Object<string, string>}>} */\n"

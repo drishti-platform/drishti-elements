@@ -287,17 +287,19 @@
       if (typeof lo !== 'number' || typeof hi !== 'number') { throw new MathError('lo and hi must be numbers (NaN for the data range): ' + lo + ', ' + hi); }
       const own = lo !== lo || hi !== hi;
       if (own && x.length === 0) { throw new MathError('a histogram of no values needs lo and hi'); }
+      const given = { lo: lo === lo, hi: hi === hi };
       if (lo !== lo) { lo = min(x); }
       if (hi !== hi) { hi = max(x); }
       if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi < lo) { throw new MathError('the histogram range must be finite with lo <= hi: ' + lo + ', ' + hi); }
-      if (lo === hi) { if (!own) { throw new MathError('the histogram range is empty: ' + lo); } lo -= 0.5; hi += 0.5; }
-      const edges = new Float64Array(bins + 1), counts = new Float64Array(bins), w = (hi - lo) / bins;
-      for (let i = 0; i <= bins; i++) { edges[i] = i === bins ? hi : lo + i * w; }
+      if (lo === hi) { if (!own) { throw new MathError('the histogram range is empty: ' + lo); } if (given.lo) { hi += 1; } else if (given.hi) { lo -= 1; } else { lo -= 0.5; hi += 0.5; } }
+      const huge = !Number.isFinite(hi - lo), w = huge ? hi / bins - lo / bins : (hi - lo) / bins;   // huge: bounds of opposite sign near the largest number
+      const edges = new Float64Array(bins + 1), counts = new Float64Array(bins);
+      for (let i = 0; i <= bins; i++) { edges[i] = i === bins ? hi : huge ? lo * (1 - i / bins) + hi * (i / bins) : lo + i * w; }
       let outside = 0;
       for (let i = 0; i < x.length; i++) {
         const v = x[i];
         if (v < lo || v > hi) { outside++; continue; }
-        let b = v === hi ? bins - 1 : Math.min(bins - 1, Math.floor((v - lo) / w));
+        let b = v === hi ? bins - 1 : Math.min(bins - 1, Math.floor(huge ? v / w - lo / w : (v - lo) / w));
         while (b > 0 && v < edges[b]) { b--; }
         while (b < bins - 1 && v >= edges[b + 1]) { b++; }
         counts[b]++;
@@ -739,21 +741,21 @@
     }
     function rollingMax(x, w) { return rollingExtreme(x, w, (a, b) => a > b); }
     function rollingMin(x, w) { return rollingExtreme(x, w, (a, b) => a < b); }
-    function prices(p) {
-      p = f64(p, 'prices');
-      for (let i = 0; i < p.length; i++) { if (!(p[i] > 0) || !Number.isFinite(p[i])) { throw new MathError('a return needs positive finite prices (index ' + i + ' is ' + p[i] + ')'); } }
-      return p;
+    function positiveValues(x) {
+      x = f64(x, 'values');
+      for (let i = 0; i < x.length; i++) { if (!(x[i] > 0) || !Number.isFinite(x[i])) { throw new MathError('a change needs positive finite values (index ' + i + ' is ' + x[i] + ')'); } }
+      return x;
     }
-    function simpleReturns(p) {
-      p = prices(p);
-      const out = new Float64Array(Math.max(0, p.length - 1));
-      for (let i = 0; i < out.length; i++) { out[i] = (p[i + 1] - p[i]) / p[i]; }
+    function relativeChanges(values) {
+      values = positiveValues(values);
+      const out = new Float64Array(Math.max(0, values.length - 1));
+      for (let i = 0; i < out.length; i++) { out[i] = (values[i + 1] - values[i]) / values[i]; }
       return out;
     }
-    function logReturns(p) {
-      p = prices(p);
-      const out = new Float64Array(Math.max(0, p.length - 1));
-      for (let i = 0; i < out.length; i++) { out[i] = Math.log(p[i + 1] / p[i]); }
+    function logChanges(values) {
+      values = positiveValues(values);
+      const out = new Float64Array(Math.max(0, values.length - 1));
+      for (let i = 0; i < out.length; i++) { out[i] = Math.log(values[i + 1] / values[i]); }
       return out;
     }
     function cumulativeSum(x) {
@@ -904,7 +906,7 @@
       }
       return out;
     }
-    return { ewma, ewmaVariance, difference, rollingMean, rollingVariance, rollingMax, rollingMin, simpleReturns, logReturns, cumulativeSum, cumulativeReturns, drawdown, INTERPOLATION_KINDS, EXTRAPOLATIONS, Curve, curve, resample };
+    return { ewma, ewmaVariance, difference, rollingMean, rollingVariance, rollingMax, rollingMin, relativeChanges, logChanges, cumulativeSum, cumulativeReturns, drawdown, INTERPOLATION_KINDS, EXTRAPOLATIONS, Curve, curve, resample };
   })();
   /* ---- src/drishti_math-linalg.js ---- */
   __m["src/drishti_math-linalg.js"] = (function () {
@@ -1596,7 +1598,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "MathError": __m["src/drishti_math-core.js"].MathError, "f64": __m["src/drishti_math-core.js"].f64, "hasNaN": __m["src/drishti_math-core.js"].hasNaN, "sum": __m["src/drishti_math-core.js"].sum, "Matrix": __m["src/drishti_math-core.js"].Matrix, "asMatrix": __m["src/drishti_math-core.js"].asMatrix, "sorted": __m["src/drishti_math-core.js"].sorted, "QUANTILE_RULES": __m["src/drishti_math-stats.js"].QUANTILE_RULES, "BIAS": __m["src/drishti_math-stats.js"].BIAS, "TIES": __m["src/drishti_math-stats.js"].TIES, "WEIGHT_KINDS": __m["src/drishti_math-stats.js"].WEIGHT_KINDS, "summary": __m["src/drishti_math-stats.js"].summary, "mean": __m["src/drishti_math-stats.js"].mean, "variance": __m["src/drishti_math-stats.js"].variance, "stdDev": __m["src/drishti_math-stats.js"].stdDev, "skewness": __m["src/drishti_math-stats.js"].skewness, "excessKurtosis": __m["src/drishti_math-stats.js"].excessKurtosis, "min": __m["src/drishti_math-stats.js"].min, "max": __m["src/drishti_math-stats.js"].max, "quantile": __m["src/drishti_math-stats.js"].quantile, "quantiles": __m["src/drishti_math-stats.js"].quantiles, "quantileSorted": __m["src/drishti_math-stats.js"].quantileSorted, "median": __m["src/drishti_math-stats.js"].median, "covariance": __m["src/drishti_math-stats.js"].covariance, "correlation": __m["src/drishti_math-stats.js"].correlation, "covarianceMatrix": __m["src/drishti_math-stats.js"].covarianceMatrix, "correlationMatrix": __m["src/drishti_math-stats.js"].correlationMatrix, "rank": __m["src/drishti_math-stats.js"].rank, "spearman": __m["src/drishti_math-stats.js"].spearman, "weightedMean": __m["src/drishti_math-stats.js"].weightedMean, "weightedVariance": __m["src/drishti_math-stats.js"].weightedVariance, "histogram": __m["src/drishti_math-stats.js"].histogram, "ols": __m["src/drishti_math-regression.js"].ols, "lnGamma": __m["src/drishti_math-distributions.js"].lnGamma, "gamma": __m["src/drishti_math-distributions.js"].gamma, "lnBeta": __m["src/drishti_math-distributions.js"].lnBeta, "erf": __m["src/drishti_math-distributions.js"].erf, "erfc": __m["src/drishti_math-distributions.js"].erfc, "normalCdf": __m["src/drishti_math-distributions.js"].normalCdf, "normalQuantile": __m["src/drishti_math-distributions.js"].normalQuantile, "regularizedGammaP": __m["src/drishti_math-distributions.js"].regularizedGammaP, "regularizedGammaQ": __m["src/drishti_math-distributions.js"].regularizedGammaQ, "regularizedBeta": __m["src/drishti_math-distributions.js"].regularizedBeta, "normal": __m["src/drishti_math-distributions.js"].normal, "lognormal": __m["src/drishti_math-distributions.js"].lognormal, "studentT": __m["src/drishti_math-distributions.js"].studentT, "chiSquared": __m["src/drishti_math-distributions.js"].chiSquared, "exponential": __m["src/drishti_math-distributions.js"].exponential, "ewma": __m["src/drishti_math-series.js"].ewma, "ewmaVariance": __m["src/drishti_math-series.js"].ewmaVariance, "difference": __m["src/drishti_math-series.js"].difference, "rollingMean": __m["src/drishti_math-series.js"].rollingMean, "rollingVariance": __m["src/drishti_math-series.js"].rollingVariance, "rollingMax": __m["src/drishti_math-series.js"].rollingMax, "rollingMin": __m["src/drishti_math-series.js"].rollingMin, "INTERPOLATION_KINDS": __m["src/drishti_math-series.js"].INTERPOLATION_KINDS, "EXTRAPOLATIONS": __m["src/drishti_math-series.js"].EXTRAPOLATIONS, "Curve": __m["src/drishti_math-series.js"].Curve, "curve": __m["src/drishti_math-series.js"].curve, "simpleReturns": __m["src/drishti_math-series.js"].simpleReturns, "logReturns": __m["src/drishti_math-series.js"].logReturns, "cumulativeSum": __m["src/drishti_math-series.js"].cumulativeSum, "cumulativeReturns": __m["src/drishti_math-series.js"].cumulativeReturns, "drawdown": __m["src/drishti_math-series.js"].drawdown, "resample": __m["src/drishti_math-series.js"].resample, "dot": __m["src/drishti_math-linalg.js"].dot, "gemm": __m["src/drishti_math-linalg.js"].gemm, "gemv": __m["src/drishti_math-linalg.js"].gemv, "cholesky": __m["src/drishti_math-linalg.js"].cholesky, "lu": __m["src/drishti_math-linalg.js"].lu, "solve": __m["src/drishti_math-linalg.js"].solve, "qr": __m["src/drishti_math-linalg.js"].qr, "leastSquares": __m["src/drishti_math-linalg.js"].leastSquares, "symmetricEigen": __m["src/drishti_math-linalg.js"].symmetricEigen, "NELDER_MEAD_DEFAULTS": __m["src/drishti_math-numerics.js"].NELDER_MEAD_DEFAULTS, "findRoot": __m["src/drishti_math-numerics.js"].findRoot, "minimiseScalar": __m["src/drishti_math-numerics.js"].minimiseScalar, "nelderMead": __m["src/drishti_math-numerics.js"].nelderMead, "simpson": __m["src/drishti_math-numerics.js"].simpson, "integrate": __m["src/drishti_math-numerics.js"].integrate, "MATH_WORKER": __m["src/drishti_math-runner.js"].MATH_WORKER, "MathRunner": __m["src/drishti_math-runner.js"].MathRunner, "PREVIEW_TEXT": __m["src/drishti_math-preview.js"].PREVIEW_TEXT, "markPreview": __m["src/drishti_math-preview.js"].markPreview, "unmarkPreview": __m["src/drishti_math-preview.js"].unmarkPreview };
+    return { "MathError": __m["src/drishti_math-core.js"].MathError, "f64": __m["src/drishti_math-core.js"].f64, "hasNaN": __m["src/drishti_math-core.js"].hasNaN, "sum": __m["src/drishti_math-core.js"].sum, "Matrix": __m["src/drishti_math-core.js"].Matrix, "asMatrix": __m["src/drishti_math-core.js"].asMatrix, "sorted": __m["src/drishti_math-core.js"].sorted, "QUANTILE_RULES": __m["src/drishti_math-stats.js"].QUANTILE_RULES, "BIAS": __m["src/drishti_math-stats.js"].BIAS, "TIES": __m["src/drishti_math-stats.js"].TIES, "WEIGHT_KINDS": __m["src/drishti_math-stats.js"].WEIGHT_KINDS, "summary": __m["src/drishti_math-stats.js"].summary, "mean": __m["src/drishti_math-stats.js"].mean, "variance": __m["src/drishti_math-stats.js"].variance, "stdDev": __m["src/drishti_math-stats.js"].stdDev, "skewness": __m["src/drishti_math-stats.js"].skewness, "excessKurtosis": __m["src/drishti_math-stats.js"].excessKurtosis, "min": __m["src/drishti_math-stats.js"].min, "max": __m["src/drishti_math-stats.js"].max, "quantile": __m["src/drishti_math-stats.js"].quantile, "quantiles": __m["src/drishti_math-stats.js"].quantiles, "quantileSorted": __m["src/drishti_math-stats.js"].quantileSorted, "median": __m["src/drishti_math-stats.js"].median, "covariance": __m["src/drishti_math-stats.js"].covariance, "correlation": __m["src/drishti_math-stats.js"].correlation, "covarianceMatrix": __m["src/drishti_math-stats.js"].covarianceMatrix, "correlationMatrix": __m["src/drishti_math-stats.js"].correlationMatrix, "rank": __m["src/drishti_math-stats.js"].rank, "spearman": __m["src/drishti_math-stats.js"].spearman, "weightedMean": __m["src/drishti_math-stats.js"].weightedMean, "weightedVariance": __m["src/drishti_math-stats.js"].weightedVariance, "histogram": __m["src/drishti_math-stats.js"].histogram, "ols": __m["src/drishti_math-regression.js"].ols, "lnGamma": __m["src/drishti_math-distributions.js"].lnGamma, "gamma": __m["src/drishti_math-distributions.js"].gamma, "lnBeta": __m["src/drishti_math-distributions.js"].lnBeta, "erf": __m["src/drishti_math-distributions.js"].erf, "erfc": __m["src/drishti_math-distributions.js"].erfc, "normalCdf": __m["src/drishti_math-distributions.js"].normalCdf, "normalQuantile": __m["src/drishti_math-distributions.js"].normalQuantile, "regularizedGammaP": __m["src/drishti_math-distributions.js"].regularizedGammaP, "regularizedGammaQ": __m["src/drishti_math-distributions.js"].regularizedGammaQ, "regularizedBeta": __m["src/drishti_math-distributions.js"].regularizedBeta, "normal": __m["src/drishti_math-distributions.js"].normal, "lognormal": __m["src/drishti_math-distributions.js"].lognormal, "studentT": __m["src/drishti_math-distributions.js"].studentT, "chiSquared": __m["src/drishti_math-distributions.js"].chiSquared, "exponential": __m["src/drishti_math-distributions.js"].exponential, "ewma": __m["src/drishti_math-series.js"].ewma, "ewmaVariance": __m["src/drishti_math-series.js"].ewmaVariance, "difference": __m["src/drishti_math-series.js"].difference, "rollingMean": __m["src/drishti_math-series.js"].rollingMean, "rollingVariance": __m["src/drishti_math-series.js"].rollingVariance, "rollingMax": __m["src/drishti_math-series.js"].rollingMax, "rollingMin": __m["src/drishti_math-series.js"].rollingMin, "INTERPOLATION_KINDS": __m["src/drishti_math-series.js"].INTERPOLATION_KINDS, "EXTRAPOLATIONS": __m["src/drishti_math-series.js"].EXTRAPOLATIONS, "Curve": __m["src/drishti_math-series.js"].Curve, "curve": __m["src/drishti_math-series.js"].curve, "relativeChanges": __m["src/drishti_math-series.js"].relativeChanges, "logChanges": __m["src/drishti_math-series.js"].logChanges, "cumulativeSum": __m["src/drishti_math-series.js"].cumulativeSum, "cumulativeReturns": __m["src/drishti_math-series.js"].cumulativeReturns, "drawdown": __m["src/drishti_math-series.js"].drawdown, "resample": __m["src/drishti_math-series.js"].resample, "dot": __m["src/drishti_math-linalg.js"].dot, "gemm": __m["src/drishti_math-linalg.js"].gemm, "gemv": __m["src/drishti_math-linalg.js"].gemv, "cholesky": __m["src/drishti_math-linalg.js"].cholesky, "lu": __m["src/drishti_math-linalg.js"].lu, "solve": __m["src/drishti_math-linalg.js"].solve, "qr": __m["src/drishti_math-linalg.js"].qr, "leastSquares": __m["src/drishti_math-linalg.js"].leastSquares, "symmetricEigen": __m["src/drishti_math-linalg.js"].symmetricEigen, "NELDER_MEAD_DEFAULTS": __m["src/drishti_math-numerics.js"].NELDER_MEAD_DEFAULTS, "findRoot": __m["src/drishti_math-numerics.js"].findRoot, "minimiseScalar": __m["src/drishti_math-numerics.js"].minimiseScalar, "nelderMead": __m["src/drishti_math-numerics.js"].nelderMead, "simpson": __m["src/drishti_math-numerics.js"].simpson, "integrate": __m["src/drishti_math-numerics.js"].integrate, "MATH_WORKER": __m["src/drishti_math-runner.js"].MATH_WORKER, "MathRunner": __m["src/drishti_math-runner.js"].MathRunner, "PREVIEW_TEXT": __m["src/drishti_math-preview.js"].PREVIEW_TEXT, "markPreview": __m["src/drishti_math-preview.js"].markPreview, "unmarkPreview": __m["src/drishti_math-preview.js"].unmarkPreview };
   })();
   return Object.freeze(Object.assign({ library: "drishti-math", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

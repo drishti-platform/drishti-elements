@@ -18,7 +18,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 94,076 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 94,344 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -561,6 +561,16 @@ Puts a field's hook on its control: a name gives data-&lt;name&gt;, an object it
 | `hook` | `(string\|Object&lt;string, string&gt;)` |  |
 
 Returns `void`.
+
+### `dataAttrOf(name)`
+
+The data attribute a hook name gives ("lookup-go" and "data-lookup-go" are data-lookup-go), through the kernel's attrAllowed; null when refused. pathAttr, optionHook and submitHook (code-only options) name their attribute only through it. A name that starts with "on" (any case) reads as an event handler: it is refused with an error, never turned into a data attribute.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `*` |  |
+
+Returns `?string`.
 
 ## drishti_native.js
 
