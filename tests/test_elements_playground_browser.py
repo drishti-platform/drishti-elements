@@ -16,7 +16,7 @@ names its line and keeps the last good drawing, a reset; and the decomposition t
 import asyncio
 import pytest
 
-from test_elements_gallery_browser import ORIGIN, VISUALS, run
+from test_elements_gallery_browser import ORIGIN, SHARDS, VISUALS, part, run
 
 pytestmark = pytest.mark.browser
 DRAWN = "() => window.__gallery.pageState && window.__gallery.pageState().good && !document.querySelector('[data-page-error]:not([hidden])')"
@@ -100,17 +100,27 @@ def test_the_sandbox_reaches_neither_the_cookie_nor_the_storage_nor_the_page_nor
     assert not [u for u in fetched if u.startswith("/api") and u != VISUALS], fetched      # the gallery asks for the module visuals; the sandbox never reaches the api
 
 
-def test_every_visual_has_a_playground_page_that_draws(browsers):
-    async def body(pg):
-        ids = await pg.evaluate("() => window.__gallery.demos.filter((d) => d.kind === 'element' || d.page).map((d) => d.id)")
+@pytest.mark.parametrize("k", range(SHARDS))
+def test_every_visual_has_a_playground_page_that_draws(browsers, k):
+    async def body(pg):                                         # in SHARDS parts, as the gallery's other walks
+        # the visuals: a demo with a page of its own, or a described demo of a drawing library (charts, maps, trees, graphs, grids)
+        # (a demo whose sample cannot be written into a page, such as a server-side datasource, or whose component reads files at run time,
+        # such as a map, has no page: its Examples tab draws it)
+        ids = await pg.evaluate("""() => { const g = window.__gallery, M = Drishti.gallery.mount;
+            const paged = (d) => !Drishti.gallery.pageless(d) && (d.page || (g.described(d) && M.pageSource(g.descriptorOf(d, g.initial(d)), g.G) !== null));
+            return g.demos.filter((d) => (d.page || (g.described(d) && /^drishti-(chart|maps|tree|graph|grid)/.test(d.library))) && paged(d)).map((d) => d.id); }""")
         assert {"calendar", "sunburst", "icicle", "decomposition", "chart", "grid", "graph"} <= set(ids)
+        ids = part(ids, k)
+        bad = []                                                    # every page that does not draw, named with its error (not only the first)
         for cid in ids:
             await pg.click(f".gx-nav-item[data-c='{cid}']")
-            await pg.wait_for_selector(f"[data-page-live='{cid}']", timeout=15000)
             try:
+                await pg.wait_for_selector(f"[data-page-live='{cid}']", timeout=15000)
                 await pg.wait_for_function(DRAWN, timeout=30000)
-            except Exception as e:
-                raise AssertionError((cid, await pg.evaluate("() => (document.querySelector(\"[data-page-error-text]\") || {}).textContent"))) from e
+            except Exception:                                       # noqa: BLE001 - recorded with the page's own words
+                bad.append((cid, await pg.evaluate("() => (document.querySelector(\"[data-page-error-text]\") || {}).textContent")))
+        pg.errors.clear()                                           # a failing page's error is the sandbox's own, reported in bad
+        assert not bad, bad
     run(browsers, body, "#mode=docs&c=chart&tab=page")
 
 

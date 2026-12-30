@@ -15,8 +15,6 @@
 """The what-if controls (WhatIf of drishti-inputs-filters) in a real browser, on the gallery's example: the slider and the range are
 drishti-inputs-more's Slider and the stepper its NumberInput, so the keys, the words for a screen reader and the fit to the step are theirs;
 a change is asked of the stand-in server once it rests, and the answer is said in the live region."""
-import json
-from urllib.parse import quote
 
 import pytest
 
@@ -24,11 +22,12 @@ from test_elements_gallery_browser import run as gallery
 
 pytestmark = pytest.mark.spread
 
-STAGE = ".gx-stage .di-whatif"
+STAGE = ".gx-stage.di-whatif"       # the stage itself is the WhatIf host
 
 
 def address(mode):
-    return "#c=what-if" + ("&o=" + quote(json.dumps({"mode": mode})) if mode != "slider" else "")
+    """The what-if demo has one example per mode (slider, stepper, range): the playground opens on the mode's example."""
+    return "#c=what-if" + ("&ex=" + str(["slider", "stepper", "range"].index(mode)) if mode != "slider" else "")
 
 
 def test_the_slider_moves_by_keys_on_its_step_and_the_answer_is_said_once_it_rests(browsers):

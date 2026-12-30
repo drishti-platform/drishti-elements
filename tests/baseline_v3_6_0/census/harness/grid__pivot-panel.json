@@ -1,6 +1,6 @@
 {
  "harness:grid:pivot-panel": {
-  "box": "37565ddd44b935251cca8eed8b4ca019790c17b139837b1ecf8164a1285cdfdd",
+  "box": "53315a51666a7aac4ff37b52e5bccba7fe47c464cb756d8b4ddaa46fab757d57",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -101,7 +101,7 @@
    "hx-top": 1,
    "on": 4
   },
-  "dom": "2172e338603d52251fd8e7e27f0b655673e8c8019329134cfe225098c3d1203b",
+  "dom": "f9e84675b66c92d3bf078bd5c802a428471e3b8c3ddeb5b14b36f6e0bad32545",
   "nodes": 722,
   "style": "cf7966395ff056d19530c43b4a8cf25b09b9efcd93bd0a6f590d88a0375b720c",
   "tags": {

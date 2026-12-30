@@ -1,6 +1,6 @@
 {
  "harness:designer:terminal": {
-  "box": "4121ef85ff765bae9b3292801e6350325e082b4eb651b86c93da5cde0ce18899",
+  "box": "7c5295399df9226ec9a9aa4657a8ca4725c7f625b1590b5c36a4d4f39ad214b4",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -217,16 +217,16 @@
    "rz-left": 1,
    "rz-panel": 2
   },
-  "dom": "592c00aa6a76d4729144e0bdfacfe4786de8f2969929afe1eff5aa59fee6d89e",
-  "nodes": 542,
-  "style": "dbc983e03bbc341e642dcf87b1e753813bdb3449b7abcb3068413970122eaa87",
+  "dom": "5d6706f354e8857a6a26944d6dfa7fd59032c301b022a6e56f0a1548485a1774",
+  "nodes": 543,
+  "style": "c09a2500d790e7d47ddea302b17f6aaee8f229cafe3a65b97d766e020863361b",
   "tags": {
    "a": 1,
    "aside": 5,
    "b": 7,
    "button": 42,
    "dialog": 1,
-   "div": 236,
+   "div": 237,
    "drishti-select": 2,
    "form": 1,
    "h1": 1,
