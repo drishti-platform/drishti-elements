@@ -41,6 +41,9 @@ kernel theme; the server additions of drishti-math with their vectors.
 - **A one-theme sheet carries only its own theme's blocks** (`themes/drishti-theme-<id>.css`, a pack's `--theme`): the contrast theme's
   focus ring rode in every other theme's sheet and now sits in the contrast sheet alone, on `:root` as its tokens are. A page that took
   the yellow ring from another theme's sheet no longer gets it.
+- **Loading `drishti-views-board` or `drishti-views-threads` defines its element** (`<drishti-board>`, `<drishti-threads>`): loading the
+  library is enough, as for every other element; it was left to the page to call `install`, so a copied example drew an empty box. A page
+  that calls `install` needs no change.
 
 ### Option schemas and kind manifests (format 1)
 

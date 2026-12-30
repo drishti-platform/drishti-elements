@@ -31,6 +31,7 @@
   var api = factory(lib);
   libs["drishti-views-board"] = api; E["views_board"] = api;
   if (typeof module === 'object' && module && module.exports) { module.exports = api; }
+  if (api.install) { api.install(root); }
 })(typeof window !== 'undefined' ? window : globalThis, function (__lib) {
   'use strict';
   var __m = {};

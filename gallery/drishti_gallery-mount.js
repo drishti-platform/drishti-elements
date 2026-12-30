@@ -123,15 +123,6 @@
   }
 
   /**
-   * A library may leave defining its element to the page (the board and the threads do): the gallery is that page, so it installs it before
-   * the tag is made.
-   */
-  function install(win, G, tag) {
-    const reg = win && win.customElements, row = G.kits.find((r) => r.tag === tag), lib = row && G.E.libs && G.E.libs[row.library];
-    if (reg && !reg.get(tag) && lib && lib.install) { lib.install(win); }
-  }
-
-  /**
    * Draws one example in a host.
    * @param {HTMLElement} host
    * @param {Object} desc the descriptor
@@ -147,9 +138,7 @@
       return { element: host, target: host, flat: null, made: made, ready: Promise.resolve(made && made.ready).catch(() => {}) /* silent: the component shows its own error */,
         destroy: () => { if (made && typeof made.destroy === 'function') { made.destroy(); } host.textContent = ''; } };
     }
-    const e = desc.element;
-    install(doc.defaultView, G, e.tag);
-    const el = doc.createElement(e.tag);
+    const e = desc.element, el = doc.createElement(e.tag);
     Object.keys(e.attrs || {}).forEach((a) => { const v = e.attrs[a]; if (v === true) { el.setAttribute(a, ''); } else if (v !== false && v !== null && v !== undefined) { el.setAttribute(a, String(v)); } });
     host.appendChild(el);
     const flat = code.flatValues(desc, G, G.make);

@@ -17,7 +17,7 @@ chip; lanes are bands; 10,000 cards are a bounded number of nodes; a keyboard mo
 stays until the host's transaction; a transaction moves the card; the table lists every card."""
 import pytest
 
-from test_elements_gallery_browser import frames, run
+from test_elements_gallery_browser import ORIGIN, frames, router, run
 
 pytestmark = pytest.mark.spread
 
@@ -125,3 +125,26 @@ def test_ten_thousand_cards_are_a_bounded_number_of_nodes(browsers):
         assert ids and "c0" not in ids and len(ids) < 40
         assert (await pg.text_content("#bd-test .dv-bd-head")).endswith("3334")
     run(browsers, body, "#c=board")
+
+
+@pytest.mark.parametrize("library, tag, prop, value, drawn", [
+    ("drishti-views-board", "drishti-board", "rows", [{"id": "1", "status": "todo", "t": "x"}], ".dv-bd-card"),
+    ("drishti-views-threads", "drishti-threads", "messages", [{"id": "a", "thread": "T", "author": "x", "at": 1, "body": "hi"}], ".dv-th-msg")])
+def test_loading_a_part_alone_defines_its_element_and_loading_it_again_is_quiet(browsers, library, tag, prop, value, drawn):
+    async def go():
+        fetched = []
+        async with browsers.page(1000, 700, route=router(fetched)) as pg:
+            await pg.goto(ORIGIN + "/gallery/drishti_minimal.html?lib=" + library)
+            await pg.wait_for_function("() => window.__minimal && document.querySelector('#minimal').getAttribute('data-state') !== 'loading'", timeout=30000)
+            assert await pg.evaluate("(t) => !!customElements.get(t)", tag)
+            await pg.evaluate("""([tag, prop, value]) => { const el = document.createElement(tag); el.id = 'el'; document.body.appendChild(el);
+              el.options = tag === 'drishti-board' ? { columns: { field: 'status', order: ['todo'] }, card: { title: 't' } } : {}; el[prop] = value; }""", [tag, prop, value])
+            await pg.wait_for_selector("#el " + drawn)
+            # the library asked for again, its file run a second time and its install called by hand: nothing is thrown, the element stays
+            await pg.evaluate("""async (lib) => { const E = window.Drishti.elements; await E.kernel.load(lib);
+              const src = '/elements/' + lib + '/' + lib.replaceAll('-', '_') + '.js';
+              await new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+              E.libs[lib].install(window); }""", library)
+            assert await pg.locator("#el " + drawn).count() == 1
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=90)

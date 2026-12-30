@@ -1226,7 +1226,6 @@
       "css": [
         "elements/drishti-views-board/drishti_views-board.css"
       ],
-      "autoInstall": false,
       "provides": {
         "views.part": [
           "board"
@@ -1348,7 +1347,6 @@
       "css": [
         "elements/drishti-views-threads/drishti_views-threads.css"
       ],
-      "autoInstall": false,
       "provides": {
         "views.part": [
           "threads"

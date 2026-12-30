@@ -5,3 +5,4 @@ fixed-size float list cell	shape	\b(fromArrow|arrowSource|streamTable)\b	5.1.0	a
 on* hook names	behaviour	\b(pathAttr|submitHook|optionHook|hook)\s*[:=]\s*[\"'][Oo][Nn]	5.1.0	a data-* hook name starting with on throws a TypeError
 simpleReturns, logReturns	removed-option	\b(simpleReturns|logReturns)\b	5.1.0	renamed relativeChanges and logChanges; the argument is values
 themes/drishti-theme-<id>.css	behaviour	themes/drishti-theme-[a-z-]+\.css|--theme\b	5.1.0	a one-theme sheet carries only its own theme's rules (the contrast focus ring is in the contrast sheet alone)
+drishti-views-board / drishti-views-threads load	behaviour	drishti-(board|threads)\b|drishti-views-(board|threads)	5.1.0	loading the library defines <drishti-board> or <drishti-threads> (a page need not call install; calling it still does nothing more)

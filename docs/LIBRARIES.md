@@ -173,12 +173,12 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 |---|---|---|---|---|---|
 | [`drishti-views-spec`](api/drishti-views-spec.md) | stable | 0 | 61,172 | The contract of views: schema, validator and builders (no DOM) | nothing |
 | [`drishti-views-core`](api/drishti-views-core.md) | stable | 3 | 211,474 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
-| [`drishti-views-board`](api/drishti-views-board.md) | stable | 4 | 27,277 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
+| [`drishti-views-board`](api/drishti-views-board.md) | stable | 4 | 27,319 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | stable | 4 | 7,559 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
 | [`drishti-views-kinds`](api/drishti-views-kinds.md) | stable | 4 | 57,059 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
 | [`drishti-views-overlays`](api/drishti-views-overlays.md) | stable | 4 | 37,340 | Overlays: dialogs, drawers, the form answer, menus | `kernel`, `views-core` |
 | [`drishti-views-shell`](api/drishti-views-shell.md) | stable | 4 | 47,002 | The page chrome: the Shell and &lt;elements-shell&gt; | `kernel`, `views-core` |
-| [`drishti-views-threads`](api/drishti-views-threads.md) | stable | 4 | 29,346 | Threads: a discussion over a dataset | `kernel`, `values`, `visual`, `views-core` |
+| [`drishti-views-threads`](api/drishti-views-threads.md) | stable | 4 | 29,388 | Threads: a discussion over a dataset | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-makers`](api/drishti-views-makers.md) | stable | 5 | 81,057 | Makers: drill and the painters of the dataset and flow kinds | `kernel`, `values`, `views-core`, `views-kinds` |
 | [`drishti-views-pages`](api/drishti-views-pages.md) | stable | 5 | 22,855 | Page kinds: group, prose, image, alert, row actions and the submit bar | `kernel`, `values`, `views-core`, `views-kinds` |
 | [`drishti-views-tabletools`](api/drishti-views-tabletools.md) | stable | 5 | 23,079 | Table tools: the table as a tree, the column menu, the pivot | `kernel`, `values`, `views-core`, `views-kinds` |
