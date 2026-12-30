@@ -68,8 +68,26 @@ kernel theme; the server additions of drishti-math with their vectors.
   focus rings; text reads at 7:1 or more on every ground and tint, lines and chart series at 3:1 or more. The gallery, its example frames
   and the showcases use it (`?theme=contrast`, the High contrast button) instead of an override of their own. A contrast check covers every
   theme (text at 4.5:1 or more).
-- Budget: the kernel bundle 102,100 -> 105,000 bytes (the contrast theme's colour table, about 2,300 bytes; room for the manifest rows of
-  the libraries 5.1.0 adds).
+- `dataAttrOf` (drishti-inputs-forms) is exported: the one check that turns a hook name into a data-* attribute or nothing. A name that
+  starts with "on" (any case: `pathAttr`, `submitHook`, a field's `optionHook` or hook) is refused with a TypeError that names it.
+- A one-theme sheet (`themes/drishti-theme-<id>.css`, a pack's `--theme`) carries only its own theme's blocks; the contrast theme's
+  focus ring was riding in every other sheet.
+- The kernel's generated theme table is written compact, one theme a line (about 5,000 bytes less): the contrast theme and the manifest
+  rows of the libraries 5.1.0 adds fit under the kernel's budget of 102,100 bytes, unchanged. No behaviour change.
+
+### Data (Arrow stays columnar)
+
+- **`streamTable` / `TableStream` keep Arrow's columns**: a dictionary column is read as codes into one dictionary per column (each word decoded
+  once per batch, never once per row; day dates and plain text likewise coded once per distinct value); float columns stay views on the
+  batches' buffers; a table's number and word columns read each cell from their batch and are joined into one array only when a kernel (sort,
+  filter, group) asks for it. The values, kinds, nulls, NaN and word order are the ones the general reader makes (a test compares them cell by
+  cell). Measured (BM-0 shapes, Node, one core): 100,000 × 9 130 -> 60 ms; 1,000,000 × 12 258 -> 74 ms, peak memory 2.3 -> 1.3 × the stream.
+- **A fixed-size list of floats is a list vector** (kind `list`): one typed array, a row a view of its numbers (a null row reads null, a
+  null number inside a row NaN), in a stream and in `ColumnTable.fromFrame`. It was a `"[…]"` word per row (P&L 20,000 × 509: 2.0 s and
+  558 MB peak, now 14 ms and 94 MB).
+- `concatVectors` joins lists of one size; it is defined in `drishti_vectors.js` (the same export of the library).
+- Smaller code elsewhere in drishti-data-core, behaviour unchanged (shared helpers for page addresses, JSON bodies, capabilities, row views,
+  query refusals, the worker's page-thread tables), so both bundle budgets hold unchanged.
 
 ### Maths (preview)
 

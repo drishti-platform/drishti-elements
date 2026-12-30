@@ -19,7 +19,7 @@
 
 A form drawn from a schema, with checks, steps and proposals.
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,076 bytes · not form-associated · light DOM
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,344 bytes · not form-associated · light DOM
 
 ```example form
 <drishti-form></drishti-form>

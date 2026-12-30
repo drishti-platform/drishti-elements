@@ -18,7 +18,7 @@
 
 Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker
 
-Bundle `elements/drishti-math/drishti_math.js`, global `Drishti.elements.math`, declarations `elements/drishti-math/drishti-math.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.0.0, bundle 88,011 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-math/drishti_math.js`, global `Drishti.elements.math`, declarations `elements/drishti-math/drishti-math.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.0.0, bundle 88,437 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -415,7 +415,7 @@ Returns `number`.
 
 ### `histogram(x, bins, lo, hi)`
 
-A histogram of `bins` equal-width bins over [lo, hi] (NaN for either takes the values' own minimum or maximum): counts[i] holds the values in edges[i] &lt;= v &lt; edges[i + 1], the last bin also holding hi; values outside the range are not counted (outside says how many). NaN in the values: a MathError. A single repeated value with no range given gets [v - 0.5, v + 0.5]. No server twin.
+A histogram of `bins` equal-width bins over [lo, hi] (NaN for either takes the values' own minimum or maximum): counts[i] holds the values in edges[i] &lt;= v &lt; edges[i + 1], the last bin also holding hi; values outside the range are not counted (outside says how many). NaN in the values: a MathError. A single repeated value with no range given gets [v - 0.5, v + 0.5]; with one bound given and equal to the data's, the other is set 1 beyond it (a given bound is never changed). No server twin.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -730,32 +730,32 @@ The interpolating curve through the nodes (x[i], y[i]): x strictly increasing an
 
 Returns `Curve`.
 
-### `simpleReturns(p)`
+### `relativeChanges(values)`
 
-Simple returns of a price series: r[i] = p[i + 1] / p[i] - 1 (n - 1 values). Prices must be positive and finite. No server twin.
+Relative changes of a series: r[i] = values[i + 1] / values[i] - 1 (n - 1 values). Values must be positive and finite. No server twin.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `p` | `ArrayLike&lt;number&gt;` |  |
+| `values` | `ArrayLike&lt;number&gt;` |  |
 
 Returns `Float64Array`.
 
 ```js
-simpleReturns([100, 110, 99])   // → [0.1, -0.1]
+relativeChanges([100, 110, 99])   // → [0.1, -0.1]
 ```
 
-### `logReturns(p)`
+### `logChanges(values)`
 
-Log returns of a price series: r[i] = ln(p[i + 1] / p[i]) (n - 1 values). Prices must be positive and finite. No server twin.
+Log changes of a series: r[i] = ln(values[i + 1] / values[i]) (n - 1 values). Values must be positive and finite. No server twin.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `p` | `ArrayLike&lt;number&gt;` |  |
+| `values` | `ArrayLike&lt;number&gt;` |  |
 
 Returns `Float64Array`.
 
 ```js
-logReturns([100, 110, 99])   // → [0.09531017980432493, -0.10536051565782628]
+logChanges([100, 110, 99])   // → [0.09531017980432493, -0.10536051565782628]
 ```
 
 ### `cumulativeSum(x)`

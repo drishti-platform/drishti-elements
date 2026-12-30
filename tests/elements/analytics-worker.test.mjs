@@ -120,3 +120,16 @@ test('runner: at the time limit the worker is ended and started again (AN-408), 
   assert.equal(an.tables[0].gone, true);
   an.dispose();
 });
+
+test('runner: a matrix answer reaches the page as drishti-data-core\'s ListVector (each row a view on one Float64Array), never as rows', async () => {
+  const an = runner();
+  const t = await an.table({ columns: { d: ['a', 'b', 'a'], m: { matrix: Float64Array.of(1, 2, 3, 4, 5, 6), width: 2 } } });
+  const r = await an.query(t, { v: 1, groupBy: ['d'], aggregates: [{ as: 'v', op: 'vsum', matrix: 'm' }], sort: [{ col: 'd' }] });
+  const col = r.table.vector('v');
+  assert.equal(col.kind, 'list');
+  assert.equal(col.size, 2);
+  assert.ok(col.get(0) instanceof Float64Array && col.get(0).buffer === col.get(1).buffer);
+  assert.deepEqual([Array.from(col.get(0)), Array.from(col.get(1))], [[6, 8], [3, 4]]);
+  assert.equal(r.meta.preview, true);
+  an.dispose();
+});

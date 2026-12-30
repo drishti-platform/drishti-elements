@@ -137,7 +137,7 @@ export class DataWorker {
       p.requestId = id;
       return p;
     }
-    const p = Promise.resolve().then(() => { const t = this.local.get(key); if (!t) { throw new Error('no table ' + key); } return runQuery(t, spec); });
+    const p = Promise.resolve().then(() => runQuery(this.table(key), spec));
     p.requestId = 0;
     return p;
   }
@@ -156,10 +156,13 @@ export class DataWorker {
     return Promise.resolve().then(() => {
       const fn = OPS.get(op);
       if (!fn) { throw new Error('no operation ' + op); }
-      const r = fn(Object.assign({}, payload, { op: op, key: key }), { tableOf: (k) => { const t = this.local.get(k); if (!t) { throw new Error('no table ' + k); } return t; } });
+      const r = fn(Object.assign({}, payload, { op: op, key: key }), { tableOf: (k) => this.table(k) });
       return r && r.transfer ? r.result : r;
     });
   }
+
+  /** @private the page thread's table of a key (no table: an error) */
+  table(key) { const t = this.local.get(key); if (!t) { throw new Error('no table ' + key); } return t; }
 
   /**
    * Asks the worker to skip a query that has not begun (one that is running cannot be stopped; its answer is dropped by whoever asked).

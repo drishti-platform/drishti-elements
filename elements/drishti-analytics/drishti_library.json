@@ -27,8 +27,8 @@
       "entry": "src/drishti_analytics-engine.js",
       "budget": {
         "js": 70500,
-        "min": 40000,
-        "why": "69,101 bytes generated: the kernel's ABI reader and writer, the tables in kernel memory, the executor and the Arrow answer writer; loaded by the analytics worker (as ES modules) and by Node tests, never by a page's bundle. The budget follows the generated size + 2%"
+        "min": 43700,
+        "why": "69,101 bytes generated, 42,838 minified: the kernel's ABI reader and writer, the tables in kernel memory, the executor and the Arrow answer writer; loaded by the analytics worker (as ES modules) and by Node tests, never by a page's bundle. The budget follows the generated and minified sizes + 2%"
       }
     }
   }

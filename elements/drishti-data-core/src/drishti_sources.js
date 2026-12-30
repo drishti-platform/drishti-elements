@@ -54,6 +54,9 @@ import { runQuery, queryable } from './drishti_query.js';
  * @property {function(function(Object): void): function(): void} [subscribe] live messages (a liveSource)
  */
 
+/** @private what a source can do: sort, filter, group as given, never pivot, live only through liveSource */
+const caps = (group) => ({ sort: true, filter: true, group: group, pivot: false, live: false });
+
 /**
  * A request with every default filled in.
  * @param {Object} [r]
@@ -80,7 +83,7 @@ export function memorySource(rows, o) {
   const value = (row, c) => row[c.field || c.id];
   return {
     calls: calls,
-    capabilities: { sort: true, filter: true, group: true, pivot: false, live: false },
+    capabilities: caps(true),
     setRows(next) { data = next || []; },
     getRows(req) {
       req = rowRequest(req);
@@ -88,8 +91,7 @@ export function memorySource(rows, o) {
       const run = () => {
         aborted(req.signal);
         const columns = cols().slice();
-        Object.keys(req.filterModel).forEach((k) => { if (!columns.some((c) => c.id === k)) { columns.push({ id: k, field: k }); } });
-        req.rowGroupCols.forEach((k) => { if (!columns.some((c) => c.id === k)) { columns.push({ id: k, field: k }); } });
+        Object.keys(req.filterModel).concat(req.rowGroupCols).forEach((k) => { if (!columns.some((c) => c.id === k)) { columns.push({ id: k, field: k }); } });
         const byId = (id) => columns.find((c) => c.id === id) || { id: id, field: id };
         let list = data;
         const test = rowFilter(req.filterModel, req.quickFilter, columns, value);
@@ -120,13 +122,25 @@ export function memorySource(rows, o) {
 }
 
 /** @private a fetch of JSON with the server's problem in words */
-function getJson(f, url, init) {
-  return f(url, init).then((r) => r.text().then((t) => {
+function getJson(f, url, init) { return f(url, init).then((r) => bodyOf(r)); }
+
+/** @private a response's JSON body; a problem (status 400 and up) rejects with the server's words (its message too when asked) */
+function bodyOf(r, message) {
+  return r.text().then((t) => {
     let body = {};
     try { body = t ? JSON.parse(t) : {}; } catch (e) { body = { detail: t.slice(0, 200) }; }
-    if (!r.ok) { const e = new Error((body.code ? body.code + ' ' : '') + (body.detail || r.statusText || 'HTTP ' + r.status)); Object.assign(e, { status: r.status, body: body }); throw e; }
+    if (!r.ok) { const e = new Error((body.code ? body.code + ' ' : '') + (body.detail || (message && body.message) || r.statusText || 'HTTP ' + r.status)); Object.assign(e, { status: r.status, body: body }); throw e; }
     return body;
-  }));
+  });
+}
+
+/** @private a page's address: offset, limit, sort, filter, and q (the quick filter) when asked */
+function pageUrl(base, req, quick) {
+  const q = new URLSearchParams({ offset: String(req.startRow), limit: String(req.endRow - req.startRow) });
+  if (req.sortModel.length) { q.set('sort', req.sortModel.map((s) => s.colId + ':' + s.sort).join(',')); }
+  if (Object.keys(req.filterModel).length) { q.set('filter', JSON.stringify(req.filterModel)); }
+  if (quick && req.quickFilter) { q.set('q', req.quickFilter); }
+  return base + (base.indexOf('?') >= 0 ? '&' : '?') + q.toString();
 }
 
 /**
@@ -141,17 +155,13 @@ export function restSource(url, o) {
   o = Object.assign({ method: 'POST' }, o);
   const map = o.map || ((b) => ({ rows: b.rows || b.items || [], rowCount: b.rowCount !== undefined ? b.rowCount : b.total }));
   return {
-    capabilities: { sort: true, filter: true, group: o.method === 'POST', pivot: false, live: false },
+    capabilities: caps(o.method === 'POST'),
     getRows(req) {
       req = rowRequest(req);
       const f = fetcher(o.fetch);
       const headers = Object.assign({ Accept: 'application/json' }, o.headers);
       if (o.method === 'GET') {
-        const q = new URLSearchParams({ offset: String(req.startRow), limit: String(req.endRow - req.startRow) });
-        if (req.sortModel.length) { q.set('sort', req.sortModel.map((s) => s.colId + ':' + s.sort).join(',')); }
-        if (Object.keys(req.filterModel).length) { q.set('filter', JSON.stringify(req.filterModel)); }
-        if (req.quickFilter) { q.set('q', req.quickFilter); }
-        return getJson(f, url + (url.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { headers: headers, signal: req.signal, credentials: 'same-origin' }).then((b) => map(b, req));
+        return getJson(f, pageUrl(url, req, true), { headers: headers, signal: req.signal, credentials: 'same-origin' }).then((b) => map(b, req));
       }
       const body = Object.assign({}, req);
       delete body.signal;
@@ -176,7 +186,7 @@ export function serverSideSource(url, o) {
   const answer = (b, extra) => Object.assign({ rows: b.rows || [] }, typeof b.rowCount === 'number' ? { rowCount: b.rowCount } : null, extra, { kind: b.kind, level: b.level, dim: b.dim, startRow: b.startRow,
     totals: b.totals, exactness: b.exactness, notes: b.notes, provenance: b.provenance, asOfNotices: b.asOfNotices });
   return {
-    capabilities: { sort: true, filter: true, group: true, pivot: false, live: false },
+    capabilities: caps(true),
     getRows(req) {
       req = rowRequest(req);
       const body = Object.assign({}, req, o.source ? { source: o.source } : null, o.date ? { date: o.date } : null, o.asOf ? { asOf: o.asOf } : null);
@@ -193,12 +203,7 @@ export function serverSideSource(url, o) {
             return answer(Object.assign({}, fr.meta, { rows: fr.rows() }), { frame: fr });
           }));
         }
-        return r.text().then((t) => {
-          let b = {};
-          try { b = t ? JSON.parse(t) : {}; } catch (e) { b = { detail: t.slice(0, 200) }; }
-          if (!r.ok) { const e = new Error((b.code ? b.code + ' ' : '') + (b.detail || b.message || r.statusText || 'HTTP ' + r.status)); Object.assign(e, { status: r.status, body: b }); throw e; }
-          return answer(b);
-        });
+        return bodyOf(r, true).then((b) => answer(b));
       });
     }
   };
@@ -216,14 +221,11 @@ export function arrowSource(src, o) {
   o = o || {};
   if (o.paged) {
     return {
-      capabilities: { sort: true, filter: true, group: false, pivot: false, live: false },
+      capabilities: caps(false),
       frame: () => Promise.reject(new Error('a paged Arrow source has no single frame')),
       getRows(req) {
         req = rowRequest(req);
-        const q = new URLSearchParams({ offset: String(req.startRow), limit: String(req.endRow - req.startRow) });
-        if (req.sortModel.length) { q.set('sort', req.sortModel.map((s) => s.colId + ':' + s.sort).join(',')); }
-        if (Object.keys(req.filterModel).length) { q.set('filter', JSON.stringify(req.filterModel)); }
-        return fetchFrame(src + (src.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { fetch: o.fetch, Arrow: o.Arrow, signal: req.signal })
+        return fetchFrame(pageUrl(src, req), { fetch: o.fetch, Arrow: o.Arrow, signal: req.signal })
           .then((fr) => ({ rows: fr.rows(), rowCount: o.rowCount ? o.rowCount(fr) : fr.meta.rowCount }));
       }
     };
@@ -234,7 +236,7 @@ export function arrowSource(src, o) {
   // a grouped request is answered by the row source (made only then: the rows are views, one object each); every other request by the query kernels over the columns
   const rowSource = () => frame().then((fr) => mem || (mem = memorySource(fr.rows(), { columns: fr.names.map((n) => ({ id: n, field: n })) })));
   return {
-    capabilities: { sort: true, filter: true, group: true, pivot: false, live: false },
+    capabilities: caps(true),
     frame: frame,
     table: tableOf,
     getRows(req) {

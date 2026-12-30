@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-math, time series: EWMA and the EWMA variance, differences, rolling windows and the interpolating curve, as drishti-math has them
-   (the same arguments, lengths and errors); and, with no server twin (each says so), returns, cumulative sums and returns, drawdown and
+   (the same arguments, lengths and errors); and, with no server twin (each says so), relative and log changes, cumulative sums and returns, drawdown and
    resampling, whose definitions are written on each function. */
 import { MathError, f64, sameLength, required, Kahan } from './drishti_math-core.js';
 
@@ -153,36 +153,36 @@ export function rollingMax(x, w) { return rollingExtreme(x, w, (a, b) => a > b);
  */
 export function rollingMin(x, w) { return rollingExtreme(x, w, (a, b) => a < b); }
 
-/** @private checks prices for returns */
-function prices(p) {
-  p = f64(p, 'prices');
-  for (let i = 0; i < p.length; i++) { if (!(p[i] > 0) || !Number.isFinite(p[i])) { throw new MathError('a return needs positive finite prices (index ' + i + ' is ' + p[i] + ')'); } }
-  return p;
+/** @private checks that every value of a change is positive and finite */
+function positiveValues(x) {
+  x = f64(x, 'values');
+  for (let i = 0; i < x.length; i++) { if (!(x[i] > 0) || !Number.isFinite(x[i])) { throw new MathError('a change needs positive finite values (index ' + i + ' is ' + x[i] + ')'); } }
+  return x;
 }
 
 /**
- * Simple returns of a price series: r[i] = p[i + 1] / p[i] - 1 (n - 1 values). Prices must be positive and finite. No server twin.
- * @example simpleReturns([100, 110, 99])   // → [0.1, -0.1]
- * @param {ArrayLike<number>} p
+ * Relative changes of a series: r[i] = values[i + 1] / values[i] - 1 (n - 1 values). Values must be positive and finite. No server twin.
+ * @example relativeChanges([100, 110, 99])   // → [0.1, -0.1]
+ * @param {ArrayLike<number>} values
  * @returns {Float64Array}
  */
-export function simpleReturns(p) {
-  p = prices(p);
-  const out = new Float64Array(Math.max(0, p.length - 1));
-  for (let i = 0; i < out.length; i++) { out[i] = (p[i + 1] - p[i]) / p[i]; }
+export function relativeChanges(values) {
+  values = positiveValues(values);
+  const out = new Float64Array(Math.max(0, values.length - 1));
+  for (let i = 0; i < out.length; i++) { out[i] = (values[i + 1] - values[i]) / values[i]; }
   return out;
 }
 
 /**
- * Log returns of a price series: r[i] = ln(p[i + 1] / p[i]) (n - 1 values). Prices must be positive and finite. No server twin.
- * @example logReturns([100, 110, 99])   // → [0.09531017980432493, -0.10536051565782628]
- * @param {ArrayLike<number>} p
+ * Log changes of a series: r[i] = ln(values[i + 1] / values[i]) (n - 1 values). Values must be positive and finite. No server twin.
+ * @example logChanges([100, 110, 99])   // → [0.09531017980432493, -0.10536051565782628]
+ * @param {ArrayLike<number>} values
  * @returns {Float64Array}
  */
-export function logReturns(p) {
-  p = prices(p);
-  const out = new Float64Array(Math.max(0, p.length - 1));
-  for (let i = 0; i < out.length; i++) { out[i] = Math.log(p[i + 1] / p[i]); }
+export function logChanges(values) {
+  values = positiveValues(values);
+  const out = new Float64Array(Math.max(0, values.length - 1));
+  for (let i = 0; i < out.length; i++) { out[i] = Math.log(values[i + 1] / values[i]); }
   return out;
 }
 
