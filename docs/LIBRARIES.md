@@ -141,7 +141,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-math`](api/drishti-math.md) | preview | 1 | 88,011 | Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner and the preview marker | `kernel` |
+| [`drishti-math`](api/drishti-math.md) | preview | 1 | 88,437 | Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner and the preview marker | `kernel` |
 | [`drishti-math-finance`](api/drishti-math-finance.md) | preview | 2 | 10,388 | Preview VaR and expected shortfall, parametric forms and the year fraction, as the server defines them | `math` |
 
 ## Modules

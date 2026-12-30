@@ -19,7 +19,7 @@
 
 Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker
 
-library [`drishti-math`](../api/drishti-math.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 88,011 bytes
+library [`drishti-math`](../api/drishti-math.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 88,437 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
@@ -143,8 +143,8 @@ Every name below is on [the library's reference](../api/drishti-math.md) with it
 | [`EXTRAPOLATIONS`](../api/drishti-math.md#extrapolations) | constant | What a curve does outside its nodes (the server's Extrapolation). |
 | [`Curve`](../api/drishti-math.md#class-curve) | class | An interpolating curve through nodes, made by curve(). |
 | [`curve`](../api/drishti-math.md#curvex-y-kind-extrapolation) | function | The interpolating curve through the nodes (x[i], y[i]): |
-| [`simpleReturns`](../api/drishti-math.md#simplereturnsp) | function | Simple returns of a price series: |
-| [`logReturns`](../api/drishti-math.md#logreturnsp) | function | Log returns of a price series: |
+| [`relativeChanges`](../api/drishti-math.md#relativechangesvalues) | function | Relative changes of a series: |
+| [`logChanges`](../api/drishti-math.md#logchangesvalues) | function | Log changes of a series: |
 | [`cumulativeSum`](../api/drishti-math.md#cumulativesumx) | function | The running compensated sum: |
 | [`cumulativeReturns`](../api/drishti-math.md#cumulativereturnsr) | function | The cumulative return of simple returns: |
 | [`drawdown`](../api/drishti-math.md#drawdownx-absolute) | function | The drawdown of a series of positive values (a price, a wealth index): |

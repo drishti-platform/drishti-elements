@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import * as M from '../../elements/drishti-math/src/drishti_index.js';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'elements', 'drishti-math', 'src');
-const ADDITIONS = ['simpleReturns', 'logReturns', 'cumulativeSum', 'cumulativeReturns', 'drawdown', 'resample', 'histogram', 'simpson', 'integrate'];
+const ADDITIONS = ['relativeChanges', 'logChanges', 'cumulativeSum', 'cumulativeReturns', 'drawdown', 'resample', 'histogram', 'simpson', 'integrate'];
 
 /** strips the words after the result: a closing parenthetical outside any bracket */
 function resultText(s) {
