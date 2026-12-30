@@ -111,7 +111,7 @@ export function readColumn(vec, field, A) {
 }
 
 /** @private a fixed-size list of 32- or 64-bit floats (precision 0, half floats, are bit patterns: the general reader's) */
-const isList = (t, T, c = t.children[0].type) => t.typeId === T.FixedSizeList && c.typeId === T.Float && c.precision > 0;
+const isList = (t, T) => t.typeId === T.FixedSizeList && (t = t.children[0].type).typeId === T.Float && t.precision > 0;
 
 /** @private 1 per null row of one Arrow Data, or null when none is */
 function nullsOf(d) {
