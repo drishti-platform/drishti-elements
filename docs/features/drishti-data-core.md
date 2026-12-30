@@ -19,7 +19,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-library [`drishti-data-core`](../api/drishti-data-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 62,528 bytes
+library [`drishti-data-core`](../api/drishti-data-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 62,575 bytes
 
 ```example columnar-kernels
 <div id="example" style="height: 240px"></div>

@@ -100,6 +100,22 @@ export function dataAttrOf(name) {
 }
 
 /**
+ * Every attribute name a form's options and schema give, checked before anything is drawn: pathAttr, submitHook, and each field's hook
+ * (a name) and optionHook, nested objects and array items included. A name that starts with "on" throws (dataAttrOf).
+ * @param {Object} options the form's options
+ * @returns {void}
+ */
+export function checkNames(options) {
+  const walk = (s) => {
+    if (!s || typeof s !== 'object') { return; }
+    [s.hook, s.optionHook].forEach((h) => { if (typeof h === 'string') { dataAttrOf(h); } });
+    Object.keys(s.properties || {}).forEach((k) => walk(s.properties[k]));
+    walk(s.items);
+  };
+  dataAttrOf(options.pathAttr); dataAttrOf(options.submitHook); walk(options.schema);
+}
+
+/**
  * Puts a field's hook on its control: a name gives data-<name>, an object its attributes.
  * @param {Element} el
  * @param {(string|Object<string, string>)} hook

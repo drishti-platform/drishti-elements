@@ -94,6 +94,20 @@ test('a form the server drew: a host without a schema is left alone, the same Fo
   assert.deepEqual(I.upgradeForms({ querySelectorAll: () => [] }), []);
 });
 
+test('a form whose options or schema name an attribute starting with on is refused before it draws; upgradeForms draws the others', () => {
+  const host = {}, schema = (hook) => ({ type: 'object', properties: { a: { type: 'object', properties: { b: { type: 'array', items: { type: 'string', hook: hook } } } } } });
+  assert.throws(() => new I.Form(host, { schema: schema('x'), pathAttr: 'onclick' }), /starts with "on".*refused/);
+  assert.throws(() => new I.Form(host, { schema: schema('x'), submitHook: 'OnSubmit' }), /starts with "on"/);
+  assert.throws(() => new I.Form(host, { schema: schema('onload') }), /"onload" starts with "on"/, 'a nested field hook');
+  assert.throws(() => new I.Form(host, { schema: { type: 'object', properties: { c: { type: 'string', enum: ['x'], optionHook: 'onmouseover' } } } }), /starts with "on"/);
+  assert.deepEqual(Object.keys(host), [], 'nothing was drawn on the host');
+  const bad = { getAttribute: () => JSON.stringify({ schema: schema('onerror') }) }, made = {}, said = [], was = console.error;
+  console.error = (e) => said.push(String(e && e.message));
+  try { assert.deepEqual(I.upgradeForms({ querySelectorAll: () => [bad, { diForm: made }] }), [made], 'the good form after the refused one'); } finally { console.error = was; }
+  assert.equal(bad.diForm, undefined);
+  assert.ok(said.length === 1 && /onerror/.test(said[0]), 'the refusal is reported');
+});
+
 test('a hook or path attribute a form is given is a data-* name or nothing: a name starting with on is refused with an error, a broken name gives null', async () => {
   const { dataAttrOf } = I_2;
   for (const n of ['onclick', 'ONLOAD', 'onMouseOver', 'on']) { assert.throws(() => dataAttrOf(n), /starts with "on".*refused/, n); }

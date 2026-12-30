@@ -18,7 +18,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 62,528 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 62,575 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -46,7 +46,7 @@ Returns `Promise&lt;Object&gt;`.
 
 ### `readColumn(vec, field, A)`
 
-One Arrow vector as a column: data (the Arrow buffer where it can be: a Float64Array with no nulls), get(i) (the JSON value), and its type for a grid (number, text, date, boolean).
+One Arrow vector as a column: data (the Arrow buffer where it can be: a Float64Array with no nulls), get(i) (the JSON value), and its type for a grid (number, text, date, boolean). A fixed-size list of floats: each row a Float32Array or Float64Array view of its numbers (vector: the column's list vector).
 
 | Parameter | Type | Meaning |
 |---|---|---|

@@ -439,6 +439,15 @@
       const n = name.indexOf('data-') === 0 ? name : 'data-' + name;
       return /^data-[a-z0-9-]+$/.test(n) && attrAllowed(n) ? n : null;
     }
+    function checkNames(options) {
+      const walk = (s) => {
+        if (!s || typeof s !== 'object') { return; }
+        [s.hook, s.optionHook].forEach((h) => { if (typeof h === 'string') { dataAttrOf(h); } });
+        Object.keys(s.properties || {}).forEach((k) => walk(s.properties[k]));
+        walk(s.items);
+      };
+      dataAttrOf(options.pathAttr); dataAttrOf(options.submitHook); walk(options.schema);
+    }
     function applyHook(el, hook) {
       if (!el || !hook) { return; }
       if (typeof hook === 'string') { const n = dataAttrOf(hook); if (n && attrAllowed(n)) { el.setAttribute(n, ''); } return; }
@@ -675,7 +684,7 @@
       const vals = Array.isArray(value) ? value : typeof value === 'object' ? [value.from ? value.from + '..' + (value.to || '') : ''] : [value === true ? (fs.nameValue !== undefined ? fs.nameValue : 'true') : value];
       vals.forEach((x) => { const i = doc.createElement('input'); i.type = 'hidden'; i.name = fs.name; i.value = String(x); part.names.appendChild(i); });
     }
-    return { defineWidget, defaultWidget, dataAttrOf, applyHook, drawField, writeNames };
+    return { defineWidget, defaultWidget, dataAttrOf, checkNames, applyHook, drawField, writeNames };
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
@@ -685,9 +694,10 @@
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
     var Combobox = __lib("drishti-inputs-core").Combobox;
     var button = __lib("drishti-inputs-core").button;
-    var __i = __m["src/drishti_form-fields.js"], drawField = __i.drawField, defaultWidget = __i.defaultWidget, writeNames = __i.writeNames, dataAttrOf = __i.dataAttrOf;
+    var __i = __m["src/drishti_form-fields.js"], drawField = __i.drawField, defaultWidget = __i.defaultWidget, writeNames = __i.writeNames, dataAttrOf = __i.dataAttrOf, checkNames = __i.checkNames;
     class Form extends InputBase {
       constructor(host, options) {
+        checkNames(options || {});                                                 // a name starting with "on" refuses the form before it draws anything
         super(host, options, 'di-form');
         if (!this.o.schema || this.o.schema.type !== 'object') { throw new Error('a form needs an object schema'); }
         this.schema = this.o.schema;
@@ -1004,7 +1014,7 @@
     }
     function upgradeForms(root) {
       if (!root || !root.querySelectorAll) { return []; }
-      return Array.from(root.querySelectorAll(FORM_HOST_SELECTOR)).map((h) => formOf(h)).filter(Boolean);
+      return Array.from(root.querySelectorAll(FORM_HOST_SELECTOR)).map((h) => { try { return formOf(h); } catch (e) { console.error(e); return null; } }).filter(Boolean);
     }
     return { FORM_HOST_SELECTOR, formOf, upgradeForms };
   })();

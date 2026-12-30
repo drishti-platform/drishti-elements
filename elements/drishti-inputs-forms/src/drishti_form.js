@@ -29,7 +29,7 @@ import { fieldsOf, defaults, getPath, setPath, conditionHolds, conditionProblems
 import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Combobox } from '../../drishti-inputs-core/src/drishti_index.js';
 import { button } from '../../drishti-inputs-core/src/drishti_index.js';
-import { drawField, defaultWidget, writeNames, dataAttrOf } from './drishti_form-fields.js';
+import { drawField, defaultWidget, writeNames, dataAttrOf, checkNames } from './drishti_form-fields.js';
 
 /**
  * @typedef {Object} FourEyes
@@ -82,6 +82,7 @@ export class Form extends InputBase {
    * @param {FormOptions} options
    */
   constructor(host, options) {
+    checkNames(options || {});                                                 // a name starting with "on" refuses the form before it draws anything
     super(host, options, 'di-form');
     if (!this.o.schema || this.o.schema.type !== 'object') { throw new Error('a form needs an object schema'); }
     this.schema = this.o.schema;

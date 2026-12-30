@@ -53,11 +53,13 @@ export function formOf(host, extra) {
 }
 
 /**
- * Every form host under a root made a Form (drishti_app.js does it for each page, with upgradeFields).
+ * Every form host under a root made a Form (drishti_app.js does it for each page, with upgradeFields). A form refused (an attribute name
+ * starting with "on" in its options or schema) is reported on the console and left undrawn; the other forms are still drawn.
  * @param {(Document|HTMLElement)} root
  * @returns {Form[]}
  */
 export function upgradeForms(root) {
   if (!root || !root.querySelectorAll) { return []; }
-  return Array.from(root.querySelectorAll(FORM_HOST_SELECTOR)).map((h) => formOf(h)).filter(Boolean);
+  /* a form refused (an attribute name starting with "on") is reported and left undrawn; the others are drawn */
+  return Array.from(root.querySelectorAll(FORM_HOST_SELECTOR)).map((h) => { try { return formOf(h); } catch (e) { console.error(e); return null; } }).filter(Boolean);
 }

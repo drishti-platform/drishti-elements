@@ -322,6 +322,18 @@ def test_themes_aliases_and_a_theme_sheet_carries_every_token():
         assert ("@media print" in sheet) == ("@media print" in tokens) and "prefers-color-scheme" not in sheet
 
 
+
+def test_the_contrast_sheet_keeps_its_focus_ring_and_no_other_sheet_carries_it():
+    table = dist.themes()
+    ring = re.compile(r":root :focus-visible\s*\{[^}]*outline:\s*3px solid")
+    contrast = dist.theme_css("contrast", table)
+    assert ring.search(contrast), "the contrast sheet keeps its ring, on :root as its tokens are"
+    assert 'data-theme="contrast"] :focus-visible' not in contrast
+    for t in dist.theme_names(table):
+        if t != "contrast":
+            sheet = dist.theme_css(t, table)
+            assert not ring.search(sheet) and 'data-theme="contrast"' not in sheet, t           # one theme's block rides in no other sheet
+
 def test_the_declarations_name_every_export():
     sys.path.insert(0, str(ROOT / "tools" / "docs"))
     import elements_api

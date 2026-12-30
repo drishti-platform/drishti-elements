@@ -18,7 +18,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 94,344 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 95,025 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -520,7 +520,7 @@ Returns `Form\|null`.
 
 ### `upgradeForms(root)`
 
-Every form host under a root made a Form (drishti_app.js does it for each page, with upgradeFields).
+Every form host under a root made a Form (drishti_app.js does it for each page, with upgradeFields). A form refused (an attribute name starting with "on" in its options or schema) is reported on the console and left undrawn; the other forms are still drawn.
 
 | Parameter | Type | Meaning |
 |---|---|---|

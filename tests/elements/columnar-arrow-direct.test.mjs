@@ -21,8 +21,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
-import { readColumn } from '../../elements/drishti-data-core/src/drishti_arrow.js';
-import { vectorOfColumn } from '../../elements/drishti-data-core/src/drishti_vectors.js';
 
 const Arrow = createRequire(import.meta.url)('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
 
@@ -59,17 +57,32 @@ function ipc(cols, n, batch) {
   return Arrow.tableToIPC(new Arrow.Table(t0.schema, parts), 'stream');
 }
 
-/** What the general reader makes of the same stream: each batch through readColumn and vectorOfColumn, then concatVectors. */
-function general(bytes) {
-  const t = Arrow.tableFromIPC(bytes), out = {};
-  t.schema.fields.forEach((f, i) => {
-    const parts = t.batches.map((b) => vectorOfColumn(readColumn(b.getChildAt(i), f, Arrow), b.numRows));
+/** What the general reader makes of these batches: each through readColumn and vectorOfColumn, then concatVectors. */
+function generalOf(schema, batches) {
+  const out = {};
+  schema.fields.forEach((f, i) => {
+    const parts = batches.map((b) => D.vectorOfColumn(D.readColumn(b.getChildAt(i), f, Arrow), b.numRows));
     out[f.name] = D.concatVectors(parts);
   });
   return out;
 }
 
+/** What the general reader makes of the same stream. */
+function general(bytes) { const t = Arrow.tableFromIPC(bytes); return generalOf(t.schema, t.batches); }
+
 const same = (a, b) => (Number.isNaN(a) && Number.isNaN(b)) || Object.is(a, b) || a === b;
+
+/** Every cell read with get, first to last and last to first, before anything a kernel reads (isNull, data, nulls, codes): each equals the
+    general reader's, and a column read from its batches (pieced) is still not joined. names: the columns that must be pieced. */
+function assertLazyReads(table, ref, names) {
+  (names || []).forEach((name) => assert.ok(table.vector(name).pc, name + ': read from its batches, not joined'));
+  Object.keys(ref).forEach((name) => {
+    const v = table.vector(name), w = ref[name], pieced = !!v.pc;
+    for (let i = 0; i < w.length; i++) { assert.ok(same(v.get(i), w.get(i)), name + ' row ' + i + ' (first to last): ' + v.get(i) + ' against ' + w.get(i)); }
+    for (let i = w.length - 1; i >= 0; i--) { assert.ok(same(v.get(i), w.get(i)), name + ' row ' + i + ' (last to first): ' + v.get(i) + ' against ' + w.get(i)); }
+    assert.equal(!!v.pc, pieced, name + ': reading cells joins nothing');
+  });
+}
 
 function assertSameTable(table, ref) {
   Object.keys(ref).forEach((name) => {
@@ -91,8 +104,9 @@ function assertSameTable(table, ref) {
 
 test('one batch and many: every column equals the general reader cell for cell, with its kind, its nulls, its NaN and its word order', async () => {
   for (const [n, batch] of [[700, 700], [2500, 400], [1000, 333]]) {
-    const bytes = ipc(columns(n, n + batch), n, batch);
-    assertSameTable(await D.streamTable(bytes, { Arrow: Arrow }), general(bytes));
+    const bytes = ipc(columns(n, n + batch), n, batch), t = await D.streamTable(bytes, { Arrow: Arrow }), ref = general(bytes);
+    assertLazyReads(t, ref, n > batch ? ['f64', 'f64dense', 'ids', 'day'] : []);
+    assertSameTable(t, ref);
   }
 });
 
@@ -101,7 +115,9 @@ test('a table handed out early keeps its own words and rows while later batches 
   const t = await D.streamTable(bytes, { Arrow: Arrow, onTable: (table) => seen.push({ table: table, rows: table.length, words: table.vector('ids').dict.length }) });
   assert.ok(seen.length >= 3);
   seen.forEach((s) => { assert.equal(s.table.length, s.rows); assert.equal(s.table.vector('ids').dict.length, s.words, 'an earlier table\'s dictionary does not grow'); });
-  assertSameTable(t, general(bytes));
+  const ref = general(bytes);
+  assertLazyReads(t, ref, ['f64', 'ids']);
+  assertSameTable(t, ref);
 });
 
 test('a kernel joins a column once, on demand, and the values do not change', async () => {
@@ -167,7 +183,89 @@ test('a DataFrame\'s list column becomes the same list vector in a ColumnTable (
   assert.equal(v.kind, 'list');
   assert.equal(v.get(2), null);
   assert.deepEqual(Array.from(v.get(250)), Array.from(p.flat.subarray(250 * 64, 251 * 64)));
-  assert.equal(typeof fr.value('pnl', 0).toArray, 'function', 'the DataFrame itself is unchanged: a row of the list is an Arrow vector');
+  assert.ok(fr.value('pnl', 0) instanceof Float64Array && fr.value('pnl', 2) === null, 'the DataFrame\'s row of the list is the same view');
+  assert.deepEqual(Array.from(fr.value('pnl', 250)), Array.from(v.get(250)));
+});
+
+test('arrowSource answers a list column in one shape on both paths: the query kernels and the row source give each row a Float64Array view', async () => {
+  const p = pnl(300, 64, 100), fr = D.fromArrow(p.bytes, Arrow), s = D.arrowSource(fr);
+  const kernel = await s.getRows({ startRow: 0, endRow: 300, sortModel: [{ colId: 'position_id', sort: 'asc' }] });
+  const rows = await s.getRows({ startRow: 0, endRow: 300, quickFilter: 'POS-', sortModel: [{ colId: 'position_id', sort: 'asc' }] });  // a list is not queryable: the row source
+  assert.equal(kernel.rowCount, 300);
+  assert.equal(rows.rowCount, 300);
+  [kernel, rows].forEach((a, k) => {
+    const byId = new Map(a.rows.map((r) => [r.position_id, r.pnl]));
+    assert.equal(byId.get('POS-2'), null, 'path ' + k + ': a null row is null');
+    [0, 4, 250].forEach((i) => {
+      const row = byId.get('POS-' + i);
+      assert.ok(row instanceof Float64Array && row.length === 64, 'path ' + k + ': row ' + i + ' is a Float64Array view');
+    });
+    assert.deepEqual(Array.from(byId.get('POS-250')), Array.from(p.flat.subarray(250 * 64, 251 * 64)));
+    assert.ok(Number.isNaN(byId.get('POS-4')[1]), 'path ' + k + ': a null number inside a row is NaN');
+  });
+});
+
+test('a half-float list is not read as numbers from its bits: it stays the general reader\'s', () => {
+  const half = new Arrow.FixedSizeList(2, new Arrow.Field('item', new Arrow.Float16(), true));
+  const child = Arrow.makeData({ type: new Arrow.Float16(), length: 4, nullCount: 0, data: new Uint16Array([0x3c00, 0x4000, 0x4200, 0x4400]) });   // 1, 2, 3, 4
+  const vec = new Arrow.Vector([Arrow.makeData({ type: half, length: 2, nullCount: 0, child: child })]), f = new Arrow.Field('h', half, true);
+  const col = D.readColumn(vec, f, Arrow);
+  assert.equal(col.vector, undefined, 'no list vector over the bits');
+  assert.ok(!(col.get(0) instanceof Uint16Array) && !(col.get(0) instanceof Float64Array));
+  const t = new D.TableStream({ Arrow: Arrow });
+  t.add(new Arrow.Table({ h: vec }).batches[0]);
+  assert.notEqual(t.table().vector('h').kind, 'list');
+});
+
+/** A stream of one dictionary column, written batch by batch: each batch {keys, dict} (keys index dict; null: a null row). The writer sends
+    the first dictionary whole, a dictionary that extends the one before (shares its first chunk) as a delta, any other as a replacement. */
+function dictStream(chunks) {
+  const dt = new Arrow.Dictionary(new Arrow.Utf8(), new Arrow.Int32(), 0), schema = new Arrow.Schema([new Arrow.Field('book', dt, true)]);
+  const w = new Arrow.RecordBatchStreamWriter();
+  chunks.forEach(({ keys, dict }) => {
+    const nulls = keys.filter((k) => k === null).length;
+    const valid = Uint8Array.from({ length: Math.ceil(keys.length / 8) }, (_, b) => keys.slice(b * 8, b * 8 + 8).reduce((m, k, j) => m | (k === null ? 0 : 1 << j), 0));
+    const col = Arrow.makeData({ type: dt, length: keys.length, nullCount: nulls, nullBitmap: nulls ? valid : null, data: Int32Array.from(keys, (k) => (k === null ? 0 : k)), dictionary: dict });
+    w.write(new Arrow.RecordBatch(schema, Arrow.makeData({ type: new Arrow.Struct(schema.fields), length: keys.length, nullCount: 0, children: [col] })));
+  });
+  w.finish();
+  return w.toUint8Array(true);
+}
+
+test('a dictionary delta and a dictionary replacement read cell for cell like the general reader, words in order of first appearance', async () => {
+  const d1 = Arrow.vectorFromArray(['A', 'B'], new Arrow.Utf8()), d2 = d1.concat(Arrow.vectorFromArray(['C'], new Arrow.Utf8()));
+  const d3 = Arrow.vectorFromArray(['C', 'A', 'D'], new Arrow.Utf8());
+  const bytes = dictStream([{ keys: [0, 1, null, 1, 0], dict: d1 }, { keys: [2, 0, 2, null, 1], dict: d2 }, { keys: [0, 1, 2, 1], dict: d3 }]);
+  const t = await D.streamTable(bytes, { Arrow: Arrow }), ref = general(bytes), v = t.vector('book');
+  assert.equal(ref.book.length, 14);
+  assertLazyReads(t, ref, ['book']);
+  assert.deepEqual(Array.from({ length: 14 }, (_, i) => v.get(i)), ['A', 'B', null, 'B', 'A', 'C', 'A', 'C', null, 'B', 'C', 'A', 'D', 'A']);
+  assertSameTable(t, ref);
+  assert.deepEqual(v.dict, ['A', 'B', 'C', 'D']);
+});
+
+test('sliced batches (an offset into their buffers) read like the general reader, a list column included', () => {
+  const n = 1000, b = Arrow.tableFromArrays(columns(n, 5)).batches[0], parts = [b.slice(0, 300), b.slice(300, 701), b.slice(701, n)];
+  const s = new D.TableStream({ Arrow: Arrow });
+  parts.forEach((x) => s.add(x));
+  const t = s.table(), ref = generalOf(b.schema, parts);
+  assertLazyReads(t, ref, ['f64', 'f64dense', 'ids']);
+  assertSameTable(t, ref);
+  const p = pnl(200, 16, 200), lb = Arrow.tableFromIPC(p.bytes).batches[0], lists = new D.TableStream({ Arrow: Arrow });
+  [lb.slice(0, 3), lb.slice(3, 120), lb.slice(120, 200)].forEach((x) => lists.add(x));
+  const v = lists.table().vector('pnl');
+  assert.equal(v.kind, 'list');
+  assert.equal(v.get(2), null);
+  assert.ok(Number.isNaN(v.get(4)[1]) && v.get(4)[0] === p.flat[4 * 16]);
+  [0, 3, 119, 120, 199].forEach((i) => assert.deepEqual(Array.from(v.get(i)), Array.from(p.flat.subarray(i * 16, (i + 1) * 16)), 'row ' + i));
+});
+
+test('a stream with a schema and no batches is a table of its columns with no rows', async () => {
+  const schema = Arrow.tableFromArrays(columns(10, 1)).schema;
+  const t = await D.streamTable(Arrow.tableToIPC(new Arrow.Table(schema, []), 'stream'), { Arrow: Arrow });
+  assert.equal(t.length, 0);
+  assert.deepEqual(t.names, schema.fields.map((f) => f.name));
+  t.names.forEach((name) => assert.equal(t.vector(name).length, 0, name));
 });
 
 test('budget: 100,000 rows × 9 (dictionaries, ids, dates, numbers) read in time; reported, not a gate', async () => {

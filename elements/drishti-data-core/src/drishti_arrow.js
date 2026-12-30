@@ -52,7 +52,8 @@ function isoTime(ms, zoned) {
 
 /**
  * One Arrow vector as a column: data (the Arrow buffer where it can be: a Float64Array with no nulls), get(i) (the JSON value), and
- * its type for a grid (number, text, date, boolean).
+ * its type for a grid (number, text, date, boolean). A fixed-size list of floats: each row a Float32Array or Float64Array view of its numbers
+ * (vector: the column's list vector).
  * @param {Object} vec an Arrow Vector
  * @param {Object} field its Field
  * @param {Object} A Arrow JS
@@ -96,21 +97,21 @@ export function readColumn(vec, field, A) {
     });
     return { data: data, get: (i) => data[i], type: 'text', copied: true };
   }
-  let conv = null, type = 'text';
+  let conv = null, type = 'text', lv;
   if (id === T.Decimal) { conv = (v) => decimalText(v, field.type.scale, A); }
   else if (id === T.Date) { conv = (v) => isoDay(Number(v)); type = 'date'; }
   else if (id === T.Timestamp) { conv = (v) => isoTime(Number(v), !!field.type.timezone); }
   else if (id === T.Bool) { conv = (v) => !!v; type = 'boolean'; }
+  /* a list of floats: one shape everywhere (a frame, a stream, a ColumnTable): a row is a view of its numbers, never words */
+  else if (isList(field.type, T)) { lv = concatVectors(vec.data.map(listOf)); conv = (v, i) => lv.get(i); }
   else if (id !== T.Utf8 && id !== T.LargeUtf8) { conv = (v) => (typeof v === 'bigint' ? Number(v) : v); }
   const data = new Array(n);
-  for (let i = 0; i < n; i++) { const v = valid(i) ? vec.get(i) : null; data[i] = v === null || v === undefined ? null : conv ? conv(v) : v; }
-  const col = { data: data, get: (i) => data[i], type: type, copied: true };
-  /* a list column's vector: the numbers themselves, never words */
-  if (isList(field.type, T)) { col.vector = concatVectors(vec.data.map(listOf)); }
-  return col;
+  for (let i = 0; i < n; i++) { const v = valid(i) ? vec.get(i) : null; data[i] = v === null || v === undefined ? null : conv ? conv(v, i) : v; }
+  return { data: data, get: (i) => data[i], type: type, copied: true, vector: lv };
 }
 
-const isList = (t, T) => t.typeId === T.FixedSizeList && t.children[0].type.typeId === T.Float;
+/** @private a fixed-size list of 32- or 64-bit floats (precision 0, half floats, are bit patterns: the general reader's) */
+const isList = (t, T, c = t.children[0].type) => t.typeId === T.FixedSizeList && c.typeId === T.Float && c.precision > 0;
 
 /** @private 1 per null row of one Arrow Data, or null when none is */
 function nullsOf(d) {
