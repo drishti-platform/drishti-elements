@@ -1,0 +1,32 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* drishti-inputs-more, Elements 5.3: the upload's file list (di-upload-). Theme tokens only; a state is drawn in words and marked by an
+   edge, never by colour alone; logical sides only. Joined to the library's css list with the registration in S16. */
+.di-upload { display: flex; flex-direction: column; gap: var(--d-sp-8); color: var(--d-ink); }
+.di-upload-note { margin: 0; color: var(--d-bad); }
+.di-upload-files { display: flex; flex-direction: column; gap: var(--d-sp-6); margin: 0; padding: 0; list-style: none; }
+.di-upload-file { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-8); padding-inline-start: var(--d-sp-6); border-inline-start: 3px solid var(--d-border); }
+.di-upload-file[data-state="done"] { border-inline-start-color: var(--d-ok); }
+.di-upload-file[data-state="refused"] { border-inline-start-color: var(--d-bad); }
+.di-upload-name { font-weight: 600; overflow-wrap: anywhere; }
+.di-upload-size, .di-upload-pct { color: var(--d-muted); font-size: var(--d-fs-12); font-variant-numeric: tabular-nums; }
+.di-upload-bar { position: relative; flex: 1 1 8rem; block-size: 8px; border-radius: var(--d-radius-pill); background: var(--d-border); overflow: hidden; }
+.di-upload-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--di-pct, 0%); background: var(--d-accent); border-radius: inherit; }
+.di-upload-words { margin: 0; inline-size: 100%; }
+.di-upload-checks { display: flex; flex-direction: column; gap: var(--d-sp-2); margin: 0; padding: 0; list-style: none; inline-size: 100%; font-size: var(--d-fs-12); }
+.di-upload-checks li { display: flex; gap: var(--d-sp-6); }
+.di-upload-verdict { font-weight: 600; }
+.di-upload-remove { margin-inline-start: auto; }

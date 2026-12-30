@@ -1,0 +1,146 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* Elements 5.3, the upload file list and the rows editor without a browser (node --test, drishti_fake-dom.mjs): no address and no byte
+   sent by the element, only the server's five facts kept, refused files never a value, Remove, the most files, focus; a rows field as a
+   live form, min and max, add / remove / move, the server's problems at their cells. The drawn look and axe run in the browser suite
+   once S16 registers the elements. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
+import * as U from '../../staging/drishti-inputs-more/src/drishti_upload-model.js';
+import { UploadList } from '../../staging/drishti-inputs-more/src/drishti_upload-list.js';
+import * as M from '../../staging/drishti-inputs-forms/src/drishti_rows-model.js';
+import { Rows } from '../../staging/drishti-inputs-forms/src/drishti_rows.js';
+
+const listen = (host, names) => { const got = []; names.forEach((n) => host.addEventListener('drishti:' + n, (e) => got.push([n, e.detail]))); return got; };
+const file = (name, size) => ({ name: name, size: size || 100 });
+const reply = (handle, extra) => Object.assign({ handle: handle, name: 'a.jsonl', bytes: 100, mediaType: 'application/x-ndjson', checks: [{ name: 'type', ok: true, words: 'JSON lines' }] }, extra);
+
+test('upload model: a reply keeps five facts, a failed check or no handle refuses, sizes as words', () => {
+  assert.deepEqual(Object.keys(U.replyFacts(reply('h1', { sha256: 'abc', path: '/x' }))), ['handle', 'name', 'bytes', 'mediaType', 'checks']);
+  assert.equal(U.refusedWords(U.replyFacts(reply('h1'))), null);
+  assert.equal(U.refusedWords(U.replyFacts(reply(''))), '');
+  assert.equal(U.refusedWords(U.replyFacts(reply('h1', { checks: [{ name: 'scan', ok: false, words: 'Scanner refused it' }] }))), 'Scanner refused it');
+  assert.equal(U.maxFiles(undefined), 1); assert.equal(U.maxFiles('3'), 3); assert.equal(U.maxFiles(-2), 1);
+  assert.deepEqual(U.endings(['.jsonl', 'text/csv', '.gz']), ['.jsonl', '.gz']);
+  assert.equal(U.sizeText(512), '512 B'); assert.equal(U.sizeText(1500), '1.5 KB'); assert.equal(U.sizeText(2e9), '2 GB');
+});
+
+test('upload: a chosen file raises send, progress moves its bar, the accepted reply becomes the value without a hash', () => {
+  const p = fakePage(), host = p.host();
+  const c = new UploadList(host, { accept: ['.jsonl'] });
+  const got = listen(host, ['send', 'files', 'refused', 'pick']);
+  assert.equal(c.drop.take(file('a.jsonl', 200)), true);
+  assert.deepEqual(got.map(([n]) => n), ['send']);                              // FileDrop's own pick stays inside
+  const id = got[0][1].id;
+  assert.equal(c.busy, true);
+  c.setProgress(id, 50);
+  const bar = host.all((n) => n.getAttribute('role') === 'progressbar' && n.getAttribute('aria-label') === 'Upload of a.jsonl')[0];
+  assert.equal(bar.getAttribute('aria-valuenow'), '25');
+  assert.equal(c.setReply(id, reply('h1', { sha256: 'abc' })), true);
+  assert.equal(c.busy, false);
+  assert.equal(got[1][0], 'files');
+  assert.equal(got[1][1].files[0].handle, 'h1');
+  assert.equal('sha256' in got[1][1].files[0], false);
+  assert.ok(host.textContent.includes('Passed') && host.textContent.includes('type: JSON lines'));
+  c.setRefused(id, 'late');                                                     // a finished line takes no more reports
+  assert.equal(c.getValue().length, 1);
+  c.drop.take(file('a.exe'));
+  assert.equal(got[got.length - 1][0], 'refused');
+  c.destroy();
+});
+
+test('upload: a refused file is never a value; one file replaces the old; Remove raises the handle and moves the focus', () => {
+  const p = fakePage(), host = p.host();
+  const c = new UploadList(host, {});
+  const got = listen(host, ['send', 'remove', 'files']);
+  c.add([file('a.jsonl')]);
+  assert.equal(c.setReply(got[0][1].id, reply('h1', { checks: [{ name: 'scan', ok: false, words: '<b>bad</b>' }] })), false);
+  assert.deepEqual(c.getValue(), []);
+  assert.ok(host.textContent.includes('<b>bad</b>'));
+  c.add([file('b.jsonl')]);                                                     // max 1: the old line goes first
+  assert.deepEqual(got.map(([n]) => n), ['send', 'remove', 'send']);
+  assert.equal(got[1][1].handle, '');
+  c.setReply(got[2][1].id, reply('h2'));
+  host.byClass('di-upload-remove')[0].click();
+  assert.deepEqual(got.slice(-2), [['remove', { id: got[2][1].id, handle: 'h2' }], ['files', { files: [] }]]);
+  assert.equal(p.doc.activeElement, c.drop.zone);
+});
+
+test('upload: several files keep their order, the ones above the most are refused, disabled takes none', () => {
+  const p = fakePage(), host = p.host();
+  const c = new UploadList(host, { multiple: 2 });
+  const got = listen(host, ['send', 'refused']);
+  c.add([file('1'), file('2'), file('3')]);
+  assert.deepEqual(got.map(([n]) => n), ['send', 'send', 'refused']);
+  c.setReply(got[1][1].id, reply('h2'));
+  c.setReply(got[0][1].id, reply('h1'));
+  assert.deepEqual(c.getValue().map((f) => f.handle), ['h1', 'h2']);
+  c.setDisabled(true);
+  c.add([file('4')]);
+  assert.equal(got.length, 3);
+});
+
+const FIELDS = [{ id: 'account', type: 'enum', options: ['cash', 'fees'], required: true }, { id: 'amount', label: 'Amount', type: 'money', currency: 'USD' },
+  { id: 'note', type: 'text' }, { id: 'secret', type: 'password' }, { id: 'sub', type: 'rows' }];
+
+test('rows model: the schema, the limits, the fields a row does not take, problem paths', () => {
+  const s = M.rowsSchema({ fields: FIELDS, required: true, max: 999 }, 'Line', 'Lines').properties.rows;
+  assert.deepEqual(Object.keys(s.items.properties), ['account', 'amount', 'note']);
+  assert.deepEqual([s.minItems, s.maxItems, s.items.required], [1, 200, ['account']]);
+  assert.deepEqual(s.items.properties.account.enum, ['cash', 'fees']);
+  assert.equal(s.items.properties.amount.currency, 'USD');
+  assert.equal(M.rowsSchema({ fields: FIELDS }, 'Line', 'Lines').properties.rows.maxItems, 50);
+  assert.throws(() => M.rowsSchema({ fields: [{ id: 'x', type: 'file' }] }, 'Line', 'Lines'), /at least one field/);
+  assert.deepEqual(M.rowsProblems({ 'lines[1].amount': 'Too big', lines: 'Unbalanced', linesX: 'no', other: 'no' }, 'lines'), { 'rows[1].amount': 'Too big', rows: 'Unbalanced' });
+  assert.equal(M.sameRows([{ a: 1, b: undefined }], [{ a: 1 }]), true);
+  assert.equal(M.sameRows([{ a: 1 }], [{ a: 2 }]), false);
+});
+
+test('rows: add, remove and move keep whole records; change carries the rows; min and max hold', () => {
+  const p = fakePage(), host = p.host();
+  const c = new Rows(host, { name: 'lines', fields: FIELDS, min: 1, max: 3, rows: [{ account: 'cash', amount: 5 }] });
+  const got = listen(host, ['change']);
+  const act = (label) => host.all((n) => n.tagName === 'BUTTON' && (n.getAttribute('aria-label') === label || n.textContent === label))[0];
+  assert.equal(act('Remove Line 1').hasAttribute('disabled'), true);             // at min
+  act('Add line').click();
+  assert.equal(c.getValue().length, 2);
+  act('Move Line 2 up').click();
+  assert.deepEqual(c.getValue(), [{}, { account: 'cash', amount: 5 }]);
+  act('Remove Line 1').click();
+  assert.deepEqual(c.getValue(), [{ account: 'cash', amount: 5 }]);
+  assert.equal(got.length, 3);
+  assert.deepEqual(Object.keys(got[2][1]), ['rows']);                           // never the form's own path detail
+  act('Add line').click(); act('Add line').click();
+  assert.equal(act('Add line').hasAttribute('disabled'), true);                 // at max
+});
+
+test('rows: problems at their cells, cleared by a move; validate names the field; the same rows redraw nothing', () => {
+  const p = fakePage(), host = p.host();
+  const c = new Rows(host, { name: 'lines', fields: FIELDS, rows: [{ account: 'cash', amount: 5 }, { amount: 1 }] });
+  assert.deepEqual(Object.keys(c.validate().errors), ['lines[1].account']);
+  c.setProblems({ 'lines[0].amount': 'Above the limit' });
+  assert.ok(host.textContent.includes('Above the limit'));
+  host.all((n) => n.getAttribute('aria-label') === 'Move Line 2 up')[0].click();
+  assert.equal(host.textContent.includes('Above the limit'), false);
+  const first = host.all((n) => n.tagName === 'INPUT')[0];
+  c.setRows(c.getValue());
+  assert.equal(host.all((n) => n.tagName === 'INPUT')[0], first);
+  c.setRows([{ account: 'fees', amount: 2 }]);
+  assert.deepEqual(c.getValue(), [{ account: 'fees', amount: 2 }]);
+  const big = new Rows(p.host(), { fields: FIELDS, max: 2, rows: [{}, {}, {}] });
+  assert.equal(big.getValue().length, 2);
+});

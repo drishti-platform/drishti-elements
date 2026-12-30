@@ -24,69 +24,7 @@ import * as R from '../../staging/drishti-inputs-more/src/drishti_runs-model.js'
 import { Progress } from '../../staging/drishti-inputs-more/src/drishti_progress.js';
 import { NoticeList } from '../../staging/drishti-inputs-more/src/drishti_notice-list.js';
 
-// ---- a fake DOM: enough of Document, Element, events and timers for these two components ----------------------------------------------
-class FakeEvent { constructor(type, init) { this.type = type; Object.assign(this, init || {}); this.defaultPrevented = false; } preventDefault() { this.defaultPrevented = true; } }
-class FakeCustomEvent extends FakeEvent { constructor(type, init) { super(type, init); this.detail = (init || {}).detail; } }
-class FakeText { constructor(doc, t) { this.ownerDocument = doc; this.nodeType = 3; this.data = String(t); this.parentNode = null; } get textContent() { return this.data; } }
-class FakeEl {
-  constructor(doc, tag) {
-    this.ownerDocument = doc; this.tagName = tag.toUpperCase(); this.nodeType = 1; this.childNodes = []; this.parentNode = null; this.attrs = {}; this.listeners = {};
-    this.dataset = {}; const props = {}; this.style = { setProperty: (k, v) => { props[k] = v; }, getPropertyValue: (k) => props[k] || '', props: props, cssText: '' };
-    const self = this;
-    this.classList = {
-      add: (...c) => { const s = new Set(self.className.split(/\s+/).filter(Boolean)); c.forEach((x) => s.add(x)); self.className = [...s].join(' '); },
-      remove: (...c) => { self.className = self.className.split(/\s+/).filter((x) => x && !c.includes(x)).join(' '); },
-      toggle: (c, on) => { const has = self.classList.contains(c); const want = on === undefined ? !has : !!on; if (want && !has) { self.classList.add(c); } if (!want && has) { self.classList.remove(c); } return want; },
-      contains: (c) => self.className.split(/\s+/).includes(c),
-    };
-    this.className = '';
-    this.disabled = false;
-  }
-  get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
-  get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
-  set textContent(t) { this.childNodes.forEach((n) => { n.parentNode = null; }); this.childNodes = []; if (t !== '' && t !== null && t !== undefined) { this.appendChild(new FakeText(this.ownerDocument, t)); } }
-  set innerHTML(v) { throw new Error('innerHTML is a markup sink'); }
-  appendChild(n) { if (n.parentNode) { n.parentNode.childNodes = n.parentNode.childNodes.filter((x) => x !== n); } n.parentNode = this; this.childNodes.push(n); return n; }
-  append(...ns) { ns.forEach((n) => this.appendChild(typeof n === 'string' ? new FakeText(this.ownerDocument, n) : n)); }
-  setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'class') { this.className = String(v); } }
-  getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
-  hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k); }
-  removeAttribute(k) { delete this.attrs[k]; }
-  get attributes() { return Object.keys(this.attrs); }
-  addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); }
-  removeEventListener(t, fn) { this.listeners[t] = (this.listeners[t] || []).filter((f) => f !== fn); }
-  dispatchEvent(e) { e.target = e.target || this; for (let n = this; n; n = e.bubbles ? n.parentNode : null) { (n.listeners && n.listeners[e.type] || []).slice().forEach((f) => f(e)); } return !e.defaultPrevented; }
-  contains(n) { for (let x = n; x; x = x.parentNode) { if (x === this) { return true; } } return false; }
-  focus() { this.ownerDocument.activeElement = this; }
-  click() { if (!this.disabled) { this.dispatchEvent(new FakeEvent('click', { bubbles: true })); } }
-  walk(out = []) { this.children.forEach((c) => { out.push(c); c.walk(out); }); return out; }
-  all(pred) { return this.walk().filter(pred); }
-  byClass(c) { return this.all((n) => n.classList.contains(c)); }
-  querySelector() { return null; }
-}
-Object.defineProperty(FakeEl.prototype, 'disabled', { get() { return !!this._off; }, set(v) { this._off = !!v; if (v) { this.attrs.disabled = ''; } else { delete this.attrs.disabled; } } });
-
-function fakePage() {
-  const frames = [], timers = [];
-  let clock = 0;
-  const win = {
-    CustomEvent: FakeCustomEvent, Event: FakeEvent,
-    requestAnimationFrame: (fn) => { frames.push(fn); return frames.length; }, cancelAnimationFrame: (i) => { frames[i - 1] = null; },
-    setTimeout: (fn, ms) => { timers.push({ fn, at: clock + ms }); return timers.length; }, clearTimeout: (i) => { if (timers[i - 1]) { timers[i - 1].fn = null; } },
-    performance: { now: () => clock },
-  };
-  const doc = { defaultView: win, activeElement: null, createElement: (t) => new FakeEl(doc, t), createTextNode: (t) => new FakeText(doc, t) };
-  doc.body = new FakeEl(doc, 'body');
-  doc.contains = (n) => doc.body.contains(n);
-  win.document = doc;
-  const page = {
-    win, doc,
-    frame() { const fs = frames.splice(0); fs.forEach((f) => f && f()); return fs.filter(Boolean).length; },
-    advance(ms) { clock += ms; let n = 0; timers.filter((t) => t.fn && t.at <= clock).forEach((t) => { const f = t.fn; t.fn = null; f(); n++; }); return n; },
-    host() { const h = new FakeEl(doc, 'div'); doc.body.appendChild(h); return h; },
-  };
-  return page;
-}
+import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
 
 const listen = (host, names) => { const got = []; names.forEach((n) => host.addEventListener('drishti:' + n, (e) => got.push([n, e.detail]))); return got; };
 const text = (el) => el.textContent;
