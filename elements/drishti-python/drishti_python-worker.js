@@ -17,7 +17,7 @@
    page's thread. No code travels in a message: the page sends a name and arguments; the worker fetches the function's file from the host's own
    origin, checks its SHA-256 against the host-set table, runs the file once in its own namespace and then calls only the declared function.
    The runtime is loaded from the same origin (the lock file, the standard library and the packages named explicitly, so Pyodide has no
-   reason to look anywhere else); `js` and `pyodide_js` are hidden from Python, and the worker has no DOM.
+   reason to look anywhere else); `js` and `pyodide_js` are unregistered from Pyodide and hidden from Python, and the worker has no DOM.
 
    Messages in, and only these keys: {id, name, args}. The first is name 'drishti.init' with args {runtime, functions} (the host-set runtime
    address and function table); every later one calls a function of that table. A message with any other key (code, source, ...) is refused.
@@ -68,7 +68,7 @@ const PRELUDE = [
   'del _m'
 ].join('\n');
 
-let py = null, table = null, booting = null;
+let py = null, table = null, booting = null, fatal = null;   // fatal: the interpreter can run nothing more (a wasm trap, Pyodide's fatal error)
 const fns = new Map();
 
 function post(msg, transfer) { self.postMessage(msg, transfer || []); }
@@ -89,6 +89,8 @@ async function boot(runtime, id) {
     indexURL: at, packageBaseUrl: at, lockFileURL: at + 'pyodide-lock.json', stdLibURL: at + 'python_stdlib.zip', cdnUrl: at,
     stdout: () => {}, stderr: () => {}
   });
+  // js and pyodide_js leave Pyodide's own module table (its finder's jsproxies on sys.meta_path), not only sys.modules (S15 review 6.5)
+  ['js', 'pyodide_js'].forEach((n) => { try { py.unregisterJsModule(n); } catch (e) { /* not registered in this runtime */ } });
   py.runPython(PRELUDE);
 }
 
@@ -104,7 +106,12 @@ function failure(err, file) {
   }
   const last = text.trim().split('\n').pop();
   const message = pythonType && last.indexOf(pythonType + ':') === 0 ? last.slice(pythonType.length + 1).trim() : last;
-  return { name: pythonType ? 'PythonError' : ((err && err.name) || 'Error'), message, pythonType, line, detail: pythonType ? text : null };
+  const out = { name: pythonType ? 'PythonError' : ((err && err.name) || 'Error'), message, pythonType, line, detail: pythonType ? text : null };
+  // a Python exception leaves the interpreter usable; a WebAssembly trap or Pyodide's own fatal error does not: the page must end this worker
+  if (!pythonType && ((err && err.name === 'RuntimeError') || /fatal(ly)? (error|failed)|Aborted\(|memory access out of bounds|unreachable executed/i.test(text))) {
+    out.fatal = true;
+  }
+  return out;
 }
 
 async function fnOf(name) {
@@ -199,6 +206,7 @@ self.onmessage = (e) => {
     post({ id, ok: false, error: { name: 'Error', message: 'refused: a message carries only {id, name, args}', pythonType: null, line: null, detail: null } });
     return;
   }
+  if (fatal) { post({ id, ok: false, error: fatal }); return; }   // nothing runs on a broken interpreter
   let job;
   if (m.name === 'drishti.init') {
     if (booting) { job = booting; } else {
@@ -211,5 +219,9 @@ self.onmessage = (e) => {
   } else {
     job = (booting || Promise.reject(new Error('the worker was not started'))).then(() => call(id, m.name, m.args || {}));
   }
-  job.catch((err) => post({ id, ok: false, error: failure(err, table && table[m.name] ? (table[m.name].file || table[m.name].url) : null) }));
+  job.catch((err) => {
+    const error = failure(err, table && table[m.name] ? (table[m.name].file || table[m.name].url) : null);
+    if (error.fatal) { fatal = error; }
+    post({ id, ok: false, error });
+  });
 };
