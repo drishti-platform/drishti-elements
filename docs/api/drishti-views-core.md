@@ -1446,16 +1446,27 @@ Returns `void`.
 | `paint` | `function(HTMLElement, Object, Object): ?{update: function(Object): void, dispose: function(): void}` | draws panel.data into the body (the element, the panel, the paint's context); answers what updates and disposes it, or nothing |
 | `[chart]` | `boolean` | true for a kind whose drawing is a picture (it keeps a data table as its text alternative) |
 
+### `LiveConnect` : `Object`
+
+More options for drishti-events' connect. auth and headers carry the page's credentials: a page's script sets them, never a Sutra.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[auth]` | `(string\|function(): *)` | a token, or a function that gives one |
+| `[headers]` | `Object&lt;string, string&gt;` | headers of the connection |
+| `[namespace]` | `string` | the namespace of the topics |
+| `[share]` | `boolean` | share one connection between the page's views |
+
 ### `LiveOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[events]` | `Object` | the page's Events (drishti-events) to subscribe through |
+| `[events]` | `import('../../drishti-events-core/src/drishti_index.js').Events` | the page's Events (drishti-events) to subscribe through |
 | `[url]` | `string` | the server's events address, connected for this view when no events is given |
 | `[topic]` | `string` | the view's topic (default "views.&lt;ref.id&gt;") |
 | `[raw=false]` | `boolean` | the address is a plain stream: SSE events named "view" and "frame", no protocol, nothing replayed |
 | `[resync]` | `function(): *` | the ViewModel again (a ViewModel, an address or a promise of either), after a gap that could not be filled; default the address the view was painted from |
-| `[connect]` | `Object` | more options for drishti-events' connect (auth, headers, namespace, share) |
+| `[connect]` | `LiveConnect` | more options for drishti-events' connect (auth, headers, namespace, share) |
 
 ### `PaintOptions` : `Object`
 
@@ -1489,4 +1500,4 @@ Returns `void`.
 | `[asOf]` | `(boolean\|Object)` | the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so |
 | `[live]` | `import('./drishti_views-live.js').LiveOptions` | the view's live stream over drishti-events (subscribed after the first paint) |
 | `[linked]` | `{panel: function(Object, Object): void, gone: function(string): void}` | a linked painter (drishti-linked's linkedPainter): the view calls panel(frame, panel) each time it draws a panel and gone(id) when the panel leaves; it registers the panel with the page's coordinator and draws the panel's marks. This library never imports drishti-linked |
-| `[controls]` | `(string\|Object&lt;string, *&gt;\|boolean)` | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |
+| `[controls]` | `(string\|Object&lt;string, (string\|number\|boolean\|null\|string[]\|number[])&gt;\|boolean)` | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |

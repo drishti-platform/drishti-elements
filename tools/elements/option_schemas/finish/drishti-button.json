@@ -1,11 +1,21 @@
 {
- "$comment": "<drishti-button>: data is the page's own data-* attributes the Sutra sets (a literal map), not rows from the panel's data entry; attrs names attributes of the page: a page's script sets it, never a Sutra.",
+ "$comment": "<drishti-button>: action, data and attrs name attributes of the page (a page's handlers key on data-* and data-action): a page's script sets them, never a Sutra, on a button and on each button of a group.",
  "options": {
+  "action": {
+   "class": "code-only"
+  },
   "data": {
-   "class": "value"
+   "class": "code-only"
   },
   "attrs": {
    "class": "code-only"
+  }
+ },
+ "def_patch": {
+  "ButtonOptions": {
+   "action": { "x-code": "set by a page's script" },
+   "data": { "x-code": "set by a page's script" },
+   "attrs": { "x-code": "set by a page's script" }
   }
  }
 }

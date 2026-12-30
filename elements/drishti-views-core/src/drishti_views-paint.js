@@ -103,7 +103,7 @@ let counter = 0;
  * @property {import('./drishti_views-live.js').LiveOptions} [live] the view's live stream over drishti-events (subscribed after the first paint)
  * @property {{panel: function(Object, Object): void, gone: function(string): void}} [linked] a linked painter (drishti-linked's linkedPainter): the view calls panel(frame, panel) each
  *   time it draws a panel and gone(id) when the panel leaves; it registers the panel with the page's coordinator and draws the panel's marks. This library never imports drishti-linked
- * @property {(string|Object<string, *>|boolean)} [controls] the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components
+ * @property {(string|Object<string, (string|number|boolean|null|string[]|number[])>|boolean)} [controls] the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components
  *   (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the
  *   reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the
  *   control's change effects, then the host's bind with every value the reader set (ctl.<id>); without bind, a view given by its address is read again

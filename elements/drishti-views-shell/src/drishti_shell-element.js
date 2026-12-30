@@ -72,11 +72,35 @@ export function defineShell(win) {
 }
 
 /**
+ * A page of the host by its route (the ViewModel contract's RouteRef).
+ * @typedef {Object} ShellRoute
+ * @property {string} route
+ * @property {Object<string, string>} [args]
+ * @property {('same'|'new')} [target]
+ * @property {string} [anchor] the place in the page, without a #
+ */
+
+/**
+ * One effect of a page action (the ViewModel contract's EffectView).
+ * @typedef {Object} ShellEffect
+ * @property {('set'|'toggle'|'clear'|'notify'|'host'|'open'|'close')} do
+ * @property {string} [state]
+ * @property {JsonValue} [value]
+ * @property {string} [text]
+ * @property {('ok'|'warn'|'bad'|'accent')} [tone]
+ * @property {string} [action] host: the host's action, a dotted name
+ * @property {Object<string, JsonValue>} [with] host: its arguments
+ * @property {string} [event]
+ * @property {Object<string, string>} [withEvent]
+ * @property {string} [overlay]
+ */
+
+/**
  * The page chrome of an application: navigation, command line, as-of control, notices and the main region.
  * @element elements-shell
  * @fires drishti:ready {{ shell: import('./drishti_shell-view.js').Shell }} After the element has drawn; `detail.shell` is the plain JavaScript Shell.
  * @fires drishti:shell-link {{ href: string }} When a link in the chrome is followed.
- * @fires drishti:shell-route {{ route: object }} When a route link or button is picked.
+ * @fires drishti:shell-route {{ route: ShellRoute }} When a route link or button is picked.
  * @fires drishti:shell-command {{ text: string }} When a command is submitted in the command line.
  * @fires drishti:shell-asof {{ date: string, knownAt: string }} When the as-of date is changed.
  * @fires drishti:shell-fill {{ command: string }} When a command is about to be put in the command line.
@@ -88,7 +112,7 @@ export function defineShell(win) {
  * @fires drishti:shell-tool {{ name: string }} When a tool button is pressed.
  * @fires drishti:shell-sign-out {{}} When sign out is picked.
  * @fires drishti:shell-keys {{}} When the keyboard help is asked for.
- * @fires drishti:shell-action {{ id: string, label: string, effects: object[] }} When a page action is pressed.
+ * @fires drishti:shell-action {{ id: string, label: string, effects: ShellEffect[] }} When a page action is pressed.
  * @fires drishti:shell-dismiss {{ id: string }} When a notice is dismissed.
  * @fires drishti:shell-menu {{ id: string, open: boolean }} When a menu opens or closes.
  * @fires drishti:shell-<name> {object} Every event of the Shell reaches the page under this family of names, shell-theme, shell-route and the others above; detail is that event's own.

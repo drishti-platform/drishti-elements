@@ -440,7 +440,7 @@ The `options` property takes [`TreeOptions`](../api/drishti-tree-core.md#treeopt
 | `serverMeasures` | `function(Array<{id: string, path: string[], fields: string[]}>): Promise<Array<{id: string, values: Object}>>` |  | the non-additive figures of the nodes that lack them, asked of the host (debounced), never computed here |
 | `serverDebounceMs` | `number` | `60` | how long to wait before asking the host for figures, in milliseconds |
 | `explain` | `function(Object): Promise<*>` |  | the Explain hook: given a node's context ({id, label, kind, path, field, measure, value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node) |
-| `link` | `{channel: string, bus: Object}` |  | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
+| `link` | `{channel: string, bus: import('../../drishti-kernel/src/drishti_index.js').EventBus}` |  | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
 | `editable` | `boolean` | `false` | offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes |
 | `proposalNote` | `string` |  | words under the proposal (who approves, the impact) |
 | `sizeBy` | `string` |  | the additive measure that sizes a partition (default: the first additive one) |
@@ -465,7 +465,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` | `{ tree: object }` | After the element has drawn; `detail.tree` is the plain JavaScript Tree. |
+| `drishti:ready` | `{ tree: import('./drishti_tree-view.js').Tree }` | After the element has drawn; `detail.tree` is the plain JavaScript Tree. |
 
 ### Methods
 

@@ -19,11 +19,29 @@
    until they come (or why they did not), and they join the model as nodes of their own (HierarchyModel.addChildren). */
 
 /**
+ * A column of the tree grid as a host adds or changes it: drishti-grid's ColumnDef members a tree uses.
+ * @typedef {Object} TreeColumn
+ * @property {string} [id] the column's id (default: field)
+ * @property {string} [field] the node row's property
+ * @property {string} [header] the heading
+ * @property {('text'|'number'|'date'|'boolean')} [type]
+ * @property {(string|function(*, Object): string)} [format] a named format (amount0, pct2, compact, dmy), or a page's function (value, row) to text
+ * @property {number} [width]
+ * @property {number} [minWidth]
+ * @property {number} [maxWidth]
+ * @property {('left'|'right'|null)} [pinned]
+ * @property {boolean} [hidden]
+ * @property {function(Object): *} [valueGetter] the value from the row
+ * @property {string|function(Object): string} [cellClass] the cell's classes
+ * @property {function(Object): (Node|string)} [cellRenderer] draws the cell from {value, text, row, doc}
+ */
+
+/**
  * The tree grid's hooks for a host (TreeOptions.grid).
  * @typedef {Object} TreeGridHooks
- * @property {Object} [labelColumn] drishti-grid ColumnDef properties for the node's column (header, width, pinned, cellRenderer given
+ * @property {TreeColumn} [labelColumn] drishti-grid ColumnDef properties for the node's column (header, width, pinned, cellRenderer given
  *   {value, text, row, doc}: the row carries the node's own row's fields)
- * @property {Object[]} [columns] more drishti-grid ColumnDefs after the measures', reading the node's own row's fields (valueGetter,
+ * @property {TreeColumn[]} [columns] more drishti-grid ColumnDefs after the measures', reading the node's own row's fields (valueGetter,
  *   format (value, row), cellClass, cellRenderer); left empty on a waiting row
  * @property {function(Object): ?string} [rowClass] more classes for a node's row, from the node's own row (and __id, the node's id)
  * @property {function(Object): ?Object<string, *>} [rowData] data-* attributes for a node's row ({key: 'A-1'}: data-key)

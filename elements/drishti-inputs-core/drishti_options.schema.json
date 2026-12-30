@@ -28,9 +28,9 @@
      "x-class": "expression"
     },
     "action": {
-     "type": "string",
+     "x-code": "set by a page's script",
      "description": "the action's name (data-action)",
-     "x-class": "expression"
+     "x-class": "code-only"
     },
     "variant": {
      "enum": [
@@ -86,12 +86,9 @@
      "x-class": "expression"
     },
     "data": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
+     "x-code": "set by a page's script",
      "description": "data-* attributes (without the prefix; letters, digits and - only, else left out)",
-     "x-class": "value"
+     "x-class": "code-only"
     },
     "attrs": {
      "x-code": "set by a page's script",
@@ -768,8 +765,7 @@
      "description": "the words"
     },
     "action": {
-     "type": "string",
-     "description": "the action's name (data-action)"
+     "x-code": "set by a page's script"
     },
     "variant": {
      "enum": [
@@ -816,18 +812,10 @@
      "description": "extra classes"
     },
     "data": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
-     "description": "data-* attributes (without the prefix; letters, digits and - only, else left out)"
+     "x-code": "set by a page's script"
     },
     "attrs": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
-     "description": "other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list)"
+     "x-code": "set by a page's script"
     }
    },
    "additionalProperties": false,
@@ -872,6 +860,27 @@
    "additionalProperties": false,
    "description": "One choice of a list, given whole."
   },
+  "JsonValue": {
+   "description": "any JSON value (no function, no element): what a form's value or a default holds; its shape is set by the element's own schema option",
+   "x-loose": true,
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Scalar"
+    },
+    {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/JsonValue"
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/JsonValue"
+     }
+    }
+   ]
+  },
   "NavItem": {
    "type": "object",
    "properties": {
@@ -908,6 +917,23 @@
    "required": [
     "id",
     "label"
+   ]
+  },
+  "Scalar": {
+   "description": "one plain value: text, a number, true or false, or nothing",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "number"
+    },
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "null"
+    }
    ]
   },
   "SplitPaneDef": {

@@ -1043,14 +1043,34 @@ What a drawing needs: the model, the theme, the formatter of each measure, the v
 | `[status]` | `{field: string, tones: Object&lt;string, string&gt;}` | where a node's status word is and its tones (the chip beside the label) |
 | `[sizes]` | `Object` | OrgSizes |
 
+### `TreeColumn` : `Object`
+
+A column of the tree grid as a host adds or changes it: drishti-grid's ColumnDef members a tree uses.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[id]` | `string` | the column's id (default: field) |
+| `[field]` | `string` | the node row's property |
+| `[header]` | `string` | the heading |
+| `[type]` | `('text'\|'number'\|'date'\|'boolean')` |  |
+| `[format]` | `(string\|function(*, Object): string)` | a named format (amount0, pct2, compact, dmy), or a page's function (value, row) to text |
+| `[width]` | `number` |  |
+| `[minWidth]` | `number` |  |
+| `[maxWidth]` | `number` |  |
+| `[pinned]` | `('left'\|'right'\|null)` |  |
+| `[hidden]` | `boolean` |  |
+| `[valueGetter]` | `function(Object): *` | the value from the row |
+| `[cellClass]` | `string\|function(Object): string` | the cell's classes |
+| `[cellRenderer]` | `function(Object): (Node\|string)` | draws the cell from {value, text, row, doc} |
+
 ### `TreeGridHooks` : `Object`
 
 The tree grid's hooks for a host (TreeOptions.grid).
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[labelColumn]` | `Object` | drishti-grid ColumnDef properties for the node's column (header, width, pinned, cellRenderer given {value, text, row, doc}: the row carries the node's own row's fields) |
-| `[columns]` | `Object[]` | more drishti-grid ColumnDefs after the measures', reading the node's own row's fields (valueGetter, format (value, row), cellClass, cellRenderer); left empty on a waiting row |
+| `[labelColumn]` | `TreeColumn` | drishti-grid ColumnDef properties for the node's column (header, width, pinned, cellRenderer given {value, text, row, doc}: the row carries the node's own row's fields) |
+| `[columns]` | `TreeColumn[]` | more drishti-grid ColumnDefs after the measures', reading the node's own row's fields (valueGetter, format (value, row), cellClass, cellRenderer); left empty on a waiting row |
 | `[rowClass]` | `function(Object): ?string` | more classes for a node's row, from the node's own row (and __id, the node's id) |
 | `[rowData]` | `function(Object): ?Object&lt;string, *&gt;` | data-* attributes for a node's row ({key: 'A-1'}: data-key) |
 | `[widths]` | `Object&lt;string, number&gt;` | column widths by column id (the node's column is __label, a measure's its field) |
@@ -1246,7 +1266,7 @@ The options of a tree.
 | `[serverMeasures]` | `function(Array&lt;{id: string, path: string[], fields: string[]}&gt;): Promise&lt;Array&lt;{id: string, values: Object}&gt;&gt;` | the non-additive figures of the nodes that lack them, asked of the host (debounced), never computed here |
 | `[serverDebounceMs=60]` | `number` | how long to wait before asking the host for figures, in milliseconds |
 | `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook: given a node's context ({id, label, kind, path, field, measure, value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node) |
-| `[link]` | `{channel: string, bus: Object}` | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
+| `[link]` | `{channel: string, bus: import('../../drishti-kernel/src/drishti_index.js').EventBus}` | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
 | `[editable=false]` | `boolean` | offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes |
 | `[proposalNote]` | `string` | words under the proposal (who approves, the impact) |
 | `[sizeBy]` | `string` | the additive measure that sizes a partition (default: the first additive one) |

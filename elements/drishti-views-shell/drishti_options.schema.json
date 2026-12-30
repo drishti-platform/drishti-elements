@@ -28,12 +28,9 @@
      "x-class": "expression"
     },
     "routes": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
+     "x-code": "set by a page's script",
      "description": "the host's addresses of the chrome's own tools, each a template of {name} words filled and encoded: home, command ({q}), asof ({date}, {known}, {path}), live and pause ({current}, {path}), approvals, bell, server ({id}), servers, signIn, signInHelp, enter; a tool with none is a button that raises its event",
-     "x-class": "value"
+     "x-class": "code-only"
     },
     "fromParam": {
      "type": "string",
@@ -114,6 +111,134 @@
    "required": [
     "model"
    ]
+  },
+  "JsonValue": {
+   "description": "any JSON value (no function, no element): what a form's value or a default holds; its shape is set by the element's own schema option",
+   "x-loose": true,
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Scalar"
+    },
+    {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/JsonValue"
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/JsonValue"
+     }
+    }
+   ]
+  },
+  "Scalar": {
+   "description": "one plain value: text, a number, true or false, or nothing",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "number"
+    },
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "ShellEffect": {
+   "type": "object",
+   "properties": {
+    "do": {
+     "enum": [
+      "set",
+      "toggle",
+      "clear",
+      "notify",
+      "host",
+      "open",
+      "close"
+     ]
+    },
+    "state": {
+     "type": "string"
+    },
+    "value": {
+     "$ref": "#/$defs/JsonValue"
+    },
+    "text": {
+     "type": "string"
+    },
+    "tone": {
+     "enum": [
+      "ok",
+      "warn",
+      "bad",
+      "accent"
+     ]
+    },
+    "action": {
+     "type": "string",
+     "description": "host: the host's action, a dotted name"
+    },
+    "with": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/JsonValue"
+     },
+     "description": "host: its arguments"
+    },
+    "event": {
+     "type": "string"
+    },
+    "withEvent": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "overlay": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "do"
+   ],
+   "description": "One effect of a page action (the ViewModel contract's EffectView)."
+  },
+  "ShellRoute": {
+   "type": "object",
+   "properties": {
+    "route": {
+     "type": "string"
+    },
+    "args": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "target": {
+     "enum": [
+      "same",
+      "new"
+     ]
+    },
+    "anchor": {
+     "type": "string",
+     "description": "the place in the page, without a #"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "route"
+   ],
+   "description": "A page of the host by its route (the ViewModel contract's RouteRef)."
   }
  }
 }

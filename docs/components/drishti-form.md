@@ -19,7 +19,7 @@
 
 A form drawn from a schema, with checks, steps and proposals.
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,622 bytes · not form-associated · light DOM
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,076 bytes · not form-associated · light DOM
 
 ```example form
 <drishti-form></drishti-form>
@@ -185,7 +185,7 @@ The `options` property takes [`FormOptions`](../api/drishti-inputs-forms.md#form
 | `locale` | `string` |  | how numbers are read and shown |
 | `live` | `boolean` | `false` | no Save or Reset: each change is the host's at once (a designer's inspector, a property pane) |
 | `embedded` | `boolean` | `false` | no &lt;form&gt; element of its own (the fields sit inside a page's server form, which submits the fields that have a name); implies live |
-| `pathAttr` | `string` | `'data-path'` | the attribute each field's block carries its path in (a page whose own controls use data-path names another) |
+| `pathAttr` | `string` | `'data-path'` | the data attribute each field's block carries its path in (a page whose own controls use data-path names another); only a data-* name the kernel's attrAllowed accepts, else data-path |
 | `actions` | `boolean` | `true` | the Save and Reset buttons (false: none, the page has its own) |
 | `steps` | `Array<{id: string, title: string, description: string}>` |  | the form in steps: a field's step names one; Back and Next, Next checks the step's fields; the last step submits |
 | `widgets` | `Object<string, import('./drishti_form-fields.js').WidgetFactory>` |  | custom widgets by name (a field's widget) |

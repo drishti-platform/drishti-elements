@@ -130,12 +130,14 @@ test('the gallery\'s examples are accepted once their page-script parts and samp
       for (const [n, v] of Object.entries(flat)) {
         const o = k.options[n];
         if (o && (o.class === 'code-only' || o.class === 'data' || o.host)) { continue; }   // the page's script and the host set these
-        const w = writable(v);
+        // a button of a group: its action, data and attrs are a page's script's, like the button's own
+        const w = writable(k.tag === 'drishti-button-group' && n === 'buttons' ? v.map(({ action, data, attrs, ...b }) => b) : v);
         if (w !== undefined) { props[n] = w; }
       }
       seen += 1;
       for (const x of checkProps(k, doc, props)) {
         if (x.code === 'required' || x.code === 'data') { continue; }   // a required option given as sample rows ($data), or a spec's rows
+        if (x.code === 'code-only') { continue; }                        // a nested part a page's script sets (a column's editable): out, as at the top
         if (!known.has(k.tag + ' ' + x.path)) { problems.push(k.tag + ' ' + x.code + ' ' + x.path + ': ' + x.message); }
       }
     }

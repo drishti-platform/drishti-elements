@@ -24,6 +24,10 @@ kernel theme; the server additions of drishti-math with their vectors.
 
 ### Option schemas and kind manifests (format 1)
 
+- A button's `action`, `data` and `attrs` (also on each button of a group) and a form field's `hook` are code-only: a page's script sets them, never
+  a Sutra, so a Sutra writes no `data-*` attribute that a page's handlers might act on through them.
+- The addresses of `elements-view` (`src`, `mapsBase`, `live.url`) and `elements-shell` (`routes`) are code-only: a page's script gives them.
+
 - **One option schema per library** (`elements/<library>/drishti_options.schema.json`, JSON Schema draft 2020-12, schema subset 1 frozen)
   and **one kind manifest** (`elements/drishti_kinds.json`: `manifestVersion`, `elementsVersion`, `schemaSubset`, the SHA-256 of each
   schema file, then a manifest per element: options with their class and level 1.4 type, events with closed, typed details, `bind`,
@@ -52,6 +56,14 @@ kernel theme; the server additions of drishti-math with their vectors.
 - **The grid's cell context is typed** (additive): the `context` of `drishti:drill-through` and `drishti:explain-shown` is
   `GridCellContext`: `coords` (field to member, text), `path` (texts), `measure`, `members`, `rowId`, `kind`, `data` and `view`, none
   required, any other key still a JSON value. A typo under those keys no longer checks.
+- **A Sutra names no attribute through el.form**: `pathAttr` and `submitHook` are code-only, and a field's `hook`, `optionHook`, `itemHook`
+  and `addHook` are code (`x-code`); each name passes `attrAllowed` (`dataAttrOf`: a `data-*` name, else `data-path` or nothing). The
+  attribute guard also sees a quoted prefix (`'data-' + x`), a template and a computed key of an `attrs` or `data` map.
+- **No address a Sutra writes**: a chart's `data.source` (the address the chart reads) is the host's (`x-host`, typed `ChartData`); the
+  address guard follows unions and the members of a data entry's spec, and knows `source` and `path`.
+- **No open nested object in an event detail or in an offered kind's options**: the live objects, tree columns (`TreeColumn`; `format` is a
+  named format or a page's function), the live connect (`LiveConnect`: `auth` and `headers` are code), upload answers, the shell's route and
+  effects are typed at source; a guard holds it. The view's `controls` values are typed.
 
 ### Theme
 
@@ -59,6 +71,8 @@ kernel theme; the server additions of drishti-math with their vectors.
   focus rings; text reads at 7:1 or more on every ground and tint, lines and chart series at 3:1 or more. The gallery, its example frames
   and the showcases use it (`?theme=contrast`, the High contrast button) instead of an override of their own. A contrast check covers every
   theme (text at 4.5:1 or more).
+- Budget: the kernel bundle 102,100 -> 105,000 bytes (the contrast theme's colour table, about 2,300 bytes; room for the manifest rows of
+  the libraries 5.1.0 adds).
 
 ### Sandbox (preview)
 

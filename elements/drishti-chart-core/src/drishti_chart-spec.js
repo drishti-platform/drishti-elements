@@ -80,6 +80,16 @@ const registry = new Map();
  */
 
 /**
+ * A chart's data given as an object: rows (or values with their columns), or source, the address of a server answer the chart reads
+ * (the host's: a Sutra never names it).
+ * @typedef {Object} ChartData
+ * @property {Object[]} [rows] the rows
+ * @property {Object[]} [values] the rows as value lists, with columns
+ * @property {string[]} [columns] the names of the values' places
+ * @property {string} [source] the address of a server answer (same origin; read by the chart's fetch)
+ */
+
+/**
  * What a chart draws: one engine-neutral spec. The keys every kind reads, then the keys of the chart libraries' own kinds (a domain
  * library's registered kind reads keys of its own, not listed here). checkSpec says what is wrong with one.
  * @typedef {Object} ChartSpec
@@ -88,7 +98,7 @@ const registry = new Map();
  * @property {string} [title]
  * @property {string} [subtitle]
  * @property {string} [asOf] the data's date, for the status line
- * @property {(Object[]|{rows: Object[], values: Object[], columns: string[], source: string})} [data] the rows, or {source}: the address of a server answer
+ * @property {(Object[]|ChartData)} [data] the rows, or {source}: the address of a server answer
  * @property {string} [id] the field that names a row (selection, live updates, Explain)
  * @property {ChartAxis} [x]
  * @property {ChartAxis} [y]

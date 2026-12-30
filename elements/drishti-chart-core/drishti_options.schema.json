@@ -255,6 +255,40 @@
    ],
    "description": "An axis or a channel of a spec (x, y, value, size, colour, category, z, axes): a field's name, or the field with how it is drawn."
   },
+  "ChartData": {
+   "type": "object",
+   "properties": {
+    "rows": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "description": "the rows",
+     "x-class": "data"
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "description": "the rows as value lists, with columns"
+    },
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "the names of the values' places"
+    },
+    "source": {
+     "type": "string",
+     "description": "the address of a server answer (same origin; read by the chart's fetch)",
+     "x-host": true
+    }
+   },
+   "additionalProperties": false,
+   "description": "A chart's data given as an object: rows (or values with their columns), or source, the address of a server answer the chart reads (the host's: a Sutra never names it)."
+  },
   "ChartSeries": {
    "type": "object",
    "properties": {
@@ -398,32 +432,7 @@
        }
       },
       {
-       "type": "object",
-       "properties": {
-        "rows": {
-         "type": "array",
-         "items": {
-          "type": "object"
-         },
-         "x-class": "data"
-        },
-        "values": {
-         "type": "array",
-         "items": {
-          "type": "object"
-         }
-        },
-        "columns": {
-         "type": "array",
-         "items": {
-          "type": "string"
-         }
-        },
-        "source": {
-         "type": "string"
-        }
-       },
-       "additionalProperties": false
+       "$ref": "#/$defs/ChartData"
       }
      ],
      "x-class": "data"

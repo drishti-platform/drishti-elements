@@ -1,7 +1,10 @@
 {
- "$comment": "<drishti-form>: what FieldSchema and FourEyes leave open, from drishti_schema.js (conditionHolds, the widgets) and drishti_form.js.",
+ "$comment": "<drishti-form>: what FieldSchema and FourEyes leave open, from drishti_schema.js (conditionHolds, the widgets) and drishti_form.js. pathAttr, submitHook and a field's hook, optionHook, itemHook and addHook name attributes of the page: a page's script sets them, never a Sutra (each through the kernel's attrAllowed).",
  "def_patch": {
   "FieldSchema": {
+   "hook": {
+    "x-code": "set by a page's script"
+   },
    "default": {
     "x-jsdoc": "JsonValue"
    },
@@ -16,6 +19,15 @@
    },
    "nameValue": {
     "x-jsdoc": "Scalar"
+   },
+   "optionHook": {
+    "x-code": "set by a page's script"
+   },
+   "itemHook": {
+    "x-code": "set by a page's script"
+   },
+   "addHook": {
+    "x-code": "set by a page's script"
    }
   },
   "FourEyes": {
@@ -65,6 +77,12 @@
      "x-jsdoc": "JsonValue"
     }
    }
+  },
+  "pathAttr": {
+   "class": "code-only"
+  },
+  "submitHook": {
+   "class": "code-only"
   }
  },
  "events": {

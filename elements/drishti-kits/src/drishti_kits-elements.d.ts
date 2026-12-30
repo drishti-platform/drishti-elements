@@ -53,7 +53,7 @@ export interface DrishtiAccordionElement extends HTMLElement {
 
 /** The detail of each event of <drishti-board> that its library types. */
 export interface DrishtiBoardEvents {
-  'drishti:ready': { board: object };
+  'drishti:ready': { board: import('./drishti_board-view.js').Board };
 }
 
 /** <drishti-board> of drishti-views-board. */
@@ -200,8 +200,8 @@ export interface DrishtiDesignerShellElement extends HTMLElement {
 /** The detail of each event of <drishti-file-drop> that its library types. */
 export interface DrishtiFileDropEvents {
   'drishti:cancel': {};
-  'drishti:done': { status: number, body: Object | Object[] | null };
-  'drishti:file': { path: string, status: number, body: Object | null };
+  'drishti:done': { status: number, body: JsonValue };
+  'drishti:file': { path: string, status: number, body: JsonValue };
   'drishti:pick': { file: File, files?: Array<{file: File, path: string}> };
   'drishti:progress': { loaded: number, total: number, percent: number };
   'drishti:refused': { name: string, reason: string };
@@ -499,7 +499,7 @@ export interface DrishtiTimeElement extends HTMLElement {
 
 /** The detail of each event of <drishti-tree> that its library types. */
 export interface DrishtiTreeEvents {
-  'drishti:ready': { tree: object };
+  'drishti:ready': { tree: import('./drishti_tree-view.js').Tree };
 }
 
 /** <drishti-tree> of drishti-tree-core. */

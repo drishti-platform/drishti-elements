@@ -349,7 +349,9 @@ Drishti.elements.load('drishti-sandbox').then(() => {
   const host = document.getElementById('example');
   const options = { policy: 'host' };
   const create = function (box, data, options) {
-    const N = Drishti.elements.sandbox.DrishtiNodes, b = N[options.policy](document);
+    const N = Drishti.elements.sandbox.DrishtiNodes;
+    const policy = options.policy === 'strict' ? N.strict : N.host;
+    const b = policy(document);
     const chrome = N.host(document);
     const tries = [['button', { type: 'button', class: 'dv-btn', text: 'A button' }], ['div', { onclick: 'alert(1)' }], ['button', { commandfor: 'x', command: 'show-modal' }],
       ['div', { style: { background: 'url(x)' } }], ['a', { href: '#' }], ['dd', { 'data-field': 'name', text: '<b>stays text</b>' }]];
@@ -381,7 +383,9 @@ Drishti.elements.load('drishti-sandbox').then(() => {
   const host = document.getElementById('example');
   const options = { policy: 'strict' };
   const create = function (box, data, options) {
-    const N = Drishti.elements.sandbox.DrishtiNodes, b = N[options.policy](document);
+    const N = Drishti.elements.sandbox.DrishtiNodes;
+    const policy = options.policy === 'strict' ? N.strict : N.host;
+    const b = policy(document);
     const chrome = N.host(document);
     const tries = [['button', { type: 'button', class: 'dv-btn', text: 'A button' }], ['div', { onclick: 'alert(1)' }], ['button', { commandfor: 'x', command: 'show-modal' }],
       ['div', { style: { background: 'url(x)' } }], ['a', { href: '#' }], ['dd', { 'data-field': 'name', text: '<b>stays text</b>' }]];

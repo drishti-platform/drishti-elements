@@ -1432,6 +1432,10 @@ Returns `void`.
 | `[disabled=false]` | `boolean` | nothing can be dropped or picked |
 | `[multiple=false]` | `boolean` | many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another |
 
+### `JsonValue` : `*`
+
+A server's answer to an upload, parsed: any JSON value (null when it is not JSON).
+
 ### `ChoiceOption` : `Object`
 
 One choice of a list, given whole.

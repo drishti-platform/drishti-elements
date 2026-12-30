@@ -89,10 +89,7 @@
  "held": {
   "drishti-file-drop": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA"
  },
- "below_floor": {
-  "drishti-file-drop": "value is always null and has no typedef: 5 of 6 options from the generator alone (finish classes it code-only)",
-  "elements-view": "never offered (the page's own view); the generator alone reads 84 %: libraries, asOf and viewModel are the host's live objects, classed code-only in finish/elements-view.json (decided, not typed)"
- },
+ "below_floor": {},
  "event_sources": {
   "drishti-grid": {
    "file": "elements/drishti-grid-view/src/drishti_grid-ui.js",
@@ -113,7 +110,10 @@
   },
   "attributes": {
    "drishti-button.attrs": "code-only (a page's script); each name goes through the kernel's attrAllowed: on* handlers, style, src, srcdoc, formaction and names outside the allow-list are left out",
-   "drishti-button.data": "data-<key> through attrAllowed: keys of letters, digits and - only, else left out; the value is text"
+   "drishti-button.data": "code-only (a page's script); data-<key> through attrAllowed: keys of letters, digits and - only, else left out; the value is text",
+   "drishti-form.pathAttr": "code-only (a page's script); a data-* name through attrAllowed (dataAttrOf), else data-path",
+   "drishti-form.submitHook": "code-only (a page's script); data-<name> through attrAllowed (dataAttrOf), else none",
+   "drishti-form.schema": "a field's hook, optionHook, itemHook and addHook are code-only (x-code in FieldSchema); each name through attrAllowed"
   }
  }
 }
