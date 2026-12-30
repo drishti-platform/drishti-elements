@@ -67,7 +67,7 @@ export function statusWords(s) {
  * @property {string} [mode='both'] which view shows first: 'visual', 'yaml' or 'both'
  * @property {string} [search] the objects' search placeholder (none: no objects pane)
  * @property {boolean} [preview=true] the right pane
- * @property {string} [label='Designer'] the name for a screen reader
+ * @property {string} [label] the shell's name for a screen reader (also shell.label)
  * @property {Array<{id: string, label: string}>} [rail] the left rail's tabs besides the objects (palette, outline); shell.rail(id) is
  *   each tab's element
  * @property {boolean} [inspector=false] an inspector pane (shell.inspector)
@@ -96,12 +96,30 @@ export class DesignerShell {
   constructor(el, o) {
     this.el = el;
     this.doc = el.ownerDocument;
-    this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, get label() { return tx('Designer'); }, crumbs: [], rail: [], layout: 'studio' }, o);
+    this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, label: '', crumbs: [], rail: [], layout: 'studio' }, o);
     this.tabs = {};
     this.events = new EventBus();
     this.mode = this.o.mode;
     this.groups = [];
     this.build();
+    this.label = this.o.label;
+  }
+
+  /** The shell's name for a screen reader ('' for none). @returns {string} */
+  get label() { return this.o.label || ''; }
+
+  /** Sets it (a host element with no role of its own becomes a group); '' takes the name it gave away. @param {string} name */
+  set label(name) {
+    const el = this.el;
+    this.o.label = name || '';
+    if (name) {
+      if (!el.getAttribute('role')) { el.setAttribute('role', 'group'); el.setAttribute('data-dd-named', 'role'); } else if (!el.getAttribute('data-dd-named')) { el.setAttribute('data-dd-named', 'label'); }
+      el.setAttribute('aria-label', name);
+    } else if (el.getAttribute('data-dd-named')) {
+      if (el.getAttribute('data-dd-named') === 'role') { el.removeAttribute('role'); }
+      el.removeAttribute('aria-label');
+      el.removeAttribute('data-dd-named');
+    }
   }
 
   /**

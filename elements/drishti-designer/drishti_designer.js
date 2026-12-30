@@ -1496,12 +1496,26 @@
       constructor(el, o) {
         this.el = el;
         this.doc = el.ownerDocument;
-        this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, get label() { return tx('Designer'); }, crumbs: [], rail: [], layout: 'studio' }, o);
+        this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, label: '', crumbs: [], rail: [], layout: 'studio' }, o);
         this.tabs = {};
         this.events = new EventBus();
         this.mode = this.o.mode;
         this.groups = [];
         this.build();
+        this.label = this.o.label;
+      }
+      get label() { return this.o.label || ''; }
+      set label(name) {
+        const el = this.el;
+        this.o.label = name || '';
+        if (name) {
+          if (!el.getAttribute('role')) { el.setAttribute('role', 'group'); el.setAttribute('data-dd-named', 'role'); } else if (!el.getAttribute('data-dd-named')) { el.setAttribute('data-dd-named', 'label'); }
+          el.setAttribute('aria-label', name);
+        } else if (el.getAttribute('data-dd-named')) {
+          if (el.getAttribute('data-dd-named') === 'role') { el.removeAttribute('role'); }
+          el.removeAttribute('aria-label');
+          el.removeAttribute('data-dd-named');
+        }
       }
       on(name, fn) { return this.events.on(name, fn); }
       build() {
