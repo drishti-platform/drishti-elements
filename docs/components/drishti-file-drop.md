@@ -107,8 +107,8 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:cancel` | `{}` | The reader cancelled the upload. |
-| `drishti:done` | `{ status: number, body: Object \| Object[] \| null }` | The upload finished. |
-| `drishti:file` | `{ path: string, status: number, body: Object \| null }` | One file of several finished. |
+| `drishti:done` | `{ status: number, body: JsonValue }` | The upload finished. |
+| `drishti:file` | `{ path: string, status: number, body: JsonValue }` | One file of several finished. |
 | `drishti:pick` | `{ file: File, files?: Array<{file: File, path: string}> }` | Files were accepted. |
 | `drishti:progress` | `{ loaded: number, total: number, percent: number }` | The upload moved on. |
 | `drishti:refused` | `{ name: string, reason: string }` | A file was not accepted. |

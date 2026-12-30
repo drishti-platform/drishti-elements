@@ -215,7 +215,7 @@ Every name below is on [the library's reference](../api/drishti-views-shell.md) 
 
 ### Types
 
-[`PageShellOptions`](../api/drishti-views-shell.md#pageshelloptions)
+[`ShellRoute`](../api/drishti-views-shell.md#shellroute), [`ShellEffect`](../api/drishti-views-shell.md#shelleffect), [`PageShellOptions`](../api/drishti-views-shell.md#pageshelloptions)
 
 ## Related
 

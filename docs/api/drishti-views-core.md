@@ -1450,12 +1450,12 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[events]` | `Object` | the page's Events (drishti-events) to subscribe through |
+| `[events]` | `import('../../drishti-events-core/src/drishti_events-hub.js').Events` | the page's Events (drishti-events) to subscribe through |
 | `[url]` | `string` | the server's events address, connected for this view when no events is given |
 | `[topic]` | `string` | the view's topic (default "views.&lt;ref.id&gt;") |
 | `[raw=false]` | `boolean` | the address is a plain stream: SSE events named "view" and "frame", no protocol, nothing replayed |
 | `[resync]` | `function(): *` | the ViewModel again (a ViewModel, an address or a promise of either), after a gap that could not be filled; default the address the view was painted from |
-| `[connect]` | `Object` | more options for drishti-events' connect (auth, headers, namespace, share) |
+| `[connect]` | `{auth?: (string\|function(): *), headers?: Object&lt;string, string&gt;, namespace?: string, share?: boolean}` | more options for drishti-events' connect (auth, headers, namespace, share) |
 
 ### `PaintOptions` : `Object`
 

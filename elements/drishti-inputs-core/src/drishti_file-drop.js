@@ -270,13 +270,18 @@ export class FileDrop extends InputBase {
 }
 
 /**
+ * A server's answer to an upload, parsed: any JSON value (null when it is not JSON).
+ * @typedef {*} JsonValue
+ */
+
+/**
  * A place to drop or pick files, with progress while they upload.
  * @element drishti-file-drop
  * @fires drishti:pick {{ file: File, files?: Array<{file: File, path: string}> }} Files were accepted.
  * @fires drishti:refused {{ name: string, reason: string }} A file was not accepted.
  * @fires drishti:progress {{ loaded: number, total: number, percent: number }} The upload moved on.
- * @fires drishti:file {{ path: string, status: number, body: Object | null }} One file of several finished.
- * @fires drishti:done {{ status: number, body: Object | Object[] | null }} The upload finished.
+ * @fires drishti:file {{ path: string, status: number, body: JsonValue }} One file of several finished.
+ * @fires drishti:done {{ status: number, body: JsonValue }} The upload finished.
  * @fires drishti:cancel {{}} The reader cancelled the upload.
  * @attr disabled Present: nothing can be dropped or picked.
  * @prop disabled Turns the control off and on; reads true while it is off.

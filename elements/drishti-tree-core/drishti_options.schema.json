@@ -77,15 +77,14 @@
      "properties": {
       "channel": {
        "type": "string"
-      },
-      "bus": {
-       "type": "object"
       }
      },
      "additionalProperties": false,
      "description": "share the selection on drishti-core's bus (a grid, a chart, a graph on the channel)",
      "x-class": "value",
-     "x-untyped": "$.bus: open (says nothing about what it holds)"
+     "x-code-dropped": [
+      "$.bus"
+     ]
     },
     "editable": {
      "type": "boolean",
@@ -188,8 +187,7 @@
     "grid": {
      "$ref": "#/$defs/TreeGridHooks",
      "description": "the host's look in the tree grid (its columns, a row's class, widths)",
-     "x-class": "value",
-     "x-untyped": "$.labelColumn: open (says nothing about what it holds); $.columns[]: open (says nothing about what it holds)"
+     "x-class": "value"
     },
     "loadChildren": {
      "x-code": "function",
@@ -272,17 +270,82 @@
     "$.getPath"
    ]
   },
+  "TreeColumn": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "the column's id (default: field)"
+    },
+    "field": {
+     "type": "string",
+     "description": "the node row's property"
+    },
+    "header": {
+     "type": "string",
+     "description": "the heading"
+    },
+    "type": {
+     "enum": [
+      "text",
+      "number",
+      "date",
+      "boolean"
+     ]
+    },
+    "format": {
+     "type": "string",
+     "description": "a named format (amount0, pct2, compact, dmy)"
+    },
+    "width": {
+     "type": "number"
+    },
+    "minWidth": {
+     "type": "number"
+    },
+    "maxWidth": {
+     "type": "number"
+    },
+    "pinned": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "enum": [
+        "left",
+        "right"
+       ]
+      }
+     ]
+    },
+    "hidden": {
+     "type": "boolean"
+    },
+    "cellClass": {
+     "type": "string",
+     "description": "the cell's classes"
+    }
+   },
+   "additionalProperties": false,
+   "description": "A column of the tree grid as a host adds or changes it: drishti-grid's ColumnDef members a tree uses.",
+   "x-code-dropped": [
+    "$.cellClass|function",
+    "$.cellRenderer",
+    "$.valueGetter"
+   ]
+  },
   "TreeGridHooks": {
    "type": "object",
    "properties": {
     "labelColumn": {
-     "type": "object",
+     "$ref": "#/$defs/TreeColumn",
      "description": "drishti-grid ColumnDef properties for the node's column (header, width, pinned, cellRenderer given {value, text, row, doc}: the row carries the node's own row's fields)"
     },
     "columns": {
      "type": "array",
      "items": {
-      "type": "object"
+      "$ref": "#/$defs/TreeColumn"
      },
      "description": "more drishti-grid ColumnDefs after the measures', reading the node's own row's fields (valueGetter, format (value, row), cellClass, cellRenderer); left empty on a waiting row"
     },
