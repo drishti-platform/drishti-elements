@@ -579,7 +579,7 @@
   }
  },
  "gallery:showcase-pivot:docs:page:frame1": {
-  "box": "b4b25870d2949fc182bcf064ae48b763eedd55fbb2b6649db7365b0246e0714b",
+  "box": "65e70be38b24ac9b28f0a62ec060fc3a9ade8f7533b6d010841ad2a823fef9fb",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -657,9 +657,9 @@
    "drishti-state-text": 1,
    "on": 2
   },
-  "dom": "5e57abeaaac21c2dd7103041c87c3e7ec4059eba7b8c0e3826d6ad392db9ce23",
+  "dom": "4366b0c0d21d787aba1e1371ce9c2537a8d76a7264844a8dbc0e29bb97a94f13",
   "nodes": 597,
-  "style": "7faa98bdd9d9a87ed20b571a5e4fb14ba37b7dc451feccc50376b70ad449161b",
+  "style": "415b42e87baed3210cfd467d9bc357950b1c9b44598feecc1bc1e809e301edfb",
   "tags": {
    "aside": 1,
    "button": 39,

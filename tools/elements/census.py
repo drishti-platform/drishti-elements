@@ -109,6 +109,10 @@ NEW_LINKS = {
 
 SIGNATURE_JS = r"""
 (args) => {
+  // a page is read at rest: an animation that ends (a fade, a flash) is played to its end first, so how far it ran on a slow machine is not read
+  (document.getAnimations ? document.getAnimations() : []).forEach((a) => {
+    try { const t = a.effect && a.effect.getComputedTiming(); if (t && isFinite(t.endTime)) { a.finish(); } } catch (e) { /* an animation that cannot end is left as it is */ }
+  });
   const PROPS = ['display', 'position', 'color', 'background-color', 'font-size', 'font-weight', 'font-family', 'line-height', 'text-align', 'padding', 'margin',
                  'border-top-width', 'border-top-color', 'border-top-style', 'opacity', 'overflow', 'cursor'];
   const IDREF = new Set(['for', 'aria-controls', 'aria-labelledby', 'aria-describedby', 'aria-owns', 'aria-activedescendant', 'list', 'form']);

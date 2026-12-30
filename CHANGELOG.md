@@ -238,6 +238,8 @@ One release carries the legal and contract work, the proof, the kits, the compon
 - **The render census reads a live grid the same on every run.** A cell's change flash (`dg-flash-up` / `dg-flash-down`) is left out
   of the record with its colour, and the numbers of the Connection example's live grid, which its mock feed moves, are masked (the census finds
   the grid by its toolbar's label; the printed example carries nothing for the census). The Connection and Trade blotter pages are compared again; the masks are ten.
+- **The render census reads a page at rest**: an animation that ends (a fade, a value's highlight) is played to its end before the page
+  is read. The view, pivot, live chart, blotter and datasets pages were recorded again.
 - **The render census reads every page on the day it was recorded** (`CENSUS_DAY` in `tools/elements/census.py`; the page's clock
   runs on from that moment), so a page that shows today's date (as-of, the app shell, datasets dated from today) draws the same on any later day.
 - **An example's editable page loads the libraries its code reaches.** A page whose create calls another library (`E.inputs_core.button`)
