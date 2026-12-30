@@ -251,7 +251,7 @@ Every name below is on [the library's reference](../api/drishti-visual.md) with 
 
 ### Types
 
-[`BulletOptions`](../api/drishti-visual.md#bulletoptions), [`ExplainResult`](../api/drishti-visual.md#explainresult), [`ExplainState`](../api/drishti-visual.md#explainstate), [`FigureDelta`](../api/drishti-visual.md#figuredelta), [`FigureOptions`](../api/drishti-visual.md#figureoptions), [`VisualTheme`](../api/drishti-visual.md#visualtheme)
+[`BulletOptions`](../api/drishti-visual.md#bulletoptions--object), [`ExplainResult`](../api/drishti-visual.md#explainresult--object), [`ExplainState`](../api/drishti-visual.md#explainstate--object), [`FigureDelta`](../api/drishti-visual.md#figuredelta--object), [`FigureOptions`](../api/drishti-visual.md#figureoptions--object), [`VisualTheme`](../api/drishti-visual.md#visualtheme--object)
 
 ## Related
 

@@ -113,7 +113,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `max`, `min`, `mod
 
 ### Options
 
-The `options` property takes [`MaskedInputOptions`](../api/drishti-inputs-more.md#maskedinputoptions) of `drishti-inputs-more`; setting it draws the element again.
+The `options` property takes [`MaskedInputOptions`](../api/drishti-inputs-more.md#maskedinputoptions--object) of `drishti-inputs-more`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

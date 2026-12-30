@@ -86,7 +86,7 @@ Drishti.elements.load(['drishti-views-board', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`BoardOptions`](../api/drishti-views-board.md#boardoptions) of `drishti-views-board`; setting it draws the element again.
+The `options` property takes [`BoardOptions`](../api/drishti-views-board.md#boardoptions--object) of `drishti-views-board`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

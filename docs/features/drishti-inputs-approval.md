@@ -96,7 +96,7 @@ Every name below is on [the library's reference](../api/drishti-inputs-approval.
 
 ### Types
 
-[`ApprovalEntry`](../api/drishti-inputs-approval.md#approvalentry), [`ApprovalRequest`](../api/drishti-inputs-approval.md#approvalrequest), [`ApprovalOptions`](../api/drishti-inputs-approval.md#approvaloptions)
+[`ApprovalEntry`](../api/drishti-inputs-approval.md#approvalentry--object), [`ApprovalRequest`](../api/drishti-inputs-approval.md#approvalrequest--object), [`ApprovalOptions`](../api/drishti-inputs-approval.md#approvaloptions--object)
 
 ## Related
 

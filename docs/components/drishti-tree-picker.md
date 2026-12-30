@@ -96,7 +96,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`TreePickerOptions`](../api/drishti-inputs-core.md#treepickeroptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`TreePickerOptions`](../api/drishti-inputs-core.md#treepickeroptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

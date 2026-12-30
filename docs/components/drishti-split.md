@@ -129,7 +129,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`SplitPaneOptions`](../api/drishti-inputs-core.md#splitpaneoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`SplitPaneOptions`](../api/drishti-inputs-core.md#splitpaneoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

@@ -236,7 +236,7 @@ Every name below is on [the library's reference](../api/drishti-math.md) with it
 
 ### Types
 
-[`Distribution`](../api/drishti-math.md#distribution), [`Cholesky`](../api/drishti-math.md#cholesky), [`Lu`](../api/drishti-math.md#lu), [`LeastSquares`](../api/drishti-math.md#leastsquares), [`Qr`](../api/drishti-math.md#qr), [`SymmetricEigen`](../api/drishti-math.md#symmetriceigen), [`RootResult`](../api/drishti-math.md#rootresult), [`MinResult`](../api/drishti-math.md#minresult), [`NelderMeadOptions`](../api/drishti-math.md#neldermeadoptions), [`IntegralResult`](../api/drishti-math.md#integralresult), [`IntegrateOptions`](../api/drishti-math.md#integrateoptions)
+[`Distribution`](../api/drishti-math.md#distribution--object), [`Cholesky`](../api/drishti-math.md#cholesky--object), [`Lu`](../api/drishti-math.md#lu--object), [`LeastSquares`](../api/drishti-math.md#leastsquares--object), [`Qr`](../api/drishti-math.md#qr--object), [`SymmetricEigen`](../api/drishti-math.md#symmetriceigen--object), [`RootResult`](../api/drishti-math.md#rootresult--object), [`MinResult`](../api/drishti-math.md#minresult--object), [`NelderMeadOptions`](../api/drishti-math.md#neldermeadoptions--object), [`IntegralResult`](../api/drishti-math.md#integralresult--object), [`IntegrateOptions`](../api/drishti-math.md#integrateoptions--object)
 
 ## Related
 

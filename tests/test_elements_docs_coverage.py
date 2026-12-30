@@ -15,6 +15,7 @@
 """The documentation coverage guard (tools/docs/elements_coverage.py): on a planted tree each rule finds its gap and stays quiet once the gap is
 closed; the baseline only shrinks (a new finding is red, a fixed row must leave it); and the repository's own findings are exactly its baseline."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -157,3 +158,30 @@ def test_the_element_words_come_from_an_element_block_and_type_the_kits(tmp_path
     assert "readonly drishtiOpen: EventEmitter<DrishtiThingEvents['drishti:open']>;" in kits.angular_types([row])
     plain = dict(row, details={})
     assert "onChange?: KitHandler;" in kits.react_types([plain]) and "Events" not in kits.element_types([plain]).split("KitHandler<D")[1]
+
+
+def test_every_link_into_a_heading_from_a_component_or_feature_page_lands():
+    """A link with a fragment (in the page, or into a library's reference) names a heading that is there, with the docs site's anchors."""
+    sys.path.insert(0, str(ROOT / "tools" / "docs"))
+    import render_site
+
+    def anchors(path):
+        r = render_site.Renderer.__new__(render_site.Renderer)
+        r._slugs, fenced, out = {}, False, set()
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("```"):
+                fenced = not fenced
+            elif not fenced and (m := re.match(r"#{1,6} +(.*)", line)):
+                out.add(r.slug(m[1].strip()))
+        return out
+
+    seen, broken = {}, []
+    for page in sorted((ROOT / "docs" / "components").glob("*.md")) + sorted((ROOT / "docs" / "features").glob("*.md")):
+        for target, anchor in re.findall(r"\]\(([^()\s#]*)#([^()\s]*)\)", page.read_text(encoding="utf-8")):
+            if "://" in target:
+                continue
+            to = (page.parent / target).resolve() if target else page
+            if to.suffix == ".md":
+                if anchor not in seen.setdefault(to, anchors(to)):
+                    broken.append(f"{page.name}: {target}#{anchor}")
+    assert seen and not broken, broken[:20]

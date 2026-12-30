@@ -87,7 +87,7 @@ Every name below is on [the library's reference](../api/drishti-chart-report.md)
 
 ### Types
 
-[`ReportEnv`](../api/drishti-chart-report.md#reportenv)
+[`ReportEnv`](../api/drishti-chart-report.md#reportenv--object)
 
 ## Related
 

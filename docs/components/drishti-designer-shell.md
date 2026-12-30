@@ -63,7 +63,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`ShellOptions`](../api/drishti-designer.md#shelloptions) of `drishti-designer`; setting it draws the element again.
+The `options` property takes [`ShellOptions`](../api/drishti-designer.md#shelloptions--object) of `drishti-designer`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

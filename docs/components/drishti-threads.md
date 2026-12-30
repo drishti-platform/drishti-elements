@@ -94,7 +94,7 @@ Drishti.elements.load(['drishti-views-threads', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`ThreadsOptions`](../api/drishti-views-threads.md#threadsoptions) of `drishti-views-threads`; setting it draws the element again.
+The `options` property takes [`ThreadsOptions`](../api/drishti-views-threads.md#threadsoptions--object) of `drishti-views-threads`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

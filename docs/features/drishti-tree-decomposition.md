@@ -58,7 +58,7 @@ Every name below is on [the library's reference](../api/drishti-tree-decompositi
 
 ### Types
 
-[`DecompositionAnswer`](../api/drishti-tree-decomposition.md#decompositionanswer), [`DecompositionOptions`](../api/drishti-tree-decomposition.md#decompositionoptions)
+[`DecompositionAnswer`](../api/drishti-tree-decomposition.md#decompositionanswer--object), [`DecompositionOptions`](../api/drishti-tree-decomposition.md#decompositionoptions--object)
 
 ## Related
 

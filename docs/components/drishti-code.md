@@ -174,7 +174,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`CodeEditorOptions`](../api/drishti-inputs-code.md#codeeditoroptions) of `drishti-inputs-code`; setting it draws the element again.
+The `options` property takes [`CodeEditorOptions`](../api/drishti-inputs-code.md#codeeditoroptions--object) of `drishti-inputs-code`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

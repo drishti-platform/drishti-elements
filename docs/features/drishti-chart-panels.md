@@ -47,7 +47,7 @@ Every name below is on [the library's reference](../api/drishti-chart-panels.md)
 
 ### Types
 
-[`PanelChartsOptions`](../api/drishti-chart-panels.md#panelchartsoptions)
+[`PanelChartsOptions`](../api/drishti-chart-panels.md#panelchartsoptions--object)
 
 ## Related
 

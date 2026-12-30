@@ -142,7 +142,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 ### Options
 
-The `options` property takes [`ColumnMapOptions`](../api/drishti-inputs-forms.md#columnmapoptions) of `drishti-inputs-forms`; setting it draws the element again.
+The `options` property takes [`ColumnMapOptions`](../api/drishti-inputs-forms.md#columnmapoptions--object) of `drishti-inputs-forms`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

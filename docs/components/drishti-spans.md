@@ -139,7 +139,7 @@ Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`SpansOptions`](../api/drishti-tree-spans.md#spansoptions) of `drishti-tree-spans`; setting it draws the element again.
+The `options` property takes [`SpansOptions`](../api/drishti-tree-spans.md#spansoptions--object) of `drishti-tree-spans`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

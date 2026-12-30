@@ -74,7 +74,7 @@ Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`PageShellOptions`](../api/drishti-views-shell.md#pageshelloptions) of `drishti-views-shell`; setting it draws the element again.
+The `options` property takes [`PageShellOptions`](../api/drishti-views-shell.md#pageshelloptions--object) of `drishti-views-shell`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

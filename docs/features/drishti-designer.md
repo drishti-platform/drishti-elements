@@ -173,7 +173,7 @@ Every name below is on [the library's reference](../api/drishti-designer.md) wit
 
 ### Types
 
-[`Command`](../api/drishti-designer.md#command), [`InspectorOptions`](../api/drishti-designer.md#inspectoroptions), [`DesignerAction`](../api/drishti-designer.md#designeraction), [`LayoutCanvasOptions`](../api/drishti-designer.md#layoutcanvasoptions), [`FlowTarget`](../api/drishti-designer.md#flowtarget), [`LayoutItem`](../api/drishti-designer.md#layoutitem), [`LayoutOptions`](../api/drishti-designer.md#layoutoptions), [`Rect`](../api/drishti-designer.md#rect), [`PaletteEntry`](../api/drishti-designer.md#paletteentry), [`DropTarget`](../api/drishti-designer.md#droptarget), [`ShellAction`](../api/drishti-designer.md#shellaction), [`ShellOptions`](../api/drishti-designer.md#shelloptions), [`YamlPaneOptions`](../api/drishti-designer.md#yamlpaneoptions)
+[`Command`](../api/drishti-designer.md#command--object), [`InspectorOptions`](../api/drishti-designer.md#inspectoroptions--object), [`DesignerAction`](../api/drishti-designer.md#designeraction--object), [`LayoutCanvasOptions`](../api/drishti-designer.md#layoutcanvasoptions--object), [`FlowTarget`](../api/drishti-designer.md#flowtarget--object), [`LayoutItem`](../api/drishti-designer.md#layoutitem--object), [`LayoutOptions`](../api/drishti-designer.md#layoutoptions--object), [`Rect`](../api/drishti-designer.md#rect--object), [`PaletteEntry`](../api/drishti-designer.md#paletteentry--object), [`DropTarget`](../api/drishti-designer.md#droptarget--object), [`ShellAction`](../api/drishti-designer.md#shellaction--object), [`ShellOptions`](../api/drishti-designer.md#shelloptions--object), [`YamlPaneOptions`](../api/drishti-designer.md#yamlpaneoptions--object)
 
 ## Related
 

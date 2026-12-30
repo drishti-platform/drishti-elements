@@ -63,7 +63,7 @@ Every name below is on [the library's reference](../api/drishti-events-link.md) 
 
 ### Types
 
-[`ConnectOptions`](../api/drishti-events-link.md#connectoptions), [`OutboxStore`](../api/drishti-events-link.md#outboxstore), [`OutboxOptions`](../api/drishti-events-link.md#outboxoptions), [`SequencerOptions`](../api/drishti-events-link.md#sequenceroptions), [`SseEvent`](../api/drishti-events-link.md#sseevent), [`TransportContext`](../api/drishti-events-link.md#transportcontext), [`Transport`](../api/drishti-events-link.md#transport)
+[`ConnectOptions`](../api/drishti-events-link.md#connectoptions--object), [`OutboxStore`](../api/drishti-events-link.md#outboxstore--object), [`OutboxOptions`](../api/drishti-events-link.md#outboxoptions--object), [`SequencerOptions`](../api/drishti-events-link.md#sequenceroptions--object), [`SseEvent`](../api/drishti-events-link.md#sseevent--object), [`TransportContext`](../api/drishti-events-link.md#transportcontext--object), [`Transport`](../api/drishti-events-link.md#transport--object)
 
 ## Related
 

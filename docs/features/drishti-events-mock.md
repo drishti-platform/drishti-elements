@@ -430,7 +430,7 @@ Every name below is on [the library's reference](../api/drishti-events-mock.md) 
 
 ### Types
 
-[`MockServerOptions`](../api/drishti-events-mock.md#mockserveroptions)
+[`MockServerOptions`](../api/drishti-events-mock.md#mockserveroptions--object)
 
 ## Related
 

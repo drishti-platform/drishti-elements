@@ -108,7 +108,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `max`, `mi
 
 ### Options
 
-The `options` property takes [`SwitchOptions`](../api/drishti-inputs-core.md#switchoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`SwitchOptions`](../api/drishti-inputs-core.md#switchoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

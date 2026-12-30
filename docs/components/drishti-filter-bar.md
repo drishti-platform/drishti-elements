@@ -67,7 +67,7 @@ Every input element also reads `action`, `disabled`, `help`, `mask`, `max`, `min
 
 ### Options
 
-The `options` property takes [`FilterBarOptions`](../api/drishti-inputs-filters.md#filterbaroptions) of `drishti-inputs-filters`; setting it draws the element again.
+The `options` property takes [`FilterBarOptions`](../api/drishti-inputs-filters.md#filterbaroptions--object) of `drishti-inputs-filters`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

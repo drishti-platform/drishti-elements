@@ -68,7 +68,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`OutlineOptions`](../api/drishti-tree-core.md#outlineoptions) of `drishti-tree-core`; setting it draws the element again.
+The `options` property takes [`OutlineOptions`](../api/drishti-tree-core.md#outlineoptions--object) of `drishti-tree-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

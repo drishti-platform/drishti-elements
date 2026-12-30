@@ -318,7 +318,7 @@ Every name below is on [the library's reference](../api/drishti-app.md) with its
 | [`errorWords`](../api/drishti-app.md#errorwordsbody-status-fallback) | function | The words of an error answer: |
 | [`ApiClient`](../api/drishti-app.md#class-apiclient) | class | An API client. |
 | [`createClient`](../api/drishti-app.md#createcliento) | function | A new API client. |
-| [`api`](../api/drishti-app.md#api) | constant | The client a console page shares: |
+| [`api`](../api/drishti-app.md#api--apiclient) | constant | The client a console page shares: |
 | [`call`](../api/drishti-app.md#callmethod-url-body-c) | function | One line of a screen's "call and throw in words" helper: |
 | [`ROUTE_MAX`](../api/drishti-app.md#route_max) | constant | The longest serialized state (characters) an address may carry. |
 | [`serializeRoute`](../api/drishti-app.md#serializeroutestate) | function | A state as one short string of URL-safe characters. |
@@ -346,7 +346,7 @@ Every name below is on [the library's reference](../api/drishti-app.md) with its
 
 ### Types
 
-[`ClientOptions`](../api/drishti-app.md#clientoptions), [`CallOptions`](../api/drishti-app.md#calloptions), [`Envelope`](../api/drishti-app.md#envelope), [`ShellBarItem`](../api/drishti-app.md#shellbaritem), [`ShellOptions`](../api/drishti-app.md#shelloptions), [`AsOfOptions`](../api/drishti-app.md#asofoptions), [`Mnemonic`](../api/drishti-app.md#mnemonic), [`Suggestion`](../api/drishti-app.md#suggestion), [`PaletteCommand`](../api/drishti-app.md#palettecommand), [`DockNode`](../api/drishti-app.md#docknode), [`DockOptions`](../api/drishti-app.md#dockoptions), [`ChipOptions`](../api/drishti-app.md#chipoptions), [`TourOptions`](../api/drishti-app.md#touroptions)
+[`ClientOptions`](../api/drishti-app.md#clientoptions--object), [`CallOptions`](../api/drishti-app.md#calloptions--object), [`Envelope`](../api/drishti-app.md#envelope--object), [`ShellBarItem`](../api/drishti-app.md#shellbaritem--object), [`ShellOptions`](../api/drishti-app.md#shelloptions--object), [`AsOfOptions`](../api/drishti-app.md#asofoptions--object), [`Mnemonic`](../api/drishti-app.md#mnemonic--object), [`Suggestion`](../api/drishti-app.md#suggestion--object), [`PaletteCommand`](../api/drishti-app.md#palettecommand--object), [`DockNode`](../api/drishti-app.md#docknode--object), [`DockOptions`](../api/drishti-app.md#dockoptions--object), [`ChipOptions`](../api/drishti-app.md#chipoptions--object), [`TourOptions`](../api/drishti-app.md#touroptions--object)
 
 ## Related
 

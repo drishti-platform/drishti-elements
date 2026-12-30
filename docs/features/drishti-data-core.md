@@ -172,7 +172,7 @@ Every name below is on [the library's reference](../api/drishti-data-core.md) wi
 
 ### Types
 
-[`RowRequest`](../api/drishti-data-core.md#rowrequest), [`DataSource`](../api/drishti-data-core.md#datasource)
+[`RowRequest`](../api/drishti-data-core.md#rowrequest--object), [`DataSource`](../api/drishti-data-core.md#datasource--object)
 
 ## Related
 

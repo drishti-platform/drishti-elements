@@ -117,7 +117,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `min`, `mo
 
 ### Options
 
-The `options` property takes [`TagsInputOptions`](../api/drishti-inputs-more.md#tagsinputoptions) of `drishti-inputs-more`; setting it draws the element again.
+The `options` property takes [`TagsInputOptions`](../api/drishti-inputs-more.md#tagsinputoptions--object) of `drishti-inputs-more`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

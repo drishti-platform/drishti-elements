@@ -133,7 +133,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`TabsOptions`](../api/drishti-inputs-core.md#tabsoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`TabsOptions`](../api/drishti-inputs-core.md#tabsoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

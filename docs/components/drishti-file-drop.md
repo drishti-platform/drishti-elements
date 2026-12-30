@@ -90,7 +90,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 ### Options
 
-The `options` property takes [`FileDropOptions`](../api/drishti-inputs-core.md#filedropoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`FileDropOptions`](../api/drishti-inputs-core.md#filedropoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

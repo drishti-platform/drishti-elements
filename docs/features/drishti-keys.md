@@ -78,7 +78,7 @@ Every name below is on [the library's reference](../api/drishti-keys.md) with it
 
 ### Types
 
-[`KeyBinding`](../api/drishti-keys.md#keybinding)
+[`KeyBinding`](../api/drishti-keys.md#keybinding--object)
 
 ## Related
 

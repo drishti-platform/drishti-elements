@@ -41,7 +41,7 @@ Every name below is on [the library's reference](../api/drishti-tree-grid.md) wi
 
 ### Types
 
-[`TableTreeRow`](../api/drishti-tree-grid.md#tabletreerow), [`TableTree`](../api/drishti-tree-grid.md#tabletree), [`TreePanelState`](../api/drishti-tree-grid.md#treepanelstate), [`TreeAddress`](../api/drishti-tree-grid.md#treeaddress)
+[`TableTreeRow`](../api/drishti-tree-grid.md#tabletreerow--object), [`TableTree`](../api/drishti-tree-grid.md#tabletree--object), [`TreePanelState`](../api/drishti-tree-grid.md#treepanelstate--object), [`TreeAddress`](../api/drishti-tree-grid.md#treeaddress--object)
 
 ## Related
 

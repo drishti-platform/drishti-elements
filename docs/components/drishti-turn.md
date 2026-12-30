@@ -68,7 +68,7 @@ Drishti.elements.load(['drishti-events-agui', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`TurnOptions`](../api/drishti-events-agui.md#turnoptions) of `drishti-events-agui`; setting it draws the element again.
+The `options` property takes [`TurnOptions`](../api/drishti-events-agui.md#turnoptions--object) of `drishti-events-agui`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

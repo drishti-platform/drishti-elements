@@ -169,7 +169,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 ### Options
 
-The `options` property takes [`FormOptions`](../api/drishti-inputs-forms.md#formoptions) of `drishti-inputs-forms`; setting it draws the element again.
+The `options` property takes [`FormOptions`](../api/drishti-inputs-forms.md#formoptions--object) of `drishti-inputs-forms`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

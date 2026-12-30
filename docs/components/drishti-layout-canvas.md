@@ -59,7 +59,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`LayoutCanvasOptions`](../api/drishti-designer.md#layoutcanvasoptions) of `drishti-designer`; setting it draws the element again.
+The `options` property takes [`LayoutCanvasOptions`](../api/drishti-designer.md#layoutcanvasoptions--object) of `drishti-designer`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

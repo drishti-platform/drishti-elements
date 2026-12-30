@@ -76,7 +76,7 @@ Drishti.elements.load(['drishti-tree-compare', 'drishti-kits']).then(() => {
 
 ### Options
 
-The `options` property takes [`CompareOptions`](../api/drishti-tree-compare.md#compareoptions) of `drishti-tree-compare`; setting it draws the element again.
+The `options` property takes [`CompareOptions`](../api/drishti-tree-compare.md#compareoptions--object) of `drishti-tree-compare`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

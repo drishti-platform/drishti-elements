@@ -152,7 +152,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 ### Options
 
-The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#selectoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`SelectOptions`](../api/drishti-inputs-core.md#selectoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

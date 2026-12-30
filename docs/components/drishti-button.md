@@ -107,7 +107,7 @@ Every input element also reads `as-of`, `calendar`, `help`, `mask`, `max`, `min`
 
 ### Options
 
-The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#buttonoptions) of `drishti-inputs-core`; setting it draws the element again.
+The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#buttonoptions--object) of `drishti-inputs-core`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

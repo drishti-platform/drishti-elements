@@ -59,7 +59,7 @@ None: everything is set through properties.
 
 ### Options
 
-The `options` property takes [`InspectorOptions`](../api/drishti-designer.md#inspectoroptions) of `drishti-designer`; setting it draws the element again.
+The `options` property takes [`InspectorOptions`](../api/drishti-designer.md#inspectoroptions--object) of `drishti-designer`; setting it draws the element again.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
