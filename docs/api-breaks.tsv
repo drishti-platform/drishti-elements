@@ -1,0 +1,7 @@
+symbol	kind	caller regex	since	note
+selectElement / <drishti-select name>	behaviour	selectElement\s*\(|<drishti-select\b|di-select\s+input\[type=.?hidden	5.0.0	the element is the form's field: no hidden input; give name once; read, set and reset through the form
+DesignerShell.label	behaviour	DesignerShell\b|drishti-designer-shell	5.1.0	label names the shell (aria-label; a div or custom element becomes a group)
+fixed-size float list cell	shape	\b(fromArrow|arrowSource|streamTable)\b	5.1.0	a cell is a Float32Array or Float64Array view, not a "[…]" word; not filtered, sorted or searched as text
+on* hook names	behaviour	\b(pathAttr|submitHook|optionHook|hook)\s*[:=]\s*[\"'][Oo][Nn]	5.1.0	a data-* hook name starting with on throws a TypeError
+simpleReturns, logReturns	removed-option	\b(simpleReturns|logReturns)\b	5.1.0	renamed relativeChanges and logChanges; the argument is values
+themes/drishti-theme-<id>.css	behaviour	themes/drishti-theme-[a-z-]+\.css|--theme\b	5.1.0	a one-theme sheet carries only its own theme's rules (the contrast focus ring is in the contrast sheet alone)

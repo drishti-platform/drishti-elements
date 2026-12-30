@@ -24,10 +24,14 @@ kernel theme; the server additions of drishti-math with their vectors.
 
 ### Breaking
 
+- **Passing a `name` to `selectElement` makes one form field** (drishti-inputs-core): the `<drishti-select>` itself, with no hidden input, in
+  attributes, options or both. The value follows every change, `component.setValue` and `setOptions` included, and `form.reset()` restores it.
 - **A fixed-size list of floats reads as numbers, not words** (drishti-data-core): each cell is a Float32Array or Float64Array view of
   its row's numbers (a null row null, a null number inside a row NaN) in `fromArrow` frames, `ColumnTable`, `streamTable` and both paths of
   `arrowSource`. It was a `"[…]"` word per row; a list column is no longer filtered, sorted or quick-searched as text by the query
   kernels (a request on it goes to the row source). A list of half floats (Float16) keeps the general reader's cell.
+- **`DesignerShell` takes a `label`** (drishti-designer): an option and a `shell.label` property that name the shell for a screen reader; a `div`
+  or custom element given a name becomes a `group`. A page that passes none is unchanged.
 - **Attribute names starting with "on" are refused** (drishti-inputs-forms): `pathAttr`, `submitHook`, a field's `hook` (a name) or
   `optionHook` that starts with "on" in any case (`onclick`, `once`, `ON`) throws a TypeError naming it, checked before the form draws;
   it was turned into an inert `data-on…` attribute. `upgradeForms` reports such a form on the console, leaves it undrawn and draws the
