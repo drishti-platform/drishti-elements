@@ -115,6 +115,7 @@
 
 /* the tables under the canvas (drishti-grid) */
 .dn-tabs { display: flex; gap: 6px; align-items: center; padding: 0 10px; border-top: 1px solid var(--d-border); border-bottom: 1px solid var(--d-border); background: var(--d-surface-2); flex-wrap: wrap; }
+.dn-tablist { display: flex; gap: 6px; align-items: center; }
 .dn-tab { padding: 6px 10px; color: var(--d-muted); cursor: pointer; background: transparent; border: 0; border-bottom: 2px solid transparent; }
 .dn-tab.dn-on { color: var(--d-accent); border-bottom-color: var(--d-accent); }
 .dn-grid { height: 190px; min-height: 90px; }

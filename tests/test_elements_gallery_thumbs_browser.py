@@ -71,4 +71,7 @@ def test_take_the_thumbnails(browsers):
                 taken["showcase-" + sid] = fps["showcase-" + sid]
     browsers.run(go(), timeout=900)
     gallery_thumbs.write_index(taken)
+    for p in (STATIC / gallery_thumbs.THUMBS).glob("*.jpg"):              # a picture of a demo or showcase that is gone (renamed, removed) goes too
+        if p.stem not in fps:
+            p.unlink()
     assert gallery_thumbs.check() == []

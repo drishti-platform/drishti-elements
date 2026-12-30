@@ -17,49 +17,87 @@
 
 # `<drishti-slider>`
 
-A slider of one value or of a range.
+One value or a range picked on a track.
 
-library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · form-associated · light DOM
+library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 58,131 bytes · form-associated · light DOM
 
-```example slider-0
-import { Slider } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const slider = new Slider(document.getElementById('slider'), { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' });
+```example slider
+<drishti-slider></drishti-slider>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-slider');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' },
+    onChange: function (detail) { console.log('confidence', detail.value); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#slider-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#slider)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it when the position within a range matters more than the exact digits: a confidence level, a band of tenors. Set `range` for two thumbs and a `[low, high]` value.
+When the reader must enter an exact figure, use a number input.
 
 ## Examples
 
-### A range of tenors, in years, with ticks
+### A range of tenors, with ticks
 
-```example slider-1
-import { Slider } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Two thumbs that never cross; the value is [low, high].
 
-const slider = new Slider(document.getElementById('slider'), {
-  ticks: [
-    { value: 0, label: '0y' },
-    { value: 2, label: '2y' },
-    { value: 5, label: '5y' },
-    { value: 10, label: '10y' },
-    { value: 20, label: '20y' },
-    { value: 30, label: '30y' }
-  ],
-  label: 'Tenor',
-  min: 0,
-  max: 30,
-  step: 1,
-  value: [2, 10],
-  range: true,
-  suffix: 'y'
+```example slider-range
+<drishti-slider></drishti-slider>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-slider');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Tenor',
+      min: 0,
+      max: 30,
+      step: 1,
+      value: [2, 10],
+      range: true,
+      suffix: 'y',
+      ticks: [
+        { value: 0, label: '0y' },
+        { value: 5, label: '5y' },
+        { value: 10, label: '10y' },
+        { value: 30, label: '30y' }
+      ]
+    }
+  });
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#slider-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#slider-range)
+
+### Every attribute and event
+
+The simple settings as attributes and a handler for each event: input while the thumb moves, change when it rests.
+
+```example slider-every-field
+<drishti-slider label="Limit used" help="Share of the VaR limit" min="0" max="100" step="5"></drishti-slider>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-slider');
+  Drishti.elements.kits.bindElement(el, {
+    value: 60,
+    disabled: false,
+    onInput: function (detail) { console.log('moving', detail.value); },
+    onChange: function (detail) { console.log('rested', detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#slider-every-field)
 
 ## API
 
@@ -67,13 +105,13 @@ const slider = new Slider(document.getElementById('slider'), {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | the thumbs are off and left out of the tab order |
 | `help` | `string` |  | once, when it joins the page | what the slider is for, said after its name (aria-description) |
 | `label` | `string` |  | once, when it joins the page | what the value is ("Confidence level"); a range's thumbs are named "&lt;label&gt;, low" and "&lt;label&gt;, high" |
-| `max` | `number` | `100` | once, when it joins the page |  |
-| `min` | `number` | `0` | once, when it joins the page |  |
+| `max` | `number` | `100` | once, when it joins the page | the value at the end of the track |
+| `min` | `number` | `0` | once, when it joins the page | the value at the start of the track |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `step` | `number` | `1` | once, when it joins the page |  |
+| `step` | `number` | `1` | once, when it joins the page | one press of an arrow key; a dragged value is put on the step |
 | `value` | `(number\|number[])` |  | once, when it joins the page | the starting value (a range: [low, high]; default min, or [min, max]) |
 
 Every input element also reads `action`, `as-of`, `calendar`, `mask`, `mode`, `name`, `placeholder`, `readonly`, `required`, `variant` when it joins the page; this element has no option of those names and ignores them.
@@ -82,7 +120,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mask`, `mode`, `n
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the slider off and on; reads true while it is off. |
 | `options` | `SliderOptions` | read and write | Every option at once (`SliderOptions`); setting it draws the element again. |
 | `value` | `SliderOptions['value']` | read and write | the starting value (a range: [low, high]; default min, or [min, max]) |
 
@@ -93,9 +131,9 @@ The `options` property takes [`SliderOptions`](../api/drishti-inputs-more.md#sli
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` |  | what the value is ("Confidence level"); a range's thumbs are named "&lt;label&gt;, low" and "&lt;label&gt;, high" |
-| `min` | `number` | `0` |  |
-| `max` | `number` | `100` |  |
-| `step` | `number` | `1` |  |
+| `min` | `number` | `0` | the value at the start of the track |
+| `max` | `number` | `100` | the value at the end of the track |
+| `step` | `number` | `1` | one press of an arrow key; a dragged value is put on the step |
 | `bigStep` | `number` |  | one press of Page Up or Page Down (default a tenth of the track, on the step) |
 | `range` | `boolean` | `false` | two thumbs: the value is [low, high] |
 | `value` | `(number\|number[])` |  | the starting value (a range: [low, high]; default min, or [min, max]) |
@@ -106,7 +144,7 @@ The `options` property takes [`SliderOptions`](../api/drishti-inputs-more.md#sli
 | `ticks` | `Array<(number\|{value: number, label: string})>` |  | marks under the track with their words |
 | `showValue` | `boolean` | `true` | the value written beside the label |
 | `help` | `string` |  | what the slider is for, said after its name (aria-description) |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the thumbs are off and left out of the tab order |
 | `readOnly` | `boolean` | `false` | shown and focusable, not moved |
 
 ### Events
@@ -115,8 +153,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: (number\|number[]) }` | The value came to rest (a key, or the pointer let go); a range sends [low, high]. |
-| `drishti:input` | `{ value: (number\|number[]) }` | The value while it moves. |
+| `drishti:change` | `{ value: number \| number[] }` | The value came to rest: a key was pressed or the pointer let go. |
+| `drishti:input` | `{ value: number \| number[] }` | The thumb is moving under a pointer; detail.value is [low, high] for a range. |
 
 ### Methods
 
@@ -154,6 +192,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+Each thumb has `role="slider"` with its value, bounds and value text; a range's thumbs are named after the label with `low` and `high`, and never cross. Arrows move a step
+(Left and Right swap under right-to-left), Page Up and Page Down a big step, Home and End go to the bounds. A press on the track moves the nearer thumb there.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

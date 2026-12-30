@@ -155,15 +155,15 @@ export class FilterModelBar {
 
 /**
  * @typedef {Object} FilterBarOptions
- * @property {FilterField[]} fields
- * @property {Object<string, import('../../drishti-values/src/drishti_index.js').ColumnFilter>} [model] the filters at the start (a column id to its filter)
+ * @property {FilterField[]} fields the fields that can be filtered, each with its id, label and type
+ * @property {Object<string, import('../../drishti-values/src/drishti_index.js').ColumnFilter>} [model] the filters at the start
  * @property {import('../../drishti-kernel/src/drishti_index.js').EventBus} [bus] the drishti-core EventBus it emits on (default: the page's shared bus)
  * @property {Object} [coordinator] a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus)
  * @property {string} [channel] the filter channel's name (default 'default'); the topic is 'ui.filter.<channel>' (filterTopic)
  * @property {boolean} [quick=true] the quick-search field
  * @property {string} [asOf] the business date date presets count from
  * @property {string} [calendar] the business calendar of date fields
- * @property {string} [label='Filters']
+ * @property {string} [label='Filters'] the bar's accessible name
  */
 
 /**

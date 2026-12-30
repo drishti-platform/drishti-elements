@@ -19,7 +19,7 @@
 
 The data grid as an element: give it `options`; it makes a Grid and reports it.
 
-library [`drishti-grid-view`](../api/drishti-grid-view.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 259,342 bytes · not form-associated · light DOM
+library [`drishti-grid-view`](../api/drishti-grid-view.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 259,357 bytes · not form-associated · light DOM
 
 ```example grid-detail-legs
 <drishti-grid></drishti-grid>
@@ -607,6 +607,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 ### The terminal layout (VaR screens)
 
+layout: 'terminal' with the terminal density: the arrangement used on VaR screens.
+
 ```example grid-the-terminal-layout-var-screens
 <drishti-grid layout="terminal" density="terminal"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -637,6 +639,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-the-terminal-layout-var-screens)
 
 ### The side panel
+
+layout: 'panel' puts the grouping, pivot and column tools in a panel at the side of the grid.
 
 ```example grid-the-side-panel
 <drishti-grid layout="panel" density="comfortable"></drishti-grid>
@@ -701,6 +705,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#row-models)
 
 ### Rows asked of a datasource in blocks
+
+rowModel: 'server' asks the datasource for the blocks in view, so only those rows are held.
 
 ```example row-models-rows-asked-of-a-datasource
 <drishti-grid layout="terminal" density="compact"></drishti-grid>
@@ -774,6 +780,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 ### Terminal, as VaR screens open
 
+The pivot opens in the terminal layout with desk and book down the side and region and currency across.
+
 ```example pivot-terminal-as-var-screens-open
 <drishti-grid layout="terminal" density="terminal"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -812,6 +820,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#pivot-terminal-as-var-screens-open)
 
 ### Side panel, desk × region
+
+Desks against regions, with the pivot's wells in the side panel.
 
 ```example pivot-side-panel-desk-region
 <drishti-grid layout="panel" density="compact"></drishti-grid>
@@ -885,6 +895,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 ### A slow server: the placeholders
 
+The server answers after 800 ms: rows not yet here are drawn as placeholders while you scroll.
+
 ```example server-rows-a-slow-server-the-placeholders
 <drishti-grid layout="wells" density="compact"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -953,6 +965,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#server-tree)
 
 ### A slow server: each level's placeholders
+
+Each level is asked when its parent opens; placeholders stand in until the slow server answers.
 
 ```example server-tree-a-slow-server-each-level
 <drishti-grid layout="wells" density="compact"></drishti-grid>
@@ -1030,12 +1044,12 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#editing)
 
-### Export a pivot
+### A feed that ticks the MTM
 
-runAction does what the Export menu does; the download option says where a file goes.
+connectLive takes any feed; push a transaction and the changed cells flash.
 
-```example export-pivot
-<drishti-grid></drishti-grid>
+```example live-feed
+<drishti-grid layout="wells" density="compact"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
@@ -1049,11 +1063,60 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
       rows: data.trades,
       columns: data.columns,
       getRowId: data.getRowId,
+      title: 'Live MTM',
+      live: { flashMs: 1200, asyncWaitMs: 50 }
+    }
+  });
+  (function (el, data) {
+    // a feed: a server-sent-events or WebSocket feed in a real page; a manual one here, pushed by Tick (one change) or Stream (one every 500 ms)
+    const feed = Drishti.elements.grid_live.manualFeed();
+    el.grid.connectLive(feed);
+    let turn = 0, timer = 0;
+    const tick = function () {
+      if (!el.isConnected) { clearInterval(timer); return; }   // the grid left the page: the stream stops
+      const at = (turn++ * 7) % 40, row = Object.assign({}, data.trades[at], { MTM: Math.round(data.trades[at].MTM + (turn % 2 ? 250000 : -180000)) });
+      data.trades[at] = row;
+      feed.push({ type: 'transaction', update: [row] });
+    };
+    const B = Drishti.elements.inputs_core;
+    const stream = B.button(document, { label: 'Stream', action: 'stream', pressed: false, toggle: true, onClick: function () {
+      clearInterval(timer);
+      if (stream.getAttribute('aria-pressed') === 'true') { timer = setInterval(tick, 500); }
+    } });
+    el.before(B.button(document, { label: 'Tick', action: 'tick', onClick: tick }), stream);
+  })(el, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#live-feed)
+
+### Export a pivot
+
+runAction does what the Export menu does; the download option says where a file goes.
+
+```example export-pivot
+<drishti-grid></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.trades,
+      columns: data.columns,
+      getRowId: data.getRowId,
       title: 'Export',
+      download: data.download,
       pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] }
     }
   });
-  const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', onClick: function () { el.grid.runAction('export-xlsx'); } });
+  const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', action: 'export-xlsx', onClick: function () { el.grid.runAction('export-xlsx'); } });
   el.parentNode.insertBefore(button, el);
 });
 </script>
@@ -1083,7 +1146,7 @@ The `options` property takes [`GridViewOptions`](../api/drishti-grid-view.md#gri
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `layout` | `('wells'\|'panel'\|'terminal')` | `'wells'` | the arrangement (VaR screens: terminal) |
-| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` |  |
+| `density` | `('comfortable'\|'compact'\|'terminal')` | `'compact'` | row height and spacing: comfortable, compact or terminal |
 | `title` | `string` |  | the toolbar's title |
 | `subtitle` | `string` |  | words after it (the source, the date) |
 | `label` | `string` |  | the grid's name for a screen reader (default: the title) |

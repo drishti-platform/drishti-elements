@@ -24,7 +24,7 @@ import { InputBase } from './drishti_inputs-dom.js';
  * @property {string} [label='Drop a file here'] the words on the zone
  * @property {string} [hint] the second line (default: the accepted types)
  * @property {string[]} [accept] name endings taken ('.jsonl', '.tar.gz'); none: any file
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] nothing can be dropped or picked
  * @property {boolean} [multiple=false] many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another
  */
 

@@ -19,7 +19,7 @@
 
 Panes with a divider the reader can drag.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,778 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
 
 ```example split-pane
 <drishti-split></drishti-split>
@@ -52,6 +52,8 @@ Use it to let the reader size two or more panes: editor beside preview, list abo
 
 ### One above another
 
+direction: 'vertical' stacks three panes, each with its minimum and one with a maximum; drag or use the arrows on a separator.
+
 ```example split-pane-one-above-another
 <drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -80,7 +82,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example split-every-field
-<drishti-split label="Panes"></drishti-split>
+<drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
@@ -93,7 +95,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
         { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
       ],
       direction: 'horizontal',
-      label: 'Editor and preview'
+      label: 'Panes',
+      step: 20
     },
     onResize: function (detail) { console.log(detail); },
     onResized: function (detail) { console.log(detail); }
@@ -122,7 +125,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `SplitPaneOptions` | read and write | Every option at once (`SplitPaneOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write | Not used: read the sizes with component.getSizes(). |
+| `value` | `number[]` | read and write | Not used: read the sizes with component.getSizes(). |
 
 ### Options
 

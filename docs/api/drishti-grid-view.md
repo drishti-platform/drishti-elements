@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 259,342 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 259,357 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1768,7 +1768,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | Name | Type | Meaning |
 |---|---|---|
 | `[layout='wells']` | `('wells'\|'panel'\|'terminal')` | the arrangement (VaR screens: terminal) |
-| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` | row height and spacing: comfortable, compact or terminal |
 | `[title]` | `string` | the toolbar's title |
 | `[subtitle]` | `string` | words after it (the source, the date) |
 | `[label]` | `string` | the grid's name for a screen reader (default: the title) |

@@ -32,9 +32,9 @@ import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } fro
  * @property {string} [label] the control's accessible name
  * @property {string} [placeholder] the words while nothing is picked (and nothing is picked at first)
  * @property {(boolean|string)} [search='auto'] the search field in the open list: true, false, or auto (more than searchMin options)
- * @property {number} [searchMin=8]
+ * @property {number} [searchMin=8] the number of options above which search=auto shows the search field
  * @property {string} [name] a hidden input of this name carries the value in a plain form
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] the control cannot be opened or changed
  * @property {function(Object, HTMLElement): void} [renderOption] draws an option's content
  * @property {boolean} [native=false] a change also fires input and change on the host, as a native select's did (a page's own listeners
  *   and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's <drishti-select>

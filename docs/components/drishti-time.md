@@ -48,7 +48,7 @@ Use it for a time of day. It reads `14:05`, `1405`, `2pm` and similar, and offer
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example time-every-field
-<drishti-time label="Cut-off" placeholder="HH:mm"></drishti-time>
+<drishti-time label="Cut-off" placeholder="HH:mm" min="07:00" max="18:00" step="30" required></drishti-time>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -72,11 +72,11 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
-| `max` | `string` |  | once, when it joins the page |  |
-| `min` | `string` |  | once, when it joins the page |  |
+| `max` | `string` |  | once, when it joins the page | the latest time allowed, as HH:MM |
+| `min` | `string` |  | once, when it joins the page | the earliest time allowed, as HH:MM |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
-| `required` | `boolean` | `false` | once, when it joins the page |  |
+| `required` | `boolean` | `false` | once, when it joins the page | an empty field is not valid |
 | `step` | `number` | `15` | once, when it joins the page | minutes between the times offered |
 | `value` | `string` |  | once, when it joins the page | "HH:MM" |
 
@@ -98,11 +98,11 @@ The `options` property takes [`TimePickerOptions`](../api/drishti-inputs-dates.m
 |---|---|---|---|
 | `value` | `string` |  | "HH:MM" |
 | `step` | `number` | `15` | minutes between the times offered |
-| `min` | `string` |  |  |
-| `max` | `string` |  |  |
-| `required` | `boolean` | `false` |  |
-| `label` | `string` |  |  |
-| `placeholder` | `string` |  |  |
+| `min` | `string` |  | the earliest time allowed, as HH:MM |
+| `max` | `string` |  | the latest time allowed, as HH:MM |
+| `required` | `boolean` | `false` | an empty field is not valid |
+| `label` | `string` |  | the field's accessible name |
+| `placeholder` | `string` |  | the words shown while the field is empty |
 
 ### Events
 

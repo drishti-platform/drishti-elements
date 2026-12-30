@@ -22,7 +22,7 @@ import { InputBase } from './drishti_inputs-dom.js';
  * @property {string} [label] the words beside the track
  * @property {string} [help] what the switch does, on its ? (title and aria-description)
  * @property {boolean} [value=false] on or off
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] the switch cannot be turned
  */
 
 /**

@@ -1242,6 +1242,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1).
 
+level: 'USA' opens the map on the states; map-mode="table" lists the same rows in a table below the map.
+
 ```js
 <drishti-chart density="compact" map-mode="table"></drishti-chart>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1284,6 +1286,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 ### Canada: provinces and territories
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2).
+
+level: 'CAN' opens on the provinces and territories; map-mode="ranking" ranks them beside the map.
 
 ```js
 <drishti-chart density="compact" map-mode="ranking"></drishti-chart>
@@ -1851,7 +1855,7 @@ Drishti.elements.load('drishti-maps').then(() => {
     data.regionExposure('continents').then(function (rows) {
       el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rows }, place: 'code', id: 'code',
         metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
-      el.options = { mapsBase: Drishti.elements.kernel.url('vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
+      el.options = { mapsBase: Drishti.elements.kernel.url('/vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
     });
     return { destroy: function () { if (el.chart) { el.chart.destroy(); } el.remove(); } };
   };

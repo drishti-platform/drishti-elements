@@ -62,15 +62,12 @@ OPTIONS = {
 }
 #: a property typed otherwise: a typedef of the element's library (a bare name) or a TypeScript type of plain words
 PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("drishti-graph", "data"): "GraphData",   # keys: custom element tags
-                  ("drishti-chart", "spec"): "ChartSpec", ("drishti-filter-bar", "value"): "FilterBarValue", ("drishti-button", "value"): "boolean", ("elements-view", "controls"): "string | null"}   # keys: custom element tags
-#: the properties left unknown, each because its library has no typedef for it
-UNTYPED = {
-    ("drishti-file-drop", "value"): "FileDropOptions has no value (the files picked)",
-    ("drishti-palette", "options"): "drishti-designer types the palette's options inline, with no typedef",
-    ("drishti-split", "value"): "SplitPaneOptions has no value (the panes' sizes)",
-    ("elements-view", "viewModel"): "the ViewModel is a JSON document of drishti-views-spec's schema, with no typedef",
-}
-
+                  ("drishti-chart", "spec"): "ChartSpec", ("elements-view", "controls"): "string | null",   # keys: custom element tags
+                  ("drishti-button", "value"): "boolean", ("drishti-code-diff", "value"): "string", ("drishti-code-diff", "options"): "Record<string, unknown>",   # keys: custom element tags
+                  ("drishti-file-drop", "value"): "null", ("drishti-filter-bar", "value"): "FilterBarValue", ("drishti-split", "value"): "number[]",   # keys: custom element tags
+                  ("drishti-palette", "options"): "Record<string, unknown>", ("elements-view", "viewModel"): "Record<string, unknown>"}   # keys: custom element tags
+#: the properties left unknown, each because its library has no typedef for it (none today)
+UNTYPED: dict = {}
 HEADER = """/*
  * Drishti Elements
  *

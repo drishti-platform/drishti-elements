@@ -17,7 +17,7 @@ libraries, reference, host example and minimal pages. It checks the rules tagged
 decide (axe's "incomplete") and everything that needs a person are not covered (docs/ACCESSIBILITY.md)."""
 import pytest
 
-from test_elements_gallery_browser import ORIGIN, audited, run as gallery
+from test_elements_gallery_browser import ORIGIN, SHARDS, audited, part, run as gallery
 
 pytestmark = pytest.mark.spread
 
@@ -28,18 +28,25 @@ RUN = """async (skip) => (await axe.run({ exclude: [[skip]] }, { runOnly: { type
   .violations.map((v) => v.id + ' (' + v.impact + '): ' + v.nodes.slice(0, 2).map((n) => n.target.join(' ') + ' ' + n.html.slice(0, 110) + ' :: ' + ((n.any[0] || n.all[0] || n.none[0] || {}).message || '')).join(' | '))"""
 
 
+DROP_AXE_CSP = ("() => new Promise((r) => setTimeout(r, 50)).then(() => { if (window.__csp) { window.__csp = window.__csp.filter((v) => v.indexOf('/vendor/axe-core/') < 0); } })")
+
+
 async def checked(pg, page_name, found):
     if not await pg.evaluate("() => !!window.axe"):
         await pg.add_script_tag(url=ORIGIN + AXE)
     found.extend(f"{page_name}: {v}" for v in await pg.evaluate(RUN, EXCLUDE))
+    # axe (a test tool, never shipped) writes inline styles while it measures; the strict-CSP guard of run() is about the gallery's own code,
+    # so only the reports whose source is axe itself are dropped
+    await pg.evaluate(DROP_AXE_CSP)
 
 
+@pytest.mark.parametrize("k", range(SHARDS))
 @pytest.mark.parametrize("theme", ["terminal", "simple"])
-def test_every_playground_demo_passes_axe(browsers, theme):
+def test_every_playground_demo_passes_axe(browsers, theme, k):
     async def body(pg):
         found = []
         await pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
-        for demo in await pg.evaluate("() => window.__gallery.demos.map((d) => d.id)"):
+        for demo in part(await pg.evaluate("() => window.__gallery.demos.map((d) => d.id)"), k):
             await pg.click(f".gx-nav-item[data-c='{demo}']")
             await audited(pg, demo)
             await checked(pg, demo, found)

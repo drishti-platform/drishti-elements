@@ -24,42 +24,11 @@
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
   const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
-  const INPUT_EVENTS = ['change', 'open', 'close', 'search', 'invalid', 'proposed', 'submitted', 'lint', 'loadFailed', 'reset', 'completed', 'input', 'step', 'refused', 'finish', 'cancel'];
   const later = (v, ms) => new Promise((resolve) => setTimeout(() => resolve(v), ms === undefined ? 30 : ms));
 
-  function typed(values, names) {
-    const o = {};
-    names.forEach((n) => { if (values[n] !== undefined && values[n] !== '') { o[n] = values[n]; } });
-    return o;
-  }
-
-  /** An input element mounted: its options set as a page sets them, its value and events. */
-  function mountInput(host, b) {
-    const el = host.ownerDocument.createElement(b.tag);
-    host.appendChild(el);
-    el.options = b.options;
-    const c = el.component;
-    return { target: el, element: el, component: c, ready: c && c.ready ? Promise.resolve(c.ready).catch(() => {}) /* silent: a demo whose component failed still gets its frame; the component shows its own error */ : Promise.resolve(), destroy: () => { if (el.component && el.component.destroy) { el.component.destroy(); } el.remove(); } };
-  }
-
-  const DESKS = { Rates: ['Govt Bonds', 'Swaps', 'Inflation'], Credit: ['IG Corp', 'HY Corp'], FX: ['G10 Spot', 'EM Forwards'], Equities: ['Cash EQ', 'Index Options'] };
   const TRADERS = ['A. Rao', 'M. Chen', 'J. Smith', 'L. Duval'];
-  const CCYS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF', 'TRY', 'ZAR', 'MXN', 'BRL', 'CNY', 'HKD', 'SGD', 'KRW', 'INR', 'IDR'];
   const CPTYS = [];
   ['Acme', 'Borealis', 'Cobalt', 'Delta', 'Everest', 'Fjord', 'Granite', 'Harbor'].forEach((n) => ['Bank', 'Capital', 'Partners', 'Holdings'].forEach((k) => CPTYS.push({ value: 'C' + (CPTYS.length + 1), label: n + ' ' + k, detail: ['US', 'UK', 'DE', 'JP'][CPTYS.length % 4] })));
-
-  function inputDemo(spec) {
-    return Object.assign({
-      library: 'drishti-inputs-core', kind: 'element', keys: [], domEvents: INPUT_EVENTS, sutra: () => null,
-      mount: function (host, values, ctx) { return mountInput(host, this.build(values, ctx)); }
-    }, spec);
-  }
-  /* the library that holds each class (the code, dates, forms and filters libraries beside the core of the inputs) */
-  const HOME = { DatePicker: 'dates', DateRangePicker: 'dates', CodeEditor: 'code', CodeDiff: 'code', Form: 'forms', ColumnMap: 'forms', FilterBar: 'filters',
-    NumberInput: 'more', Slider: 'more', MaskedInput: 'more', TagsInput: 'more', Accordion: 'more', Wizard: 'more' };
-  function build(tag, ctor, options, names) {
-    return { tag: tag, ctor: ctor, library: 'drishti-inputs-' + (HOME[ctor] || 'core'), attrs: {}, options: options, names: names || new Map(), given: Array.from((names || new Map()).values()) };
-  }
 
   demos.push({
     id: 'date-picker',
@@ -83,7 +52,7 @@
       {
         id: 'date-picker-target-any-day',
         title: 'TARGET, any day',
-        words: '',
+        words: 'The TARGET calendar with businessOnly off: a weekend or a holiday can be picked, and is still marked.',
         element: {
           tag: 'drishti-date',
           props: {
@@ -242,7 +211,7 @@
       {
         id: 'multiselect-at-most-three',
         title: 'At most three',
-        words: '',
+        words: 'max stops a fourth pick and says why; chips past the third are counted as "+N".',
         element: {
           tag: 'drishti-multiselect',
           props: {
@@ -344,7 +313,7 @@
       {
         id: 'select-horizon-three-choices',
         title: 'Horizon, three choices',
-        words: '',
+        words: 'A short list: with search set to auto no search field is shown.',
         element: {
           tag: 'drishti-select',
           props: {
@@ -364,7 +333,7 @@
       {
         id: 'select-nothing-picked-yet',
         title: 'Nothing picked yet',
-        words: '',
+        words: 'A placeholder is shown and nothing is picked until the reader chooses.',
         element: {
           tag: 'drishti-select',
           props: {
@@ -412,7 +381,7 @@
       {
         id: 'split-pane-one-above-another',
         title: 'One above another',
-        words: '',
+        words: 'direction: \'vertical\' stacks three panes, each with its minimum and one with a maximum; drag or use the arrows on a separator.',
         element: {
           tag: 'drishti-split',
           props: {
@@ -464,7 +433,7 @@
       {
         id: 'tabs-vertical-enter-or-space-opens',
         title: 'Vertical, Enter or Space opens',
-        words: '',
+        words: 'Tabs in a column: with manual the arrows only move the focus, and Enter or Space opens the tab.',
         element: {
           tag: 'drishti-tabs',
           props: {
@@ -486,74 +455,123 @@
   });
 
   /* ---- drishti-inputs-more: number, slider, masked text, tags, accordion, wizard ---------------------------------------------------- */
-  demos.push(inputDemo({
+  demos.push({
     id: 'number-input', library: 'drishti-inputs-more', title: 'Number input', about: 'drishti_number-input.js', keys: ['drishti_number-input.js'], types: ['NumberInputOptions'],
     summary: 'A figure typed or stepped (the spin button pattern): Up and Down a step, Page keys a big step, Home and End the bounds; 1.5m, 300k and (2,000) read as typed; kept on its step and within its bounds; submitted by a surrounding form.',
-    values: { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' },
-    examples: [{ title: 'A notional in steps of 100,000', values: {} }, { title: 'A shock in basis points, −200 to +200', values: { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, prefix: '', suffix: ' bp' } },
-      { title: 'A rate with two decimals, required', values: { label: 'Rate', value: 4.25, min: 0, max: 20, step: 0.05, decimals: 2, prefix: '', suffix: '%', required: true } }],
-    build: (values) => build('drishti-number', 'NumberInput', typed(values, ['label', 'value', 'min', 'max', 'step', 'bigStep', 'decimals', 'prefix', 'suffix', 'placeholder', 'help', 'required', 'disabled', 'readOnly', 'buttons']))
-  }));
+    domEvents: ['change', 'invalid'],
+    examples: [
+      { id: 'number-input', title: 'A notional in steps of 100,000', words: 'Type 2.5m or use Up and Down. The value is kept on its step and above zero.', height: 140,
+        element: { tag: 'drishti-number', props: { options: { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' } },
+          on: { change: function (detail) { console.log('notional', detail.value); } } } },
+      { id: 'number-input-shock', title: 'A shock in basis points', words: 'Bounds of minus to plus 200 with a suffix; a value outside them is refused with words under the field.', height: 140,
+        element: { tag: 'drishti-number', props: { options: { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, suffix: ' bp' } } } },
+      { id: 'number-input-every-field', title: 'Every attribute and event', words: 'The simple settings as attributes, the value and the disabled state as properties, and a handler for each event (see the console).', height: 150,
+        element: { tag: 'drishti-number', attrs: { label: 'Rate', help: 'The fixed rate of the new trade', min: 0, max: 20, step: 0.05, placeholder: '0.00', required: true },
+          props: { value: 4.25, disabled: false },
+          on: { change: function (detail) { console.log('rate', detail.value); }, invalid: function (detail) { console.log(detail.reason); } } } }
+    ]
+  });
 
-  demos.push(inputDemo({
+  demos.push({
     id: 'slider', library: 'drishti-inputs-more', title: 'Slider', about: 'drishti_slider.js', keys: ['drishti_slider.js'], types: ['SliderOptions'],
     summary: 'One value or a range on a track (the slider and multi-thumb slider patterns): arrows a step, Page keys a big step, Home and End the bounds, a press or a drag on the track; ticks with their words; the thumbs of a range never cross.',
-    values: { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' },
-    examples: [{ title: 'A confidence level', values: {} }, { title: 'A range of tenors, in years, with ticks', values: { label: 'Tenor', min: 0, max: 30, step: 1, value: [2, 10], range: true, suffix: 'y', ticks: true } }],
-    build: (values) => build('drishti-slider', 'Slider', Object.assign(values.ticks ? { ticks: [0, 2, 5, 10, 20, 30].map((v) => ({ value: v, label: v + 'y' })) } : {},
-      typed(values, ['label', 'min', 'max', 'step', 'bigStep', 'value', 'range', 'decimals', 'prefix', 'suffix', 'showValue', 'help', 'disabled', 'readOnly'])))
-  }));
+    domEvents: ['input', 'change'],
+    examples: [
+      { id: 'slider', title: 'A confidence level', words: 'Arrows move a tenth of a percent; the value is said beside the label.', height: 130,
+        element: { tag: 'drishti-slider', props: { options: { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' } },
+          on: { change: function (detail) { console.log('confidence', detail.value); } } } },
+      { id: 'slider-range', title: 'A range of tenors, with ticks', words: 'Two thumbs that never cross; the value is [low, high].', height: 150,
+        element: { tag: 'drishti-slider', props: { options: { label: 'Tenor', min: 0, max: 30, step: 1, value: [2, 10], range: true, suffix: 'y',
+          ticks: [{ value: 0, label: '0y' }, { value: 5, label: '5y' }, { value: 10, label: '10y' }, { value: 30, label: '30y' }] } } } },
+      { id: 'slider-every-field', title: 'Every attribute and event', words: 'The simple settings as attributes and a handler for each event: input while the thumb moves, change when it rests.', height: 140,
+        element: { tag: 'drishti-slider', attrs: { label: 'Limit used', help: 'Share of the VaR limit', min: 0, max: 100, step: 5 }, props: { value: 60, disabled: false },
+          on: { input: function (detail) { console.log('moving', detail.value); }, change: function (detail) { console.log('rested', detail.value); } } } }
+    ]
+  });
 
-  demos.push(inputDemo({
+  demos.push({
     id: 'masked-input', library: 'drishti-inputs-more', title: 'Masked input', about: 'drishti_masked-input.js', keys: ['drishti_masked-input.js'], types: ['MaskedInputOptions'],
     summary: 'A fixed shape (9 a digit, A a letter, * either): the marks are put in as a person types or pastes, the caret stays after the same character, Backspace over a mark removes the character before it, an incomplete value is named in words.',
-    values: { label: 'Account', mask: 'AA-999999', upper: true },
-    examples: [{ title: 'An account code, letters in capitals', values: {} }, { title: 'A phone number', values: { label: 'Desk phone', mask: '(999) 999-9999', upper: false } },
-      { title: 'A date as digits, the characters alone as the value', values: { label: 'Settlement date', mask: '9999-99-99', valueAs: 'raw', upper: false } }],
-    build: (values) => build('drishti-masked', 'MaskedInput', typed(values, ['label', 'mask', 'value', 'valueAs', 'upper', 'placeholder', 'help', 'required', 'disabled', 'readOnly']))
-  }));
+    domEvents: ['input', 'change', 'invalid'],
+    examples: [
+      { id: 'masked-input', title: 'An account code, letters in capitals', words: 'Type ab123456: the dash is put in and the letters are kept in capitals.', height: 140,
+        element: { tag: 'drishti-masked', props: { options: { label: 'Account', mask: 'AA-999999', upper: true } },
+          on: { change: function (detail) { console.log(detail.value, detail.complete); } } } },
+      { id: 'masked-input-phone', title: 'A phone number', words: 'Brackets, a space and a dash are filled in as the digits arrive.', height: 140,
+        element: { tag: 'drishti-masked', props: { options: { label: 'Desk phone', mask: '(999) 999-9999' } } } },
+      { id: 'masked-input-every-field', title: 'Every attribute and event', words: 'The mask, the value and the rest as attributes; input fires on every keystroke, change when the field is left, invalid when it is incomplete.', height: 150,
+        element: { tag: 'drishti-masked', attrs: { label: 'Settlement date', help: 'Year, month and day', mask: '9999-99-99', placeholder: 'yyyy-mm-dd', required: true },
+          props: { value: '2026-11-06', disabled: false },
+          on: { input: function (detail) { console.log('typed', detail.raw); }, change: function (detail) { console.log('left', detail.value); }, invalid: function (detail) { console.log(detail.reason); } } } }
+    ]
+  });
 
-  demos.push(inputDemo({
+  demos.push({
     id: 'tags-input', library: 'drishti-inputs-more', title: 'Tags input', about: 'drishti_tags-input.js', keys: ['drishti_tags-input.js'], types: ['TagsInputOptions'],
     summary: 'Free words kept as tags: Enter or a comma adds, a paste of several adds each, a duplicate or a tag past the most is said and refused; Backspace and the arrows move through the tags, Delete removes one; suggestions as a listbox.',
-    values: { label: 'Desks', value: ['Rates', 'FX'], max: 6 },
-    examples: [{ title: 'Desks, with suggestions, at most six', values: {} }, { title: 'Ticket ids that must match a pattern', values: { label: 'Tickets', value: [], pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123', plain: true } }],
-    build: function (values, ctx) {
-      const suggestions = values.plain ? undefined : ctx.memo('tag-desks', () => Object.keys(DESKS).concat(['Commodities', 'Treasury', 'Repo', 'Munis']));
-      return build('drishti-tags', 'TagsInput', Object.assign(suggestions ? { suggestions: suggestions } : {}, typed(values, ['label', 'value', 'max', 'pattern', 'only', 'placeholder', 'help', 'required', 'disabled', 'readOnly'])),
-        suggestions ? new Map([[suggestions, 'suggestions']]) : undefined);
-    }
-  }));
+    domEvents: ['change', 'invalid'],
+    examples: [
+      { id: 'tags-input', title: 'Desks, with suggestions, at most six', words: 'Type a few letters and pick, or add your own; a seventh tag is refused in words.', height: 260,
+        element: { tag: 'drishti-tags', props: { options: { label: 'Desks', value: ['Rates', 'FX'], max: 6, suggestions: ['Rates', 'FX', 'Credit', 'Equity', 'Commodities', 'Treasury', 'Repo', 'Munis'] } },
+          on: { change: function (detail) { console.log('desks', detail.value.join(', ')); } } } },
+      { id: 'tags-input-pattern', title: 'Ticket numbers that must match a pattern', words: 'A tag that is not two to five capitals, a dash and digits is refused and said why.', height: 160,
+        element: { tag: 'drishti-tags', props: { options: { label: 'Tickets', value: [], pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123' } } } },
+      { id: 'tags-input-every-field', title: 'Every attribute and event', words: 'The simple settings as attributes, the tags as the value property and a handler for each event.', height: 170,
+        element: { tag: 'drishti-tags', attrs: { label: 'Reviewers', help: 'Who must approve', max: 4, placeholder: 'Add a name', required: true },
+          props: { value: ['A. Rao', 'M. Ito'], disabled: false },
+          on: { change: function (detail) { console.log(detail.added, detail.removed); }, invalid: function (detail) { console.log(detail.reason); } } } }
+    ]
+  });
 
-  demos.push(inputDemo({
+  demos.push({
     id: 'accordion', library: 'drishti-inputs-more', title: 'Accordion', about: 'drishti_accordion.js', keys: ['drishti_accordion.js'], types: ['AccordionOptions', 'AccordionSection'],
     summary: 'Sections under headings (the accordion pattern): Enter or Space opens and closes, Down and Up move between headings, Home and End; several open or one at a time; a panel made the first time it opens.',
-    values: { label: 'Trade details', value: ['economics'] },
-    examples: [{ title: 'Several open', values: {} }, { title: 'One at a time, never none', values: { single: true, collapsible: false } }],
-    build: (values) => build('drishti-accordion', 'Accordion', Object.assign({ sections: [
-      { id: 'economics', label: 'Economics', detail: '4 fields', content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.' },
-      { id: 'parties', label: 'Parties', content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.' },
-      { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
-      { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }] }, typed(values, ['label', 'value', 'single', 'collapsible', 'level'])))
-  }));
+    domEvents: ['change'],
+    examples: [
+      { id: 'accordion', title: 'Several sections open', words: 'The parts of a trade; the audit section is disabled and skipped by the arrow keys.', height: 320,
+        element: { tag: 'drishti-accordion', props: { options: { label: 'Trade details', value: ['economics'], sections: [
+          { id: 'economics', label: 'Economics', detail: '4 fields', content: 'Notional 25,000,000 USD, fixed 4.25%, 5 years, semi-annual.' },
+          { id: 'parties', label: 'Parties', content: 'Counterparty Acme Bank, book Rates / Swaps, trader A. Rao.' },
+          { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
+          { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }] } },
+          on: { change: function (detail) { console.log(detail.id, detail.open); } } } },
+      { id: 'accordion-single', title: 'One at a time, never none', words: 'single closes the other section; collapsible: false keeps one open.', height: 260,
+        element: { tag: 'drishti-accordion', props: { options: { single: true, collapsible: false, sections: [
+          { id: 'limits', label: 'Limits', content: 'VaR 99% limit 10.0m, used 77%.' },
+          { id: 'breaches', label: 'Breaches', content: 'None this week.' },
+          { id: 'approvals', label: 'Approvals', content: 'One limit change waits for a second signature.' }] } } } },
+      { id: 'accordion-attributes', title: 'Name and open sections as attributes', words: 'label names the group for a screen reader; the value property opens sections by id.', height: 240,
+        element: { tag: 'drishti-accordion', attrs: { label: 'Release checklist' }, props: { options: { sections: [
+          { id: 'tests', label: 'Tests', content: 'Unit and browser tests are green.' },
+          { id: 'docs', label: 'Documents', content: 'Pages and examples are current.' },
+          { id: 'approval', label: 'Approval', content: 'Waits for the release owner.' }] }, value: ['tests', 'docs'] } } }
+    ]
+  });
 
-  demos.push(inputDemo({
+  demos.push({
     id: 'wizard', library: 'drishti-inputs-more', title: 'Wizard', about: 'drishti_wizard.js', keys: ['drishti_wizard.js'], types: ['WizardOptions', 'WizardStep'],
     summary: 'Steps in order, one at a time: each step checked before Next (it may answer later), a refusal said under the step, done steps gone back to, the focus on the new step\'s heading; Finish waits for every step that is not optional.',
-    values: { label: 'New limit', linear: true },
-    examples: [{ title: 'Linear: a later step opens when the ones before are done', values: {} }, { title: 'Any step in any order', values: { linear: false } }],
-    build: function (values, ctx) {
-      const steps = ctx.memo('wiz-steps', () => {
-        const field = (label, id) => { const doc = root.document, l = doc.createElement('label'); l.textContent = label + ' '; const i = doc.createElement('input'); i.id = id; i.type = 'text'; l.appendChild(i); return l; };   // made when the step opens, in a page
-        let desk = null;
-        return [{ id: 'desk', label: 'Desk', content: () => (desk = field('Desk', 'gx-wiz-desk')), check: () => (desk && desk.querySelector('input').value.trim() ? null : 'Name the desk') },
-          { id: 'amount', label: 'Amount', content: 'The limit: 50,000,000 USD (fixed for the example).', check: () => later(null, 150) },
+    domEvents: ['step', 'refused', 'finish', 'cancel'],
+    examples: [
+      { id: 'wizard', title: 'A new limit, in order', words: 'Next on the first step is refused until a desk is named; the amount is checked as a server would, after a short wait.', height: 340,
+        element: { tag: 'drishti-wizard', props: { options: { label: 'New limit', cancel: true, steps: [
+          { id: 'desk', label: 'Desk', content: () => {
+            const label = document.createElement('label'), input = document.createElement('input');
+            label.textContent = 'Desk '; input.id = 'wizard-desk'; input.type = 'text'; label.appendChild(input);
+            return label;
+          }, check: () => (document.getElementById('wizard-desk').value.trim() ? null : 'Name the desk') },
+          { id: 'amount', label: 'Amount', content: 'The limit: 50,000,000 USD (fixed for the example).', check: () => new Promise((done) => setTimeout(() => done(null), 150)) },
           { id: 'note', label: 'Note', optional: true, content: 'Anything the approver should read.' },
-          { id: 'review', label: 'Review', content: 'Finish sends the limit for approval.' }];
-      });
-      return build('drishti-wizard', 'Wizard', Object.assign({ steps: steps, cancel: true }, typed(values, ['label', 'linear', 'level'])), new Map([[steps, 'steps']]));
-    }
-  }));
+          { id: 'review', label: 'Review', content: 'Finish sends the limit for approval.' }] } },
+          on: { step: function (detail) { console.log('step', detail.value); }, refused: function (detail) { console.log(detail.reason); },
+            finish: function (detail) { console.log('finished at', detail.value); }, cancel: function () { console.log('cancelled'); } } } },
+      { id: 'wizard-any-order', title: 'Any step in any order', words: 'linear: false lets every step be opened at once; the value property picks the step shown.', height: 300,
+        element: { tag: 'drishti-wizard', attrs: { label: 'New trade' }, props: { options: { linear: false, steps: [
+          { id: 'product', label: 'Product', content: 'Interest rate swap, USD, 5 years.' },
+          { id: 'parties', label: 'Parties', content: 'Counterparty Acme Bank, book Rates / Swaps.' },
+          { id: 'review', label: 'Review', content: 'Finish books the trade.' }] }, value: 'parties' } } }
+    ]
+  });
 
   GAL.dataset('nav-list-items', { as: 'items', words: 'the example data, items, synthetic (your own)', make: (G) => ([
       { id: 'kv', label: 'Key values', detail: 'fields', group: 'Text' },
@@ -589,7 +607,7 @@
       {
         id: 'nav-list-branches-open',
         title: 'Branches open',
-        words: '',
+        words: 'expanded: true starts with every branch of the list open.',
         element: {
           tag: 'drishti-nav-list',
           props: {
@@ -639,7 +657,7 @@
       {
         id: 'column-map-each-column-used-once',
         title: 'Each column used once',
-        words: '',
+        words: 'With unique, each of your columns can serve only one of the target columns.',
         element: {
           tag: 'drishti-column-map',
           props: {
@@ -750,7 +768,7 @@
       {
         id: 'form-read-only',
         title: 'Read-only',
-        words: '',
+        words: 'readOnly shows the values in the column layout and lets none of them be changed.',
         element: {
           tag: 'drishti-form',
           props: {
@@ -829,7 +847,7 @@
       {
         id: 'code-editor-yaml-read-only',
         title: 'YAML, read-only',
-        words: '',
+        words: 'A YAML document shown with its checks but not editable.',
         element: {
           tag: 'drishti-code',
           props: {
@@ -848,7 +866,7 @@
       {
         id: 'code-editor-json-with-a-schema-completion',
         title: 'JSON with a schema: completion and lint',
-        words: '',
+        words: 'A JSON Schema drives both: completion offers the property names valid at the cursor, and lint names the wrong type and the unknown property.',
         element: {
           tag: 'drishti-code',
           props: {
@@ -957,8 +975,11 @@
         const ready = Drishti.elements.load('drishti-grid-view').then(function () {
           made = (function () {
             const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
-            const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
-            return { destroy: function () { grid.destroy(); } };
+            const box = document.createElement('div');   // a box of a set height: the grid asks the source only for the blocks it shows
+            box.style.height = '420px';
+            host.appendChild(box);
+            const grid = new Drishti.elements.grid_view.Grid(box, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
+            return { destroy: function () { grid.destroy(); box.remove(); } };
           }());
         });
         return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };

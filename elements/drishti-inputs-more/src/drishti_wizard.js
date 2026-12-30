@@ -36,7 +36,7 @@ import { WizardModel } from './drishti_more-model.js';
 
 /**
  * @typedef {Object} WizardOptions
- * @property {WizardStep[]} steps
+ * @property {WizardStep[]} steps the steps in order, each with an id, a label, its content and an optional check
  * @property {string} [value] the step to start on
  * @property {boolean} [linear=true] a later step opens only when the steps before it are done
  * @property {string} [label] what the wizard does, for a screen reader ("New trade")
@@ -235,3 +235,13 @@ export class Wizard extends InputBase {
    */
   focus() { const p = this.panels[this.model.current()]; const h = p && p.querySelector('.di-wiz-heading'); if (h) { h.focus(); } }
 }
+
+/**
+ * Steps taken in order, each checked before the next.
+ * @element drishti-wizard
+ * @fires drishti:step {{ value: string, previous: string }} Another step is shown; detail.value is its id and detail.previous the one left.
+ * @fires drishti:refused {{ value: string, reason: string }} A step's check, or a step not yet done, stopped the move; detail.reason is said under the step.
+ * @fires drishti:finish {{ value: string }} Finish passed the last check and every step that is not optional is done.
+ * @fires drishti:cancel {{ value: string }} The Cancel button was pressed (shown with the cancel option).
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ */

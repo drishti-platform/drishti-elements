@@ -675,14 +675,14 @@ What a date field sends when its date changes.
 | `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `[asOf]` | `string` | the business date T (default today rolled back to a business day) |
 | `[businessOnly=true]` | `boolean` | only business days may be picked |
-| `[min]` | `string` |  |
-| `[max]` | `string` |  |
+| `[min]` | `string` | the earliest date that may be picked or typed (ISO) |
+| `[max]` | `string` | the latest date that may be picked or typed (ISO) |
 | `[format='d MMM yyyy']` | `string` | how the field shows the date |
 | `[weekStart=1]` | `number` | 0 Sunday, 1 Monday |
 | `[shortcuts=true]` | `boolean` | the business date, T-1 and the previous month-end under the calendar |
-| `[required=false]` | `boolean` |  |
+| `[required=false]` | `boolean` | an empty field is not valid and is said to be required |
 | `[label]` | `string` | the field's name for a reader |
-| `[placeholder]` | `string` |  |
+| `[placeholder]` | `string` | the words shown while the field is empty |
 
 ### `DateRange` : `Object`
 
@@ -700,17 +700,17 @@ What a date range field sends when its range changes: both ends, or null when it
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[value]` | `(DateRange\|string)` | a range, or a preset's id |
-| `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` |  |
+| `[value]` | `(DateRange\|string)` | the range at the start, as {from, to} in ISO dates, or a preset's id |
+| `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar that marks non-working days: a name such as weekends or US, or a calendar object |
 | `[asOf]` | `string` | the business date the presets count from |
 | `[presets=true]` | `(boolean\|Array&lt;(string\|{id: string, label: string, from: string, to: string})&gt;)` | true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished |
 | `[businessOnly=false]` | `boolean` | the ends must be business days |
-| `[min]` | `string` |  |
-| `[max]` | `string` |  |
+| `[min]` | `string` | the earliest date that may be picked (ISO) |
+| `[max]` | `string` | the latest date that may be picked (ISO) |
 | `[maxDays]` | `number` | the longest range in calendar days |
 | `[openEnded=false]` | `boolean` | one end may stay open (from a day on, or up to a day) |
-| `[weekStart=1]` | `number` |  |
-| `[label]` | `string` |  |
+| `[weekStart=1]` | `number` | the first column of the month grid: 0 Sunday, 1 Monday |
+| `[label]` | `string` | the field's accessible name |
 
 ### `TimePickerOptions` : `Object`
 
@@ -718,11 +718,11 @@ What a date range field sends when its range changes: both ends, or null when it
 |---|---|---|
 | `[value]` | `string` | "HH:MM" |
 | `[step=15]` | `number` | minutes between the times offered |
-| `[min]` | `string` |  |
-| `[max]` | `string` |  |
-| `[required=false]` | `boolean` |  |
-| `[label]` | `string` |  |
-| `[placeholder]` | `string` |  |
+| `[min]` | `string` | the earliest time allowed, as HH:MM |
+| `[max]` | `string` | the latest time allowed, as HH:MM |
+| `[required=false]` | `boolean` | an empty field is not valid |
+| `[label]` | `string` | the field's accessible name |
+| `[placeholder]` | `string` | the words shown while the field is empty |
 
 ### `DateTimePickerOptions` : `Object`
 
@@ -731,9 +731,9 @@ What a date range field sends when its range changes: both ends, or null when it
 | `[value]` | `string` | "YYYY-MM-DDTHH:MM" |
 | `[timeZone]` | `string` | the zone the time is in, named beside it (America/New_York) |
 | `[step=15]` | `number` | the time list's step in minutes |
-| `[calendar]` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` |  |
-| `[businessOnly=false]` | `boolean` |  |
+| `[calendar]` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar that marks non-working days |
+| `[businessOnly=false]` | `boolean` | only business days of the calendar may be picked |
 | `[min]` | `string` | "YYYY-MM-DDTHH:MM" |
 | `[max]` | `string` | "YYYY-MM-DDTHH:MM" |
-| `[required=false]` | `boolean` |  |
-| `[label]` | `string` |  |
+| `[required=false]` | `boolean` | an empty field is not valid |
+| `[label]` | `string` | the field's accessible name, also named beside the time list |

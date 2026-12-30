@@ -35,7 +35,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
 | [`drishti-chart-map-zoom`](api/drishti-chart-map-zoom.md) | internal | 1 | 4,202 | The drill crumb, region shading and place pick of a map (a lazy part) | `kernel` |
-| [`drishti-chart-core`](api/drishti-chart-core.md) | stable | 3 | 145,044 | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; | `kernel`, `values`, `visual`, `inputs-core` |
+| [`drishti-chart-core`](api/drishti-chart-core.md) | stable | 3 | 145,114 | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-chart-panels`](api/drishti-chart-panels.md) | stable | 3 | 32,514 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | stable | 4 | 37,238 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
 | [`drishti-chart-map`](api/drishti-chart-map.md) | internal | 4 | 8,651 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
@@ -63,7 +63,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
 | [`drishti-events-core`](api/drishti-events-core.md) | stable | 2 | 92,706 | Events in the page and across tabs: topics, publish and subscribe, request and reply, streams | `kernel`, `values` |
-| [`drishti-events-agui`](api/drishti-events-agui.md) | preview | 3 | 42,406 | AG-UI codec, turn reducer and turn view (a lazy part) | `kernel`, `events-core` |
+| [`drishti-events-agui`](api/drishti-events-agui.md) | preview | 3 | 42,510 | AG-UI codec, turn reducer and turn view (a lazy part) | `kernel`, `events-core` |
 | [`drishti-events-inspector`](api/drishti-events-inspector.md) | stable | 3 | 18,012 | The events inspector on drishti-grid (loaded on demand) | `kernel`, `visual`, `events-core` |
 | [`drishti-events-link`](api/drishti-events-link.md) | stable | 3 | 107,217 | Events with a server: connection, outbox, sequence, transports, status, the shared hub | `kernel`, `values`, `events-core` |
 | [`drishti-events-mock`](api/drishti-events-mock.md) | preview | 4 | 22,731 | The events mock server and MockTabs (loaded on demand) | `kernel`, `events-core`, `events-link` |
@@ -72,8 +72,8 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-graph-core`](api/drishti-graph-core.md) | stable | 3 | 163,297 | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff | `kernel`, `values`, `visual`, `inputs-core` |
-| [`drishti-graph-table`](api/drishti-graph-table.md) | stable | 6 | 11,180 | The graph's tables on drishti-grid, added to the graph through graph.panel | `kernel`, `graph-core`, `grid-model`, `grid-view` |
+| [`drishti-graph-core`](api/drishti-graph-core.md) | stable | 3 | 163,328 | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff | `kernel`, `values`, `visual`, `inputs-core` |
+| [`drishti-graph-table`](api/drishti-graph-table.md) | stable | 6 | 11,328 | The graph's tables on drishti-grid, added to the graph through graph.panel | `kernel`, `graph-core`, `grid-model`, `grid-view` |
 
 ## Grid
 
@@ -95,17 +95,17 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-xlsx`](api/drishti-grid-xlsx.md) | stable | 3 | 14,251 | Plain Excel export, the zip writer and Excel formats (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-charts`](api/drishti-grid-charts.md) | stable | 4 | 19,294 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | stable | 4 | 37,483 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model`, `grid-xlsx` |
-| [`drishti-grid-view`](api/drishti-grid-view.md) | stable | 5 | 259,342 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid-view`](api/drishti-grid-view.md) | stable | 5 | 259,357 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
 | [`drishti-grid-live`](api/drishti-grid-live.md) | stable | 6 | 79,878 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
 ## Inputs
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 117,778 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
+| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 118,118 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
 | [`drishti-inputs-code`](api/drishti-inputs-code.md) | stable | 3 | 52,751 | The code editor and diff over CodeMirror | `kernel`, `inputs-core` |
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | stable | 3 | 51,914 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
-| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 57,894 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
+| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 58,131 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-filters`](api/drishti-inputs-filters.md) | stable | 4 | 28,141 | The filter bar, the query builder and the what-if controls | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-more` |
 | [`drishti-inputs-forms`](api/drishti-inputs-forms.md) | stable | 4 | 93,622 | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-code` |
 | [`drishti-inputs-approval`](api/drishti-inputs-approval.md) | stable | 5 | 25,838 | The approval panel | `kernel`, `keys`, `values`, `inputs-core`, `inputs-code`, `inputs-forms` |
@@ -190,15 +190,15 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 104,167 bytes | 1 |
-| A grid | `grid-view` | 991,419 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,084,703 bytes | 12 |
-| A chart | `chart-core` | 451,437 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 400,939 bytes | 5 |
-| A network | `graph-core` | 469,690 bytes | 5 |
+| A grid | `grid-view` | 991,774 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,085,058 bytes | 12 |
+| A chart | `chart-core` | 451,847 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 401,279 bytes | 5 |
+| A network | `graph-core` | 470,061 bytes | 5 |
 | A painted view of words and tables | `views-core`, `views-kinds` | 518,320 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 550,834 bytes + ECharts | 7 |
 | In-page events | `events-core` | 260,593 bytes | 3 |
-| The designer | `designer` | 779,117 bytes | 10 |
+| The designer | `designer` | 779,457 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

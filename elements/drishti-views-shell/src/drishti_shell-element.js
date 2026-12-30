@@ -115,6 +115,7 @@ export function defineShell(win) {
  * @fires drishti:shell-action {{ id: string, label: string, effects: ShellEffect[] }} When a page action is pressed.
  * @fires drishti:shell-dismiss {{ id: string }} When a notice is dismissed.
  * @fires drishti:shell-menu {{ id: string, open: boolean }} When a menu opens or closes.
+ * @fires drishti:shell-<name> {object} Every event of the Shell reaches the page under this family of names, shell-theme, shell-route and the others above; detail is that event's own.
  * @attr mode The display mode of the shell; a change updates it.
  * @prop model What the chrome shows: navigation, user, server, as-of and the rest.
  * @prop page The page in the main region (its heading, actions and notices).

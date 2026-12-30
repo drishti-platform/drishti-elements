@@ -734,6 +734,45 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### The ViewModel from an address
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=1).
+
+src fetches the JSON from your server; here it is a file beside the gallery.
+
+```js
+<elements-view src="drishti_view-sample.json" complete label="Depot stock"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+});
+</script>
+```
+
+### A screen with a live stream
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-element&tab=examples&ex=2).
+
+live names the events address; frames change only the figures they carry. The stand-in events here send one a second.
+
+```js
+<elements-view live="/api/events" label="Live orders" density="compact"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.ordersView: a screen of one region as a ViewModel (your server answers it)
+//   data.viewEvents: a stand-in for your page's drishti-events: it sends a changed figure every second (your Events, or give live the address alone)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { live: { events: data.viewEvents } },
+    viewModel: data.ordersView
+  });
+});
+</script>
+```
+
 ## Step 11: Untrusted text
 
 Text written by someone else, shown with no script, handler, image load or link.
@@ -1165,6 +1204,30 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### Choices restored from the address
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=2).
+
+controls takes the query text a reader saved, so the parameter bar opens with those choices.
+
+```js
+<elements-view complete label="Choices restored"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bind: a stand-in for your server: answers the view built for the choices
+//   data.varView: the same screen with VaR by region
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    options: { host: { bind: data.bind } },
+    viewModel: data.varView,
+    controls: 'ctl.measure=VaR&ctl.axis=region'
+  });
+});
+</script>
+```
+
 ## Step 17: Board
 
 Cards in columns by status, with lanes, moved by drag or keyboard; a move is raised for your application to decide.
@@ -1308,10 +1371,10 @@ Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
       title: 'Stock',
       notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }]
     },
-    onReady: function () { console.log('ready'); }
+    onReady: function () { console.log('ready'); },
+    onShellCommand: function (detail) { console.log('command', detail.text); },
+    onShellDismiss: function (detail) { console.log('dismissed', detail.id); }
   });
-  el.addEventListener('drishti:shell-command', function (e) { console.log('command', e.detail.text); });
-  el.addEventListener('drishti:shell-dismiss', function (e) { console.log('dismissed', e.detail.id); });
 });
 </script>
 ```

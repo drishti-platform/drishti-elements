@@ -78,6 +78,7 @@
         if (this.G.diffState) { tabs.push(['changes', 'Changes']); } else if (this.tab === 'changes') { this.tab = this.mode === 'table' ? 'nodes' : 'selection'; }
         const parts = tabs.map(([id, text]) => h(doc, 'button', { cls: 'dn-tab' + (this.tab === id ? ' dn-on' : ''), text, attrs: { type: 'button', role: 'tab', 'aria-selected': String(this.tab === id), 'data-tab': id },
           on: { click: () => { this.tab = id; this.makeTabs(); this.refresh(true); } } }));
+        parts.splice(0, parts.length, h(doc, 'div', { cls: 'dn-tablist', attrs: { role: 'tablist', 'aria-label': tx('Tables') } }, parts.slice()));
         parts.push(h(doc, 'span', { cls: 'dn-sp' }));
         if (this.mode === 'table') {
           const q = h(doc, 'input', { cls: 'dn-input', attrs: { type: 'search', placeholder: tx('Filter rows'), 'aria-label': tx('Filter rows'), 'data-ctl': 'rows', value: this.q }, on: { input: (e) => { this.q = e.target.value; this.grid.model.setQuickFilter(this.q); } } });

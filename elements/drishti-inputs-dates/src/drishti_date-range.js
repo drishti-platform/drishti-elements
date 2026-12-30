@@ -38,18 +38,18 @@ import { InputBase, Popover } from '../../drishti-inputs-core/src/drishti_index.
 
 /**
  * @typedef {Object} DateRangeOptions
- * @property {(DateRange|string)} [value] a range, or a preset's id
- * @property {(string|import('./drishti_calendar.js').HolidayCalendar)} [calendar='weekends']
+ * @property {(DateRange|string)} [value] the range at the start, as {from, to} in ISO dates, or a preset's id
+ * @property {(string|import('./drishti_calendar.js').HolidayCalendar)} [calendar='weekends'] the business calendar that marks non-working days: a name such as weekends or US, or a calendar object
  * @property {string} [asOf] the business date the presets count from
  * @property {(boolean|Array<(string|{id: string, label: string, from: string, to: string})>)} [presets=true] true: every preset; or the
  *   ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished
  * @property {boolean} [businessOnly=false] the ends must be business days
- * @property {string} [min]
- * @property {string} [max]
+ * @property {string} [min] the earliest date that may be picked (ISO)
+ * @property {string} [max] the latest date that may be picked (ISO)
  * @property {number} [maxDays] the longest range in calendar days
  * @property {boolean} [openEnded=false] one end may stay open (from a day on, or up to a day)
- * @property {number} [weekStart=1]
- * @property {string} [label]
+ * @property {number} [weekStart=1] the first column of the month grid: 0 Sunday, 1 Monday
+ * @property {string} [label] the field's accessible name
  */
 
 /**

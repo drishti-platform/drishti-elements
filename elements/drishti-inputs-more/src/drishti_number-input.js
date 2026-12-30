@@ -35,10 +35,10 @@ import { fitNumber, stepNumber, decimalsOf } from './drishti_more-model.js';
  * @property {string} [prefix] before the digits ("$")
  * @property {string} [suffix] after the digits (" bp", "%")
  * @property {string} [locale] a BCP 47 locale for the decimal and group marks of what is typed and shown
- * @property {string} [placeholder]
+ * @property {string} [placeholder] the words shown while the field is empty
  * @property {string} [help] what the field is for, said after its name (aria-description)
  * @property {boolean} [required=false] an empty field is not valid
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] the field and its buttons are off
  * @property {boolean} [readOnly=false] shown, focusable, not changed
  * @property {boolean} [buttons=true] the minus and plus buttons
  */
@@ -118,7 +118,7 @@ export class NumberInput extends InputBase {
     else if (e.key === 'PageDown') { e.preventDefault(); this.step(-big); }
     else if (e.key === 'Home' && typeof o.min === 'number') { e.preventDefault(); this.commit(o.min); }
     else if (e.key === 'End' && typeof o.max === 'number') { e.preventDefault(); this.commit(o.max); }
-    else if (e.key === 'Enter') { this.settle(); }
+    else if (e.key === 'Enter' && this.input.value !== this.editText()) { e.preventDefault(); this.settle(); }   // Enter that reads typed text is the field's own (as the tags input's): the surrounding form is not submitted with it; Enter on a kept value submits as a native field's does
     else if (e.key === 'Escape' && this.input.value !== this.editText()) { e.preventDefault(); this.clearMsg(); this.paint(); }
   }
 
@@ -238,9 +238,10 @@ export class NumberInput extends InputBase {
 }
 
 /**
- * A number field with a stepper.
+ * A number typed or stepped, kept within its bounds and on its step.
  * @element drishti-number
  * @bind value change value
- * @fires drishti:change {{ value: number | null }} The value changed (typed and committed, or stepped); null when the field was emptied.
- * @fires drishti:invalid {{ text: string, reason: string }} The typed text is not a number, or is outside min and max.
+ * @fires drishti:change {{ value: number | null }} The number changed by typing, a key or a button; null when the field was emptied.
+ * @fires drishti:invalid {{ text: string, reason: string }} What was typed is not a number, is out of bounds, or is missing though required.
+ * @prop disabled Turns the field and its buttons off and on; reads true while they are off.
  */

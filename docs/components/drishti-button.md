@@ -19,7 +19,7 @@
 
 A button with a variant, an optional toggle and an action name.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,778 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
 
 ```example button-primary
 <drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
@@ -120,7 +120,7 @@ The `options` property takes [`ButtonOptions`](../api/drishti-inputs-core.md#but
 | `selected` | `boolean` |  | aria-selected, for a tab |
 | `current` | `boolean` |  | aria-current |
 | `title` | `string` |  | the tooltip |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean` | `false` | the button cannot be pressed and is left out of the tab order |
 | `cls` | `string` |  | extra classes |
 | `data` | `Object<string,string>` |  | data-* attributes (without the prefix; letters, digits and - only, else left out) |
 | `attrs` | `Object<string,string>` |  | other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list) |

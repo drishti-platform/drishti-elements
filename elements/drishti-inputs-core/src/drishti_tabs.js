@@ -32,9 +32,9 @@ import { InputBase, uid } from './drishti_inputs-dom.js';
 
 /**
  * @typedef {Object} TabsOptions
- * @property {TabDef[]} tabs
+ * @property {TabDef[]} tabs the tabs in order, each with an id, a label and its content
  * @property {string} [value] the open tab's id (default the first enabled one)
- * @property {('horizontal'|'vertical')} [orientation='horizontal']
+ * @property {('horizontal'|'vertical')} [orientation='horizontal'] tabs in a row (horizontal) or in a column (vertical), which also picks the arrow keys that move
  * @property {boolean} [manual=false] arrows only move the focus; Enter or Space opens
  * @property {string} [label] names the tablist
  */

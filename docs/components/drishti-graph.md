@@ -19,7 +19,7 @@
 
 Show how things connect: nodes, the edges between them, and the measures on them.
 
-library [`drishti-graph-core`](../api/drishti-graph-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 163,297 bytes · not form-associated · light DOM
+library [`drishti-graph-core`](../api/drishti-graph-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 163,328 bytes · not form-associated · light DOM
 
 ```example graph-inspector
 <drishti-graph mode="inspector" density="compact" layout="force"></drishti-graph>

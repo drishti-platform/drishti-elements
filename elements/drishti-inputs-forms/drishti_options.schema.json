@@ -85,6 +85,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "every column select is turned off: the mapping is shown and cannot be changed",
      "default": false,
      "x-class": "expression"
     },
@@ -136,10 +137,12 @@
     },
     "fourEyes": {
      "$ref": "#/$defs/FourEyes",
+     "description": "sends the change as a proposal for a second person to approve instead of saving it",
      "x-class": "value"
     },
     "submitLabel": {
      "type": "string",
+     "description": "the words on the submit button",
      "default": "Save",
      "x-class": "expression"
     },
@@ -151,6 +154,7 @@
     },
     "readOnly": {
      "type": "boolean",
+     "description": "the values are shown and cannot be changed",
      "default": false,
      "x-class": "expression"
     },
@@ -241,6 +245,7 @@
     },
     "onCancel": {
      "x-code": "function",
+     "description": "called with the values as they are when the Cancel button is pressed",
      "x-class": "code-only"
     },
     "submits": {
@@ -346,7 +351,8 @@
    "type": "object",
    "properties": {
     "value": {
-     "type": "string"
+     "type": "string",
+     "description": "the text when the editor is made"
     },
     "mode": {
      "enum": [
@@ -363,10 +369,12 @@
     },
     "readOnly": {
      "type": "boolean",
+     "description": "the text is shown and selectable but cannot be edited",
      "default": false
     },
     "lineNumbers": {
      "type": "boolean",
+     "description": "a numbered gutter beside the text",
      "default": true
     },
     "height": {
@@ -406,7 +414,8 @@
      "default": 400
     },
     "label": {
-     "type": "string"
+     "type": "string",
+     "description": "the editor's accessible name, read by a screen reader"
     },
     "indentUnit": {
      "type": "number",
@@ -415,6 +424,7 @@
     },
     "lineWrapping": {
      "type": "boolean",
+     "description": "long lines wrap inside the editor instead of scrolling sideways",
      "default": false
     },
     "tabLeaves": {
@@ -507,6 +517,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "every column select is turned off: the mapping is shown and cannot be changed",
      "default": false
     },
     "label": {
@@ -543,9 +554,10 @@
        }
       ]
      },
-     "description": "the options (strings, numbers or choices), or a server search: (text, signal) to options"
+     "description": "the options, or a server search: (text, signal) to options"
     },
     "value": {
+     "description": "the option picked at the start, as {value, label}",
      "anyOf": [
       {
        "type": "object",
@@ -576,10 +588,12 @@
     },
     "debounceMs": {
      "type": "number",
+     "description": "how long typing must pause before a server search is asked, in milliseconds",
      "default": 200
     },
     "minChars": {
      "type": "number",
+     "description": "the fewest characters typed before the search is asked",
      "default": 1
     },
     "cacheSize": {
@@ -593,10 +607,12 @@
      "default": false
     },
     "label": {
-     "type": "string"
+     "type": "string",
+     "description": "the field's accessible name"
     },
     "placeholder": {
-     "type": "string"
+     "type": "string",
+     "description": "the words shown while the field is empty"
     },
     "suggest": {
      "type": "boolean",
@@ -746,10 +762,12 @@
      "default": true
     },
     "min": {
-     "type": "string"
+     "type": "string",
+     "description": "the earliest date that may be picked or typed (ISO)"
     },
     "max": {
-     "type": "string"
+     "type": "string",
+     "description": "the latest date that may be picked or typed (ISO)"
     },
     "format": {
      "type": "string",
@@ -768,6 +786,7 @@
     },
     "required": {
      "type": "boolean",
+     "description": "an empty field is not valid and is said to be required",
      "default": false
     },
     "label": {
@@ -775,7 +794,8 @@
      "description": "the field's name for a reader"
     },
     "placeholder": {
-     "type": "string"
+     "type": "string",
+     "description": "the words shown while the field is empty"
     }
    },
    "additionalProperties": false,
@@ -824,7 +844,7 @@
    "type": "object",
    "properties": {
     "value": {
-     "description": "a range, or a preset's id",
+     "description": "the range at the start, as {from, to} in ISO dates, or a preset's id",
      "anyOf": [
       {
        "$ref": "#/$defs/DateRange"
@@ -836,6 +856,7 @@
     },
     "calendar": {
      "type": "string",
+     "description": "the business calendar that marks non-working days: a name such as weekends or US, or a calendar object",
      "default": "weekends"
     },
     "asOf": {
@@ -885,10 +906,12 @@
      "default": false
     },
     "min": {
-     "type": "string"
+     "type": "string",
+     "description": "the earliest date that may be picked (ISO)"
     },
     "max": {
-     "type": "string"
+     "type": "string",
+     "description": "the latest date that may be picked (ISO)"
     },
     "maxDays": {
      "type": "number",
@@ -901,10 +924,12 @@
     },
     "weekStart": {
      "type": "number",
+     "description": "the first column of the month grid: 0 Sunday, 1 Monday",
      "default": 1
     },
     "label": {
-     "type": "string"
+     "type": "string",
+     "description": "the field's accessible name"
     }
    },
    "additionalProperties": false,
@@ -929,10 +954,12 @@
      "default": 15
     },
     "calendar": {
-     "type": "string"
+     "type": "string",
+     "description": "the business calendar that marks non-working days"
     },
     "businessOnly": {
      "type": "boolean",
+     "description": "only business days of the calendar may be picked",
      "default": false
     },
     "min": {
@@ -945,10 +972,12 @@
     },
     "required": {
      "type": "boolean",
+     "description": "an empty field is not valid",
      "default": false
     },
     "label": {
-     "type": "string"
+     "type": "string",
+     "description": "the field's accessible name, also named beside the time list"
     }
    },
    "additionalProperties": false,
@@ -1456,7 +1485,8 @@
         "$ref": "#/$defs/ChoiceOption"
        }
       ]
-     }
+     },
+     "description": "the choices: plain values or {value, label, detail, group, disabled}"
     },
     "value": {
      "description": "the picked values",
@@ -1497,10 +1527,12 @@
      "default": true
     },
     "label": {
-     "type": "string"
+     "type": "string",
+     "description": "the field's accessible name"
     },
     "placeholder": {
      "type": "string",
+     "description": "the words shown while nothing is picked",
      "default": "Any"
     }
    },
@@ -1551,20 +1583,25 @@
      "default": 15
     },
     "min": {
-     "type": "string"
+     "type": "string",
+     "description": "the earliest time allowed, as HH:MM"
     },
     "max": {
-     "type": "string"
+     "type": "string",
+     "description": "the latest time allowed, as HH:MM"
     },
     "required": {
      "type": "boolean",
+     "description": "an empty field is not valid",
      "default": false
     },
     "label": {
-     "type": "string"
+     "type": "string",
+     "description": "the field's accessible name"
     },
     "placeholder": {
-     "type": "string"
+     "type": "string",
+     "description": "the words shown while the field is empty"
     }
    },
    "additionalProperties": false
@@ -1616,6 +1653,7 @@
     },
     "multiple": {
      "type": "boolean",
+     "description": "several nodes may be ticked; false lets one be picked",
      "default": true
     },
     "value": {
@@ -1631,7 +1669,8 @@
      "default": false
     },
     "label": {
-     "type": "string"
+     "type": "string",
+     "description": "the field's accessible name"
     },
     "placeholder": {
      "type": "string",

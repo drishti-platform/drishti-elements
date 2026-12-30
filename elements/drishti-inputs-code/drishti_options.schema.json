@@ -15,6 +15,7 @@
    "properties": {
     "value": {
      "type": "string",
+     "description": "the text when the editor is made",
      "x-class": "expression"
     },
     "mode": {
@@ -33,11 +34,13 @@
     },
     "readOnly": {
      "type": "boolean",
+     "description": "the text is shown and selectable but cannot be edited",
      "default": false,
      "x-class": "expression"
     },
     "lineNumbers": {
      "type": "boolean",
+     "description": "a numbered gutter beside the text",
      "default": true,
      "x-class": "expression"
     },
@@ -95,6 +98,7 @@
     },
     "label": {
      "type": "string",
+     "description": "the editor's accessible name, read by a screen reader",
      "x-class": "expression"
     },
     "indentUnit": {
@@ -120,6 +124,7 @@
     },
     "lineWrapping": {
      "type": "boolean",
+     "description": "long lines wrap inside the editor instead of scrolling sideways",
      "default": false,
      "x-class": "expression"
     },

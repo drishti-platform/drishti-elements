@@ -268,7 +268,7 @@
       {
         id: 'map-the-united-states-over-its',
         title: 'The United States over its table ',
-        words: '',
+        words: 'level: \'USA\' opens the map on the states; map-mode="table" lists the same rows in a table below the map.',
         element: {
           tag: 'drishti-chart',
           attrs: { density: 'compact', 'map-mode': 'table' },
@@ -302,7 +302,7 @@
       {
         id: 'map-canada-provinces-and-territories',
         title: 'Canada: provinces and territories',
-        words: '',
+        words: 'level: \'CAN\' opens on the provinces and territories; map-mode="ranking" ranks them beside the map.',
         element: {
           tag: 'drishti-chart',
           attrs: { density: 'compact', 'map-mode': 'ranking' },

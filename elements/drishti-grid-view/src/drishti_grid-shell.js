@@ -43,7 +43,7 @@ export function buildShell(v) {
   const root = v.root = h(doc, 'div', { cls: 'dg-root dg-layout-' + L + (v.o.chrome === false ? ' dg-bare' : '') + (v.rtl ? ' dg-rtl' : ''), attrs: { dir: v.rtl ? 'rtl' : 'ltr' } });
   R.toolbar = h(doc, 'div', { cls: 'dg-toolbar', attrs: { role: 'toolbar', 'aria-label': (v.o.title || 'Grid') + ' tools' } });
   R.wells = h(doc, 'div', { cls: 'dg-wells' });
-  R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': tg('Status') } });
+  R.status = h(doc, 'div', { cls: 'dg-status', attrs: { role: 'group', 'aria-label': tg('Status') } });
   R.note = h(doc, 'div', { cls: 'dg-note', attrs: { role: 'note', hidden: true } });       // the answer's notes (a list field exploded: totals count a row once per value)
   R.notices = noticeSlot(doc, v.noticeList || v.o.notices || []);        // facts about the whole grid ("partial data"): one status line, announced once each
   v.noticeList = R.notices.list();

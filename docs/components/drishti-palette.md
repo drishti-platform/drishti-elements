@@ -60,7 +60,7 @@ None: everything is set through properties.
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `options` | `unknown` | read and write | Every option of the palette; setting it replaces the component inside the element. |
+| `options` | `Record<string, unknown>` | read and write | Every option of the palette; setting it replaces the component inside the element. |
 
 ### Events
 

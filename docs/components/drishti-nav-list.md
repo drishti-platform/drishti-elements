@@ -19,7 +19,7 @@
 
 A filterable list of pages or items.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,778 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
 
 ```example nav-list
 <drishti-nav-list></drishti-nav-list>
@@ -45,6 +45,8 @@ Use it for a searchable side list of places or items, optionally nested: a catal
 ## Examples
 
 ### Branches open
+
+expanded: true starts with every branch of the list open.
 
 ```example nav-list-branches-open
 <drishti-nav-list></drishti-nav-list>
@@ -115,7 +117,7 @@ The `options` property takes [`NavListOptions`](../api/drishti-inputs-core.md#na
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `items` | `NavItem[]` |  |  |
+| `items` | `NavItem[]` |  | the entries of the list, each with an id, a label and optional detail, group and children |
 | `value` | `string` |  | the picked item's id |
 | `search` | `boolean` | `true` | show the search field |
 | `placeholder` | `string` |  | the search field's words |
