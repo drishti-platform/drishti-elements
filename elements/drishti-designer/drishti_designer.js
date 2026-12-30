@@ -1509,7 +1509,8 @@
         const el = this.el;
         this.o.label = name || '';
         if (name) {
-          if (!el.getAttribute('role')) { el.setAttribute('role', 'group'); el.setAttribute('data-dd-named', 'role'); } else if (!el.getAttribute('data-dd-named')) { el.setAttribute('data-dd-named', 'label'); }
+          if (!el.getAttribute('role') && /^(DIV$|.*-)/.test(el.tagName)) { el.setAttribute('role', 'group'); el.setAttribute('data-dd-named', 'role'); }      // a div and a custom element have no role
+          else if (!el.getAttribute('data-dd-named')) { el.setAttribute('data-dd-named', 'label'); }
           el.setAttribute('aria-label', name);
         } else if (el.getAttribute('data-dd-named')) {
           if (el.getAttribute('data-dd-named') === 'role') { el.removeAttribute('role'); }
