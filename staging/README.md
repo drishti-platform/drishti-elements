@@ -1,0 +1,28 @@
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+-->
+
+# Staging: code waiting for its registration
+
+Files here are finished Elements code that is not yet part of a library: the S16 registration moves each folder's files into the library
+of the same name under `elements/` (the imports `../../../elements/<lib>/` become `../../<lib>/`), adds the exports, the css entry, the
+tag and the generated pages. Nothing in `elements/` imports from here, so the libraries, their bundles and their generated documents
+are unchanged until then.
+
+| Folder | What | Contract |
+|---|---|---|
+| `drishti-inputs-more/` | Elements 5.3 `<drishti-progress>` (`Progress`), `<drishti-notice-list>` (`NoticeList`), their model `drishti_runs-model.js` and style sheet | [drishti-progress](../docs/element-contracts/drishti-progress.md), [drishti-notice-list](../docs/element-contracts/drishti-notice-list.md) |
+
+Tests: `node --test tests/elements/progress-notices.test.mjs`.
