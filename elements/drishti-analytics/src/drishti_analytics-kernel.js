@@ -22,14 +22,14 @@
 
    Calls go by name, with arguments by name: the order comes from the file's own `drishti.abi` table, so the library and the file agree on names, not
    positions. A function the file does not export is refused in words (AN-422 "this kernel file has no <fn>"): there is no JavaScript stand-in for a
-   kernel function. EXPECTED lists every function this library calls and the argument names it gives; the functions RW-1b exports today are marked
-   `present`, the others are AN-K's and light up when a file that exports them is vendored. */
+   kernel function. EXPECTED lists every function this library calls with the argument names it gives (the file's: drishti-math, the 36 functions of
+   FD-2b including AN-K). */
 import { AnalyticsError, refuse } from './drishti_index.js';
 
 /** The kernel file, relative to the analytics worker file. */
 export const KERNEL_FILE = 'kernel/drishti_kernel.wasm';
 /** The SHA-256 of the vendored kernel file (equal to kernel/drishti_kernel.wasm.sha256 and drishti_kernel.md: a guard test holds the three equal). */
-export const KERNEL_SHA256 = 'e8514d116b6a6b82779a54982360685567301a411ccfab9d363a636b5fba00d3';
+export const KERNEL_SHA256 = '54a83d0bdf9954440bc496889d9318d96cceab9e148428be0e1e2e7894b82966';
 /** The ABI this library speaks. */
 export const KERNEL_ABI = 1;
 
@@ -37,44 +37,42 @@ const MAGIC = 0x31425244;
 const TYPES = { 'f64[]': 1, 'i64[]': 2, 'i32[]': 3, 'u32[]': 4, 'bool[]': 5, 'f64[][]': 6, number: 16, integer: 17, boolean: 18 };
 const ELEMENT = { 1: 8, 2: 8, 3: 4, 4: 4, 5: 1, 6: 8 };
 const ARRAYS = { 1: Float64Array, 2: BigInt64Array, 3: Int32Array, 4: Uint32Array, 5: Uint8Array, 6: Float64Array };
-/** Arguments that may be left out: an empty array (no weights, every row, natural order, no partition). */
-const OPTIONAL = new Set(['weights', 'mask', 'order', 'partition']);
+/** Arrays that may be left out as empty (no weights, every row, row order, no partition, an unused key slot of an order or a combined key). */
+const OPTIONAL = /^(weights|mask|order|partition|[fiu][0-3]|c[1-3])$/;
 
 /**
- * The functions this library calls, with the argument and answer names it uses. `present`: exported by the vendored file (RW-1b); the rest are AN-K's
- * names (FD-2b section 4) as this library expects them.
+ * The functions this library calls, with the file's argument and answer names (drishti_kernel.abi.json; a Node test holds them equal). A file that
+ * lacks one is refused in words when a plan needs it (AN-422).
  */
 export const EXPECTED = Object.freeze({
-  grouped_sum: { present: true, in: ['keys', 'groups', 'values', 'weights', 'mask'], out: ['sums', 'counts'] },
-  mask_compare: { present: true, in: ['values', 'op', 'x'], out: ['mask'] },
-  mask_between: { present: true, in: ['values', 'lo', 'hi'], out: ['mask'] },
-  mask_in: { present: true, in: ['keys', 'wanted'], out: ['mask'] },
-  quantiles: { present: true, in: ['x', 'p', 'rule'], out: ['values'] },
-  histogram: { present: true, in: ['x', 'bins', 'lo', 'hi'], out: ['edges', 'counts', 'outside'] },
-  tail: { present: true, in: ['pnl', 'confidence'], out: ['kth', 'interp', 'mean_kth', 'mean_fractional'] },
-  matrix_total: { present: true, in: ['pnl'], out: ['total'] },
-  matrix_scaled: { present: true, in: ['pnl', 'scale'], out: ['total'] },
-  matrix_kept: { present: true, in: ['pnl', 'keep'], out: ['total'] },
-  component_tail: { present: true, in: ['pnl', 'confidence'], out: ['kth', 'interp', 'mean_kth', 'mean_fractional'] },
+  mask_compare: { in: ['x', 'op', 'value'], out: ['mask'] },
+  mask_between: { in: ['x', 'lo', 'hi'], out: ['mask'] },
+  mask_in: { in: ['codes', 'wanted'], out: ['mask'] },
+  mask_present: { in: ['x'], out: ['mask'] },
   mask_and: { in: ['a', 'b'], out: ['mask'] },
   mask_or: { in: ['a', 'b'], out: ['mask'] },
   mask_not: { in: ['a'], out: ['mask'] },
-  mask_present: { in: ['values'], out: ['mask'] },
-  minmax: { in: ['values', 'mask'], out: ['min', 'max', 'count'] },
-  moments: { in: ['values', 'mask'], out: ['count', 'mean', 'var'] },
-  group_agg: { in: ['keys', 'groups', 'values', 'mask', 'op'], out: ['values', 'counts'] },
-  key_combine: { in: ['a', 'a_size', 'b', 'b_size'], out: ['keys'] },
-  key_compact: { in: ['keys'], out: ['keys', 'first'] },
-  group_pivot: { in: ['rows', 'row_groups', 'cols', 'col_groups', 'values', 'mask'], out: ['sums', 'counts'] },
-  argsort: { in: ['values', 'order', 'descending', 'nulls_first', 'mask'], out: ['index'] },
-  gather_f64: { in: ['values', 'index'], out: ['values'] },
-  gather_u32: { in: ['values', 'index'], out: ['values'] },
-  gather_i64: { in: ['values', 'index'], out: ['values'] },
-  matrix_group_sum: { in: ['pnl', 'keys', 'groups', 'mask'], out: ['sums'] },
-  cumulate: { in: ['values', 'op', 'partition'], out: ['values'] },
-  rolling: { in: ['values', 'op', 'size', 'partition'], out: ['values'] },
-  lag_diff: { in: ['values', 'lag', 'diff', 'partition'], out: ['values'] },
-  rank: { in: ['values', 'ties', 'partition'], out: ['values'] }
+  minmax: { in: ['x', 'mask'], out: ['min', 'max', 'count'] },
+  key_combine: { in: ['c0', 'c1', 'c2', 'c3', 'sizes'], out: ['codes', 'present'] },
+  key_compact: { in: ['codes'], out: ['codes', 'present', 'first_rows'] },
+  group_agg: { in: ['keys', 'groups', 'values', 'weights', 'mask', 'agg'], out: ['values', 'counts'] },
+  group_pivot: { in: ['row_keys', 'rows', 'column_keys', 'columns', 'values', 'mask'], out: ['sums', 'counts'] },
+  argsort: { in: ['kinds', 'flags', 'f0', 'i0', 'u0', 'f1', 'i1', 'u1', 'f2', 'i2', 'u2', 'f3', 'i3', 'u3', 'mask'], out: ['index'] },
+  gather_f64: { in: ['x', 'index'], out: ['values', 'present'] },
+  gather_i64: { in: ['x', 'index'], out: ['values', 'present'] },
+  gather_u32: { in: ['x', 'index'], out: ['values', 'present'] },
+  quantiles: { in: ['x', 'p', 'rule'], out: ['values'] },
+  histogram: { in: ['x', 'bins', 'lo', 'hi'], out: ['edges', 'counts', 'outside'] },
+  tail: { in: ['pnl', 'confidence'], out: ['kth', 'interpolated', 'mean_kth', 'mean_fractional'] },
+  matrix_total: { in: ['pnl'], out: ['total'] },
+  matrix_scaled: { in: ['pnl', 'scale'], out: ['total'] },
+  matrix_kept: { in: ['pnl', 'keep'], out: ['total'] },
+  matrix_group_sum: { in: ['pnl', 'codes', 'groups'], out: ['totals'] },
+  component_tail: { in: ['pnl', 'confidence'], out: ['kth', 'interpolated', 'mean_kth', 'mean_fractional'] },
+  cumulate: { in: ['x', 'op', 'partition', 'order'], out: ['values', 'present'] },
+  rolling: { in: ['x', 'window', 'op', 'partition', 'order'], out: ['values', 'present'] },
+  lag_diff: { in: ['x', 'lag', 'diff', 'partition', 'order'], out: ['values', 'present'] },
+  rank: { in: ['x', 'descending', 'method', 'partition'], out: ['values', 'present'] }
 });
 
 /**
@@ -91,7 +89,7 @@ export async function sha256Hex(bytes) {
  * Compiles the kernel file once: its digest must equal `expect`, it must import nothing and carry one `drishti.abi` section of ABI 1.
  * @param {ArrayBuffer|Uint8Array} bytes
  * @param {string} [expect] the SHA-256 it must have (default KERNEL_SHA256)
- * @returns {Promise<{module: WebAssembly.Module, abi: Object, sha256: string}>}
+ * @returns {Promise<{module: Object, abi: Object, sha256: string}>}
  */
 export async function compileKernel(bytes, expect) {
   if (typeof WebAssembly !== 'object') { refuse('AN-503', 'WebAssembly is not available here: the analytics worker is unavailable'); }
@@ -122,13 +120,13 @@ export class Block {
 export class Kernel {
   /**
    * A fresh instance of a compiled file.
-   * @param {{module: WebAssembly.Module, abi: Object, sha256: string}} file what compileKernel gave
+   * @param {{module: Object, abi: Object, sha256: string}} file what compileKernel gave
    * @returns {Promise<Kernel>}
    */
   static async create(file) { return new Kernel(await WebAssembly.instantiate(file.module, {}), file); }
 
   /**
-   * @param {WebAssembly.Instance} instance
+   * @param {Object} instance a WebAssembly.Instance of the kernel file
    * @param {{abi: Object, sha256: string}} file
    */
   constructor(instance, file) {
@@ -161,7 +159,7 @@ export class Kernel {
 
   /**
    * Copies a typed array into a block that stays until freed.
-   * @param {ArrayBufferView} arr
+   * @param {ArrayLike<number>} arr a typed array (Float64Array, BigInt64Array, Int32Array, Uint32Array or Uint8Array)
    * @param {number} [code] the ABI type (default from the array's kind)
    * @param {number} [width] a matrix's width (its length is then rows)
    * @returns {Block}
@@ -186,7 +184,7 @@ export class Kernel {
   /**
    * A copy of a block's elements (out of the memory, which cannot be transferred).
    * @param {Block} b
-   * @returns {ArrayBufferView}
+   * @returns {ArrayLike<number>} a typed array of the block's kind
    */
   read(b) {
     const T = ARRAYS[b.code], n = b.code === 6 ? b.length * b.width : b.length;
@@ -198,7 +196,7 @@ export class Kernel {
    * @param {Block} b
    * @param {number} start
    * @param {number} count
-   * @returns {ArrayBufferView}
+   * @returns {ArrayLike<number>} a typed array of the block's kind
    */
   readRange(b, start, count) {
     const T = ARRAYS[b.code], per = ELEMENT[b.code] * (b.code === 6 ? b.width : 1);
@@ -225,7 +223,7 @@ export class Kernel {
         const code = TYPES[spec.type];
         let a = args[spec.name];
         if (a === undefined) {
-          if (!OPTIONAL.has(spec.name) || code >= 16) { refuse('AN-422', 'the kernel\'s ' + name + ' takes ' + spec.name + ', which this library does not give: the kernel file is not the one it expects'); }
+          if (!OPTIONAL.test(spec.name) || code >= 16) { refuse('AN-422', 'the kernel\'s ' + name + ' takes ' + spec.name + ', which this library does not give: the kernel file is not the one it expects'); }
           a = new (ARRAYS[code])(0);
         }
         const d = { code: code, hasValidity: 0, length: 0, width: 0, values: 0, validity: 0, scalar: 0n };

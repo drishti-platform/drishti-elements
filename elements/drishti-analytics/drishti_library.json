@@ -17,8 +17,8 @@
   "indexOrder": 6,
   "budget": {
     "js": 36000,
-    "min": 20000,
-    "why": "35,395 bytes generated: the plan checker and schema, the runner and the grid and chart sources (the page's side; the worker's side is the engine part). The budget follows the generated size + 2%"
+    "min": 24300,
+    "why": "35,395 bytes generated, 23,785 minified: the plan checker and schema, the runner and the grid and chart sources (the page's side; the worker's side is the engine part). The budget follows the generated and minified sizes + 2%"
   },
   "since": "5.1.0",
   "parts": {
@@ -26,9 +26,9 @@
       "file": "drishti_analytics_engine.js",
       "entry": "src/drishti_analytics-engine.js",
       "budget": {
-        "js": 71000,
+        "js": 70500,
         "min": 40000,
-        "why": "69,405 bytes generated: the kernel's ABI reader and writer, the tables in kernel memory, the executor and the Arrow answer writer; loaded by the analytics worker (as ES modules) and by Node tests, never by a page's bundle. The budget follows the generated size + 2%"
+        "why": "69,101 bytes generated: the kernel's ABI reader and writer, the tables in kernel memory, the executor and the Arrow answer writer; loaded by the analytics worker (as ES modules) and by Node tests, never by a page's bundle. The budget follows the generated size + 2%"
       }
     }
   }

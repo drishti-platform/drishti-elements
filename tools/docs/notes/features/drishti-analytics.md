@@ -46,13 +46,17 @@ const r = await an.query(t, { v: 1, filter: { col: 'desk', in: ['FX', 'Rates'] }
 r.table;   // a ColumnTable of drishti-data-core; r.meta: {form, rows, total, preview, wasm, plan, ms, ...}
 ```
 
-## The kernel and what it lacks
+## The kernel
 
 Every pass over a column is a call into the vendored kernel file (`kernel/drishti_kernel.wasm`, copied by hash from drishti-math; its
-`drishti_kernel.md` names the commit). The file of this release exports 16 functions: masks of a comparison, a range and a set of words, grouped sums and
-counts, quantiles, histograms, tails and the matrix totals. A plan step whose function the file does not export (sorting, combined filters,
-grouped minimum and maximum, keys of several columns, pivots, windows) is refused in words, `AN-422` "this kernel file has no argsort", and
-lights up when a drishti-math file that exports it is copied in. Refusals lead with words; the code (`AN-400` … `AN-500`) is for a log.
+`drishti_kernel.md` names the commit). The file exports the 36 functions of the analytics kernel: masks of comparisons, ranges and word sets
+and their combinations, grouped count, sum, minimum, maximum, mean, variance and weighted sum, keys of up to four columns, pivot cells, stable
+orders of up to four keys with null placement, gathers, quantiles under the nine rules, histograms, running and rolling windows, lags,
+differences and ranks, and the matrix totals and tails. JavaScript only sequences the steps, turns words into codes and shapes the answer.
+What the preview does not do is refused in words (`AN-422`): a grouped summed vector of filtered rows, a scaled what-if beside a filter,
+window columns with different orders, pivot values other than count, sum and mean, and filters, sorts, groups and figures over 64-bit
+integer, date or time columns (those are given back as rows). Refusals
+lead with words; the code (`AN-400` … `AN-503`) is for a log.
 
 ## Grid and chart
 

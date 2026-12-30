@@ -64,7 +64,7 @@ export class TableStore {
   /**
    * The entry of a key, or undefined.
    * @param {string} key
-   * @returns {Object|undefined}
+   * @returns {?Object}
    */
   get(key) { return this.map.get(key); }
 
@@ -82,7 +82,7 @@ export class TableStore {
   /**
    * Forgets a table; returns the entry that was held (its owner frees what it holds).
    * @param {string} key
-   * @returns {Object|undefined}
+   * @returns {?Object}
    */
   drop(key) { const e = this.map.get(key); this.map.delete(key); return e; }
 

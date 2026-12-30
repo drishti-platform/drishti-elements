@@ -21,17 +21,18 @@ never edited here: a new kernel is a new copy from drishti-math, with this page,
 
 | | |
 |---|---|
-| File | `drishti_kernel.wasm` (199 372 bytes) |
-| SHA-256 | `e8514d116b6a6b82779a54982360685567301a411ccfab9d363a636b5fba00d3` |
-| Source | drishti-math, branch `s15/rust-kernel`, commit `fed952a8909c529f8f2c1dd50b9411e05cee71fc` (2026-12-29), `rust/dist/` |
+| File | `drishti_kernel.wasm` (329 367 bytes) |
+| SHA-256 | `54a83d0bdf9954440bc496889d9318d96cceab9e148428be0e1e2e7894b82966` |
+| Source | drishti-math, branch `s15/rust-kernel`, commit `c20754a380b27b1f460a2517c1061ce88d00da63` (2026-12-29; the file as of `7fd41a6`), `rust/dist/` |
 | Built by | `python rust/build_wasm.py build` in drishti-math (Rust 1.98.1, `wasm32-unknown-unknown`); the same bytes from two folders, logged |
 | ABI | 1 (the `drishti.abi` section; exports `memory`, `dr_alloc`, `dr_free`, `dr_call`; no imports; declared maximum memory 1 024 MiB) |
-| Functions | 16: `sum dot wsum quantiles tail weighted_tail age_weights histogram grouped_sum mask_compare mask_between mask_in matrix_total matrix_scaled matrix_kept component_tail` |
+| Functions | 36, in FD-2b's order: `mask_compare mask_between mask_in mask_present mask_and mask_or mask_not mask_count sum dot wsum minmax moments key_combine key_compact group_agg group_pivot argsort topk gather_f64 gather_i64 gather_u32 quantiles histogram tail weighted_tail age_weights matrix_total matrix_scaled matrix_kept matrix_group_sum component_tail cumulate rolling lag_diff rank` |
 | Bits | `tests/elements/analytics/kernel.bits.json` (written by Node from this file in drishti-math) is answered bit for bit by the library's own `Kernel` class |
 
-The functions of AN-K (masks combined, moments, grouped minimum, maximum and variance, keys of several columns, pivots, sorts, gathers, windows)
-are not in this file yet. The library names them in `EXPECTED` and refuses a plan that needs one in words (`AN-422`, "this kernel file has no
-argsort"); there is no JavaScript stand-in. They light up when a drishti-math file that exports them is copied here.
+This file carries the analytics kernels of AN-K (masks combined, moments, grouped aggregates, keys of several columns, pivots, multi-key orders,
+gathers, windows). `EXPECTED` in `src/drishti_analytics-kernel.js` names each function the library calls with the file's own argument names (a
+Node test holds it equal to `drishti_kernel.abi.json`); a file without one is refused in words (`AN-422`, "this kernel file has no argsort"), and
+there is no JavaScript stand-in.
 
 The worker fetches this file from its fixed place beside the worker file, checks its SHA-256 against `KERNEL_SHA256` and compiles it once; a
 page's policy for the worker needs `script-src 'self' 'wasm-unsafe-eval'`.

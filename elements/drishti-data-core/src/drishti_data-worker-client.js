@@ -148,7 +148,7 @@ export class DataWorker {
    * @param {string} op the operation's name
    * @param {string} key the table
    * @param {Object} [payload] plain data the operation reads
-   * @param {Transferable[]} [transfer] buffers of the payload moved to the worker, not copied (do not use them after)
+   * @param {ArrayBuffer[]} [transfer] buffers of the payload moved to the worker, not copied (do not use them after)
    * @returns {Promise<*>}
    */
   run(op, key, payload, transfer) {

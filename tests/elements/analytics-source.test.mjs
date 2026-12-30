@@ -21,7 +21,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { A, workerScope, kernelBytes } from './analytics/support.mjs';
-import { FakeKernel } from './analytics/fake-kernel.mjs';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import { checkPlan } from '../../elements/drishti-analytics/src/drishti_index.js';
 import { Kernel, compileKernel } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
@@ -40,7 +39,7 @@ function gen() {
     name: NAME[Math.floor(rnd() * 7)] + ' ' + NAME[Math.floor(rnd() * 7)], qty: Math.floor(rnd() * 40) - 20, px: Math.round(rnd() * 1e6) }));
 }
 const ROWS = gen();
-const K = new FakeKernel(await Kernel.create(await compileKernel(kernelBytes())));
+const K = await Kernel.create(await compileKernel(kernelBytes()));
 const cols = { id: ROWS.map((r) => r.id), desk: ROWS.map((r) => r.desk), ccy: ROWS.map((r) => r.ccy), name: ROWS.map((r) => r.name), qty: Float64Array.from(ROWS, (r) => r.qty), px: Float64Array.from(ROWS, (r) => r.px) };
 const held = tableFromColumns(K, cols, capsOf({}));
 const TABLE = { id: 't1', origin: 'page', columns: held.names.map((n) => ({ name: n, kind: held.cols.get(n).kind })) };

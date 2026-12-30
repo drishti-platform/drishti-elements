@@ -75,7 +75,9 @@ test('runner: a table from typed arrays; a plan is refused on the page before an
   const before = posted;
   await assert.rejects(an.query(t, { v: 1, top: 3 }), (e) => e.code === 'AN-400' && /no key "top"/.test(e.message));
   assert.equal(posted, before);
-  await assert.rejects(an.query(t, { v: 1, sort: [{ col: 'x' }] }), (e) => e.code === 'AN-422' && /no argsort/.test(e.message));
+  await assert.rejects(an.query(t, { v: 1, groupBy: ['x'], aggregates: [{ op: 'count' }] }), (e) => e.code === 'AN-422' && /grouping by the number column x/.test(e.message));
+  const top = await an.query(t, { v: 1, sort: [{ col: 'x', dir: 'desc' }], limit: { rows: 2 } });
+  assert.deepEqual([top.table.value('x', 0), top.table.value('x', 1)], [3, 2]);
   await assert.rejects(an.query(t, { v: 1, aggregates: [{ op: 'sum', col: 'zz' }] }), (e) => e.code === 'AN-404');
   const r = await an.query(t, { v: 1, filter: { col: 'd', eq: 'a' }, aggregates: [{ as: 's', op: 'sum', col: 'x' }] });
   assert.equal(r.table.value('s', 0), 4);

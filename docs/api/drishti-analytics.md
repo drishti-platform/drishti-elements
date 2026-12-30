@@ -248,7 +248,7 @@ The ABI this library speaks.
 
 ### `EXPECTED`
 
-The functions this library calls, with the argument and answer names it uses. `present`: exported by the vendored file (RW-1b); the rest are AN-K's names (FD-2b section 4) as this library expects them.
+The functions this library calls, with the file's argument and answer names (drishti_kernel.abi.json; a Node test holds them equal). A file that lacks one is refused in words when a plan needs it (AN-422).
 
 ### `sha256Hex(bytes)`
 
@@ -269,7 +269,7 @@ Compiles the kernel file once: its digest must equal `expect`, it must import no
 | `bytes` | `ArrayBuffer\|Uint8Array` |  |
 | `[expect]` | `string` | the SHA-256 it must have (default KERNEL_SHA256) |
 
-Returns `Promise&lt;{module: WebAssembly.Module, abi: Object, sha256: string}&gt;`.
+Returns `Promise&lt;{module: Object, abi: Object, sha256: string}&gt;`.
 
 ### class `Block`
 
@@ -295,7 +295,7 @@ A fresh instance of a compiled file.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `file` | `{module: WebAssembly.Module, abi: Object, sha256: string}` | what compileKernel gave |
+| `file` | `{module: Object, abi: Object, sha256: string}` | what compileKernel gave |
 
 Returns `Promise&lt;Kernel&gt;`.
 
@@ -303,7 +303,7 @@ Returns `Promise&lt;Kernel&gt;`.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `instance` | `WebAssembly.Instance` |  |
+| `instance` | `Object` | a WebAssembly.Instance of the kernel file |
 | `file` | `{abi: Object, sha256: string}` |  |
 
 #### `Kernel.has(name)`
@@ -322,7 +322,7 @@ Copies a typed array into a block that stays until freed.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `arr` | `ArrayBufferView` |  |
+| `arr` | `ArrayLike&lt;number&gt;` | a typed array (Float64Array, BigInt64Array, Int32Array, Uint32Array or Uint8Array) |
 | `[code]` | `number` | the ABI type (default from the array's kind) |
 | `[width]` | `number` | a matrix's width (its length is then rows) |
 
@@ -346,7 +346,7 @@ A copy of a block's elements (out of the memory, which cannot be transferred).
 |---|---|---|
 | `b` | `Block` |  |
 
-Returns `ArrayBufferView`.
+Returns `ArrayLike&lt;number&gt;`: a typed array of the block's kind.
 
 #### `Kernel.readRange(b, start, count)`
 
@@ -358,7 +358,7 @@ A copy of part of a block (rows start to start + count; a matrix by whole rows).
 | `start` | `number` |  |
 | `count` | `number` |  |
 
-Returns `ArrayBufferView`.
+Returns `ArrayLike&lt;number&gt;`: a typed array of the block's kind.
 
 #### `Kernel.call(name, args)`
 

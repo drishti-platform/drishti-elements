@@ -42,7 +42,7 @@ A table the page already holds, handed to the one data worker by transfer and as
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=analytics-preview&tab=examples&ex=0).
 
-AnalyticsRunner({enabled: true}) is the page turning the preview on; analyticsSource is the grid's server-side source, chartFeed the chart's. A step this kernel file cannot run yet is refused in words.
+AnalyticsRunner({enabled: true}) is the page turning the preview on; analyticsSource is the grid's server-side source, chartFeed the chart's. A step beyond the preview is refused in words.
 
 ```js
 <div id="example" style="height: 640px"></div>

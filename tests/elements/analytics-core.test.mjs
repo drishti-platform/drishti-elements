@@ -100,10 +100,10 @@ test('kernel: the vendored file\'s SHA-256 equals the code, its .sha256 file and
   assert.match(md, /drishti-math/);
   assert.equal(JSON.parse(readFileSync(new URL('drishti_kernel.abi.json', dir), 'utf8')).functions.length, file.abi.functions.length);
   await assert.rejects(compileKernel(kernelBytes(), '0'.repeat(64)), (e) => e.code === 'AN-500' && /not the vendored one/.test(e.message));
-  for (const [name, f] of Object.entries(EXPECTED)) {                                    // the functions marked present are exported, with the argument names the library gives
+  for (const [name, f] of Object.entries(EXPECTED)) {                                    // every function the library calls is exported, with the argument names it gives
     const has = file.abi.functions.find((x) => x.name === name);
-    assert.equal(!!has, !!f.present, name);
-    if (has) { assert.deepEqual(has.in.map((i) => i.name), f.in, name + ' in'); assert.deepEqual(has.out.map((i) => i.name), f.out, name + ' out'); }
+    assert.ok(has, name);
+    assert.deepEqual(has.in.map((i) => i.name), f.in, name + ' in'); assert.deepEqual(has.out.map((i) => i.name), f.out, name + ' out');
   }
 });
 
@@ -132,7 +132,7 @@ test('kernel: kernel.bits.json (written by Node from the committed file) is answ
     f.in.forEach((spec, i) => {
       const a = c.args[i];
       const v = (x) => (x ? hexBytes(x) : undefined);
-      args[spec.name] = spec.type === 'f64[]' ? { values: doubles(a.values), validity: v(a.validity) } : spec.type === 'u32[]' ? { values: Uint32Array.from(a.values), validity: v(a.validity) }
+      args[spec.name] = spec.type === 'f64[]' ? { values: doubles(a.values), validity: v(a.validity) } : spec.type === 'u32[]' ? { values: Uint32Array.from(a.values), validity: v(a.validity) } : spec.type === 'i64[]' ? { values: BigInt64Array.from(a.values, (y) => BigInt(y)), validity: v(a.validity) }
         : spec.type === 'bool[]' ? { values: hexBytes(a.values), validity: v(a.validity) } : spec.type === 'f64[][]' ? { values: doubles(a.values), rows: a.rows, width: a.width }
           : spec.type === 'number' ? unhex(a) : spec.type === 'integer' ? BigInt(a) : a;
     });
@@ -142,7 +142,7 @@ test('kernel: kernel.bits.json (written by Node from the committed file) is answ
     assert.equal(got.status, 0, c.fn);
     const enc = got.items.map((v, i) => {
       const t = f.out[i].type;
-      return t === 'f64[]' ? Array.from(v, hex) : t === 'i64[]' ? Array.from(v, String) : t === 'bool[]' ? Array.from(v, (b) => b.toString(16).padStart(2, '0')).join('')
+      return t === 'f64[]' ? Array.from(v, hex) : t === 'i64[]' ? Array.from(v, String) : t === 'u32[]' ? Array.from(v) : t === 'bool[]' ? Array.from(v, (b) => b.toString(16).padStart(2, '0')).join('')
         : t === 'f64[][]' ? { values: Array.from(v.values, hex), rows: v.rows, width: v.width } : t === 'number' ? hex(v) : t === 'integer' ? String(v) : v;
     });
     assert.deepEqual(enc, c.items, c.fn + ' ' + JSON.stringify(c.args).slice(0, 80));
@@ -168,7 +168,7 @@ test('kernel: 10 000 calls on one resident table leave the instance\'s memory wh
 
 test('kernel: a function the file does not export is refused in words, and a missing argument too', async () => {
   const K = await Kernel.create(file);
-  assert.match(code(() => K.call('argsort', {}), 'AN-422').message, /this kernel file has no argsort/);
+  assert.match(code(() => K.call('argsort_by_magic', {}), 'AN-422').message, /this kernel file has no argsort_by_magic/);
   assert.match(code(() => K.call('quantiles', { x: new Float64Array(1) }), 'AN-422').message, /takes p/);
   assert.match(code(() => K.call('quantiles', { x: new Float64Array(3), p: Float64Array.of(0.5), rule: 11 }), 'AN-422').message, /quantile rule/);
 });

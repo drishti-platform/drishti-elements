@@ -15,7 +15,7 @@
  */
 /* The gallery's demo of drishti-analytics (preview, off as shipped): a seeded table of a million rows handed to the analytics worker by transfer,
    a grid over it through analyticsSource (sort, filter and group levels asked of the worker), one chart fed by chartFeed from a grouped plan,
-   and the worker's ledger. A step the vendored kernel file cannot answer yet is shown with its words (AN-422), not hidden. */
+   and the worker's ledger. A step beyond the preview is shown with its words (AN-422), not hidden. */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
@@ -74,7 +74,7 @@
   demos.push({
     id: 'analytics-preview', library: 'drishti-analytics', title: 'Analytics in the browser (preview): a million page-held rows', about: 'drishti_analytics-source.js', types: [], events: [], keys: [],
     summary: 'A table the page already holds, handed to the one data worker by transfer and asked by JSON plans that the vendored WebAssembly kernel runs: a grid\'s sort, filter and group levels and a chart from a grouped plan, off the page\'s thread. Preview and off as shipped; official figures stay the server\'s.',
-    examples: [{ id: 'analytics-million', title: 'A grid and a chart over 1,000,000 rows', words: 'AnalyticsRunner({enabled: true}) is the page turning the preview on; analyticsSource is the grid\'s server-side source, chartFeed the chart\'s. A step this kernel file cannot run yet is refused in words.',
+    examples: [{ id: 'analytics-million', title: 'A grid and a chart over 1,000,000 rows', words: 'AnalyticsRunner({enabled: true}) is the page turning the preview on; analyticsSource is the grid\'s server-side source, chartFeed the chart\'s. A step beyond the preview is refused in words.',
       height: 640, component: 'drishti-analytics#AnalyticsRunner', options: { rows: 1000000 }, create: create }]
   });
 }(typeof window !== 'undefined' ? window : globalThis));

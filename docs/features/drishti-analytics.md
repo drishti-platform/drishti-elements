@@ -129,7 +129,7 @@ Every name below is on [the library's reference](../api/drishti-analytics.md) wi
 | [`KERNEL_FILE`](../api/drishti-analytics.md#kernel_file) | constant | The kernel file, relative to the analytics worker file. |
 | [`KERNEL_SHA256`](../api/drishti-analytics.md#kernel_sha256) | constant | The SHA-256 of the vendored kernel file (equal to kernel/drishti_kernel.wasm.sha256 and drishti_kernel.md: |
 | [`KERNEL_ABI`](../api/drishti-analytics.md#kernel_abi) | constant | The ABI this library speaks. |
-| [`EXPECTED`](../api/drishti-analytics.md#expected) | constant | The functions this library calls, with the argument and answer names it uses. |
+| [`EXPECTED`](../api/drishti-analytics.md#expected) | constant | The functions this library calls, with the file's argument and answer names (drishti_kernel.abi.json; |
 | [`sha256Hex`](../api/drishti-analytics.md#sha256hexbytes) | function | The SHA-256 of bytes, in hex (the platform's digest: |
 | [`compileKernel`](../api/drishti-analytics.md#compilekernelbytes-expect) | function | Compiles the kernel file once: |
 | [`Block`](../api/drishti-analytics.md#class-block) | class | A resident block of an instance's memory. |
@@ -169,13 +169,17 @@ const r = await an.query(t, { v: 1, filter: { col: 'desk', in: ['FX', 'Rates'] }
 r.table;   // a ColumnTable of drishti-data-core; r.meta: {form, rows, total, preview, wasm, plan, ms, ...}
 ```
 
-## The kernel and what it lacks
+## The kernel
 
 Every pass over a column is a call into the vendored kernel file (`kernel/drishti_kernel.wasm`, copied by hash from drishti-math; its
-`drishti_kernel.md` names the commit). The file of this release exports 16 functions: masks of a comparison, a range and a set of words, grouped sums and
-counts, quantiles, histograms, tails and the matrix totals. A plan step whose function the file does not export (sorting, combined filters,
-grouped minimum and maximum, keys of several columns, pivots, windows) is refused in words, `AN-422` "this kernel file has no argsort", and
-lights up when a drishti-math file that exports it is copied in. Refusals lead with words; the code (`AN-400` … `AN-500`) is for a log.
+`drishti_kernel.md` names the commit). The file exports the 36 functions of the analytics kernel: masks of comparisons, ranges and word sets
+and their combinations, grouped count, sum, minimum, maximum, mean, variance and weighted sum, keys of up to four columns, pivot cells, stable
+orders of up to four keys with null placement, gathers, quantiles under the nine rules, histograms, running and rolling windows, lags,
+differences and ranks, and the matrix totals and tails. JavaScript only sequences the steps, turns words into codes and shapes the answer.
+What the preview does not do is refused in words (`AN-422`): a grouped summed vector of filtered rows, a scaled what-if beside a filter,
+window columns with different orders, pivot values other than count, sum and mean, and filters, sorts, groups and figures over 64-bit
+integer, date or time columns (those are given back as rows). Refusals
+lead with words; the code (`AN-400` … `AN-503`) is for a log.
 
 ## Grid and chart
 

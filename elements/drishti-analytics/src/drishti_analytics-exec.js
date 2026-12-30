@@ -24,9 +24,11 @@
 import { refuse, MATRIX_OPS } from './drishti_index.js';
 
 const CMP = { lt: 0, le: 1, gt: 2, ge: 3, eq: 4, ne: 5 };
-const GROUP_AGG = { min: 0, max: 1, var: 2 };
+const AGG = { count: 0, sum: 1, min: 2, max: 3, mean: 4, var: 5, wsum: 6 };
 const CUMULATE = { cumsum: 0, cummin: 1, cummax: 2 };
-const ROLLING = { sum: 0, mean: 1, min: 2, max: 3 };
+const ROLLING = { sum: 0, min: 1, max: 2, mean: 3 };
+const KEY_KIND = { f64: 1, i64: 2, u32: 3 };
+const TAIL = ['kth', 'interpolated', 'mean_kth', 'mean_fractional'];
 const TIES = { min: 0, max: 1, dense: 2, ordinal: 3, average: 4 };
 const RULES = { R1: 1, R2: 2, R3: 3, R4: 4, R5: 5, R6: 6, R7: 7, R8: 8, R9: 9 };
 
@@ -95,6 +97,12 @@ class Run {
     refuse('AN-422', what + ' is not defined for ' + c.name + ', ' + (words[c.kind] || 'a column of kind ' + c.kind));
   }
 
+  /** @private one aggregate per group code in the kernel (count of rows without a column: of ones) */
+  agg(a, codes, groups) {
+    return this.k('group_agg', { keys: codes, groups: groups, values: a.col ? this.num(this.col(a.col), a.op) : this.fixed('ones'),
+      weights: a.op === 'wsum' ? this.num(this.col(a.weight), 'a weight') : undefined, mask: this.mask || undefined, agg: AGG[a.op] });
+  }
+
   run() {
     const p = this.p;
     this.mask = p.filter ? this.filterMask(p.filter) : null;
@@ -138,18 +146,18 @@ class Run {
       else if ((op === 'contains' || op === 'startsWith') && c.kind === 'text') { const q = fold(v); test = op === 'contains' ? (w) => fold(w).indexOf(q) >= 0 : (w) => fold(w).indexOf(q) === 0; }
       else { this.kindRefused(c, 'the comparison ' + op); }
       const wanted = negate ? this.codesWhere(c, (w) => !test(w), !missing) : this.codesWhere(c, test, missing);
-      return this.k('mask_in', { keys: c.values, wanted: wanted }).mask;
+      return this.k('mask_in', { codes: c.values, wanted: wanted }).mask;
     }
     if (c.kind !== 'f64') { this.kindRefused(c, 'the comparison ' + op); }
     if ((op === 'eq' || op === 'ne') && typeof v !== 'number') { refuse('AN-422', 'the comparison ' + op + ' of the number column ' + c.name + ' takes a number'); }
     let m;
-    if (CMP[op] !== undefined) { m = this.k('mask_compare', { values: this.num(c), op: CMP[op], x: v }).mask; }
-    else if (op === 'between') { m = this.k('mask_between', { values: this.num(c), lo: v[0], hi: v[1] }).mask; }
+    if (CMP[op] !== undefined) { m = this.k('mask_compare', { x: this.num(c), op: CMP[op], value: v }).mask; }
+    else if (op === 'between') { m = this.k('mask_between', { x: this.num(c), lo: v[0], hi: v[1] }).mask; }
     else if (op === 'in') {
       const nums = v.filter((y) => typeof y === 'number');                            /* plan */
       if (nums.length !== v.length) { refuse('AN-422', 'an "in" list of the number column ' + c.name + ' takes numbers'); }
-      m = nums.length ? nums.map((y) => this.k('mask_compare', { values: this.num(c), op: CMP.eq, x: y }).mask).reduce((a, b) => this.k('mask_or', { a: a, b: b }).mask) : new Uint8Array(this.n);   /* plan */
-    } else if (op === 'present') { m = this.k('mask_present', { values: this.num(c) }).mask; if (!v) { m = this.k('mask_not', { a: m }).mask; } }
+      m = nums.length ? nums.map((y) => this.k('mask_compare', { x: this.num(c), op: CMP.eq, value: y }).mask).reduce((a, b) => this.k('mask_or', { a: a, b: b }).mask) : new Uint8Array(this.n);   /* plan */
+    } else if (op === 'present') { m = this.k('mask_present', { x: this.num(c) }).mask; if (!v) { m = this.k('mask_not', { a: m }).mask; } }
     else { this.kindRefused(c, 'the comparison ' + op); }
     return negate ? this.k('mask_not', { a: m }).mask : m;
   }
@@ -158,7 +166,18 @@ class Run {
   and(a, b) { return !a ? b : !b ? a : this.k('mask_and', { a: a, b: b }).mask; }
 
   /** @private the rows a mask sets, in table order (u32 indices), or null for every row */
-  selection(mask) { return mask ? this.k('argsort', { values: new Float64Array(0), mask: mask }).index : null; }
+  selection(mask) { return mask ? this.argsort([{ kind: 'u32', values: this.fixed('zeros'), dir: 'asc', nulls: 'last' }], mask) : null; }
+
+  /** @private one call of the kernel's stable multi-key order (at most 4 keys; the plan's cap): the rows the mask sets, in key order */
+  argsort(keys, mask) {
+    if (keys.length > 4) { refuse('AN-413', 'an order takes at most 4 keys, not ' + keys.length); }
+    const args = { kinds: Uint32Array.from(keys, (k) => KEY_KIND[k.kind || 'f64']), flags: 0, mask: mask || undefined };     /* plan */
+    keys.forEach((k, s) => {                                                             /* plan */
+      args.flags += ((k.dir === 'desc' ? 1 : 0) + (k.nulls === 'first' ? 2 : 0)) * Math.pow(4, s);
+      args[(k.kind || 'f64').charAt(0) + s] = k.validity ? { values: k.values, validity: k.validity } : k.values;
+    });
+    return this.k('argsort', args).index;
+  }
 
   // ---- sort keys -----------------------------------------------------------------------------------------------------------------------
 
@@ -174,28 +193,18 @@ class Run {
     return r;
   }
 
-  /**
-   * @private positions sorted by keys (stable, the last key first): each key is {values, validity?} aligned to the positions; order: the positions to
-   * sort (null: 0..count-1)
-   */
-  sortBy(keys, order) {
-    let idx = order;
-    for (let i = keys.length - 1; i >= 0; i--) {                                       /* plan */
-      const k = keys[i];
-      idx = this.k('argsort', { values: k.validity ? { values: k.values, validity: k.validity } : k.values, order: idx || new Uint32Array(0), descending: k.dir === 'desc', nulls_first: k.nulls === 'first' }).index;
-    }
-    return idx;
-  }
+  /** @private positions 0..count-1 sorted by keys (stable): each key is {values, validity?, dir, nulls} aligned to the positions */
+  sortBy(keys) { return this.argsort(keys, null); }
 
   /** @private a table column as a sort key over positions `base` (null: every row in table order) */
   rowKey(c, s, base) {
     if (c.kind === 'text' || c.kind === 'bool') {
-      const codes = base ? this.k('gather_u32', { values: c.values, index: base }).values : c.values;
-      return { values: this.k('gather_f64', { values: this.ranks(c, s), index: codes }).values, dir: s.dir, nulls: s.nulls };
+      const codes = base ? this.k('gather_u32', { x: c.values, index: base }).values : c.values;
+      return { values: this.k('gather_f64', { x: this.ranks(c, s), index: codes }).values, dir: s.dir, nulls: s.nulls };
     }
     if (c.kind !== 'f64') { this.kindRefused(c, 'sorting'); }
     if (!base) { return { values: c.values, validity: c.validity, dir: s.dir, nulls: s.nulls }; }
-    return { values: this.k('gather_f64', { values: c.values, index: base }).values, validity: c.presence ? bitsOf(this.k('gather_u32', { values: c.presence, index: base }).values) : null, dir: s.dir, nulls: s.nulls };
+    return { values: this.k('gather_f64', { x: c.values, index: base }).values, validity: c.presence ? bitsOf(this.k('gather_u32', { x: c.presence, index: base }).values) : null, dir: s.dir, nulls: s.nulls };
   }
 
   // ---- rows ----------------------------------------------------------------------------------------------------------------------------
@@ -209,15 +218,15 @@ class Run {
       if (orders.size > 1) { refuse('AN-422', 'window columns with different orderBy are not in this preview: give them one order'); }
       const orderBy = p.window[0].orderBy;
       if (orderBy.length) {
-        const order = this.sortBy(orderBy.map((s) => this.rowKey(this.col(s.col), s, base)), null);     /* plan */
-        base = base ? this.k('gather_u32', { values: base, index: order }).values : order;
+        const order = this.sortBy(orderBy.map((s) => this.rowKey(this.col(s.col), s, base)));     /* plan */
+        base = base ? this.k('gather_u32', { x: base, index: order }).values : order;
       }
       p.window.forEach((w) => { extra.set(w.as, this.windowColumn(w, base)); });          /* plan */
     }
     const count = base ? base.length : n;
     let pos = null;                                                                       // positions into base (or rows when base is null), sorted
     if (p.sort) {
-      pos = this.sortBy(p.sort.map((s) => (extra.has(s.col) ? { values: extra.get(s.col), dir: s.dir, nulls: s.nulls } : this.rowKey(this.col(s.col), s, base))));    /* plan */
+      pos = this.sortBy(p.sort.map((s) => (extra.has(s.col) ? { values: extra.get(s.col).values, validity: extra.get(s.col).validity, dir: s.dir, nulls: s.nulls } : this.rowKey(this.col(s.col), s, base))));    /* plan */
     }
     const lim = p.limit || { offset: 0, rows: Infinity }, from = Math.min(lim.offset, count), take = Math.max(0, Math.min(count - from, lim.rows));
     const names = p.select || this.t.names.filter((nm) => this.t.cols.get(nm).kind !== 'matrix').concat(Array.from(extra.keys()));     /* plan */
@@ -225,11 +234,12 @@ class Run {
     if (take * perRow > 64 * 1048576) { refuse('AN-413', 'this answer would be about ' + Math.ceil(take * perRow / 1048576) + ' MB; a page-held answer is at most 64 MB: ask for a window (limit)'); }
     // the rows of the window: table rows (idx; null: the range from..from+take) and positions into base (for window columns)
     const posWin = pos ? pos.subarray(from, from + take) : null;
-    const idx = posWin ? (base ? this.k('gather_u32', { values: base, index: posWin }).values : posWin) : (base ? base.subarray(from, from + take) : null);
+    const idx = posWin ? (base ? this.k('gather_u32', { x: base, index: posWin }).values : posWin) : (base ? base.subarray(from, from + take) : null);
     const columns = names.map((nm) => {                                                  /* plan */
       if (extra.has(nm)) {
         const w = extra.get(nm);
-        return { name: nm, kind: 'f64', values: posWin ? this.k('gather_f64', { values: w, index: posWin }).values : w.slice(from, from + take) };
+        const got = posWin ? this.k('gather_f64', { x: { values: w.values, validity: w.validity }, index: posWin }) : { values: w.values.slice(from, from + take), present: w.present.slice(from, from + take) };
+        return { name: nm, kind: 'f64', values: got.values, present: got.present };
       }
       return this.rowColumn(this.col(nm), idx, from, take);
     });
@@ -238,7 +248,7 @@ class Run {
 
   /** @private a table column's rows: by index, or the range from..from+take */
   rowColumn(c, idx, from, take) {
-    const K = this.K, g = (fn, block) => this.k(fn, { values: block, index: idx }).values;
+    const K = this.K, g = (fn, block) => this.k(fn, { x: block, index: idx }).values;
     const valid = (pres) => (pres ? (idx ? g('gather_u32', pres) : K.readRange(pres, from, take)) : null);
     if (c.kind === 'f64') { return { name: c.name, kind: 'f64', values: idx ? g('gather_f64', c.values) : K.readRange(c.values, from, take), present: valid(c.presence) }; }
     if (c.kind === 'i64') { return { name: c.name, kind: 'i64', values: idx ? g('gather_i64', c.values) : K.readRange(c.values, from, take), present: valid(c.presence) }; }
@@ -255,16 +265,15 @@ class Run {
   windowColumn(w, base) {
     const c = this.col(w.col);
     if (c.kind !== 'f64') { this.kindRefused(c, 'the window ' + w.op); }
-    const values = base ? this.k('gather_f64', { values: c.values, index: base }).values : c.values;
-    let partition = new Uint32Array(0);
-    if (w.partitionBy.length) {
-      const keys = this.keyCodes(w.partitionBy, base);
-      partition = keys.codes;
-    }
-    if (CUMULATE[w.op] !== undefined) { return this.k('cumulate', { values: values, op: CUMULATE[w.op], partition: partition }).values; }
-    if (w.op === 'rolling') { return this.k('rolling', { values: values, op: ROLLING[w.fn], size: w.size, partition: partition }).values; }
-    if (w.op === 'diff' || w.op === 'lag') { return this.k('lag_diff', { values: values, lag: w.lag, diff: w.op === 'diff', partition: partition }).values; }
-    return this.k('rank', { values: values, ties: TIES[w.ties], partition: partition }).values;
+    const values = base ? this.k('gather_f64', { x: this.num(c), index: base }) : null;
+    const x = values ? { values: values.values, validity: c.validity ? bitsOf(values.present) : undefined } : this.num(c);
+    const partition = w.partitionBy.length ? this.keyCodes(w.partitionBy, base).codes : undefined;
+    let r;
+    if (CUMULATE[w.op] !== undefined) { r = this.k('cumulate', { x: x, op: CUMULATE[w.op], partition: partition }); }
+    else if (w.op === 'rolling') { r = this.k('rolling', { x: x, window: w.size, op: ROLLING[w.fn], partition: partition }); }
+    else if (w.op === 'diff' || w.op === 'lag') { r = this.k('lag_diff', { x: x, lag: w.lag, diff: w.op === 'diff', partition: partition }); }
+    else { r = this.k('rank', { x: x, descending: false, method: TIES[w.ties], partition: partition }); }
+    return { values: r.values, validity: bitsOf(r.present), present: r.present };
   }
 
   // ---- group keys ----------------------------------------------------------------------------------------------------------------------
@@ -280,22 +289,19 @@ class Run {
       if (c.kind !== 'text' && c.kind !== 'bool') { this.kindRefused(c, 'grouping'); }
       return c;
     });
-    const codesOf = (c) => (base ? this.k('gather_u32', { values: c.values, index: base }).values : c.values);
+    const codesOf = (c) => (base ? this.k('gather_u32', { x: c.values, index: base }).values : c.values);
     if (cols.length === 1) {
       const c = cols[0];
       return { codes: codesOf(c), groups: c.words.length + 1, keyWords: (g) => [g === c.nullCode ? null : c.words[g]] };
     }
-    let codes = codesOf(cols[0]), size = cols[0].words.length + 1;
-    for (let i = 1; i < cols.length; i++) {                                              /* plan */
-      const s = cols[i].words.length + 1;
-      if (size * s > 4294967295) { refuse('AN-413', 'these group keys would make more than 2^32 combinations'); }
-      codes = this.k('key_combine', { a: codes, a_size: size, b: codesOf(cols[i]), b_size: s }).keys;
-      size *= s;
-    }
-    const dense = this.k('key_compact', { keys: codes });
-    const firstRows = base ? this.k('gather_u32', { values: base, index: dense.first }).values : dense.first;
-    const per = cols.map((c) => this.k('gather_u32', { values: c.values, index: firstRows }).values);     /* plan */
-    return { codes: dense.keys, groups: dense.first.length, keyWords: (g) => cols.map((c, i) => (per[i][g] === c.nullCode ? null : c.words[per[i][g]])) };   /* plan */
+    const sizes = Uint32Array.from(cols, (c) => c.words.length + 1);                    /* plan */
+    if (sizes.reduce((a, b) => a * b, 1) > 4294967296) { refuse('AN-413', 'these group keys would make more than 2^32 combinations'); }     /* plan */
+    const args = { sizes: sizes };
+    cols.forEach((c, i) => { args['c' + i] = codesOf(c); });                            /* plan */
+    const dense = this.k('key_compact', { codes: this.k('key_combine', args).codes });
+    const firstRows = base ? this.k('gather_u32', { x: base, index: dense.first_rows }).values : dense.first_rows;
+    const per = cols.map((c) => this.k('gather_u32', { x: c.values, index: firstRows }).values);     /* plan */
+    return { codes: dense.codes, groups: dense.first_rows.length, keyWords: (g) => cols.map((c, i) => (per[i][g] === c.nullCode ? null : c.words[per[i][g]])) };   /* plan */
   }
 
   // ---- what-if -------------------------------------------------------------------------------------------------------------------------
@@ -325,7 +331,7 @@ class Run {
       const want = new Set((op === 'eq' ? [s.where.eq] : s.where.in).map((y) => (c.kind === 'bool' ? y : String(y))));     /* plan */
       c.words.forEach((word, code) => { if (want.has(word)) { factors[code] *= s.by; } });     /* words */
     });
-    return this.k('gather_f64', { values: factors, index: c.values }).values;
+    return this.k('gather_f64', { x: factors, index: c.values }).values;
   }
 
   // ---- scalars -------------------------------------------------------------------------------------------------------------------------
@@ -339,29 +345,25 @@ class Run {
   /** @private the present values of a number column under the filter, for the kernels that take no mask (quantiles, histogram) */
   presentValues(c) {
     if (!this.mask) { return this.num(c); }
-    const m = c.validity ? this.and(this.mask, this.k('mask_present', { values: this.num(c) }).mask) : this.mask;
-    return this.k('gather_f64', { values: c.values, index: this.selection(m) }).values;
+    const m = c.validity ? this.and(this.mask, this.k('mask_present', { x: this.num(c) }).mask) : this.mask;
+    return this.k('gather_f64', { x: c.values, index: this.selection(m) }).values;
   }
 
   /** @private one aggregate as answer columns (one row) */
   scalar(a) {
     const one = (v) => [{ name: a.as, kind: 'f64', values: Float64Array.of(v) }];
     if (MATRIX_OPS.indexOf(a.op) >= 0) { return this.matrixScalar(a); }
-    if (a.op === 'count' || a.op === 'sum' || a.op === 'mean' || a.op === 'wsum') {
-      const r = this.k('grouped_sum', { keys: this.fixed('zeros'), groups: 1, values: a.col ? this.num(this.col(a.col), a.op) : this.fixed('ones'),
-        weights: a.op === 'wsum' ? this.num(this.col(a.weight), 'a weight') : undefined, mask: this.mask || undefined });
-      const s = r.sums[0], n = Number(r.counts[0]);
-      return one(a.op === 'count' ? n : a.op === 'mean' ? (n ? s / n : NaN) : s);
+    if (AGG[a.op] !== undefined) {
+      const r = this.agg(a, this.fixed('zeros'), 1);
+      return one(a.op === 'count' ? Number(r.counts[0]) : r.values[0]);
     }
-    if (a.op === 'min' || a.op === 'max') { const r = this.k('minmax', { values: this.num(this.col(a.col), a.op), mask: this.mask || undefined }); return one(r[a.op]); }
-    if (a.op === 'var') { return one(this.k('moments', { values: this.num(this.col(a.col), a.op), mask: this.mask || undefined }).var); }
     const c = this.col(a.col);
     if (c.kind !== 'f64') { this.kindRefused(c, a.op); }
     const x = this.presentValues(c);
     if (a.op === 'quantile') { return one(this.k('quantiles', { x: x, p: Float64Array.of(a.p), rule: RULES[a.rule || 'R7'] }).values[0]); }
     // hist: the bounds given, else the present values' least and greatest
     let lo = a.lo, hi = a.hi;
-    if (lo === undefined || hi === undefined) { const r = this.k('minmax', { values: x, mask: undefined }); lo = lo === undefined ? r.min : lo; hi = hi === undefined ? r.max : hi; }
+    if (lo === undefined || hi === undefined) { const r = this.k('minmax', { x: x, mask: undefined }); lo = lo === undefined ? r.min : lo; hi = hi === undefined ? r.max : hi; }
     const h = this.k('histogram', { x: x, bins: a.bins, lo: lo, hi: hi });
     return [{ name: a.as + '|counts', kind: 'list', values: numbers(h.counts), width: a.bins }, { name: a.as + '|edges', kind: 'list', values: h.edges, width: h.edges.length },
       { name: a.as + '|outside', kind: 'f64', values: Float64Array.of(Number(h.outside)) }];
@@ -375,32 +377,28 @@ class Run {
     if (a.op === 'componentTail') {
       if (this.mask || this.p.whatIf) { refuse('AN-422', 'a component tail of filtered or what-if rows is not in this preview'); }
       const r = this.k('component_tail', { pnl: m.values, confidence: a.level });
-      return ['kth', 'interp', 'mean_kth', 'mean_fractional'].map((k) => ({ name: a.as + '|' + k, kind: 'list', values: r[k], width: r[k].length }));   /* plan */
+      return TAIL.map((k) => ({ name: a.as + '|' + k, kind: 'list', values: r[k], width: r[k].length }));   /* plan */
     }
     const v = this.matrixVector(m);
     if (a.op === 'vsum') { return [{ name: a.as, kind: 'list', values: v, width: v.length }]; }
     const r = this.k('tail', { pnl: v, confidence: a.level });
-    return ['kth', 'interp', 'mean_kth', 'mean_fractional'].map((k) => ({ name: a.as + '|' + k, kind: 'f64', values: Float64Array.of(r[k]) }));     /* plan */
+    return TAIL.map((k) => ({ name: a.as + '|' + k, kind: 'f64', values: Float64Array.of(r[k]) }));     /* plan */
   }
 
   // ---- groups --------------------------------------------------------------------------------------------------------------------------
 
   groups() {
     const p = this.p, keys = this.keyCodes(p.groupBy, null), G = keys.groups;
-    const members = this.k('grouped_sum', { keys: keys.codes, groups: G, values: this.fixed('ones'), mask: this.mask || undefined }).counts;
+    const members = this.agg({ op: 'count' }, keys.codes, G).counts;
     const live = [];
     for (let g = 0; g < G; g++) { if (members[g] > 0n) { live.push(g); } }            /* groups */
     const pick = (arr) => Float64Array.from(live, (g) => Number(arr[g]));                /* groups */
     const columns = p.groupBy.map((nm, i) => this.keyColumn(nm, live.map((g) => keys.keyWords(g)[i])));    /* groups */
     p.aggregates.forEach((a) => {                                                       /* plan */
       if (a.op === 'count' && !a.col) { columns.push({ name: a.as, kind: 'f64', values: pick(members) }); return; }
-      if (a.op === 'count' || a.op === 'sum' || a.op === 'mean' || a.op === 'wsum') {
-        const r = this.k('grouped_sum', { keys: keys.codes, groups: G, values: this.num(this.col(a.col), a.op), weights: a.op === 'wsum' ? this.num(this.col(a.weight), 'a weight') : undefined, mask: this.mask || undefined });
-        columns.push({ name: a.as, kind: 'f64', values: a.op === 'count' ? pick(r.counts) : a.op === 'mean' ? Float64Array.from(live, (g) => (r.counts[g] > 0n ? r.sums[g] / Number(r.counts[g]) : NaN)) : pick(r.sums) });   /* groups */
-        return;
-      }
-      if (GROUP_AGG[a.op] !== undefined) {
-        columns.push({ name: a.as, kind: 'f64', values: pick(this.k('group_agg', { keys: keys.codes, groups: G, values: this.num(this.col(a.col), a.op), mask: this.mask || undefined, op: GROUP_AGG[a.op] }).values) });
+      if (AGG[a.op] !== undefined) {
+        const r = this.agg(a, keys.codes, G);
+        columns.push({ name: a.as, kind: 'f64', values: a.op === 'count' ? pick(r.counts) : pick(r.values) });
         return;
       }
       if (a.op === 'tail' || a.op === 'vsum') { this.groupMatrix(a, keys, live, columns); return; }
@@ -416,14 +414,16 @@ class Run {
     if (this.p.whatIf && this.p.whatIf.scale.length) { refuse('AN-422', 'a scaled what-if by group is not in this preview'); }
     this.preview = true;
     const keep = this.and(this.mask, this.p.whatIf && this.p.whatIf.drop ? this.leaf(this.p.whatIf.drop, true) : null);
-    const s = this.k('matrix_group_sum', { pnl: m.values, keys: keys.codes, groups: keys.groups, mask: keep || undefined }).sums, W = s.width;
+    if (keep) { refuse('AN-422', 'a summed vector by group of filtered or dropped rows is not in this preview (the kernel\'s matrix_group_sum takes every row)'); }
+    const s = this.k('matrix_group_sum', { pnl: m.values, codes: keys.codes, groups: keys.groups }).totals, W = s.width;
     if (a.op === 'vsum') {
       const out = new Float64Array(live.length * W);
       live.forEach((g, i) => { out.set(s.values.subarray(g * W, (g + 1) * W), i * W); });     /* groups */
       columns.push({ name: a.as, kind: 'list', values: out, width: W });
       return;
     }
-    const outs = { kth: new Float64Array(live.length), interp: new Float64Array(live.length), mean_kth: new Float64Array(live.length), mean_fractional: new Float64Array(live.length) };
+    const outs = {};
+    TAIL.forEach((k) => { outs[k] = new Float64Array(live.length); });                  /* plan */
     live.forEach((g, i) => {                                                            /* groups: one kernel call a group */
       const r = this.k('tail', { pnl: s.values.subarray(g * W, (g + 1) * W), confidence: a.level });
       Object.keys(outs).forEach((k) => { outs[k][i] = r[k]; });                        /* plan */
@@ -453,11 +453,11 @@ class Run {
       const keys = p.sort.map((s) => {                                                  /* plan */
         const c = byName.get(s.col);
         if (!c) { refuse('AN-404', 'the answer has no column ' + s.col + ' to sort by'); }
-        if (c.kind === 'text' || c.kind === 'bool') { return { values: this.k('gather_f64', { values: this.ranks(c, s), index: c.codes }).values, dir: s.dir, nulls: s.nulls }; }
+        if (c.kind === 'text' || c.kind === 'bool') { return { values: this.k('gather_f64', { x: this.ranks(c, s), index: c.codes }).values, dir: s.dir, nulls: s.nulls }; }
         if (c.kind !== 'f64') { refuse('AN-422', 'the answer column ' + s.col + ' cannot be sorted'); }
         return { values: c.values, dir: s.dir, nulls: s.nulls };
       });
-      const idx = this.sortBy(keys, null);
+      const idx = this.sortBy(keys);
       cols = columns.map((c) => this.permute(c, idx));                                  /* plan */
     }
     const lim = p.limit || { offset: 0, rows: Infinity }, from = Math.min(lim.offset, total), take = Math.max(0, Math.min(total - from, lim.rows));
@@ -467,8 +467,8 @@ class Run {
 
   /** @private an answer column in a new order (the kernel's gather) */
   permute(c, idx) {
-    if (c.kind === 'f64') { return Object.assign({}, c, { values: this.k('gather_f64', { values: c.values, index: idx }).values }); }
-    if (c.kind === 'text' || c.kind === 'bool') { return Object.assign({}, c, { codes: this.k('gather_u32', { values: c.codes, index: idx }).values }); }
+    if (c.kind === 'f64') { return Object.assign({}, c, { values: this.k('gather_f64', { x: c.values, index: idx }).values }); }
+    if (c.kind === 'text' || c.kind === 'bool') { return Object.assign({}, c, { codes: this.k('gather_u32', { x: c.codes, index: idx }).values }); }
     if (c.kind === 'list') {
       const out = new Float64Array(c.values.length);
       idx.forEach((g, i) => { out.set(c.values.subarray(g * c.width, (g + 1) * c.width), i * c.width); });      /* groups */
@@ -484,7 +484,7 @@ class Run {
     if (cc.kind !== 'text' && cc.kind !== 'bool') { this.kindRefused(cc, 'a pivot\'s column key'); }
     const R = rk.groups, C = cc.words.length + 1;
     if (R * C > 2000000) { refuse('AN-413', 'this pivot would have ' + R * C + ' cells; a pivot has at most 2 000 000'); }
-    const cells = (a) => this.k('group_pivot', { rows: rk.codes, row_groups: R, cols: cc.values, col_groups: C, values: a.col ? this.num(this.col(a.col), a.op) : this.fixed('ones'), mask: this.mask || undefined });
+    const cells = (a) => this.k('group_pivot', { row_keys: rk.codes, rows: R, column_keys: cc.values, columns: C, values: a.col ? this.num(this.col(a.col), a.op) : this.fixed('ones'), mask: this.mask || undefined });
     const base = cells({ op: 'count' }), cnt = base.counts;
     const liveRows = [], liveCols = [];
     for (let r = 0; r < R; r++) { let any = false; for (let k = 0; k < C; k++) { if (cnt[r * C + k] > 0n) { any = true; break; } } if (any) { liveRows.push(r); } }     /* shape */
@@ -501,7 +501,7 @@ class Run {
         names.push(nm);
         columns.push({ name: nm, kind: 'f64', values: Float64Array.from(liveRows, (row) => {                     /* shape */
           const i = row * C + k, n = Number(r.counts[i]);
-          return a.op === 'count' ? n : a.op === 'mean' ? (n ? r.sums[i] / n : NaN) : (n ? r.sums[i] : NaN);
+          return a.op === 'count' ? n : a.op === 'mean' ? (n ? r.sums.values[i] / n : NaN) : (n ? r.sums.values[i] : NaN);
         }) });
       });
     });

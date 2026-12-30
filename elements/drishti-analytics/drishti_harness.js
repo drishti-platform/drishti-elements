@@ -68,7 +68,7 @@
     }
   }
 
-  /** The grid source against memorySource on 2 000 rows: the same rows and counts where the kernel answers; a refusal is listed with its code. */
+  /** The grid source against memorySource on 2 000 rows: the same rows and counts (a refusal is listed with its code). */
   async function mapping(an) {
     const c = columns(2000), rows = Array.from({ length: 2000 }, (_, i) => ({ desk: c.desk[i], ccy: c.ccy[i], book: c.book[i], qty: c.qty[i], mtm: c.mtm[i] }));
     const t = await an.table({ columns: { desk: c.desk, ccy: c.ccy, book: c.book, qty: c.qty, mtm: c.mtm }, name: 'mapping' });
@@ -110,14 +110,14 @@
       const f = file.abi.functions.find((x) => x.name === c.fn), args = {};
       f.in.forEach((spec, i) => {
         const a = c.args[i], v = (x) => (x ? hexBytes(x) : undefined);
-        args[spec.name] = spec.type === 'f64[]' ? { values: dbl(a.values), validity: v(a.validity) } : spec.type === 'u32[]' ? { values: Uint32Array.from(a.values), validity: v(a.validity) }
+        args[spec.name] = spec.type === 'f64[]' ? { values: dbl(a.values), validity: v(a.validity) } : spec.type === 'u32[]' ? { values: Uint32Array.from(a.values), validity: v(a.validity) } : spec.type === 'i64[]' ? { values: BigInt64Array.from(a.values, (y) => BigInt(y)), validity: v(a.validity) }
           : spec.type === 'bool[]' ? { values: hexBytes(a.values), validity: v(a.validity) } : spec.type === 'f64[][]' ? { values: dbl(a.values), rows: a.rows, width: a.width }
             : spec.type === 'number' ? unhex(a) : spec.type === 'integer' ? BigInt(a) : a;
       });
       let got;
       try {
         const r = K.call(c.fn, args);
-        got = JSON.stringify(f.out.map((o) => { const x = r[o.name], t = o.type; return t === 'f64[]' ? Array.from(x, hex) : t === 'i64[]' ? Array.from(x, String) : t === 'bool[]' ? Array.from(x, (b) => b.toString(16).padStart(2, '0')).join('') : t === 'f64[][]' ? { values: Array.from(x.values, hex), rows: x.rows, width: x.width } : t === 'number' ? hex(x) : t === 'integer' ? String(x) : x; }));
+        got = JSON.stringify(f.out.map((o) => { const x = r[o.name], t = o.type; return t === 'f64[]' ? Array.from(x, hex) : t === 'i64[]' ? Array.from(x, String) : t === 'u32[]' ? Array.from(x) : t === 'bool[]' ? Array.from(x, (b) => b.toString(16).padStart(2, '0')).join('') : t === 'f64[][]' ? { values: Array.from(x.values, hex), rows: x.rows, width: x.width } : t === 'number' ? hex(x) : t === 'integer' ? String(x) : x; }));
       } catch (e) { got = 'refused ' + (e.code === 'AN-413' ? 2 : 4); }
       const want = c.status === 0 ? JSON.stringify(c.items) : 'refused ' + c.status;
       if (got !== want) { out.mismatches.push(c.fn); }
@@ -158,7 +158,7 @@
     await mapping(an);
     h.ledger = (await an.stats()).bytes;
     document.getElementById('ledger').textContent = 'Ledger: ' + Math.round(h.ledger / 1048576) + ' MB in the worker';
-    status('Done: ' + h.plans.filter((p) => p.ok).length + ' of ' + h.plans.length + ' plans answered; the others are refused in words');
+    status('Done: ' + h.plans.filter((p) => p.ok).length + ' of ' + h.plans.length + ' plans answered' + (h.plans.every((p) => p.ok) ? '' : '; the others are refused in words'));
   }
 
   main().catch((e) => { h.error = String((e && e.message) || e); }).then(() => { h.ready = true; });

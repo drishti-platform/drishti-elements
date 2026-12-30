@@ -304,7 +304,7 @@ Runs an operation a library added to the worker (registerOp) over a table put wi
 | `op` | `string` | the operation's name |
 | `key` | `string` | the table |
 | `[payload]` | `Object` | plain data the operation reads |
-| `[transfer]` | `Transferable[]` | buffers of the payload moved to the worker, not copied (do not use them after) |
+| `[transfer]` | `ArrayBuffer[]` | buffers of the payload moved to the worker, not copied (do not use them after) |
 
 Returns `Promise&lt;*&gt;`.
 
@@ -872,7 +872,7 @@ The entry of a key, or undefined.
 |---|---|---|
 | `key` | `string` |  |
 
-Returns `Object\|undefined`.
+Returns `?Object`.
 
 #### `TableStore.need(key)`
 
@@ -892,7 +892,7 @@ Forgets a table; returns the entry that was held (its owner frees what it holds)
 |---|---|---|
 | `key` | `string` |  |
 
-Returns `Object\|undefined`.
+Returns `?Object`.
 
 #### `TableStore.has(key)`
 
