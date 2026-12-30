@@ -70,6 +70,7 @@ MASKS = [
     ("", r"\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\b", "<iso-time>", "a moment relative to now (a sample approval's times)"),
     ("", r"\b\d{4}-\d\d-\d\d \d\d:\d\d UTC\b", "<time UTC>", "a message's time in a thread sample, from now"),
     ("", r"\bdc-scale-\d+\b", "dc-scale-<n>", "a colour scale's gradient id is a random number"),
+    ("[data-live]", r"-?\b\d+(?:\.\d+)?\b", "<n>", "a figure a live demo's mock feed moves between frames (the demo marks its host data-live)"),
     (".gx-status", r"\btests: \d+ in Node\b", "tests: <n> in Node", "the count of Node tests a demo lists (generated into the catalogue) grows whenever a test is added"),
 ]
 
@@ -130,7 +131,9 @@ SIGNATURE_JS = r"""
     if (el.tagName === 'SECTION' && el.classList.contains('gx-nav-lib') && newOnly(el)) { return; }
     const tag = el.tagName.toLowerCase();
     tags[tag] = (tags[tag] || 0) + 1;
-    const cls = Array.from(el.classList).sort();
+    // a live grid marks a changed cell for a moment (dg-flash-up / dg-flash-down, a colour animation): which cells flash is the feed's timing, never the drawing
+    const flashing = Array.from(el.classList).some((c) => /^dg-flash-/.test(c));
+    const cls = Array.from(el.classList).filter((c) => !/^dg-flash-/.test(c)).sort();
     cls.forEach((c) => { classes[c] = (classes[c] || 0) + 1; });
     const attrs = [];
     Array.from(el.attributes).sort((a, b) => (a.name < b.name ? -1 : 1)).forEach((a) => {
@@ -145,7 +148,7 @@ SIGNATURE_JS = r"""
     const text = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(' ').replace(/\s+/g, ' ').trim();
     dom.push(depth + (shadow ? 's' : '') + '|' + tag + '|' + cls.join('.') + '|' + attrs.join(';') + '|' + mask(el, text));
     const cs = getComputedStyle(el);
-    sty.push(PROPS.map((p) => cs.getPropertyValue(p)).join('|'));
+    sty.push(PROPS.map((p) => (flashing && (p === 'color' || p === 'background-color') ? '<flash>' : cs.getPropertyValue(p))).join('|'));
     const r = el.getBoundingClientRect();
     box.push(Math.round(r.width) + 'x' + Math.round(r.height));
     if (el.shadowRoot) { Array.from(el.shadowRoot.children).forEach((c) => walk(c, depth + 1, true)); }

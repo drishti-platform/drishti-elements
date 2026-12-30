@@ -16,7 +16,6 @@
    "dg-dotsep": 3,
    "dg-drawer": 1,
    "dg-editable": 44,
-   "dg-flash-down": 2,
    "dg-gridarea": 1,
    "dg-groupwell": 1,
    "dg-gw-chip": 1,
@@ -121,9 +120,9 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "67c63bad33979922226cfdda2bcae73055484a817e533a73af1fad65617c1667",
+  "dom": "1ffddeabea38fe2d215b182f64b8b660509530376e4f6a8a7a3a66420f465101",
   "nodes": 1662,
-  "style": "9696849995966f1976e267d8ef8581e672cdfae5afe5134f57c88c775ef5bf05",
+  "style": "0ce9d31a465c0f1cc5ad3155d15ffe6a07d0a602bdded67f0c090dfbfe8f0bb3",
   "tags": {
    "a": 2,
    "aside": 2,
@@ -292,7 +291,6 @@
    "dg-dotsep": 3,
    "dg-drawer": 1,
    "dg-editable": 44,
-   "dg-flash-up": 2,
    "dg-gridarea": 1,
    "dg-groupwell": 1,
    "dg-gw-chip": 1,
@@ -403,9 +401,9 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "041bad54c3623a512acac8a4cceb01c2250641eb642250beaaca041c78b11c41",
+  "dom": "8d62fd55fe55929ae3951b0959764d3ddd29de3aa9464a97af9e38113de3d0e7",
   "nodes": 1675,
-  "style": "54507f1cd3df281c778be475d6b6acca4a8f55d1ffea6510901c97a1c7e3abb5",
+  "style": "61a05f3c2080e86e1924116f9c6029dbc5819c7bfeb07733a0b2ee5ad66f3f2f",
   "tags": {
    "a": 2,
    "article": 1,
@@ -668,7 +666,7 @@
   },
   "dom": "d77f5a8185e36d502de9d59a34d7f2ca606e370aa2423685f77aa0502ae889d6",
   "nodes": 683,
-  "style": "02471cb7039d498b2c2f6266363ace0b12826130e85830b4ffb0f915524eaf6c",
+  "style": "c7c89170a0e42a65745df0303ce1c6b5bdf79c0d2837286737323695a73a1c17",
   "tags": {
    "aside": 1,
    "button": 30,
@@ -695,7 +693,6 @@
    "dg-dotsep": 3,
    "dg-drawer": 1,
    "dg-editable": 44,
-   "dg-flash-down": 2,
    "dg-gap": 24,
    "dg-gridarea": 1,
    "dg-groupwell": 1,
@@ -809,9 +806,9 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "4a4c616a1e62a9a1b01362730f3f68936bbc200f4e8cb4c25358c7272c6047cb",
+  "dom": "47be313cb4d55417f04d19609cef61f4036e379727f51b909d58ad188f546402",
   "nodes": 1654,
-  "style": "0b0112b0e2c392ee40aff07186a3b35bf17fa8e07a1c71b0f1cb7d3453f9bf8e",
+  "style": "fa8cf5bbdd1f908b2d65c0f7c131af8267e0a5e1c5812dbfb397217bab5bd6a2",
   "tags": {
    "a": 2,
    "aside": 2,

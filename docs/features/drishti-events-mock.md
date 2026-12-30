@@ -31,6 +31,7 @@ Drishti.elements.load('drishti-events-mock').then(() => {
   const host = document.getElementById('example');
   const create = function (host) {
     const E = Drishti.elements;
+    host.setAttribute('data-live', '');          // its figures move with the mock feed: the render census masks them
     const server = new E.events_mock.MockServer({ address: null });
     const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000, jitter: false } });
     const add = (tag, text) => { const node = host.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
