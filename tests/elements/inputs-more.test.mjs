@@ -20,7 +20,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../../elements/drishti-inputs-more/src/drishti_index.js';
-import { INPUT_ELEMENTS, defineInputElements, formEntry } from '../../elements/drishti-inputs-core/src/drishti_index.js';
+import { INPUT_ELEMENTS, defineInputElements, formEntry, selectElement } from '../../elements/drishti-inputs-core/src/drishti_index.js';
 import '../../elements/drishti-inputs-dates/src/drishti_index.js';
 
 test('numbers: on the step from min, within the bounds, no binary drift', () => {
@@ -351,4 +351,46 @@ test('a button\'s attrs and data and a form field\'s hook pass the kernel\'s att
   const s = page().doc.createElement('input');
   applyHook(s, 'acol-active-holds');
   assert.equal(s.getAttribute('data-acol-active-holds'), '');
+});
+
+/** a page whose createElement makes the defined <drishti-select> (as an upgraded element), with the internals a form reads */
+function formPage() {
+  const { doc } = page(), defs = new Map(), made = [];
+  class HTMLElement extends El {
+    constructor() { super('drishti-select', doc); }
+    attachInternals() { const f = { value: null, setFormValue(v) { f.value = v; }, setValidity() {} }; return f; }
+  }
+  defineInputElements({ get: (t) => defs.get(t), define: (t, c) => defs.set(t, c) }, { HTMLElement: HTMLElement });
+  const plain = doc.createElement;
+  doc.createElement = (t) => { if (t !== 'drishti-select') { return plain(t); } const e = new (defs.get(t))(); made.push(e); return e; };
+  return doc;
+}
+const hiddenInputs = (box) => box.querySelectorAll('input').filter((i) => i.getAttribute('type') === 'hidden');
+
+test('selectElement: a name given once, in the attributes or the options or both, is one form field, kept in step and reset with the form', () => {
+  [[{}, { name: 'ccy' }], [{ name: 'ccy' }, {}], [{ name: 'ccy' }, { name: 'ccy' }]].forEach(([opts, attrs]) => {
+    const box = selectElement(formPage(), Object.assign({ options: ['USD', 'EUR', 'INR'], value: 'EUR' }, opts), attrs);
+    assert.equal(box.getAttribute('name'), 'ccy');
+    assert.equal(hiddenInputs(box).length, 0, 'the element is the field: no second one of the name');
+    assert.equal(box.internals.value, 'EUR');
+    box.value = 'INR';
+    assert.equal(box.internals.value, 'INR');
+    box.component.setValue('USD');                                          // set on the component: no change event, the form still follows
+    assert.equal(box.internals.value, 'USD');
+    box.component.setOptions(['GBP', 'CHF']);
+    assert.equal(box.internals.value, 'GBP');
+    box.component.setOptions(['USD', 'EUR', 'INR']);
+    box.formResetCallback();                                                // form.reset()
+    assert.equal(box.internals.value, 'EUR');
+    assert.equal(box.value, 'EUR');
+  });
+});
+
+test('selectElement without custom elements: one hidden input of the name carries the value', () => {
+  [[{}, { name: 'ccy' }], [{ name: 'ccy' }, {}], [{ name: 'ccy' }, { name: 'ccy' }]].forEach(([opts, attrs]) => {
+    const { doc } = page();
+    const box = selectElement(doc, Object.assign({ options: ['USD', 'EUR'] }, opts), attrs);
+    assert.equal(hiddenInputs(box).length, 1);
+    assert.equal(hiddenInputs(box)[0].getAttribute('name'), 'ccy');
+  });
 });
