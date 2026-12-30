@@ -19,7 +19,7 @@
 
 What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook
 
-library [`drishti-kernel`](../api/drishti-kernel.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 104,167 bytes
+library [`drishti-kernel`](../api/drishti-kernel.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 96,509 bytes
 
 ```example theme-contrast
 <div id="example" style="height: 420px"></div>
