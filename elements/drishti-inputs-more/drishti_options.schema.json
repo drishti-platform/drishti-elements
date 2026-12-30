@@ -15,13 +15,14 @@
   "drishti-accordion": {
    "type": "object",
    "title": "<drishti-accordion> options",
-   "description": "",
+   "description": "Sections under headings that open and close, several at once or one at a time.",
    "properties": {
     "sections": {
      "type": "array",
      "items": {
       "$ref": "#/$defs/AccordionSection"
      },
+     "description": "the sections in the order they are drawn, each with an id, a heading and its content",
      "x-class": "value"
     },
     "value": {
@@ -57,6 +58,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).",
      "x-class": "expression"
     }
    },
@@ -68,7 +70,7 @@
   "drishti-masked": {
    "type": "object",
    "title": "<drishti-masked> options",
-   "description": "A text field whose value follows a shape.",
+   "description": "A text field with a fixed shape, such as an account code or a phone number.",
    "properties": {
     "mask": {
      "type": "string",
@@ -118,11 +120,13 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the field is off and left out of the tab order",
      "default": false,
      "x-class": "expression"
     },
     "readOnly": {
      "type": "boolean",
+     "description": "shown and focusable, not edited",
      "default": false,
      "x-class": "expression"
     }
@@ -135,7 +139,7 @@
   "drishti-number": {
    "type": "object",
    "title": "<drishti-number> options",
-   "description": "A number field with a stepper.",
+   "description": "A number typed or stepped, kept within its bounds and on its step.",
    "properties": {
     "label": {
      "type": "string",
@@ -203,6 +207,7 @@
     },
     "placeholder": {
      "type": "string",
+     "description": "the words shown while the field is empty",
      "x-class": "expression"
     },
     "help": {
@@ -218,6 +223,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the field and its buttons are off",
      "default": false,
      "x-class": "expression"
     },
@@ -239,7 +245,7 @@
   "drishti-slider": {
    "type": "object",
    "title": "<drishti-slider> options",
-   "description": "A slider of one value or of a range.",
+   "description": "One value or a range picked on a track.",
    "properties": {
     "label": {
      "type": "string",
@@ -248,16 +254,19 @@
     },
     "min": {
      "type": "number",
+     "description": "the value at the start of the track",
      "default": 0,
      "x-class": "expression"
     },
     "max": {
      "type": "number",
+     "description": "the value at the end of the track",
      "default": 100,
      "x-class": "expression"
     },
     "step": {
      "type": "number",
+     "description": "one press of an arrow key; a dragged value is put on the step",
      "default": 1,
      "x-class": "expression"
     },
@@ -344,6 +353,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the thumbs are off and left out of the tab order",
      "default": false,
      "x-class": "expression"
     },
@@ -359,7 +369,7 @@
   "drishti-tags": {
    "type": "object",
    "title": "<drishti-tags> options",
-   "description": "Words typed as chips, with suggestions.",
+   "description": "Free words kept as a list of tags.",
    "properties": {
     "label": {
      "type": "string",
@@ -438,6 +448,7 @@
     },
     "placeholder": {
      "type": "string",
+     "description": "the words shown in the empty text field",
      "x-class": "expression"
     },
     "help": {
@@ -453,6 +464,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the field and the tags' remove buttons are off",
      "default": false,
      "x-class": "expression"
     },
@@ -468,13 +480,14 @@
   "drishti-wizard": {
    "type": "object",
    "title": "<drishti-wizard> options",
-   "description": "",
+   "description": "Steps taken in order, each checked before the next.",
    "properties": {
     "steps": {
      "type": "array",
      "items": {
       "$ref": "#/$defs/WizardStep"
      },
+     "description": "the steps in order, each with an id, a label, its content and an optional check",
      "x-class": "value"
     },
     "value": {
@@ -527,6 +540,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).",
      "x-class": "expression"
     }
    },

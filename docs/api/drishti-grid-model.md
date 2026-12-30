@@ -2110,7 +2110,7 @@ A cell's context for Explain: the row (or a pivot cell's coordinates), the colum
 | `r` | `number` |  |
 | `c` | `number` |  |
 
-Returns `?Object`.
+Returns `?GridCellContext`.
 
 #### `GridModel.explain(r, c)`
 
@@ -3156,6 +3156,28 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 ### `DataRule` : `({field?: string, op: ('eq'\|'ne'\|'gt'\|'ge'\|'lt'\|'le'\|'in'\|'between'\|'empty'\|'filled'), value?: ((string\|number\|boolean\|null)\|Array&lt;(string\|number\|boolean\|null)&gt;)}\|DataRule[]\|{any: DataRule[]}\|{not: DataRule})`
 
 A rule written as data (what compileRule reads): `{field, op, value}` (a row rule names a field; a cell rule leaves it out and tests the cell's own value; in takes a list, between two ends), a list of rules (all must hold), `{any: [rules]}` or `{not: rule}`.
+
+### `GridCellContext` : `Object`
+
+A cell's context (cellContext): what Explain, the rows behind a cell and their events carry. Every key is optional and the object stays open (a host may add its own); the keys named here are typed.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[row]` | `number` | the row in the view |
+| `[col]` | `number` | the column in the view |
+| `[columnId]` | `string` | the column's id |
+| `[header]` | `string` | the column's header |
+| `[value]` | `*` | the cell's value |
+| `[text]` | `string` | the cell's text as shown |
+| `[additive]` | `boolean` | whether the figure adds up |
+| `[kind]` | `*` | the row's kind: 'pivot', 'group' or 'leaf' |
+| `[coords]` | `Object&lt;string, string&gt;` | a pivot cell: its coordinates, field to member |
+| `[path]` | `string[]` | a group row: the members of its path |
+| `[measure]` | `*` | a pivot cell: its measure |
+| `[members]` | `*` | a pivot cell: its members |
+| `[rowId]` | `*` | a leaf (or a tree group) row: its id |
+| `[data]` | `*` | a leaf (or a tree group) row: its record |
+| `[view]` | `*` | a pivot cell: the pivot's view |
 
 ### `GridOptions` : `Object`
 

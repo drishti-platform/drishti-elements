@@ -42,6 +42,8 @@ The module grammar the bundler accepts (anything else is refused with the file a
 
 * ``import { a, b as c } from './x.js';`` and ``import * as ns from './x.js';`` (relative paths; into another library only through that
   library's entry file, which becomes the other library's bundle at run time);
+* ``import './x.js';`` (a classic script of the same library run for its effect, before the importer; in the bundle it sees no
+  ``module``, ``exports`` or ``require``, as in a native ES module);
 * ``export function f`` / ``export async function f`` / ``export class C`` / ``export const x``;
 * ``export { a, b as c };``, ``export { a } from './x.js';`` and ``export * from './x.js';``.
 
@@ -92,6 +94,7 @@ IMPORT = re.compile(r"^import\s+(\{[^}]*\}|\*\s+as\s+" + NAME + r")\s+from\s+(['
 EXPORT_DECL = re.compile(r"^export\s+((?:async\s+)?function\*?\s+|class\s+|const\s+)(" + NAME + ")", re.M)
 EXPORT_LIST = re.compile(r"^export\s*\{([^}]*)\}\s*(?:from\s*(['\"])([^'\"]+)\2)?\s*;?[ \t]*$", re.M)
 EXPORT_STAR = re.compile(r"^export\s*\*\s*from\s*(['\"])([^'\"]+)\1\s*;?[ \t]*$", re.M)
+IMPORT_BARE = re.compile(r"^import\s+(['\"])([^'\"]+)\1\s*;?[ \t]*$", re.M)
 ANY_TOP = re.compile(r"^(import|export)\b.*$", re.M)
 
 
@@ -174,6 +177,9 @@ class Module:
             target = self.resolve(m.group(3), m.start())
             what = m.group(1)
             self.imports.append((target, what.split()[-1] if what.startswith("*") else specifiers(what[1:-1])))
+            cuts.append((m.start(), m.end(), ""))
+        for m in IMPORT_BARE.finditer(text):                 # a classic script run for its effect (it names nothing): None
+            self.imports.append((self.resolve(m.group(2), m.start()), None))
             cuts.append((m.start(), m.end(), ""))
         for m in EXPORT_LIST.finditer(text):
             names = specifiers(m.group(1))
@@ -302,10 +308,15 @@ class Library:
 
     def render(self) -> str:
         parts = []
+        # a module some other module imports bare is a classic script: in the bundle it sees no CommonJS names, as in a native ES module
+        bare = {target for mod in self.modules.values() for target, what in mod.imports if what is None}
         for t in self.order:
             m = self.modules[t]
-            lines = [f"  /* ---- {m.rel} ---- */", f"  __m[{json.dumps(m.rel)}] = (function () {{"]
+            lines = [f"  /* ---- {m.rel} ---- */",
+                     f"  __m[{json.dumps(m.rel)}] = (function (" + ("module, exports, require" if t in bare else "") + ") {"]
             for target, what in m.imports:
+                if what is None:
+                    continue                                                   # ordered first by _order; nothing to bind
                 if isinstance(what, str):
                     lines.append(f"    var {what} = {self.ref(target)};")
                 else:

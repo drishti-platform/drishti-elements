@@ -49,6 +49,9 @@ kernel theme; the server additions of drishti-math with their vectors.
   basic markup is drawn as DOM nodes (el.inert's text, el.threads' bodies); el.button's `attrs` and `data` name attributes of the page.
 - **Attributes from options pass the kernel's one check** (`attrAllowed`): el.button's `attrs` (now code-only) and `data`, and a form
   field's `hook`, never set an on* handler, a style, a src or a name outside the allow-list; such a name is left out.
+- **The grid's cell context is typed** (additive): the `context` of `drishti:drill-through` and `drishti:explain-shown` is
+  `GridCellContext`: `coords` (field to member, text), `path` (texts), `measure`, `members`, `rowId`, `kind`, `data` and `view`, none
+  required, any other key still a JSON value. A typo under those keys no longer checks.
 
 ### Theme
 
@@ -56,6 +59,21 @@ kernel theme; the server additions of drishti-math with their vectors.
   focus rings; text reads at 7:1 or more on every ground and tint, lines and chart series at 3:1 or more. The gallery, its example frames
   and the showcases use it (`?theme=contrast`, the High contrast button) instead of an override of their own. A contrast check covers every
   theme (text at 4.5:1 or more).
+
+### Sandbox (preview)
+
+- **`drishti-sandbox`, a library of the train** (preview, layer 1, requires the kernel): `DrishtiSandbox` (`available`, `mount`) mounts a
+  generated panel's sandboxed frame and checks its messages; `DrishtiNodes` (`strict`, `host`) is the one node builder the page's painter
+  shares with the frame renderer. Its bundle `drishti_sandbox.js` and the page sheet ship like every library; the frame runtime, frame
+  sheet and worker prelude (`frame/`), the contract files (`contract/`) and `drishti_sandbox_manifest.json` ship beside it as assets, so the
+  release carries both `DrishtiSandbox` and `DrishtiNodes`. The bundler takes `import './x.js';` (a classic script run for its effect).
+- One vocabulary pin in three repositories: `contract/drishti_render-vocabulary-1.json` is the byte copy of Rachana's
+  `spec/1/l3-contract/render-vocabulary-1.json` (SHA-256 `7bb7da52…`).
+- The host policy (`HOST`) and the vocabulary are frozen all the way down and both policies are compiled at load; the invoker
+  attributes `command`, `commandfor` and `interestfor` are barred under every policy; a test holds the host policy's key sets exactly.
+- The library's own Node tests (`elements/*/test`) run in every gate, in `tools/run_tests.py` and in the Maven build.
+- The gallery's Playground stays a documentation tool: its frame is always `sandbox="allow-scripts"` (also from the file system), no product
+  page mounts it, and SECURITY.md gives the policy a host must send with the frame.
 
 ### Maths (preview)
 

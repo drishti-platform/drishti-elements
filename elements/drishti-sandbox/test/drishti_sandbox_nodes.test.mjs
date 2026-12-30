@@ -162,6 +162,60 @@ test('a widening may not name a barred element or attribute, nor retype a vocabu
   assert.equal(C.custom, null); assert.equal(C.listeners, false); assert.equal(C.classRe, null); assert.equal(C.attrRe, null);
 });
 
+const deepFrozen = (o, path = 'x') => {
+  if (!o || typeof o !== 'object') { return; }
+  assert.ok(Object.isFrozen(o), path + ' is not frozen');
+  for (const [k, v] of Object.entries(o)) { deepFrozen(v, path + '.' + k); }
+};
+
+test('HOST and the vocabulary are frozen all the way down, and a change after load widens nothing (S15 review 5.4)', () => {
+  deepFrozen(HOST, 'HOST'); deepFrozen(VOCABULARY, 'VOCABULARY');
+  assert.throws(() => { HOST.html.script = []; }, TypeError);
+  assert.throws(() => { HOST.htmlGlobal.push('onclick'); }, TypeError);
+  assert.throws(() => { VOCABULARY.html.div.push('href'); }, TypeError);
+  assert.throws(() => { VOCABULARY.classes.push('evil'); }, TypeError);
+});
+
+test('the host policy\'s key sets are exactly these (a widening is a reviewed change: S15 review 5.4)', () => {
+  const sorted = (a) => [...a].sort();
+  assert.deepEqual(sorted(Object.keys(HOST)), ['attrPattern', 'attrTypes', 'classPattern', 'customElements', 'enums', 'html', 'htmlGlobal', 'limits', 'listeners']);
+  assert.deepEqual(Object.fromEntries(Object.entries(HOST.html).sort()), {
+    abbr: [], article: [], aside: [], blockquote: [], br: [], caption: [], code: [], dd: [], details: ['open'], dl: [], dt: [], em: [],
+    fieldset: ['disabled'], figcaption: [], figure: [], footer: [], h5: [], h6: [], header: [], hr: [], kbd: [], legend: [], mark: [],
+    meter: ['value', 'min', 'max', 'low', 'high', 'optimum'], nav: [], output: [], pre: [], progress: ['value', 'max'], s: [], section: [],
+    small: [], strong: [], sub: [], summary: [], sup: [], tfoot: [], time: ['datetime'] });
+  const ARIA = ['aria-atomic', 'aria-autocomplete', 'aria-busy', 'aria-colcount', 'aria-colindex', 'aria-current', 'aria-haspopup', 'aria-invalid',
+    'aria-keyshortcuts', 'aria-modal', 'aria-multiselectable', 'aria-orientation', 'aria-placeholder', 'aria-posinset', 'aria-readonly',
+    'aria-required', 'aria-roledescription', 'aria-rowcount', 'aria-rowindex', 'aria-setsize', 'aria-sort', 'aria-valuetext'];
+  const GLOBAL = ARIA.concat(['autocomplete', 'dir', 'enterkeyhint', 'inputmode', 'lang', 'spellcheck', 'translate']);
+  assert.deepEqual(sorted(HOST.htmlGlobal), sorted(GLOBAL));
+  assert.deepEqual(sorted(Object.keys(HOST.attrTypes)), sorted(GLOBAL.concat(['datetime', 'high', 'low', 'open', 'optimum'])));
+  assert.deepEqual(sorted(Object.keys(HOST.enums)), ['inputType', 'role']);
+  assert.deepEqual(sorted(HOST.enums.inputType), sorted(['password', 'email', 'date', 'time', 'datetime-local', 'search', 'tel', 'url', 'radio', 'month',
+    'week', 'color']));
+  assert.deepEqual(sorted(HOST.enums.role), sorted(['alert', 'alertdialog', 'dialog', 'navigation', 'main', 'banner', 'contentinfo', 'complementary', 'toolbar', 'menu', 'menubar',
+    'menuitem', 'menuitemcheckbox', 'menuitemradio', 'listbox', 'option', 'tree', 'treeitem', 'treegrid', 'progressbar', 'separator', 'search',
+    'switch', 'radio', 'radiogroup', 'combobox', 'textbox', 'searchbox', 'spinbutton', 'log', 'timer', 'heading', 'article', 'document',
+    'feed', 'form', 'link', 'math', 'none', 'rowgroup', 'scrollbar', 'definition', 'term', 'tooltip', 'application', 'meter']));
+  assert.equal(HOST.attrPattern, '^data-[a-z][a-z0-9-]{0,62}$');
+  assert.equal(HOST.classPattern, '^[A-Za-z_][A-Za-z0-9_-]{0,63}$');
+  assert.deepEqual(HOST.limits, { text: 1000000, attrChars: 1000000 });
+  assert.equal(HOST.customElements, true); assert.equal(HOST.listeners, true);
+});
+
+for (const kind of ['strict', 'host']) {
+  test(kind + ': the invoker attributes (command, commandfor, interestfor) are barred, and no widening may name them', () => {
+    const doc = new Document(), b = DrishtiNodes[kind](doc);
+    for (const a of ['command', 'commandfor', 'interestfor', 'COMMANDFOR', 'Command']) {
+      for (const t of ['button', 'div'].concat(kind === 'host' ? ['section', 'elements-view'] : [])) {
+        assert.equal(typeof b.attr(b.element(t), a, 'x'), 'string', kind + ' ' + a + ' on ' + t);
+        assert.throws(() => b.build(t, { [a]: 'x' }), TypeError);
+      }
+    }
+  });
+}
+assert.throws(() => F.compile(V, null, { attrTypes: { commandfor: 'text' }, html: { section: ['commandfor'] } }), /may not name the attribute commandfor/);
+
 test('HOST is data only and names nothing barred; its text limit applies to the host builder alone', () => {
   assert.ok(Object.isFrozen(HOST));
   const doc = new Document();

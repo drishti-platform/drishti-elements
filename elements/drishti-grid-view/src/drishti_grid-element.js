@@ -74,11 +74,11 @@ export function defineGridElement(registry, win) {
  * @fires drishti:menu-opened {{ menu: ('column'|'cell'), column: string, row: number }} A column or cell menu opened (row: the cell's row in the view).
  * @fires drishti:menu-action {{ menu: ('column'|'cell'), action: string, column: string, row: number }} An item of a menu was chosen (action: its id).
  * @fires drishti:chart-requested {{ ranges: Array<{r1: number, r2: number, c1: number, c2: number}>, table: {columns: string[], rows: Array<Array<*>>} }} The reader asked for a chart of the selected cells.
- * @fires drishti:drill-through {{ context: Object, rows: number }} The rows behind a cell were shown (context: the cell's members).
+ * @fires drishti:drill-through {{ context: import('../../drishti-grid-model/src/drishti_index.js').GridCellContext, rows: number }} The rows behind a cell were shown (context: the cell's members).
  * @fires drishti:view-saved {{ state: Object }} The reader saved the view (state: the grid's state, for setState).
  * @fires drishti:measure-switched {{ measure: string }} The value menu switched the measure shown.
  * @fires drishti:phone-changed {{ phone: boolean, width: number }} The grid crossed its phone width.
- * @fires drishti:explain-shown {{ context: Object, result: * }} An explanation was shown for a cell.
+ * @fires drishti:explain-shown {{ context: import('../../drishti-grid-model/src/drishti_index.js').GridCellContext, result: * }} An explanation was shown for a cell.
  * @fires drishti:copied {{ text: string, headers: boolean }} Cells were copied.
  * @fires drishti:cut {{ cells: number, text: string }} Cells were cut.
  * @fires drishti:filled {{ filled: number, skipped: number, problems: number }} The fill handle filled cells.

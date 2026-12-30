@@ -17,6 +17,7 @@
      "items": {
       "$ref": "#/$defs/FilterField"
      },
+     "description": "the fields that can be filtered, each with its id, label and type",
      "x-class": "value"
     },
     "model": {
@@ -24,7 +25,7 @@
      "additionalProperties": {
       "$ref": "#/$defs/ColumnFilter"
      },
-     "description": "the filters at the start (a column id to its filter)",
+     "description": "the filters at the start",
      "x-class": "value"
     },
     "bus": {
@@ -60,6 +61,7 @@
     },
     "label": {
      "type": "string",
+     "description": "the bar's accessible name",
      "default": "Filters",
      "x-class": "expression"
     },

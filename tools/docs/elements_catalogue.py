@@ -94,7 +94,8 @@ def constants_of(files: list[Path]) -> dict[str, list[str]]:
 
 
 def tests_of(root: Path) -> dict[str, dict]:
-    """Each library's Node tests (a test file counts for every library it imports) and its browser file."""
+    """Each library's Node tests (a file of tests/elements counts for every library it imports; a file of elements/<library>/test for that
+    library) and its browser file."""
     out: dict[str, dict] = {}
     for f in sorted((root / "tests" / "elements").glob("*.test.mjs")):
         text = f.read_text(encoding="utf-8")
@@ -103,6 +104,11 @@ def tests_of(root: Path) -> dict[str, dict]:
             t = out.setdefault(lib, {"node": 0, "files": [], "browser": []})
             t["node"] += n
             t["files"].append(f.name)
+    for f in sorted((root / "elements").glob("*/test/*.test.mjs")):          # a library's own tests (elements/<library>/test): its own
+        n = len(TEST_CALL.findall(f.read_text(encoding="utf-8")))
+        t = out.setdefault(f.parent.parent.name, {"node": 0, "files": [], "browser": []})
+        t["node"] += n
+        t["files"].append(f"{f.parent.parent.name}/test/{f.name}")
     for f in sorted((root / "tests").glob("test_elements_*_browser.py")):
         lib = "drishti-" + f.name[len("test_elements_"):-len("_browser.py")]
         out.setdefault(lib, {"node": 0, "files": [], "browser": []})["browser"].append(f.name)

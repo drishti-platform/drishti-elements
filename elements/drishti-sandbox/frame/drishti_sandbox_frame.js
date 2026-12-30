@@ -143,7 +143,7 @@
     + '|^(?:href|src(?:set|doc)?|action|formaction|ping|rel|data|poster|background|codebase|cite|manifest|http-equiv|content|style|is|'
     + 'slot|part|nonce|integrity|for|form|list|name|target|download|autofocus|contenteditable|draggable|popover|popovertarget|'
     + 'popovertargetaction|inert|attributename|begin|values|to|from|by|lowsrc|dynsrc|longdesc|usemap|archive|classid|codetype|'
-    + 'formtarget|formmethod|formenctype|shadowrootmode|writingsuggestions)$', 'i');
+    + 'formtarget|formmethod|formenctype|shadowrootmode|writingsuggestions|command|commandfor|interestfor)$', 'i');
   var CUSTOM_TAG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/;
   var RESERVED_TAGS = dict(['annotation-xml', 'color-profile', 'font-face', 'font-face-src', 'font-face-uri', 'font-face-format',
     'font-face-name', 'missing-glyph']);

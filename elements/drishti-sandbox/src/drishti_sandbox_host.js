@@ -62,7 +62,12 @@ function majorOf(c) { return typeof c === 'string' ? c.split('.')[0] : ''; }
 function codeOr(r, fallback) { return isObj(r) && CODE.test(String(r.code)) ? r.code : fallback; }
 function errorOr(r) { return isObj(r) && typeof r.error === 'string' ? r.error : 'the server answered outside the contract'; }
 
-/** The size of a message as the contract measures it (section 5, H rule 2), stopping as soon as it passes the limit. */
+/**
+ * The size of a message as the contract measures it (section 5, H rule 2), stopping as soon as it passes the limit.
+ * @param {*} v the message
+ * @param {number} limit the size past which counting stops
+ * @returns {number} the size in bytes (more than limit when it passed it)
+ */
 export function messageSize(v, limit) {
   let total = 0, seen = 0;
   const stack = [v];
@@ -79,7 +84,13 @@ export function messageSize(v, limit) {
   return total;
 }
 
-/** Whether `v` is a value of the declared type (section 5: text, number, boolean, date, and for state list; null for an unset state). */
+/**
+ * Whether `v` is a value of the declared type (section 5: text, number, boolean, date, and for state list; null for an unset state).
+ * @param {string} kind the declared type: 'text', 'number', 'boolean', 'date' or 'list'
+ * @param {*} v the value
+ * @param {boolean} [isState] whether the value is a state's (list and null allowed)
+ * @returns {boolean}
+ */
 export function typed(kind, v, isState) {
   if (v === null) { return !!isState; }
   switch (kind) {
@@ -92,7 +103,11 @@ export function typed(kind, v, isState) {
   }
 }
 
-/** A frame message checked against frameToHost (messages-1); null when it is outside the hop. */
+/**
+ * A frame message checked against frameToHost (messages-1); null when it is outside the hop.
+ * @param {*} m the message as received
+ * @returns {?Object} the message rebuilt field by field, or null
+ */
 export function checkFrameMessage(m) {
   if (!isObj(m) || typeof m.t !== 'string') { return null; }
   const id = (o) => isInt(o.id, 1, 2147483646);

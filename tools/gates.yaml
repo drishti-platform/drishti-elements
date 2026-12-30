@@ -45,7 +45,7 @@ commit:
     run: python3 -m pytest -q -rs -p no:cacheprovider -m static tests
     paths: [elements/**, tests/**, tools/**, css/**, config/**, data/**]
   - name: node-tests
-    run: node tools/node_tests.mjs tests/elements
+    run: node tools/node_tests.mjs tests/elements elements/*/test
     paths: [elements/**, tests/elements/**]
     needs: node
 merge:
@@ -56,7 +56,7 @@ merge:
     run: python3 tools/elements/census.py check --only <prefix>
     heavy: quick
   - name: node-tests
-    run: node tools/node_tests.mjs tests/elements
+    run: node tools/node_tests.mjs tests/elements elements/*/test
     heavy: quick
     needs: node
 batch:

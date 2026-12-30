@@ -26,12 +26,19 @@ import { VOCABULARY } from './drishti_sandbox_vocabulary.js';
 const F = globalThis.DrishtiSandboxNodes;
 if (!F || typeof F.createNodeBuilder !== 'function') { throw new Error('drishti-sandbox: the frame runtime did not load its node builder'); }
 
+/** Freezes an object and everything under it: a page script cannot widen a policy by changing HOST or the vocabulary after load. */
+function deepFreeze(o) {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(deepFreeze); }
+  return o;
+}
+deepFreeze(VOCABULARY);
+
 const ARIA = ['aria-current', 'aria-busy', 'aria-modal', 'aria-haspopup', 'aria-invalid', 'aria-required', 'aria-readonly', 'aria-orientation',
   'aria-sort', 'aria-atomic', 'aria-roledescription', 'aria-multiselectable', 'aria-valuetext', 'aria-posinset', 'aria-setsize',
   'aria-colindex', 'aria-rowindex', 'aria-colcount', 'aria-rowcount', 'aria-keyshortcuts', 'aria-placeholder', 'aria-autocomplete'];
 
 /** The host widening of the render vocabulary: what the painter's own chrome may use beyond it (trusted code only; the frame never widens). */
-export const HOST = Object.freeze({
+export const HOST = deepFreeze({
   html: { section: [], article: [], header: [], footer: [], nav: [], aside: [], h5: [], h6: [], strong: [], em: [], small: [], code: [], pre: [],
     kbd: [], dl: [], dt: [], dd: [], hr: [], br: [], details: ['open'], summary: [], fieldset: ['disabled'], legend: [], caption: [], tfoot: [],
     output: [], progress: ['value', 'max'], meter: ['value', 'min', 'max', 'low', 'high', 'optimum'], time: ['datetime'], abbr: [], mark: [],
@@ -51,7 +58,8 @@ export const HOST = Object.freeze({
   limits: { text: 1000000, attrChars: 1000000 },
 });
 
-let strictPolicy = null, hostPolicy = null;
+// both policies compiled once, at load, from the frozen data: nothing read later can change what a builder accepts
+const strictPolicy = F.compile(VOCABULARY), hostPolicy = F.compile(VOCABULARY, null, HOST);
 const builders = { strict: new WeakMap(), host: new WeakMap() };
 function builderOf(kind, doc, C) {
   if (!doc || typeof doc.createElementNS !== 'function') { throw new TypeError('drishti-sandbox: a document is needed'); }
@@ -66,9 +74,9 @@ export const DrishtiNodes = Object.freeze({
   vocabulary: VOCABULARY,
   HOST,
   /** Exactly the render vocabulary: what the frame accepts from a worker. */
-  strict(doc) { strictPolicy = strictPolicy || F.compile(VOCABULARY); return builderOf('strict', doc, strictPolicy); },
+  strict(doc) { return builderOf('strict', doc, strictPolicy); },
   /** The painter's builder: the vocabulary and HOST. */
-  host(doc) { hostPolicy = hostPolicy || F.compile(VOCABULARY, null, HOST); return builderOf('host', doc, hostPolicy); },
+  host(doc) { return builderOf('host', doc, hostPolicy); },
 });
 
 if (typeof window !== 'undefined' && window && !window.DrishtiNodes) {

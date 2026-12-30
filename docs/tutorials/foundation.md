@@ -329,7 +329,77 @@ Drishti.elements.load('drishti-modules').then(() => {
 </script>
 ```
 
-## Step 8: States: empty, loading, error, stale
+## Step 8: The one node builder (preview): DrishtiNodes
+
+Every DOM node of a generated screen is made by one builder, shared by the page's painter and the sandboxed frame's renderer. It makes nodes, never markup: an on* handler, a style string, a link, the invoker attributes and every barred element are refused with the reason, and text stays text.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sandbox-nodes&tab=examples).
+
+### The painter's policy (host)
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sandbox-nodes&tab=examples&ex=0).
+
+The render vocabulary widened for trusted chrome: classes, data-* hooks, listeners.
+
+```js
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-sandbox').then(() => {
+  const host = document.getElementById('example');
+  const options = { policy: 'host' };
+  const create = function (box, data, options) {
+    const N = Drishti.elements.sandbox.DrishtiNodes, b = N[options.policy](document);
+    const chrome = N.host(document);
+    const tries = [['button', { type: 'button', class: 'dv-btn', text: 'A button' }], ['div', { onclick: 'alert(1)' }], ['button', { commandfor: 'x', command: 'show-modal' }],
+      ['div', { style: { background: 'url(x)' } }], ['a', { href: '#' }], ['dd', { 'data-field': 'name', text: '<b>stays text</b>' }]];
+    const table = chrome.build('table', { class: 'dr-table' }, [chrome.build('caption', { text: 'DrishtiNodes.' + options.policy + '(document): what each request gives' })]);
+    tries.forEach(([tag, props]) => {
+      let got;
+      try { const n = b.build(tag, props); got = 'made <' + n.localName + '>' + (n.textContent ? ' holding the text "' + n.textContent + '"' : ''); } catch (e) { got = 'refused: ' + e.message; }
+      table.appendChild(chrome.build('tr', {}, [chrome.build('th', { scope: 'row', text: tag + ' ' + JSON.stringify(props) }), chrome.build('td', { text: got })]));
+    });
+    box.appendChild(table);
+    return { destroy: () => { table.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+### The frame's policy (strict)
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sandbox-nodes&tab=examples&ex=1).
+
+Exactly the render vocabulary: what the frame accepts from a worker.
+
+```js
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-sandbox').then(() => {
+  const host = document.getElementById('example');
+  const options = { policy: 'strict' };
+  const create = function (box, data, options) {
+    const N = Drishti.elements.sandbox.DrishtiNodes, b = N[options.policy](document);
+    const chrome = N.host(document);
+    const tries = [['button', { type: 'button', class: 'dv-btn', text: 'A button' }], ['div', { onclick: 'alert(1)' }], ['button', { commandfor: 'x', command: 'show-modal' }],
+      ['div', { style: { background: 'url(x)' } }], ['a', { href: '#' }], ['dd', { 'data-field': 'name', text: '<b>stays text</b>' }]];
+    const table = chrome.build('table', { class: 'dr-table' }, [chrome.build('caption', { text: 'DrishtiNodes.' + options.policy + '(document): what each request gives' })]);
+    tries.forEach(([tag, props]) => {
+      let got;
+      try { const n = b.build(tag, props); got = 'made <' + n.localName + '>' + (n.textContent ? ' holding the text "' + n.textContent + '"' : ''); } catch (e) { got = 'refused: ' + e.message; }
+      table.appendChild(chrome.build('tr', {}, [chrome.build('th', { scope: 'row', text: tag + ' ' + JSON.stringify(props) }), chrome.build('td', { text: got })]));
+    });
+    box.appendChild(table);
+    return { destroy: () => { table.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 9: States: empty, loading, error, stale
 
 The states every component shows in place of its content, drawn one way: empty (and why), a loading skeleton, an error with a fix, stale figures with their age, restricted.
 
@@ -437,7 +507,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 9: Restricted values and notices
+## Step 10: Restricted values and notices
 
 A value the reader may not see is {"$masked": true, "reason": "..."}: you register the words of each reason and every component draws the same chip. Notices say facts about the whole panel.
 
@@ -472,7 +542,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 10: Command palette
+## Step 11: Command palette
 
 Ctrl+K (Cmd+K) opens a fuzzy-searched list of the commands, pages and words a page registers. Keyboard first: Up, Down, Enter, Escape.
 
@@ -512,7 +582,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 11: Bullet (limit) bar
+## Step 12: Bullet (limit) bar
 
 A figure against its limit and the bands behind it: horizontal or vertical, with its words for a screen reader. The grid's bullet and bar cells are this drawing.
 
@@ -614,7 +684,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 12: Dock layout
+## Step 13: Dock layout
 
 Panels in tab groups and splits, kept as a workspace: Split right and down, Close, the splitters by pointer or arrows. The layout is data and a saved one still opens when panels change.
 
@@ -652,7 +722,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 13: Selection chip and history
+## Step 14: Selection chip and history
 
 What is selected across the cards of a page as one chip with a Clear, and a history to go back to an earlier selection.
 
@@ -691,7 +761,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 14: Application shell, command line and keys
+## Step 15: Application shell, command line and keys
 
 The frame of a screen from options: skip link, top bar with a command line and as-of slot, sub-bar of facts and actions, tabs, footer and notifications. Keys come from one registry. Try: type VAR rates, press Tab, press Enter.
 
@@ -731,7 +801,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 15: As-of control
+## Step 16: As-of control
 
 One as-of value ("live" or a date, instant or position) and one control: a Live toggle, a field, a slider, step buttons and Play. Every change is one bus event, asof.changed.
 
@@ -821,7 +891,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 16: Figure tile
+## Step 17: Figure tile
 
 A KPI tile: label, value, a delta told in an arrow and words as well as a colour, and optionally a sparkline and a meter against a limit.
 
@@ -857,7 +927,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 17: Formats
+## Step 18: Formats
 
 Numbers, money and compact figures by the server's rules: half up on the decimal value, the true minus sign, the named formats of formats.yaml.
 
@@ -953,7 +1023,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 18: Theme tokens
+## Step 19: Theme tokens
 
 The theme as CSS custom properties: the themes, the switch and WCAG contrast arithmetic on text tokens.
 
@@ -990,7 +1060,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 19: Event bus
+## Step 20: Event bus
 
 A small event bus: on, once, off, emit; the grid, the chart and linked selection talk through it.
 
@@ -1025,7 +1095,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 20: Tour
+## Step 21: Tour
 
 A page walked in steps: the parts marked for a step are shown, with Back and Next and the step in words.
 
@@ -1066,7 +1136,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 21: Dialogs, drawers and toasts
+## Step 22: Dialogs, drawers and toasts
 
 A modal dialog that gives focus back, a drawer that keeps Tab inside and closes on Escape, and toasts in one shared tray.
 
@@ -1104,7 +1174,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 22: Explain
+## Step 23: Explain
 
 How a figure was made, drawn the same for a grid cell, a chart mark and a map place: the scope, the steps, the parts, the worst scenarios and the trend. Your server supplies the figures.
 
@@ -1156,7 +1226,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 23: API client
+## Step 24: API client
 
 fetch with the person's token: problems in words with their code and fix, GET retries, a time limit, abort and the as-of header. A stand-in server answers here.
 
@@ -1194,7 +1264,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 24: Accessibility helpers
+## Step 25: Accessibility helpers
 
 A live region (announce), a roving tab index (one Tab stop, arrows inside) and a focus trap: what every component uses for its keyboard.
 

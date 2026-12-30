@@ -36,6 +36,27 @@ import { cycleSort } from '../../drishti-values/src/drishti_index.js';
 import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
+ * A cell's context (cellContext): what Explain, the rows behind a cell and their events carry. Every key is optional and the object stays open
+ * (a host may add its own); the keys named here are typed.
+ * @typedef {Object} GridCellContext
+ * @property {number} [row] the row in the view
+ * @property {number} [col] the column in the view
+ * @property {string} [columnId] the column's id
+ * @property {string} [header] the column's header
+ * @property {*} [value] the cell's value
+ * @property {string} [text] the cell's text as shown
+ * @property {boolean} [additive] whether the figure adds up
+ * @property {*} [kind] the row's kind: 'pivot', 'group' or 'leaf'
+ * @property {Object<string, string>} [coords] a pivot cell: its coordinates, field to member
+ * @property {string[]} [path] a group row: the members of its path
+ * @property {*} [measure] a pivot cell: its measure
+ * @property {*} [members] a pivot cell: its members
+ * @property {*} [rowId] a leaf (or a tree group) row: its id
+ * @property {*} [data] a leaf (or a tree group) row: its record
+ * @property {*} [view] a pivot cell: the pivot's view
+ */
+
+/**
  * @typedef {Object} GridOptions
  * @property {import('./drishti_columns.js').ColumnDef[]} columns
  * @property {Object[]} [rows] client-side rows
@@ -633,7 +654,7 @@ export class GridModel extends GridModelBase {
    * additive.
    * @param {number} r
    * @param {number} c
-   * @returns {?Object}
+   * @returns {?GridCellContext}
    */
   cellContext(r, c) {
     const row = this.rowAt(r), col = this.shownColumns()[c];

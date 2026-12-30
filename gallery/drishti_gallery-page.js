@@ -208,9 +208,10 @@
       const page = await compose(g, libs, ed.html.getValue(), ed.js.getValue());
       if (my !== seq) { return; }
       const f = doc.createElement('iframe');
-      /* served: a sandbox with no origin of its own. From the file system a sandboxed frame may not read the libraries' files at all; the
-         page is the person's own file there, its frame a file of its own (the browser keeps each file apart), so it runs unsandboxed */
-      if (location.protocol !== 'file:') { f.setAttribute('sandbox', 'allow-scripts'); }
+      /* always a sandbox with no origin of its own, served or from the file system (S16-8 ruling (a)): the reader's code never runs with the
+         gallery's origin. From the file system the frame names the libraries' files with <script src> (compose), which a sandboxed file:
+         frame may load; it reads no file with fetch. The Playground is a documentation tool: no product page mounts this frame. */
+      f.setAttribute('sandbox', 'allow-scripts');
       f.setAttribute('title', 'The element, drawn from the code below');
       f.className = 'gx-page-frame';
       f.style.visibility = 'hidden';
