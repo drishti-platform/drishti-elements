@@ -264,8 +264,21 @@ def theme_css(name: str, table: dict | None = None) -> str:
              f':root,\n:root[data-theme="{theme_alias(name, table)}"] {{\n']
     lines += [f"  {k}: {v};\n" for k, v in t["decls"].items()]
     lines.append("}\n\n")
-    lines += [b + "\n\n" for b in table[""]["shared"]]
+    lines += [b + "\n\n" for b in (theme_block(b, theme_alias(name, table)) for b in table[""]["shared"]) if b]
     return "".join(lines).rstrip("\n") + "\n"
+
+
+def theme_block(block: str, name: str) -> str | None:
+    """A shared block as one theme's sheet carries it: a block for named themes only (the contrast theme's focus ring) goes to those
+    themes alone, its selector on :root as the theme's tokens are; every other block as it is."""
+    prelude, brace, body = block.partition("{")
+    named = re.findall(r'data-theme="([\w-]+)"', prelude)
+    if not named:
+        return block
+    if name not in named:
+        return None
+    keep = [s.strip() for s in prelude.split(",") if f'data-theme="{name}"' in s or "data-theme" not in s]
+    return ", ".join(keep).replace(f'[data-theme="{name}"]', "") + " " + brace + body
 
 
 # -- the files of a library, laid out as the static root -------------------------------------------------------------------------------

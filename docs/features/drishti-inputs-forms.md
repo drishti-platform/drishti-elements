@@ -19,7 +19,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,076 bytes
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,136 bytes
 
 ```example guard-reason
 <div id="example" style="height: 560px"></div>
@@ -127,6 +127,7 @@ Every name below is on [the library's reference](../api/drishti-inputs-forms.md)
 | [`defineWidget`](../api/drishti-inputs-forms.md#definewidgetname-factory) | function | Defines a widget every form may name in a field's widget (a form's own widgets option wins over it). |
 | [`defaultWidget`](../api/drishti-inputs-forms.md#defaultwidgetfs) | function | A field's widget when the schema names none. |
 | [`applyHook`](../api/drishti-inputs-forms.md#applyhookel-hook) | function | Puts a field's hook on its control: |
+| [`dataAttrOf`](../api/drishti-inputs-forms.md#dataattrofname) | function | The data attribute a hook name gives ("lookup-go" and "data-lookup-go" are data-lookup-go), through the kernel's attrAllowed; |
 | [`upgradeDateInput`](../api/drishti-inputs-forms.md#upgradedateinputinput-options) | function | Upgrades an `&lt;input type="date"&gt;` to the business-date picker in place (once; |
 | [`upgradeTimeInput`](../api/drishti-inputs-forms.md#upgradetimeinputinput-options) | function | Upgrades an `&lt;input type="time"&gt;` to the time picker in place ("HH:MM"), as upgradeDateInput does a date. |
 | [`upgradeDateTimeInput`](../api/drishti-inputs-forms.md#upgradedatetimeinputinput-options) | function | Upgrades an `&lt;input type="datetime-local"&gt;` to the date-and-time picker in place ("YYYY-MM-DDTHH:MM"; |
