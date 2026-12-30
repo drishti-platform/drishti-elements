@@ -236,7 +236,7 @@ One release carries the legal and contract work, the proof, the kits, the compon
   the inspector button and its sent count; the offline example switches the network off and on, makes five edits and says how many wait;
   the approval request again carries a review block and a field to check that is not in the request.
 - **The render census reads a live grid the same on every run.** A cell's change flash (`dg-flash-up` / `dg-flash-down`) is left out
-  of the record with its colour, and a demo whose mock feed moves its figures marks its host `data-live`, whose numbers the census masks
+  of the record with its colour, and a demo whose mock feed moves its figures marks its host `data-mock-feed`, whose numbers the census masks
   (the Connection example). The Connection and Trade blotter pages are compared again; the masks are ten.
 - **An example's editable page loads the libraries its code reaches.** A page whose create calls another library (`E.inputs_core.button`)
   drew nothing in the sandbox; it now inlines that library as the printed code loads it (the Across tabs, Accessibility helpers, API

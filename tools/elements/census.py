@@ -70,7 +70,7 @@ MASKS = [
     ("", r"\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\b", "<iso-time>", "a moment relative to now (a sample approval's times)"),
     ("", r"\b\d{4}-\d\d-\d\d \d\d:\d\d UTC\b", "<time UTC>", "a message's time in a thread sample, from now"),
     ("", r"\bdc-scale-\d+\b", "dc-scale-<n>", "a colour scale's gradient id is a random number"),
-    ("[data-live]", r"-?\b\d+(?:\.\d+)?\b", "<n>", "a figure a live demo's mock feed moves between frames (the demo marks its host data-live)"),
+    ("[data-mock-feed]", r"-?\b\d+(?:\.\d+)?\b", "<n>", "a figure a live demo's mock feed moves between frames (the demo marks its host data-mock-feed)"),
     (".gx-status", r"\btests: \d+ in Node\b", "tests: <n> in Node", "the count of Node tests a demo lists (generated into the catalogue) grows whenever a test is added"),
 ]
 
@@ -270,6 +270,15 @@ def left_out(page_id: str) -> str | None:
     return next((why for prefix, why in LEFT_OUT.items() if page_id.startswith(prefix)), None)
 
 
+CENSUS_DAY = "2026-12-29T21:00:00Z"
+"""The day the census pages are read on: the record was made that day, and a page that shows today's date (an as-of picker, a shell's
+date, a dataset's dates relative to today) draws the same on every later day. The page's clock still runs from that moment."""
+FIXED_DAY_JS = ("(() => { const R = Date; const off = R.parse('" + CENSUS_DAY + "') - R.now(); "
+                "class D extends R { constructor(...a) { if (a.length === 0) { super(R.now() + off); } else { super(...a); } } "
+                "static now() { return R.now() + off; } } "
+                "window.Date = D; })();")
+
+
 HOLD_TICKERS_JS = ("(() => { const set = window.setInterval; window.setInterval = function (fn, ms, ...rest) { "
                    "return set.call(window, (ms >= 1000 ? () => {} : fn), ms, ...rest); }; })();")
 """A page is read in its first state: a ticker of a second or slower (the live demos' patches, a clock) is held, so that the figure read does not
@@ -330,6 +339,7 @@ async def draw_harness(browsers, root: Path, spec, into: dict) -> None:
     pid, address, ready, width = spec
     async with browsers.page(width, 1000, route=router(root)) as pg:
         await pg.add_init_script(HOLD_TICKERS_JS)
+        await pg.add_init_script(FIXED_DAY_JS)
         await pg.goto(ORIGIN + address, wait_until="load")
         await pg.wait_for_function(ready, timeout=45000)
         await read(pg, root, pid, into, agree=4)                   # a harness page is drawn by several parts, some on timers
@@ -354,6 +364,7 @@ async def draw_gallery(browsers, root: Path, demo: str, into: dict) -> None:
 async def draw_gallery_page(browsers, root: Path, demo: str, into: dict) -> None:
     async with browsers.page(1500, 1000, route=router(root)) as pg:
         await pg.add_init_script(HOLD_TICKERS_JS)
+        await pg.add_init_script(FIXED_DAY_JS)
         await pg.goto(f"{ORIGIN}{GALLERY}#mode=playground&c={demo}", wait_until="load")
         await pg.wait_for_function(GALLERY_READY, timeout=45000)
         try:                                                       # a demo whose target is gone before the check never leaves "checking": its status says so
