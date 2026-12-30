@@ -47,7 +47,7 @@ Use it for a period: month to date, last quarter, or two dates. A preset is kept
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```example date-range-every-field
-<drishti-date-range label="Trade dates" calendar="US" as-of="2026-11-06"></drishti-date-range>
+<drishti-date-range label="Trade dates" calendar="US" as-of="2026-11-06" min="2026-01-01" max="2026-12-31"></drishti-date-range>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -75,8 +75,8 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | `as-of` | `string` |  | once, when it joins the page | the business date the presets count from Sets the option `asOf`. |
 | `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` | once, when it joins the page | The holiday calendar that marks non business days. |
 | `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
-| `max` | `string` |  | once, when it joins the page |  |
-| `min` | `string` |  | once, when it joins the page |  |
+| `max` | `string` |  | once, when it joins the page | the latest date that may be picked (ISO) |
+| `min` | `string` |  | once, when it joins the page | the earliest date that may be picked (ISO) |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `value` | `(DateRange\|string)` |  | once, when it joins the page | The range when the element joins the page. |
 
@@ -96,17 +96,17 @@ The `options` property takes [`DateRangeOptions`](../api/drishti-inputs-dates.md
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `value` | `(DateRange\|string)` |  | a range, or a preset's id |
-| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` |  |
+| `value` | `(DateRange\|string)` |  | the range at the start, as {from, to} in ISO dates, or a preset's id |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` | the business calendar that marks non-working days: a name such as weekends or US, or a calendar object |
 | `asOf` | `string` |  | the business date the presets count from |
 | `presets` | `(boolean\|Array<(string\|{id: string, label: string, from: string, to: string})>)` | `true` | true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished |
 | `businessOnly` | `boolean` | `false` | the ends must be business days |
-| `min` | `string` |  |  |
-| `max` | `string` |  |  |
+| `min` | `string` |  | the earliest date that may be picked (ISO) |
+| `max` | `string` |  | the latest date that may be picked (ISO) |
 | `maxDays` | `number` |  | the longest range in calendar days |
 | `openEnded` | `boolean` | `false` | one end may stay open (from a day on, or up to a day) |
-| `weekStart` | `number` | `1` |  |
-| `label` | `string` |  |  |
+| `weekStart` | `number` | `1` | the first column of the month grid: 0 Sunday, 1 Monday |
+| `label` | `string` |  | the field's accessible name |
 
 ### Events
 

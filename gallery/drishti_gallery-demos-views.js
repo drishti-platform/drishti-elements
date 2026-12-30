@@ -47,6 +47,20 @@
           on: { painted: (detail) => { detail.handle.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850', emphasis: true } }] }); } } } })] });
 
 
+  GAL.dataset('view-events', { as: 'viewEvents', words: 'a stand-in for your page\'s drishti-events: it sends a changed figure every second (your Events, or give live the address alone)', make: () => ({
+    subscribe: (topic, listen) => {
+      let seq = 0;
+      const timer = setInterval(() => {
+        seq += 1;
+        listen({ kind: 'view.frame', data: { seq, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: (18420350 + seq * 1250).toLocaleString('en-US'), emphasis: true } }] } });
+        if (seq >= 600) { clearInterval(timer); }
+      }, 1000);
+      return { off: () => clearInterval(timer) };
+    },
+    on: () => () => {},
+    metrics: () => ({ server: { state: 'open' } })
+  }) });
+
   const pastView = () => ({
     contract: '1.0', ref: { kind: 'book', id: 'RATES' }, title: { pill: 'Book · Rates', id: 'RATES' },
     strip: [{ label: 'Positions', text: '1,287' }],
@@ -114,5 +128,7 @@
 
   demos.push({ id: 'field-parameters', library: 'drishti-views-core', title: 'Field parameters (the page parameter bar)', about: 'drishti_views-controls.js', types: [], events: [], keys: [],
     summary: 'A page control whose choice names the field or measure a visual draws. One pick asks your bind, the answer writes the chosen field into the chart\'s and the table\'s data, and both are drawn again while the rest of the page stays.',
-    examples: [fieldEx('view-fields-pnl', 'PnL by desk', 'Pick another measure or axis in the bar.', 'field-view'), fieldEx('view-fields-var', 'VaR by region', 'The same controls, another start.', 'field-view-var')] });
+    examples: [fieldEx('view-fields-pnl', 'PnL by desk', 'Pick another measure or axis in the bar.', 'field-view'), fieldEx('view-fields-var', 'VaR by region', 'The same controls, another start.', 'field-view-var'),
+      { id: 'view-fields-restored', title: 'Choices restored from the address', words: 'controls takes the query text a reader saved, so the parameter bar opens with those choices.', height: 520,
+        element: { tag: 'elements-view', attrs: { complete: true, label: 'Choices restored' }, props: { options: { host: { bind: { $data: 'field-bind' } } }, viewModel: { $data: 'field-view-var' }, controls: 'ctl.measure=VaR&ctl.axis=region' } } }] });
 }(typeof window !== 'undefined' ? window : null));

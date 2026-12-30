@@ -31,7 +31,7 @@ import { identityMap, mapProblems, asColumn } from './drishti_column-map-rules.j
  * @property {Object<string, string>} [value] the mapping to start from; local columns left out start on a column of their name when there is one
  * @property {boolean} [autoMatch=true] start unmapped local columns on the column of the same name
  * @property {boolean} [unique=false] a caller's column may be used for one local column only
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] every column select is turned off: the mapping is shown and cannot be changed
  * @property {string} [label] names the table
  * @property {string} [emptyLabel='(not mapped)'] the select's words for no column
  */

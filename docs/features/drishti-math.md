@@ -23,20 +23,40 @@ library [`drishti-math`](../api/drishti-math.md) · stability [preview](../POLIC
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
-```example math-what-if-0
-const M = Drishti.elements.math;
-const s = M.summary(pnl);                         // every argument named: no defaults
-const q = M.quantile(pnl, 0.01, 'R7');
-const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(0.01);
-cell.textContent = q.toFixed(2);
-M.markPreview(cell);                               // the word Preview: an official figure is the server's
-
-// large arrays off the page's thread (worker-src 'self'):
-const runner = new M.MathRunner();
-const qs = await runner.run('quantiles', [pnl, [0.01, 0.05], 'R7']);
+```example math-moments
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pnl: 250 made-up daily P&L values in thousands: a slow wave, a little skew, two bad days (your scenario or daily P&L vector)
+Drishti.elements.load('drishti-math').then(() => {
+  const host = document.getElementById('example');
+  const options = { shift: 0, scale: 1, p: 0.01, rule: 'R7' };
+  const create = function (box, data, options) {
+    const M = Drishti.elements.math;
+    const x = Float64Array.from(data.pnl, (v) => v * options.scale + options.shift);
+    const s = M.summary(x), q = M.quantile(x, options.p, options.rule);
+    const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(options.p);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'A made-up daily P&L sample of ' + s.count + ' days (thousands)';
+    [['Mean', s.mean], ['Standard deviation (ddof 1)', Math.sqrt(s.sampleVariance)], ['Skewness (SAMPLE)', s.sampleSkewness], ['Excess kurtosis (SAMPLE)', s.sampleExcessKurtosis],
+      ['Quantile ' + options.p + ' (' + options.rule + ')', q], ['Quantile ' + options.p + ' of a normal fit', fit]].forEach(function (row) {
+      const tr = table.appendChild(document.createElement('tr'));
+      const th = tr.appendChild(document.createElement('th'));
+      th.scope = 'row'; th.textContent = row[0];
+      const td = tr.appendChild(document.createElement('td'));
+      td.appendChild(document.createElement('span')).textContent = row[1].toFixed(2);
+      M.markPreview(td);                                  // the word Preview: an official figure is the server's
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#math-what-if-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#math-moments)
 
 ## When to use
 
@@ -44,39 +64,83 @@ See the [family guide](../guides/math.md) for what the family is for.
 
 ## Examples
 
-### Twice the size, R1 (the k-th worst value)
+### Twice the size, the k-th worst value
 
-```example math-what-if-1
-const M = Drishti.elements.math;
-const s = M.summary(pnl);                         // every argument named: no defaults
-const q = M.quantile(pnl, 0.01, 'R7');
-const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(0.01);
-cell.textContent = q.toFixed(2);
-M.markPreview(cell);                               // the word Preview: an official figure is the server's
+Rule R1 takes an observed value rather than interpolating between two.
 
-// large arrays off the page's thread (worker-src 'self'):
-const runner = new M.MathRunner();
-const qs = await runner.run('quantiles', [pnl, [0.01, 0.05], 'R7']);
+```example math-moments-worst
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pnl: 250 made-up daily P&L values in thousands: a slow wave, a little skew, two bad days (your scenario or daily P&L vector)
+Drishti.elements.load('drishti-math').then(() => {
+  const host = document.getElementById('example');
+  const options = { shift: 0, scale: 2, p: 0.01, rule: 'R1' };
+  const create = function (box, data, options) {
+    const M = Drishti.elements.math;
+    const x = Float64Array.from(data.pnl, (v) => v * options.scale + options.shift);
+    const s = M.summary(x), q = M.quantile(x, options.p, options.rule);
+    const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(options.p);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'A made-up daily P&L sample of ' + s.count + ' days (thousands)';
+    [['Mean', s.mean], ['Standard deviation (ddof 1)', Math.sqrt(s.sampleVariance)], ['Skewness (SAMPLE)', s.sampleSkewness], ['Excess kurtosis (SAMPLE)', s.sampleExcessKurtosis],
+      ['Quantile ' + options.p + ' (' + options.rule + ')', q], ['Quantile ' + options.p + ' of a normal fit', fit]].forEach(function (row) {
+      const tr = table.appendChild(document.createElement('tr'));
+      const th = tr.appendChild(document.createElement('th'));
+      th.scope = 'row'; th.textContent = row[0];
+      const td = tr.appendChild(document.createElement('td'));
+      td.appendChild(document.createElement('span')).textContent = row[1].toFixed(2);
+      M.markPreview(td);                                  // the word Preview: an official figure is the server's
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#math-what-if-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#math-moments-worst)
 
-### Shifted up by 20, 5%
+### Shifted up by 20, at 5 percent
 
-```example math-what-if-2
-const M = Drishti.elements.math;
-const s = M.summary(pnl);                         // every argument named: no defaults
-const q = M.quantile(pnl, 0.01, 'R7');
-const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(0.01);
-cell.textContent = q.toFixed(2);
-M.markPreview(cell);                               // the word Preview: an official figure is the server's
+The same sample, shifted, with the lower 5 percent quantile.
 
-// large arrays off the page's thread (worker-src 'self'):
-const runner = new M.MathRunner();
-const qs = await runner.run('quantiles', [pnl, [0.01, 0.05], 'R7']);
+```example math-moments-shifted
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.pnl: 250 made-up daily P&L values in thousands: a slow wave, a little skew, two bad days (your scenario or daily P&L vector)
+Drishti.elements.load('drishti-math').then(() => {
+  const host = document.getElementById('example');
+  const options = { shift: 20, scale: 1, p: 0.05, rule: 'R7' };
+  const create = function (box, data, options) {
+    const M = Drishti.elements.math;
+    const x = Float64Array.from(data.pnl, (v) => v * options.scale + options.shift);
+    const s = M.summary(x), q = M.quantile(x, options.p, options.rule);
+    const fit = M.normal(s.mean, Math.sqrt(s.sampleVariance)).quantile(options.p);
+    const table = document.createElement('table');
+    table.appendChild(document.createElement('caption')).textContent = 'A made-up daily P&L sample of ' + s.count + ' days (thousands)';
+    [['Mean', s.mean], ['Standard deviation (ddof 1)', Math.sqrt(s.sampleVariance)], ['Skewness (SAMPLE)', s.sampleSkewness], ['Excess kurtosis (SAMPLE)', s.sampleExcessKurtosis],
+      ['Quantile ' + options.p + ' (' + options.rule + ')', q], ['Quantile ' + options.p + ' of a normal fit', fit]].forEach(function (row) {
+      const tr = table.appendChild(document.createElement('tr'));
+      const th = tr.appendChild(document.createElement('th'));
+      th.scope = 'row'; th.textContent = row[0];
+      const td = tr.appendChild(document.createElement('td'));
+      td.appendChild(document.createElement('span')).textContent = row[1].toFixed(2);
+      M.markPreview(td);                                  // the word Preview: an official figure is the server's
+    });
+    box.appendChild(table);
+    return { destroy: () => table.remove() };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#math-what-if-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=math-what-if&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#math-moments-shifted)
 
 ## API
 

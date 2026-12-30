@@ -6,13 +6,13 @@
  "schemas": {
   "drishti-chart-core/drishti_options.schema.json": "730ac95eafd22ef1457ac7ef79ad40d0ee90de1730fdd3ae0a164360bb0a99ea",
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
-  "drishti-grid-view/drishti_options.schema.json": "0d31bf25c96979b09af6c0072afbfe198859ffcba158acba09f077df7d7d1362",
-  "drishti-inputs-code/drishti_options.schema.json": "1dcffe26e7642e520dcf0462e5b860589967d474af6433e36c6aa3f83d78ed75",
-  "drishti-inputs-core/drishti_options.schema.json": "46001ee40375f2f88efcb629e4420d3527e56529b6b399c896479f1909034dc0",
-  "drishti-inputs-dates/drishti_options.schema.json": "c068e0ff93366424ac8185ca1cf4460f2976967a7ae540a5ba1f76ed84f76005",
-  "drishti-inputs-filters/drishti_options.schema.json": "f8ef185ada6805c10897e895b9cb87dada6040e8ee7dd92ce6eadb49a866e8b7",
-  "drishti-inputs-forms/drishti_options.schema.json": "9f16b577052af3062037c3fa494efb916dbbdcff52789152d061dc98949d9bd9",
-  "drishti-inputs-more/drishti_options.schema.json": "89eadf0c2c6b3b739b0a5d2f6b1f1ed790b454f07700fb8cd87074264495898c",
+  "drishti-grid-view/drishti_options.schema.json": "ed52cf4397d3c5a655db2ec61d42cc3259074b340f6dee309cd8cae44b3e9eb9",
+  "drishti-inputs-code/drishti_options.schema.json": "3f4a86deba602577400b88e5d0187a96e6c0c96dc723fdce2486f1c10ff134d6",
+  "drishti-inputs-core/drishti_options.schema.json": "a7cc0ab158ad1d958571c6ff13e1288e26b74fad53e7610b3faae40116fccc2a",
+  "drishti-inputs-dates/drishti_options.schema.json": "a21893f12fec8e60fde44cca261c92dec1d82191ec035db4337c3ef0f5a31b50",
+  "drishti-inputs-filters/drishti_options.schema.json": "ca121af2f5310e2b38c0fcb7eb91ca767f0f04f148792bc1862a34409d981ca7",
+  "drishti-inputs-forms/drishti_options.schema.json": "0027bfb2096c64421df6364103b97830575a77fe8ac275e610e535e742d82e7a",
+  "drishti-inputs-more/drishti_options.schema.json": "c871e19bb00ae82c6642b82c758869d07b078e7f692cf812e73b22e46a916a81",
   "drishti-tree-core/drishti_options.schema.json": "6902fc3b34c5d96b6120672e3160a44bd7185fa3defa9d8f009ad60610a4439d",
   "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
   "drishti-tree-spans/drishti_options.schema.json": "2b4f92287763e3dc4011a04b98c951d725e820ac89f01c47189c184eb37c9e8c",
@@ -31,13 +31,14 @@
    "genui": "not-offered",
    "genuiWhy": "the Core language does this job: write layout.sections with collapsible on a panel: Core folds sections of the screen",
    "use": "layout.sections with collapsible on a panel: Core folds sections of the screen",
-   "doc": "",
+   "doc": "Sections under headings that open and close, several at once or one at a time.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-accordion",
    "options": {
     "sections": {
      "class": "value",
      "type": "json",
-     "required": true
+     "required": true,
+     "doc": "the sections in the order they are drawn, each with an id, a heading and its content"
     },
     "value": {
      "class": "value",
@@ -66,7 +67,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
     }
    },
    "events": [
@@ -76,8 +78,24 @@
     "change": {
      "dom": "drishti:change",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "id": {
+        "type": "string"
+       },
+       "open": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The reader opened or closed a section; detail.value is the open sections' ids, detail.id the one acted on."
     }
    },
    "bind": {},
@@ -262,7 +280,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the button cannot be pressed and is left out of the tab order"
     },
     "cls": {
      "class": "expression",
@@ -547,7 +566,8 @@
    "options": {
     "value": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the text when the editor is made"
     },
     "mode": {
      "class": "expression",
@@ -565,11 +585,13 @@
     },
     "readOnly": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the text is shown and selectable but cannot be edited"
     },
     "lineNumbers": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "a numbered gutter beside the text"
     },
     "height": {
      "class": "expression",
@@ -613,7 +635,8 @@
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the editor's accessible name, read by a screen reader"
     },
     "indentUnit": {
      "class": "expression",
@@ -637,7 +660,8 @@
     },
     "lineWrapping": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "long lines wrap inside the editor instead of scrolling sideways"
     },
     "tabLeaves": {
      "class": "expression",
@@ -835,7 +859,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "every column select is turned off: the mapping is shown and cannot be changed"
     },
     "label": {
      "class": "expression",
@@ -908,19 +933,22 @@
      "class": "data",
      "type": "json",
      "required": true,
-     "doc": "the options (strings, numbers or choices), or a server search: (text, signal) to options"
+     "doc": "the options, or a server search: (text, signal) to options"
     },
     "value": {
      "class": "value",
-     "type": "json"
+     "type": "json",
+     "doc": "the option picked at the start, as {value, label}"
     },
     "debounceMs": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "how long typing must pause before a server search is asked, in milliseconds"
     },
     "minChars": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the fewest characters typed before the search is asked"
     },
     "cacheSize": {
      "class": "expression",
@@ -934,11 +962,13 @@
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field's accessible name"
     },
     "placeholder": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the words shown while the field is empty"
     },
     "renderOption": {
      "class": "code-only",
@@ -1090,11 +1120,13 @@
     },
     "min": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the earliest date that may be picked or typed (ISO)"
     },
     "max": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the latest date that may be picked or typed (ISO)"
     },
     "format": {
      "class": "expression",
@@ -1113,7 +1145,8 @@
     },
     "required": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "an empty field is not valid and is said to be required"
     },
     "label": {
      "class": "expression",
@@ -1122,7 +1155,8 @@
     },
     "placeholder": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the words shown while the field is empty"
     },
     "disabled": {
      "class": "expression",
@@ -1198,11 +1232,12 @@
     "value": {
      "class": "value",
      "type": "json",
-     "doc": "a range, or a preset's id"
+     "doc": "the range at the start, as {from, to} in ISO dates, or a preset's id"
     },
     "calendar": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the business calendar that marks non-working days: a name such as weekends or US, or a calendar object"
     },
     "asOf": {
      "class": "expression",
@@ -1221,11 +1256,13 @@
     },
     "min": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the earliest date that may be picked (ISO)"
     },
     "max": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the latest date that may be picked (ISO)"
     },
     "maxDays": {
      "class": "expression",
@@ -1239,11 +1276,13 @@
     },
     "weekStart": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the first column of the month grid: 0 Sunday, 1 Monday"
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field's accessible name"
     },
     "disabled": {
      "class": "expression",
@@ -1346,11 +1385,13 @@
     },
     "calendar": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the business calendar that marks non-working days"
     },
     "businessOnly": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "only business days of the calendar may be picked"
     },
     "min": {
      "class": "expression",
@@ -1364,11 +1405,13 @@
     },
     "required": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "an empty field is not valid"
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field's accessible name, also named beside the time list"
     },
     "disabled": {
      "class": "expression",
@@ -1456,7 +1499,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "nothing can be dropped or picked"
     },
     "multiple": {
      "class": "expression",
@@ -1604,12 +1648,13 @@
     "fields": {
      "class": "value",
      "type": "json",
-     "required": true
+     "required": true,
+     "doc": "the fields that can be filtered, each with its id, label and type"
     },
     "model": {
      "class": "value",
      "type": "json",
-     "doc": "the filters at the start (a column id to its filter)"
+     "doc": "the filters at the start"
     },
     "bus": {
      "class": "code-only",
@@ -1643,7 +1688,8 @@
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the bar's accessible name"
     },
     "disabled": {
      "class": "expression",
@@ -1713,11 +1759,13 @@
     },
     "fourEyes": {
      "class": "value",
-     "type": "json"
+     "type": "json",
+     "doc": "sends the change as a proposal for a second person to approve instead of saving it"
     },
     "submitLabel": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the words on the submit button"
     },
     "doneText": {
      "class": "expression",
@@ -1726,7 +1774,8 @@
     },
     "readOnly": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the values are shown and cannot be changed"
     },
     "layout": {
      "class": "expression",
@@ -1795,7 +1844,8 @@
     },
     "onCancel": {
      "class": "code-only",
-     "type": "code"
+     "type": "code",
+     "doc": "called with the values as they are when the Cancel button is pressed"
     },
     "submits": {
      "class": "value",
@@ -2216,7 +2266,8 @@
       "comfortable",
       "compact",
       "terminal"
-     ]
+     ],
+     "doc": "row height and spacing: comfortable, compact or terminal"
     },
     "rowHeight": {
      "class": "expression",
@@ -3217,7 +3268,7 @@
    "library": "drishti-inputs-more",
    "stability": "stable",
    "genui": "offered",
-   "doc": "A text field whose value follows a shape.",
+   "doc": "A text field with a fixed shape, such as an account code or a phone number.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-masked",
    "options": {
     "mask": {
@@ -3267,11 +3318,13 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field is off and left out of the tab order"
     },
     "readOnly": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "shown and focusable, not edited"
     }
    },
    "events": [
@@ -3297,7 +3350,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The value was committed."
+     "doc": "The reader left the field, or pressed Enter, with a different value."
     },
     "input": {
      "dom": "drishti:input",
@@ -3316,7 +3369,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The text changed as it was typed."
+     "doc": "Each keystroke or paste; detail.raw holds the characters without the fixed marks and detail.complete says whether every slot is filled."
     },
     "invalid": {
      "dom": "drishti:invalid",
@@ -3332,7 +3385,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The value is not allowed."
+     "doc": "The value is missing though required, or is incomplete; detail.reason says why in words."
     }
    },
    "bind": {
@@ -3358,7 +3411,8 @@
     "options": {
      "class": "value",
      "type": "json",
-     "required": true
+     "required": true,
+     "doc": "the choices: plain values or {value, label, detail, group, disabled}"
     },
     "value": {
      "class": "value",
@@ -3382,11 +3436,13 @@
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field's accessible name"
     },
     "placeholder": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the words shown while nothing is picked"
     },
     "disabled": {
      "class": "expression",
@@ -3510,7 +3566,8 @@
     "items": {
      "class": "value",
      "type": "json",
-     "required": true
+     "required": true,
+     "doc": "the entries of the list, each with an id, a label and optional detail, group and children"
     },
     "value": {
      "class": "expression",
@@ -3627,7 +3684,7 @@
    "library": "drishti-inputs-more",
    "stability": "stable",
    "genui": "offered",
-   "doc": "A number field with a stepper.",
+   "doc": "A number typed or stepped, kept within its bounds and on its step.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-number",
    "options": {
     "label": {
@@ -3687,7 +3744,8 @@
     },
     "placeholder": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the words shown while the field is empty"
     },
     "help": {
      "class": "expression",
@@ -3701,7 +3759,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field and its buttons are off"
     },
     "readOnly": {
      "class": "expression",
@@ -3737,7 +3796,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The value changed (typed and committed, or stepped); null when the field was emptied."
+     "doc": "The number changed by typing, a key or a button; null when the field was emptied."
     },
     "invalid": {
      "dom": "drishti:invalid",
@@ -3753,7 +3812,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The typed text is not a number, or is outside min and max."
+     "doc": "What was typed is not a number, is out of bounds, or is missing though required."
     }
    },
    "bind": {
@@ -3803,7 +3862,8 @@
     },
     "searchMin": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the number of options above which search=auto shows the search field"
     },
     "name": {
      "class": "expression",
@@ -3812,7 +3872,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the control cannot be opened or changed"
     },
     "renderOption": {
      "class": "code-only",
@@ -4477,7 +4538,7 @@
    "library": "drishti-inputs-more",
    "stability": "stable",
    "genui": "offered",
-   "doc": "A slider of one value or of a range.",
+   "doc": "One value or a range picked on a track.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-slider",
    "options": {
     "label": {
@@ -4487,15 +4548,18 @@
     },
     "min": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the value at the start of the track"
     },
     "max": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the value at the end of the track"
     },
     "step": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "one press of an arrow key; a dragged value is put on the step"
     },
     "bigStep": {
      "class": "expression",
@@ -4549,7 +4613,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the thumbs are off and left out of the tab order"
     },
     "readOnly": {
      "class": "expression",
@@ -4583,7 +4648,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The value came to rest (a key, or the pointer let go); a range sends [low, high]."
+     "doc": "The value came to rest: a key was pressed or the pointer let go."
     },
     "input": {
      "dom": "drishti:input",
@@ -4606,7 +4671,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The value while it moves."
+     "doc": "The thumb is moving under a pointer; detail.value is [low, high] for a range."
     }
    },
    "bind": {
@@ -4883,8 +4948,7 @@
     "value": {
      "class": "value",
      "type": "json",
-     "doc": "Not used: read the sizes with component.getSizes().",
-     "untyped": true
+     "doc": "Not used: read the sizes with component.getSizes()."
     }
    },
    "events": [
@@ -4969,7 +5033,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the switch cannot be turned"
     }
    },
    "events": [
@@ -5015,7 +5080,8 @@
     "tabs": {
      "class": "value",
      "type": "json",
-     "required": true
+     "required": true,
+     "doc": "the tabs in order, each with an id, a label and its content"
     },
     "value": {
      "class": "expression",
@@ -5028,7 +5094,8 @@
      "values": [
       "horizontal",
       "vertical"
-     ]
+     ],
+     "doc": "tabs in a row (horizontal) or in a column (vertical), which also picks the arrow keys that move"
     },
     "manual": {
      "class": "expression",
@@ -5100,7 +5167,7 @@
    "library": "drishti-inputs-more",
    "stability": "stable",
    "genui": "offered",
-   "doc": "Words typed as chips, with suggestions.",
+   "doc": "Free words kept as a list of tags.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-tags",
    "options": {
     "label": {
@@ -5150,7 +5217,8 @@
     },
     "placeholder": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the words shown in the empty text field"
     },
     "help": {
      "class": "expression",
@@ -5164,7 +5232,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field and the tags' remove buttons are off"
     },
     "readOnly": {
      "class": "expression",
@@ -5203,7 +5272,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "The tags changed."
+     "doc": "Tags were added or removed; detail.value is the list as it now stands."
     },
     "invalid": {
      "dom": "drishti:invalid",
@@ -5219,7 +5288,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "A tag was refused."
+     "doc": "A tag was refused (a duplicate, past the most, or not matching); detail.reason says why."
     }
    },
    "bind": {
@@ -5436,23 +5505,28 @@
     },
     "min": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the earliest time allowed, as HH:MM"
     },
     "max": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the latest time allowed, as HH:MM"
     },
     "required": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "an empty field is not valid"
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field's accessible name"
     },
     "placeholder": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the words shown while the field is empty"
     },
     "disabled": {
      "class": "expression",
@@ -5728,7 +5802,8 @@
     },
     "multiple": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "several nodes may be ticked; false lets one be picked"
     },
     "value": {
      "class": "value",
@@ -5742,7 +5817,8 @@
     },
     "label": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "the field's accessible name"
     },
     "placeholder": {
      "class": "expression",
@@ -6030,13 +6106,14 @@
    "genui": "not-offered",
    "genuiWhy": "the Core language does this job: write form: with steps: a Core form takes its fields in steps, with rules and drafts",
    "use": "form: with steps: a Core form takes its fields in steps, with rules and drafts",
-   "doc": "",
+   "doc": "Steps taken in order, each checked before the next.",
    "schema": "drishti-inputs-more/drishti_options.schema.json#/$defs/drishti-wizard",
    "options": {
     "steps": {
      "class": "value",
      "type": "json",
-     "required": true
+     "required": true,
+     "doc": "the steps in order, each with an id, a label, its content and an optional check"
     },
     "value": {
      "class": "expression",
@@ -6070,7 +6147,8 @@
     },
     "disabled": {
      "class": "expression",
-     "type": "expression"
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
     }
    },
    "events": [
@@ -6083,26 +6161,60 @@
     "cancel": {
      "dom": "drishti:cancel",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The Cancel button was pressed (shown with the cancel option)."
     },
     "finish": {
      "dom": "drishti:finish",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Finish passed the last check and every step that is not optional is done."
     },
     "refused": {
      "dom": "drishti:refused",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "A step's check, or a step not yet done, stopped the move; detail.reason is said under the step."
     },
     "step": {
      "dom": "drishti:step",
      "detail": {
-      "type": "null"
-     }
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "previous": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Another step is shown; detail.value is its id and detail.previous the one left."
     }
    },
    "bind": {},

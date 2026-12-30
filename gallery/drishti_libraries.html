@@ -46,7 +46,7 @@
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>drishti-chart-map-zoom</code></th><td>1</td><td class="lb-num">4,202</td><td class="lb-num">5,000</td><td>4.0.2</td><td>The drill crumb, region shading and place pick of a map (a lazy part)</td><td>kernel</td><td>provides chart.map: zoom</td></tr>
-<tr><th scope="row"><code>drishti-chart-core</code></th><td>3</td><td class="lb-num">145,044</td><td class="lb-num">150,000</td><td>3.7.0</td><td>The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt;</td><td>kernel, values, visual, inputs-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-chart-core</code></th><td>3</td><td class="lb-num">145,114</td><td class="lb-num">150,000</td><td>3.7.0</td><td>The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt;</td><td>kernel, values, visual, inputs-core</td><td></td></tr>
 <tr><th scope="row"><code>drishti-chart-panels</code></th><td>3</td><td class="lb-num">32,514</td><td class="lb-num">33,500</td><td>3.7.0</td><td>The painter&#x27;s charts: panelOption and PanelCharts</td><td>kernel, values, visual</td><td>needs chart.map</td></tr>
 <tr><th scope="row"><code>drishti-chart-kinds</code></th><td>4</td><td class="lb-num">37,238</td><td class="lb-num">39,000</td><td>3.7.0</td><td>Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar</td><td>kernel, chart-core</td><td></td></tr>
 <tr><th scope="row"><code>drishti-chart-map</code></th><td>4</td><td class="lb-num">8,651</td><td class="lb-num">8,780</td><td>4.0.2</td><td>The map panel of the painter&#x27;s charts (a lazy part)</td><td>kernel, chart-panels</td><td>needs chart.map; provides chart.map: draw</td></tr>
@@ -77,7 +77,7 @@
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>drishti-events-core</code></th><td>2</td><td class="lb-num">92,706</td><td class="lb-num">97,000</td><td>3.7.0</td><td>Events in the page and across tabs: topics, publish and subscribe, request and reply, streams</td><td>kernel, values</td><td>needs events.part</td></tr>
-<tr><th scope="row"><code>drishti-events-agui</code></th><td>3</td><td class="lb-num">42,406</td><td class="lb-num">44,000</td><td>4.0.0</td><td>AG-UI codec, turn reducer and turn view (a lazy part)</td><td>kernel, events-core</td><td>provides events.part: agui</td></tr>
+<tr><th scope="row"><code>drishti-events-agui</code></th><td>3</td><td class="lb-num">42,510</td><td class="lb-num">44,000</td><td>4.0.0</td><td>AG-UI codec, turn reducer and turn view (a lazy part)</td><td>kernel, events-core</td><td>provides events.part: agui</td></tr>
 <tr><th scope="row"><code>drishti-events-inspector</code></th><td>3</td><td class="lb-num">18,012</td><td class="lb-num">19,000</td><td>3.7.0</td><td>The events inspector on drishti-grid (loaded on demand)</td><td>kernel, visual, events-core</td><td>provides events.part: inspector; uses drishti-grid-view</td></tr>
 <tr><th scope="row"><code>drishti-events-link</code></th><td>3</td><td class="lb-num">107,217</td><td class="lb-num">110,000</td><td>3.7.0</td><td>Events with a server: connection, outbox, sequence, transports, status, the shared hub</td><td>kernel, values, events-core</td><td></td></tr>
 <tr><th scope="row"><code>drishti-events-mock</code></th><td>4</td><td class="lb-num">22,731</td><td class="lb-num">24,000</td><td>3.7.0</td><td>The events mock server and MockTabs (loaded on demand)</td><td>kernel, events-core, events-link</td><td></td></tr>
@@ -87,8 +87,8 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-graph-core</code></th><td>3</td><td class="lb-num">163,297</td><td class="lb-num">167,000</td><td>3.7.0</td><td>Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff</td><td>kernel, values, visual, inputs-core</td><td>needs graph.panel</td></tr>
-<tr><th scope="row"><code>drishti-graph-table</code></th><td>6</td><td class="lb-num">11,180</td><td class="lb-num">12,000</td><td>3.7.0</td><td>The graph&#x27;s tables on drishti-grid, added to the graph through graph.panel</td><td>kernel, graph-core, grid-model, grid-view</td><td>provides graph.panel: tables</td></tr>
+<tr><th scope="row"><code>drishti-graph-core</code></th><td>3</td><td class="lb-num">163,328</td><td class="lb-num">167,000</td><td>3.7.0</td><td>Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff</td><td>kernel, values, visual, inputs-core</td><td>needs graph.panel</td></tr>
+<tr><th scope="row"><code>drishti-graph-table</code></th><td>6</td><td class="lb-num">11,328</td><td class="lb-num">12,000</td><td>3.7.0</td><td>The graph&#x27;s tables on drishti-grid, added to the graph through graph.panel</td><td>kernel, graph-core, grid-model, grid-view</td><td>provides graph.panel: tables</td></tr>
 </tbody>
 </table>
 <h2>Grid</h2>
@@ -111,7 +111,7 @@
 <tr><th scope="row"><code>drishti-grid-xlsx</code></th><td>3</td><td class="lb-num">14,251</td><td class="lb-num">14,500</td><td>4.0.2</td><td>Plain Excel export, the zip writer and Excel formats (a lazy part)</td><td>kernel, values, grid-model</td><td>provides grid.xlsx: plain</td></tr>
 <tr><th scope="row"><code>drishti-grid-charts</code></th><td>4</td><td class="lb-num">19,294</td><td class="lb-num">24,000</td><td>4.0.0</td><td>Range charts and pivot charts of a grid (a lazy part)</td><td>kernel, values, inputs-core, grid-model, chart-core</td><td>provides grid.charts: charts</td></tr>
 <tr><th scope="row"><code>drishti-grid-export</code></th><td>4</td><td class="lb-num">37,483</td><td class="lb-num">40,000</td><td>4.0.0</td><td>Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part)</td><td>kernel, values, grid-model, grid-xlsx</td><td>provides grid.export: workbook</td></tr>
-<tr><th scope="row"><code>drishti-grid-view</code></th><td>5</td><td class="lb-num">259,342</td><td class="lb-num">260,500</td><td>3.7.0</td><td>Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings</td><td>kernel, values, visual, inputs-core, inputs-forms, grid-model, inputs-dates, inputs-code</td><td>needs grid.band; needs grid.charts; needs grid.clipboard; needs grid.detail; needs grid.fill; needs grid.headings; needs grid.chrome; needs grid.tools</td></tr>
+<tr><th scope="row"><code>drishti-grid-view</code></th><td>5</td><td class="lb-num">259,357</td><td class="lb-num">260,500</td><td>3.7.0</td><td>Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings</td><td>kernel, values, visual, inputs-core, inputs-forms, grid-model, inputs-dates, inputs-code</td><td>needs grid.band; needs grid.charts; needs grid.clipboard; needs grid.detail; needs grid.fill; needs grid.headings; needs grid.chrome; needs grid.tools</td></tr>
 <tr><th scope="row"><code>drishti-grid-live</code></th><td>6</td><td class="lb-num">79,878</td><td class="lb-num">82,000</td><td>3.7.0</td><td>A live table: live rows, the record panel and live editing</td><td>kernel, values, inputs-core, inputs-forms, grid-model, grid-view, grid-window</td><td></td></tr>
 </tbody>
 </table>
@@ -119,10 +119,10 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-inputs-core</code></th><td>2</td><td class="lb-num">117,778</td><td class="lb-num">121,000</td><td>3.7.0</td><td>Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls</td><td>kernel, values</td><td>provides inputs.widget: Select</td></tr>
+<tr><th scope="row"><code>drishti-inputs-core</code></th><td>2</td><td class="lb-num">118,118</td><td class="lb-num">121,000</td><td>3.7.0</td><td>Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls</td><td>kernel, values</td><td>provides inputs.widget: Select</td></tr>
 <tr><th scope="row"><code>drishti-inputs-code</code></th><td>3</td><td class="lb-num">52,751</td><td class="lb-num">54,000</td><td>3.7.0</td><td>The code editor and diff over CodeMirror</td><td>kernel, inputs-core</td><td>provides inputs.widget: CodeEditor</td></tr>
 <tr><th scope="row"><code>drishti-inputs-dates</code></th><td>3</td><td class="lb-num">51,914</td><td class="lb-num">54,000</td><td>3.7.0</td><td>Date, date-range, time and date-time pickers with holiday calendars</td><td>kernel, values, inputs-core</td><td>provides inputs.widget: DatePicker</td></tr>
-<tr><th scope="row"><code>drishti-inputs-more</code></th><td>3</td><td class="lb-num">57,894</td><td class="lb-num">70,000</td><td>5.0.0</td><td>Number input, slider, masked text, tags input, accordion and wizard</td><td>kernel, values, inputs-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-inputs-more</code></th><td>3</td><td class="lb-num">58,131</td><td class="lb-num">70,000</td><td>5.0.0</td><td>Number input, slider, masked text, tags input, accordion and wizard</td><td>kernel, values, inputs-core</td><td></td></tr>
 <tr><th scope="row"><code>drishti-inputs-filters</code></th><td>4</td><td class="lb-num">28,141</td><td class="lb-num">29,000</td><td>3.7.0</td><td>The filter bar, the query builder and the what-if controls</td><td>kernel, values, inputs-core, inputs-dates, inputs-more</td><td></td></tr>
 <tr><th scope="row"><code>drishti-inputs-forms</code></th><td>4</td><td class="lb-num">93,622</td><td class="lb-num">96,000</td><td>3.7.0</td><td>Forms from a schema, the guarded action, column mapping, a page&#x27;s own fields upgraded</td><td>kernel, values, inputs-core, inputs-dates, inputs-code</td><td></td></tr>
 <tr><th scope="row"><code>drishti-inputs-approval</code></th><td>5</td><td class="lb-num">25,838</td><td class="lb-num">27,000</td><td>3.7.0</td><td>The approval panel</td><td>kernel, keys, values, inputs-core, inputs-code, inputs-forms</td><td></td></tr>
@@ -215,15 +215,15 @@
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
 <tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">104,167 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">991,419 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,084,703 bytes</td><td>12</td></tr>
-<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">451,437 bytes + ECharts</td><td>5</td></tr>
-<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">400,939 bytes</td><td>5</td></tr>
-<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">469,690 bytes</td><td>5</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">991,774 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,085,058 bytes</td><td>12</td></tr>
+<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">451,847 bytes + ECharts</td><td>5</td></tr>
+<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">401,279 bytes</td><td>5</td></tr>
+<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">470,061 bytes</td><td>5</td></tr>
 <tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">518,320 bytes</td><td>6</td></tr>
 <tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">550,834 bytes + ECharts</td><td>7</td></tr>
 <tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">260,593 bytes</td><td>3</td></tr>
-<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">779,117 bytes</td><td>10</td></tr>
+<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">779,457 bytes</td><td>10</td></tr>
 </tbody>
 </table>
 </main>

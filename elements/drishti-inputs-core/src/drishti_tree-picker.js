@@ -28,10 +28,10 @@ import { InputBase, Popover, debounce, uid } from './drishti_inputs-dom.js';
  * @property {import('./drishti_tree.js').TreeNode[]} nodes the roots (with children, or hasChildren for the loader)
  * @property {function(Object): Promise<Array>} [loadChildren] a node's children from the server, the first time it opens
  * @property {function(string): Promise<Array<{node: Object, path: Object[]}>>} [search] search on the server (else the loaded levels)
- * @property {boolean} [multiple=true]
+ * @property {boolean} [multiple=true] several nodes may be ticked; false lets one be picked
  * @property {string[]} [value] the checked ids (compact: a node stands for everything under it)
  * @property {boolean} [inline=false] the tree in the page rather than in a panel
- * @property {string} [label]
+ * @property {string} [label] the field's accessible name
  * @property {string} [placeholder='Everything'] the words when nothing is checked
  */
 

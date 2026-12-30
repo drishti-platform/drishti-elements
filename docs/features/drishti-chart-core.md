@@ -19,7 +19,7 @@
 
 The chart's core: one engine-neutral spec over the vendored ECharts (the spec and its checks, the axis kinds, layers and the map kind, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates, and &lt;drishti-chart&gt;
 
-library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 145,044 bytes
+library [`drishti-chart-core`](../api/drishti-chart-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 145,114 bytes
 
 ```example colour-diverging
 <div id="example" style="height: 200px"></div>

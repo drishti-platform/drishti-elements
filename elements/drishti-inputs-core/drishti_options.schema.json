@@ -76,6 +76,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the button cannot be pressed and is left out of the tab order",
      "default": false,
      "x-class": "expression"
     },
@@ -175,13 +176,14 @@
        }
       ]
      },
-     "description": "the options (strings, numbers or choices), or a server search: (text, signal) to options",
+     "description": "the options, or a server search: (text, signal) to options",
      "x-class": "data",
      "x-code-dropped": [
       "$|function"
      ]
     },
     "value": {
+     "description": "the option picked at the start, as {value, label}",
      "anyOf": [
       {
        "type": "object",
@@ -213,11 +215,13 @@
     },
     "debounceMs": {
      "type": "number",
+     "description": "how long typing must pause before a server search is asked, in milliseconds",
      "default": 200,
      "x-class": "expression"
     },
     "minChars": {
      "type": "number",
+     "description": "the fewest characters typed before the search is asked",
      "default": 1,
      "x-class": "expression"
     },
@@ -235,10 +239,12 @@
     },
     "label": {
      "type": "string",
+     "description": "the field's accessible name",
      "x-class": "expression"
     },
     "placeholder": {
      "type": "string",
+     "description": "the words shown while the field is empty",
      "x-class": "expression"
     },
     "renderOption": {
@@ -294,6 +300,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "nothing can be dropped or picked",
      "default": false,
      "x-class": "expression"
     },
@@ -331,6 +338,7 @@
        }
       ]
      },
+     "description": "the choices: plain values or {value, label, detail, group, disabled}",
      "x-class": "value"
     },
     "value": {
@@ -377,10 +385,12 @@
     },
     "label": {
      "type": "string",
+     "description": "the field's accessible name",
      "x-class": "expression"
     },
     "placeholder": {
      "type": "string",
+     "description": "the words shown while nothing is picked",
      "default": "Any",
      "x-class": "expression"
     },
@@ -405,6 +415,7 @@
      "items": {
       "$ref": "#/$defs/NavItem"
      },
+     "description": "the entries of the list, each with an id, a label and optional detail, group and children",
      "x-class": "value"
     },
     "value": {
@@ -516,6 +527,7 @@
     },
     "searchMin": {
      "type": "number",
+     "description": "the number of options above which search=auto shows the search field",
      "default": 8,
      "x-class": "expression"
     },
@@ -526,6 +538,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the control cannot be opened or changed",
      "default": false,
      "x-class": "expression"
     },
@@ -587,9 +600,12 @@
      "x-class": "expression"
     },
     "value": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
      "description": "Not used: read the sizes with component.getSizes().",
-     "x-class": "value",
-     "x-untyped": "$: open (says nothing about what it holds)"
+     "x-class": "value"
     }
    },
    "additionalProperties": false,
@@ -620,6 +636,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the switch cannot be turned",
      "default": false,
      "x-class": "expression"
     }
@@ -636,6 +653,7 @@
      "items": {
       "$ref": "#/$defs/TabDef"
      },
+     "description": "the tabs in order, each with an id, a label and its content",
      "x-class": "value"
     },
     "value": {
@@ -648,6 +666,7 @@
       "horizontal",
       "vertical"
      ],
+     "description": "tabs in a row (horizontal) or in a column (vertical), which also picks the arrow keys that move",
      "default": "horizontal",
      "x-class": "expression"
     },
@@ -698,6 +717,7 @@
     },
     "multiple": {
      "type": "boolean",
+     "description": "several nodes may be ticked; false lets one be picked",
      "default": true,
      "x-class": "expression"
     },
@@ -717,6 +737,7 @@
     },
     "label": {
      "type": "string",
+     "description": "the field's accessible name",
      "x-class": "expression"
     },
     "placeholder": {
@@ -783,6 +804,7 @@
     },
     "disabled": {
      "type": "boolean",
+     "description": "the button cannot be pressed and is left out of the tab order",
      "default": false
     },
     "cls": {

@@ -26,9 +26,9 @@ import { fitNumber, ratioOf, valueAt, decimalsOf } from './drishti_more-model.js
 /**
  * @typedef {Object} SliderOptions
  * @property {string} [label] what the value is ("Confidence level"); a range's thumbs are named "<label>, low" and "<label>, high"
- * @property {number} [min=0]
- * @property {number} [max=100]
- * @property {number} [step=1]
+ * @property {number} [min=0] the value at the start of the track
+ * @property {number} [max=100] the value at the end of the track
+ * @property {number} [step=1] one press of an arrow key; a dragged value is put on the step
  * @property {number} [bigStep] one press of Page Up or Page Down (default a tenth of the track, on the step)
  * @property {boolean} [range=false] two thumbs: the value is [low, high]
  * @property {(number|number[])} [value] the starting value (a range: [low, high]; default min, or [min, max])
@@ -39,7 +39,7 @@ import { fitNumber, ratioOf, valueAt, decimalsOf } from './drishti_more-model.js
  * @property {Array<(number|{value: number, label: string})>} [ticks] marks under the track with their words
  * @property {boolean} [showValue=true] the value written beside the label
  * @property {string} [help] what the slider is for, said after its name (aria-description)
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] the thumbs are off and left out of the tab order
  * @property {boolean} [readOnly=false] shown and focusable, not moved
  */
 
@@ -244,9 +244,10 @@ export class Slider extends InputBase {
 }
 
 /**
- * A slider of one value or of a range.
+ * One value or a range picked on a track.
  * @element drishti-slider
  * @bind value change value
- * @fires drishti:change {{ value: (number|number[]) }} The value came to rest (a key, or the pointer let go); a range sends [low, high].
- * @fires drishti:input {{ value: (number|number[]) }} The value while it moves.
+ * @fires drishti:input {{ value: number | number[] }} The thumb is moving under a pointer; detail.value is [low, high] for a range.
+ * @fires drishti:change {{ value: number | number[] }} The value came to rest: a key was pressed or the pointer let go.
+ * @prop disabled Turns the slider off and on; reads true while it is off.
  */

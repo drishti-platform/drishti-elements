@@ -278,7 +278,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```js
-<drishti-time label="Cut-off" placeholder="HH:mm"></drishti-time>
+<drishti-time label="Cut-off" placeholder="HH:mm" min="07:00" max="18:00" step="30" required></drishti-time>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -300,7 +300,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```js
-<drishti-datetime label="Valuation cut-off" calendar="US"></drishti-datetime>
+<drishti-datetime label="Valuation cut-off" calendar="US" min="2026-11-02T07:00" max="2026-11-27T18:00" step="30" required></drishti-datetime>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -344,6 +344,8 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1).
 
+The TARGET calendar with businessOnly off: a weekend or a holiday can be picked, and is still marked.
+
 ```js
 <drishti-date></drishti-date>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -370,7 +372,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```js
-<drishti-date label="Business date" calendar="US" as-of="2026-11-06" placeholder="yyyy-mm-dd"></drishti-date>
+<drishti-date label="Business date" calendar="US" as-of="2026-11-06" placeholder="yyyy-mm-dd" min="2026-01-01" max="2026-12-31" required></drishti-date>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -419,7 +421,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```js
-<drishti-date-range label="Trade dates" calendar="US" as-of="2026-11-06"></drishti-date-range>
+<drishti-date-range label="Trade dates" calendar="US" as-of="2026-11-06" min="2026-01-01" max="2026-12-31"></drishti-date-range>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
@@ -522,6 +524,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1).
 
+max stops a fourth pick and says why; chips past the third are counted as "+N".
+
 ```js
 <drishti-multiselect></drishti-multiselect>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -544,7 +548,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```js
-<drishti-multiselect label="Desks" placeholder="All desks"></drishti-multiselect>
+<drishti-multiselect label="Desks" placeholder="All desks" max="3"></drishti-multiselect>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
@@ -646,6 +650,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1).
 
+A short list: with search set to auto no search field is shown.
+
 ```js
 <drishti-select></drishti-select>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -671,6 +677,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 ### Nothing picked yet
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2).
+
+A placeholder is shown and nothing is picked until the reader chooses.
 
 ```js
 <drishti-select></drishti-select>
@@ -756,6 +764,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1).
 
+direction: 'vertical' stacks three panes, each with its minimum and one with a maximum; drag or use the arrows on a separator.
+
 ```js
 <drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -784,7 +794,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 All the attributes this element reads, and a handler for each event (see the console).
 
 ```js
-<drishti-split label="Panes"></drishti-split>
+<drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
@@ -797,7 +807,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
         { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
       ],
       direction: 'horizontal',
-      label: 'Editor and preview'
+      label: 'Panes',
+      step: 20
     },
     onResize: function (detail) { console.log(detail); },
     onResized: function (detail) { console.log(detail); }
@@ -843,6 +854,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 ### Vertical, Enter or Space opens
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1).
+
+Tabs in a column: with manual the arrows only move the focus, and Enter or Space opens the tab.
 
 ```js
 <drishti-tabs></drishti-tabs>
@@ -908,30 +921,61 @@ A figure typed or stepped (the spin button pattern): Up and Down a step, Page ke
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=0).
 
-```js
-import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Type 2.5m or use Up and Down. The value is kept on its step and above zero.
 
-const number = new NumberInput(document.getElementById('number'), { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' });
+```js
+<drishti-number></drishti-number>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-number');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Notional', value: 2500000, min: 0, step: 100000, decimals: 0, prefix: '$' },
+    onChange: function (detail) { console.log('notional', detail.value); }
+  });
+});
+</script>
 ```
 
-### A shock in basis points, −200 to +200
+### A shock in basis points
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=1). It differs from the first by `label` = `"Parallel shock"`, `value` = `25`, `min` = `-200`, `max` = `200`, `step` = `5`, `prefix` = `""`, `suffix` = `" bp"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=1).
+
+Bounds of minus to plus 200 with a suffix; a value outside them is refused with words under the field.
 
 ```js
-import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const number = new NumberInput(document.getElementById('number'), { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, decimals: 0, suffix: ' bp' });
+<drishti-number></drishti-number>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-number');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Parallel shock', value: 25, min: -200, max: 200, step: 5, suffix: ' bp' }
+  });
+});
+</script>
 ```
 
-### A rate with two decimals, required
+### Every attribute and event
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=2). It differs from the first by `label` = `"Rate"`, `value` = `4.25`, `min` = `0`, `max` = `20`, `step` = `0.05`, `decimals` = `2`, `prefix` = `""`, `suffix` = `"%"`, `required` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=number-input&tab=examples&ex=2).
+
+The simple settings as attributes, the value and the disabled state as properties, and a handler for each event (see the console).
 
 ```js
-import { NumberInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const number = new NumberInput(document.getElementById('number'), { label: 'Rate', value: 4.25, min: 0, max: 20, step: 0.05, decimals: 2, suffix: '%', required: true });
+<drishti-number label="Rate" help="The fixed rate of the new trade" min="0" max="20" step="0.05" placeholder="0.00" required></drishti-number>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-number');
+  Drishti.elements.kits.bindElement(el, {
+    value: 4.25,
+    disabled: false,
+    onChange: function (detail) { console.log('rate', detail.value); },
+    onInvalid: function (detail) { console.log(detail.reason); }
+  });
+});
+</script>
 ```
 
 ## Step 13: Slider
@@ -944,36 +988,75 @@ One value or a range on a track (the slider and multi-thumb slider patterns): ar
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=0).
 
-```js
-import { Slider } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Arrows move a tenth of a percent; the value is said beside the label.
 
-const slider = new Slider(document.getElementById('slider'), { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' });
+```js
+<drishti-slider></drishti-slider>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-slider');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Confidence level', min: 90, max: 99.9, step: 0.1, value: 99, suffix: '%' },
+    onChange: function (detail) { console.log('confidence', detail.value); }
+  });
+});
+</script>
 ```
 
-### A range of tenors, in years, with ticks
+### A range of tenors, with ticks
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=1). It differs from the first by `label` = `"Tenor"`, `min` = `0`, `max` = `30`, `step` = `1`, `value` = `[2, 10]`, `range` = `true`, `suffix` = `"y"`, `ticks` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=1).
+
+Two thumbs that never cross; the value is [low, high].
 
 ```js
-import { Slider } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const slider = new Slider(document.getElementById('slider'), {
-  ticks: [
-    { value: 0, label: '0y' },
-    { value: 2, label: '2y' },
-    { value: 5, label: '5y' },
-    { value: 10, label: '10y' },
-    { value: 20, label: '20y' },
-    { value: 30, label: '30y' }
-  ],
-  label: 'Tenor',
-  min: 0,
-  max: 30,
-  step: 1,
-  value: [2, 10],
-  range: true,
-  suffix: 'y'
+<drishti-slider></drishti-slider>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-slider');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Tenor',
+      min: 0,
+      max: 30,
+      step: 1,
+      value: [2, 10],
+      range: true,
+      suffix: 'y',
+      ticks: [
+        { value: 0, label: '0y' },
+        { value: 5, label: '5y' },
+        { value: 10, label: '10y' },
+        { value: 30, label: '30y' }
+      ]
+    }
+  });
 });
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=slider&tab=examples&ex=2).
+
+The simple settings as attributes and a handler for each event: input while the thumb moves, change when it rests.
+
+```js
+<drishti-slider label="Limit used" help="Share of the VaR limit" min="0" max="100" step="5"></drishti-slider>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-slider');
+  Drishti.elements.kits.bindElement(el, {
+    value: 60,
+    disabled: false,
+    onInput: function (detail) { console.log('moving', detail.value); },
+    onChange: function (detail) { console.log('rested', detail.value); }
+  });
+});
+</script>
 ```
 
 ## Step 14: Masked input
@@ -986,30 +1069,62 @@ A fixed shape (9 a digit, A a letter, * either): the marks are put in as a perso
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=0).
 
-```js
-import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Type ab123456: the dash is put in and the letters are kept in capitals.
 
-const masked = new MaskedInput(document.getElementById('masked'), { label: 'Account', mask: 'AA-999999', upper: true });
+```js
+<drishti-masked></drishti-masked>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-masked');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Account', mask: 'AA-999999', upper: true },
+    onChange: function (detail) { console.log(detail.value, detail.complete); }
+  });
+});
+</script>
 ```
 
 ### A phone number
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=1). It differs from the first by `label` = `"Desk phone"`, `mask` = `"(999) 999-9999"`, `upper` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=1).
+
+Brackets, a space and a dash are filled in as the digits arrive.
 
 ```js
-import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const masked = new MaskedInput(document.getElementById('masked'), { label: 'Desk phone', mask: '(999) 999-9999', upper: false });
+<drishti-masked></drishti-masked>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-masked');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Desk phone', mask: '(999) 999-9999' }
+  });
+});
+</script>
 ```
 
-### A date as digits, the characters alone as the value
+### Every attribute and event
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=2). It differs from the first by `label` = `"Settlement date"`, `mask` = `"9999-99-99"`, `valueAs` = `"raw"`, `upper` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=masked-input&tab=examples&ex=2).
+
+The mask, the value and the rest as attributes; input fires on every keystroke, change when the field is left, invalid when it is incomplete.
 
 ```js
-import { MaskedInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const masked = new MaskedInput(document.getElementById('masked'), { label: 'Settlement date', mask: '9999-99-99', valueAs: 'raw', upper: false });
+<drishti-masked label="Settlement date" help="Year, month and day" mask="9999-99-99" placeholder="yyyy-mm-dd" required></drishti-masked>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-masked');
+  Drishti.elements.kits.bindElement(el, {
+    value: '2026-11-06',
+    disabled: false,
+    onInput: function (detail) { console.log('typed', detail.raw); },
+    onChange: function (detail) { console.log('left', detail.value); },
+    onInvalid: function (detail) { console.log(detail.reason); }
+  });
+});
+</script>
 ```
 
 ## Step 15: Tags input
@@ -1022,21 +1137,66 @@ Free words kept as tags: Enter or a comma adds, a paste of several adds each, a 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=0).
 
-```js
-import { TagsInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Type a few letters and pick, or add your own; a seventh tag is refused in words.
 
-// suggestions: your data and hooks (the gallery passes its sample ones)
-const tags = new TagsInput(document.getElementById('tags'), { suggestions, label: 'Desks', value: ['Rates', 'FX'], max: 6 });
+```js
+<drishti-tags></drishti-tags>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tags');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Desks',
+      value: ['Rates', 'FX'],
+      max: 6,
+      suggestions: ['Rates', 'FX', 'Credit', 'Equity', 'Commodities', 'Treasury', 'Repo', 'Munis']
+    },
+    onChange: function (detail) { console.log('desks', detail.value.join(', ')); }
+  });
+});
+</script>
 ```
 
-### Ticket ids that must match a pattern
+### Ticket numbers that must match a pattern
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=1). It differs from the first by `label` = `"Tickets"`, `value` = `[]`, `pattern` = `"[A-Z]{2,5}-[0-9]+"`, `placeholder` = `"ABC-123"`, `plain` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=1).
+
+A tag that is not two to five capitals, a dash and digits is refused and said why.
 
 ```js
-import { TagsInput } from '/elements/drishti-inputs-more/src/drishti_index.js';
+<drishti-tags></drishti-tags>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tags');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Tickets', value: [], pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123' }
+  });
+});
+</script>
+```
 
-const tags = new TagsInput(document.getElementById('tags'), { label: 'Tickets', value: [], max: 6, pattern: '[A-Z]{2,5}-[0-9]+', placeholder: 'ABC-123' });
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tags-input&tab=examples&ex=2).
+
+The simple settings as attributes, the tags as the value property and a handler for each event.
+
+```js
+<drishti-tags label="Reviewers" help="Who must approve" max="4" placeholder="Add a name" required></drishti-tags>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tags');
+  Drishti.elements.kits.bindElement(el, {
+    value: ['A. Rao', 'M. Ito'],
+    disabled: false,
+    onChange: function (detail) { console.log(detail.added, detail.removed); },
+    onInvalid: function (detail) { console.log(detail.reason); }
+  });
+});
+</script>
 ```
 
 ## Step 16: Accordion
@@ -1045,62 +1205,95 @@ Sections under headings (the accordion pattern): Enter or Space opens and closes
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples).
 
-### Several open
+### Several sections open
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=0).
 
-```js
-import { Accordion } from '/elements/drishti-inputs-more/src/drishti_index.js';
+The parts of a trade; the audit section is disabled and skipped by the arrow keys.
 
-const accordion = new Accordion(document.getElementById('accordion'), {
-  sections: [
-    {
-      id: 'economics',
-      label: 'Economics',
-      detail: '4 fields',
-      content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.'
+```js
+<drishti-accordion></drishti-accordion>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-accordion');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Trade details',
+      value: ['economics'],
+      sections: [
+        {
+          id: 'economics',
+          label: 'Economics',
+          detail: '4 fields',
+          content: 'Notional 25,000,000 USD, fixed 4.25%, 5 years, semi-annual.'
+        },
+        {
+          id: 'parties',
+          label: 'Parties',
+          content: 'Counterparty Acme Bank, book Rates / Swaps, trader A. Rao.'
+        },
+        { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
+        { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
+      ]
     },
-    {
-      id: 'parties',
-      label: 'Parties',
-      content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.'
-    },
-    { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
-    { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
-  ],
-  label: 'Trade details',
-  value: ['economics']
+    onChange: function (detail) { console.log(detail.id, detail.open); }
+  });
 });
+</script>
 ```
 
 ### One at a time, never none
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=1). It differs from the first by `single` = `true`, `collapsible` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=1).
+
+single closes the other section; collapsible: false keeps one open.
 
 ```js
-import { Accordion } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-const accordion = new Accordion(document.getElementById('accordion'), {
-  sections: [
-    {
-      id: 'economics',
-      label: 'Economics',
-      detail: '4 fields',
-      content: 'Notional 25,000,000 USD · fixed 4.25% · 5y · semi-annual.'
-    },
-    {
-      id: 'parties',
-      label: 'Parties',
-      content: 'Counterparty Acme Bank · book Rates / Swaps · trader A. Rao.'
-    },
-    { id: 'audit', label: 'Audit', detail: 'read-only', disabled: true, content: 'Not shown.' },
-    { id: 'notes', label: 'Notes', content: 'Booked after the 15:00 cut-off; confirmed by phone.' }
-  ],
-  label: 'Trade details',
-  value: ['economics'],
-  single: true,
-  collapsible: false
+<drishti-accordion></drishti-accordion>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-accordion');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      single: true,
+      collapsible: false,
+      sections: [
+        { id: 'limits', label: 'Limits', content: 'VaR 99% limit 10.0m, used 77%.' },
+        { id: 'breaches', label: 'Breaches', content: 'None this week.' },
+        { id: 'approvals', label: 'Approvals', content: 'One limit change waits for a second signature.' }
+      ]
+    }
+  });
 });
+</script>
+```
+
+### Name and open sections as attributes
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=accordion&tab=examples&ex=2).
+
+label names the group for a screen reader; the value property opens sections by id.
+
+```js
+<drishti-accordion label="Release checklist"></drishti-accordion>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-accordion');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      sections: [
+        { id: 'tests', label: 'Tests', content: 'Unit and browser tests are green.' },
+        { id: 'docs', label: 'Documents', content: 'Pages and examples are current.' },
+        { id: 'approval', label: 'Approval', content: 'Waits for the release owner.' }
+      ]
+    },
+    value: ['tests', 'docs']
+  });
+});
+</script>
 ```
 
 ## Step 17: Wizard
@@ -1109,26 +1302,77 @@ Steps in order, one at a time: each step checked before Next (it may answer late
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples).
 
-### Linear: a later step opens when the ones before are done
+### A new limit, in order
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=0).
 
-```js
-import { Wizard } from '/elements/drishti-inputs-more/src/drishti_index.js';
+Next on the first step is refused until a desk is named; the amount is checked as a server would, after a short wait.
 
-// steps: your data and hooks (the gallery passes its sample ones)
-const wizard = new Wizard(document.getElementById('wizard'), { steps, cancel: true, label: 'New limit', linear: true });
+```js
+<drishti-wizard></drishti-wizard>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-wizard');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'New limit',
+      cancel: true,
+      steps: [
+        {
+          id: 'desk',
+          label: 'Desk',
+          content: () => {
+            const label = document.createElement('label'), input = document.createElement('input');
+            label.textContent = 'Desk '; input.id = 'wizard-desk'; input.type = 'text'; label.appendChild(input);
+            return label;
+          },
+          check: () => (document.getElementById('wizard-desk').value.trim() ? null : 'Name the desk')
+        },
+        {
+          id: 'amount',
+          label: 'Amount',
+          content: 'The limit: 50,000,000 USD (fixed for the example).',
+          check: () => new Promise((done) => setTimeout(() => done(null), 150))
+        },
+        { id: 'note', label: 'Note', optional: true, content: 'Anything the approver should read.' },
+        { id: 'review', label: 'Review', content: 'Finish sends the limit for approval.' }
+      ]
+    },
+    onStep: function (detail) { console.log('step', detail.value); },
+    onRefused: function (detail) { console.log(detail.reason); },
+    onFinish: function (detail) { console.log('finished at', detail.value); },
+    onCancel: function () { console.log('cancelled'); }
+  });
+});
+</script>
 ```
 
 ### Any step in any order
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=1). It differs from the first by `linear` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=1).
+
+linear: false lets every step be opened at once; the value property picks the step shown.
 
 ```js
-import { Wizard } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-// steps: your data and hooks (the gallery passes its sample ones)
-const wizard = new Wizard(document.getElementById('wizard'), { steps, cancel: true, label: 'New limit', linear: false });
+<drishti-wizard label="New trade"></drishti-wizard>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-wizard');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      linear: false,
+      steps: [
+        { id: 'product', label: 'Product', content: 'Interest rate swap, USD, 5 years.' },
+        { id: 'parties', label: 'Parties', content: 'Counterparty Acme Bank, book Rates / Swaps.' },
+        { id: 'review', label: 'Review', content: 'Finish books the trade.' }
+      ]
+    },
+    value: 'parties'
+  });
+});
+</script>
 ```
 
 ## Step 18: Navigator list
@@ -1161,6 +1405,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 ### Branches open
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1).
+
+expanded: true starts with every branch of the list open.
 
 ```js
 <drishti-nav-list></drishti-nav-list>
@@ -1242,6 +1488,8 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 ### Each column used once
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1).
+
+With unique, each of your columns can serve only one of the target columns.
 
 ```js
 <drishti-column-map></drishti-column-map>
@@ -1401,6 +1649,8 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=1).
 
+readOnly shows the values in the column layout and lets none of them be changed.
+
 ```js
 <drishti-form></drishti-form>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1519,6 +1769,8 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1).
 
+A YAML document shown with its checks but not editable.
+
 ```js
 <drishti-code></drishti-code>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1546,6 +1798,8 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 ### JSON with a schema: completion and lint
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2).
+
+A JSON Schema drives both: completion offers the property names valid at the cursor, and lint names the wrong type and the unknown property.
 
 ```js
 <drishti-code></drishti-code>

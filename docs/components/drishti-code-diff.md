@@ -85,7 +85,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `CodeDiffOptions` | read and write | Every option at once; setting it draws the element again. |
-| `value` | `CodeDiffOptions['value']` | read and write | The text of the newer side. |
+| `value` | `string` | read and write | The text of the newer side. |
 
 ### Options
 

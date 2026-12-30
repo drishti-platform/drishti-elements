@@ -32,8 +32,8 @@ import { applyMask, caretAfter, keptBefore, maskPlaceholder, parseMask } from '.
  * @property {string} [placeholder] default: the mask with _ for each slot
  * @property {string} [help] what the field is for, said after its name; the shape is said after it
  * @property {boolean} [required=false] an empty field is not valid
- * @property {boolean} [disabled=false]
- * @property {boolean} [readOnly=false]
+ * @property {boolean} [disabled=false] the field is off and left out of the tab order
+ * @property {boolean} [readOnly=false] shown and focusable, not edited
  */
 
 /**
@@ -188,10 +188,11 @@ export class MaskedInput extends InputBase {
 }
 
 /**
- * A text field whose value follows a shape.
+ * A text field with a fixed shape, such as an account code or a phone number.
  * @element drishti-masked
  * @bind value change value
- * @fires drishti:input {{ value: string, raw: string, complete: boolean }} The text changed as it was typed.
- * @fires drishti:change {{ value: string, raw: string, complete: boolean }} The value was committed.
- * @fires drishti:invalid {{ text: string, reason: string }} The value is not allowed.
+ * @fires drishti:input {{ value: string, raw: string, complete: boolean }} Each keystroke or paste; detail.raw holds the characters without the fixed marks and detail.complete says whether every slot is filled.
+ * @fires drishti:change {{ value: string, raw: string, complete: boolean }} The reader left the field, or pressed Enter, with a different value.
+ * @fires drishti:invalid {{ text: string, reason: string }} The value is missing though required, or is incomplete; detail.reason says why in words.
+ * @prop disabled Turns the field off and on; reads true while it is off.
  */

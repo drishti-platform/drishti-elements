@@ -42,7 +42,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 
 | Page | What it is |
 |---|---|
-| [`<drishti-accordion>`](drishti-accordion.md) | Number input, slider, masked text, tags input, accordion and wizard |
+| [`<drishti-accordion>`](drishti-accordion.md) | Sections under headings that open and close, several at once or one at a time. |
 | [`<drishti-button-group>`](drishti-button-group.md) | A row of buttons where one, or several actions, can be pressed. |
 | [`<drishti-button>`](drishti-button.md) | A button with a variant, an optional toggle and an action name. |
 | [`<drishti-code-diff>`](drishti-code-diff.md) | Two texts side by side with their differences. |
@@ -55,19 +55,19 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-file-drop>`](drishti-file-drop.md) | A place to drop or pick files, with progress while they upload. |
 | [`<drishti-filter-bar>`](drishti-filter-bar.md) | Filters as chips with a quick search. |
 | [`<drishti-form>`](drishti-form.md) | A form drawn from a schema, with checks, steps and proposals. |
-| [`<drishti-masked>`](drishti-masked.md) | A text field whose value follows a shape. |
+| [`<drishti-masked>`](drishti-masked.md) | A text field with a fixed shape, such as an account code or a phone number. |
 | [`<drishti-multiselect>`](drishti-multiselect.md) | Several choices from a list, shown as chips. |
 | [`<drishti-nav-list>`](drishti-nav-list.md) | A filterable list of pages or items. |
-| [`<drishti-number>`](drishti-number.md) | A number field with a stepper. |
+| [`<drishti-number>`](drishti-number.md) | A number typed or stepped, kept within its bounds and on its step. |
 | [`<drishti-select>`](drishti-select.md) | One choice from a list, with a search box for long lists. |
-| [`<drishti-slider>`](drishti-slider.md) | A slider of one value or of a range. |
+| [`<drishti-slider>`](drishti-slider.md) | One value or a range picked on a track. |
 | [`<drishti-split>`](drishti-split.md) | Panes with a divider the reader can drag. |
 | [`<drishti-switch>`](drishti-switch.md) | An on and off setting that takes effect at once. |
 | [`<drishti-tabs>`](drishti-tabs.md) | Tabs over panels of your own content. |
-| [`<drishti-tags>`](drishti-tags.md) | Words typed as chips, with suggestions. |
+| [`<drishti-tags>`](drishti-tags.md) | Free words kept as a list of tags. |
 | [`<drishti-time>`](drishti-time.md) | A time of day read from what people type. |
 | [`<drishti-tree-picker>`](drishti-tree-picker.md) | Choices from a hierarchy, opened under a button. |
-| [`<drishti-wizard>`](drishti-wizard.md) | Number input, slider, masked text, tags input, accordion and wizard |
+| [`<drishti-wizard>`](drishti-wizard.md) | Steps taken in order, each checked before the next. |
 
 ## The designer kit
 

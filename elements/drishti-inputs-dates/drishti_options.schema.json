@@ -42,10 +42,12 @@
     },
     "min": {
      "type": "string",
+     "description": "the earliest date that may be picked or typed (ISO)",
      "x-class": "expression"
     },
     "max": {
      "type": "string",
+     "description": "the latest date that may be picked or typed (ISO)",
      "x-class": "expression"
     },
     "format": {
@@ -68,6 +70,7 @@
     },
     "required": {
      "type": "boolean",
+     "description": "an empty field is not valid and is said to be required",
      "default": false,
      "x-class": "expression"
     },
@@ -78,6 +81,7 @@
     },
     "placeholder": {
      "type": "string",
+     "description": "the words shown while the field is empty",
      "x-class": "expression"
     },
     "disabled": {
@@ -94,7 +98,7 @@
    "description": "A from and to date, with presets.",
    "properties": {
     "value": {
-     "description": "a range, or a preset's id",
+     "description": "the range at the start, as {from, to} in ISO dates, or a preset's id",
      "anyOf": [
       {
        "$ref": "#/$defs/DateRange"
@@ -107,6 +111,7 @@
     },
     "calendar": {
      "type": "string",
+     "description": "the business calendar that marks non-working days: a name such as weekends or US, or a calendar object",
      "default": "weekends",
      "x-class": "expression",
      "x-code-dropped": [
@@ -164,10 +169,12 @@
     },
     "min": {
      "type": "string",
+     "description": "the earliest date that may be picked (ISO)",
      "x-class": "expression"
     },
     "max": {
      "type": "string",
+     "description": "the latest date that may be picked (ISO)",
      "x-class": "expression"
     },
     "maxDays": {
@@ -183,11 +190,13 @@
     },
     "weekStart": {
      "type": "number",
+     "description": "the first column of the month grid: 0 Sunday, 1 Monday",
      "default": 1,
      "x-class": "expression"
     },
     "label": {
      "type": "string",
+     "description": "the field's accessible name",
      "x-class": "expression"
     },
     "disabled": {
@@ -221,6 +230,7 @@
     },
     "calendar": {
      "type": "string",
+     "description": "the business calendar that marks non-working days",
      "x-class": "expression",
      "x-code-dropped": [
       "$|HolidayCalendar"
@@ -228,6 +238,7 @@
     },
     "businessOnly": {
      "type": "boolean",
+     "description": "only business days of the calendar may be picked",
      "default": false,
      "x-class": "expression"
     },
@@ -243,11 +254,13 @@
     },
     "required": {
      "type": "boolean",
+     "description": "an empty field is not valid",
      "default": false,
      "x-class": "expression"
     },
     "label": {
      "type": "string",
+     "description": "the field's accessible name, also named beside the time list",
      "x-class": "expression"
     },
     "disabled": {
@@ -276,23 +289,28 @@
     },
     "min": {
      "type": "string",
+     "description": "the earliest time allowed, as HH:MM",
      "x-class": "expression"
     },
     "max": {
      "type": "string",
+     "description": "the latest time allowed, as HH:MM",
      "x-class": "expression"
     },
     "required": {
      "type": "boolean",
+     "description": "an empty field is not valid",
      "default": false,
      "x-class": "expression"
     },
     "label": {
      "type": "string",
+     "description": "the field's accessible name",
      "x-class": "expression"
     },
     "placeholder": {
      "type": "string",
+     "description": "the words shown while the field is empty",
      "x-class": "expression"
     },
     "disabled": {

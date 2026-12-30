@@ -22,13 +22,13 @@ import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } fro
 
 /**
  * @typedef {Object} MultiSelectOptions
- * @property {Array<(string|number|import('./drishti_inputs-dom.js').ChoiceOption)>} options
+ * @property {Array<(string|number|import('./drishti_inputs-dom.js').ChoiceOption)>} options the choices: plain values or {value, label, detail, group, disabled}
  * @property {(Array<(string|number|boolean)>|'')} [value] the picked values
  * @property {number} [maxChips=3] chips shown before "+N"
  * @property {number} [max] the most that may be picked
  * @property {boolean} [selectAll=true] the Select all and Clear buttons
- * @property {string} [label]
- * @property {string} [placeholder='Any']
+ * @property {string} [label] the field's accessible name
+ * @property {string} [placeholder='Any'] the words shown while nothing is picked
  */
 
 /**

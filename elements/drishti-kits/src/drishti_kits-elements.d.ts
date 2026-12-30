@@ -39,6 +39,11 @@ import type { ThreadsOptions } from '@drishti/elements/views-threads';
 /** A kit handler: called with the event's detail and the event. */
 export type KitHandler<D = unknown> = { bivarianceHack(detail: D, event: CustomEvent<D>): void }['bivarianceHack'];
 
+/** The detail of each event of <drishti-accordion> that its library types. */
+export interface DrishtiAccordionEvents {
+  'drishti:change': { value: string[], id: string, open: boolean };
+}
+
 /** <drishti-accordion> of drishti-inputs-more. */
 export interface DrishtiAccordionElement extends HTMLElement {
   disabled: boolean;
@@ -48,7 +53,7 @@ export interface DrishtiAccordionElement extends HTMLElement {
 
 /** The detail of each event of <drishti-board> that its library types. */
 export interface DrishtiBoardEvents {
-  'drishti:ready': { board: object };
+  'drishti:ready': { board: import('./drishti_board-view.js').Board };
 }
 
 /** <drishti-board> of drishti-views-board. */
@@ -115,7 +120,7 @@ export interface DrishtiCodeElement extends HTMLElement {
 export interface DrishtiCodeDiffElement extends HTMLElement {
   disabled: boolean;
   options: CodeDiffOptions;
-  value: CodeDiffOptions['value'];
+  value: string;
 }
 
 /** The detail of each event of <drishti-column-map> that its library types. */
@@ -195,8 +200,8 @@ export interface DrishtiDesignerShellElement extends HTMLElement {
 /** The detail of each event of <drishti-file-drop> that its library types. */
 export interface DrishtiFileDropEvents {
   'drishti:cancel': {};
-  'drishti:done': { status: number, body: Object | Object[] | null };
-  'drishti:file': { path: string, status: number, body: Object | null };
+  'drishti:done': { status: number, body: JsonValue };
+  'drishti:file': { path: string, status: number, body: JsonValue };
   'drishti:pick': { file: File, files?: Array<{file: File, path: string}> };
   'drishti:progress': { loaded: number, total: number, percent: number };
   'drishti:refused': { name: string, reason: string };
@@ -206,7 +211,7 @@ export interface DrishtiFileDropEvents {
 export interface DrishtiFileDropElement extends HTMLElement {
   disabled: boolean;
   options: FileDropOptions;
-  value: unknown;
+  value: null;
 }
 
 /** The detail of each event of <drishti-filter-bar> that its library types. */
@@ -345,7 +350,7 @@ export interface DrishtiOutlineElement extends HTMLElement {
 
 /** <drishti-palette> of drishti-designer. */
 export interface DrishtiPaletteElement extends HTMLElement {
-  options: unknown;
+  options: Record<string, unknown>;
 }
 
 /** The detail of each event of <drishti-select> that its library types. */
@@ -378,8 +383,8 @@ export interface DrishtiSequenceElement extends HTMLElement {
 
 /** The detail of each event of <drishti-slider> that its library types. */
 export interface DrishtiSliderEvents {
-  'drishti:change': { value: (number|number[]) };
-  'drishti:input': { value: (number|number[]) };
+  'drishti:change': { value: number | number[] };
+  'drishti:input': { value: number | number[] };
 }
 
 /** <drishti-slider> of drishti-inputs-more. */
@@ -426,7 +431,7 @@ export interface DrishtiSplitEvents {
 export interface DrishtiSplitElement extends HTMLElement {
   disabled: boolean;
   options: SplitPaneOptions;
-  value: unknown;
+  value: number[];
 }
 
 /** The detail of each event of <drishti-switch> that its library types. */
@@ -494,7 +499,7 @@ export interface DrishtiTimeElement extends HTMLElement {
 
 /** The detail of each event of <drishti-tree> that its library types. */
 export interface DrishtiTreeEvents {
-  'drishti:ready': { tree: object };
+  'drishti:ready': { tree: import('./drishti_tree-view.js').Tree };
 }
 
 /** <drishti-tree> of drishti-tree-core. */
@@ -529,6 +534,14 @@ export interface DrishtiTurnElement extends HTMLElement {
   options: TurnOptions;
   reducer: TurnOptions['reducer'];
   mount(...args: unknown[]): unknown;
+}
+
+/** The detail of each event of <drishti-wizard> that its library types. */
+export interface DrishtiWizardEvents {
+  'drishti:cancel': { value: string };
+  'drishti:finish': { value: string };
+  'drishti:refused': { value: string, reason: string };
+  'drishti:step': { value: string, previous: string };
 }
 
 /** <drishti-wizard> of drishti-inputs-more. */
@@ -566,7 +579,7 @@ export interface ElementsViewEvents {
 export interface ElementsViewElement extends HTMLElement {
   controls: string | null;
   options: PaintOptions;
-  viewModel: unknown;
+  viewModel: Record<string, unknown>;
   markSelected(...args: unknown[]): unknown;
 }
 

@@ -52,6 +52,7 @@
       "compact",
       "terminal"
      ],
+     "description": "row height and spacing: comfortable, compact or terminal",
      "default": "compact",
      "x-class": "expression"
     },

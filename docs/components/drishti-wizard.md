@@ -17,35 +17,85 @@
 
 # `<drishti-wizard>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+Steps taken in order, each checked before the next.
 
-library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · not form-associated · light DOM
+library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 58,131 bytes · not form-associated · light DOM
 
-```example wizard-0
-import { Wizard } from '/elements/drishti-inputs-more/src/drishti_index.js';
-
-// steps: your data and hooks (the gallery passes its sample ones)
-const wizard = new Wizard(document.getElementById('wizard'), { steps, cancel: true, label: 'New limit', linear: true });
+```example wizard
+<drishti-wizard></drishti-wizard>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-wizard');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'New limit',
+      cancel: true,
+      steps: [
+        {
+          id: 'desk',
+          label: 'Desk',
+          content: () => {
+            const label = document.createElement('label'), input = document.createElement('input');
+            label.textContent = 'Desk '; input.id = 'wizard-desk'; input.type = 'text'; label.appendChild(input);
+            return label;
+          },
+          check: () => (document.getElementById('wizard-desk').value.trim() ? null : 'Name the desk')
+        },
+        {
+          id: 'amount',
+          label: 'Amount',
+          content: 'The limit: 50,000,000 USD (fixed for the example).',
+          check: () => new Promise((done) => setTimeout(() => done(null), 150))
+        },
+        { id: 'note', label: 'Note', optional: true, content: 'Anything the approver should read.' },
+        { id: 'review', label: 'Review', content: 'Finish sends the limit for approval.' }
+      ]
+    },
+    onStep: function (detail) { console.log('step', detail.value); },
+    onRefused: function (detail) { console.log(detail.reason); },
+    onFinish: function (detail) { console.log('finished at', detail.value); },
+    onCancel: function () { console.log('cancelled'); }
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#wizard-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#wizard)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a task with a real order, where one step must be right before the next: raising a new limit, booking a new trade. A step's `check` may answer later, after
+asking a server. For a few fields with no order, use a form.
 
 ## Examples
 
 ### Any step in any order
 
-```example wizard-1
-import { Wizard } from '/elements/drishti-inputs-more/src/drishti_index.js';
+linear: false lets every step be opened at once; the value property picks the step shown.
 
-// steps: your data and hooks (the gallery passes its sample ones)
-const wizard = new Wizard(document.getElementById('wizard'), { steps, cancel: true, label: 'New limit', linear: false });
+```example wizard-any-order
+<drishti-wizard label="New trade"></drishti-wizard>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-more', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-wizard');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      linear: false,
+      steps: [
+        { id: 'product', label: 'Product', content: 'Interest rate swap, USD, 5 years.' },
+        { id: 'parties', label: 'Parties', content: 'Counterparty Acme Bank, book Rates / Swaps.' },
+        { id: 'review', label: 'Review', content: 'Finish books the trade.' }
+      ]
+    },
+    value: 'parties'
+  });
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#wizard-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=wizard&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#wizard-any-order)
 
 ## API
 
@@ -63,7 +113,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `WizardOptions` | read and write | Every option at once (`WizardOptions`); setting it draws the element again. |
 | `value` | `WizardOptions['value']` | read and write | the step to start on |
 
@@ -73,7 +123,7 @@ The `options` property takes [`WizardOptions`](../api/drishti-inputs-more.md#wiz
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `steps` | `WizardStep[]` |  |  |
+| `steps` | `WizardStep[]` |  | the steps in order, each with an id, a label, its content and an optional check |
 | `value` | `string` |  | the step to start on |
 | `linear` | `boolean` | `true` | a later step opens only when the steps before it are done |
 | `label` | `string` |  | what the wizard does, for a screen reader ("New trade") |
@@ -87,10 +137,10 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:cancel` |  |  |
-| `drishti:finish` |  |  |
-| `drishti:refused` |  |  |
-| `drishti:step` |  |  |
+| `drishti:cancel` | `{ value: string }` | The Cancel button was pressed (shown with the cancel option). |
+| `drishti:finish` | `{ value: string }` | Finish passed the last check and every step that is not optional is done. |
+| `drishti:refused` | `{ value: string, reason: string }` | A step's check, or a step not yet done, stopped the move; detail.reason is said under the step. |
+| `drishti:step` | `{ value: string, previous: string }` | Another step is shown; detail.value is its id and detail.previous the one left. |
 
 ### Methods
 
@@ -128,6 +178,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+The steps are an ordered list; the current one has `aria-current="step"` and each states in words whether it is done, current, not yet open or optional. Moving to a step puts
+the focus on its heading and announces the step number. A refusal is raised as an alert under the step, and the reader stays where they are.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

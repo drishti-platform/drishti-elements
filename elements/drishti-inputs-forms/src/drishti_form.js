@@ -45,11 +45,11 @@ import { drawField, defaultWidget, writeNames } from './drishti_form-fields.js';
  * @property {Object} [value] the starting value (default: the schema's defaults)
  * @property {function(Object): (Promise<*>|*)} [onSubmit] the value, when it is valid (and there are no four eyes)
  * @property {function(Object): Promise<Object<string, string>>} [check] the server's checks: problems by path
- * @property {FourEyes} [fourEyes]
- * @property {string} [submitLabel='Save']
+ * @property {FourEyes} [fourEyes] sends the change as a proposal for a second person to approve instead of saving it
+ * @property {string} [submitLabel='Save'] the words on the submit button
  * @property {string} [doneText='Saved'] what the form says once onSubmit answered ('': nothing, for a page that shows the answer itself,
  *   such as a check)
- * @property {boolean} [readOnly=false]
+ * @property {boolean} [readOnly=false] the values are shown and cannot be changed
  * @property {('stacked'|'columns'|'inline')} [layout='stacked'] inline: the fields side by side in a row (a filter bar's search and lists)
  * @property {string} [locale] how numbers are read and shown
  * @property {boolean} [live=false] no Save or Reset: each change is the host's at once (a designer's inspector, a property pane)
@@ -66,7 +66,7 @@ import { drawField, defaultWidget, writeNames } from './drishti_form-fields.js';
  * @property {boolean} [resetButton=true] the Reset button
  * @property {string} [cancelLabel] a Cancel button with these words (after Submit; no checks, no validation): it emits cancel {values} and
  *   calls onCancel with the values as they are
- * @property {function(Object): *} [onCancel]
+ * @property {function(Object): *} [onCancel] called with the values as they are when the Cancel button is pressed
  * @property {Array<{id: string, label: string, tone?: string, primary?: boolean}>} [submits] named submit actions in place of the one button
  *   (Approve, Reject, Save draft): each is a button that validates and submits as that action; the primary one (default: the first) is what
  *   Enter does; onSubmit(values, id) and the submitted event carry the id

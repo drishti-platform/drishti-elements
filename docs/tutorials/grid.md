@@ -1109,6 +1109,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1).
 
+layout: 'terminal' with the terminal density: the arrangement used on VaR screens.
+
 ```js
 <drishti-grid layout="terminal" density="terminal"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1139,6 +1141,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 ### The side panel
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2).
+
+layout: 'panel' puts the grouping, pivot and column tools in a panel at the side of the grid.
 
 ```js
 <drishti-grid layout="panel" density="comfortable"></drishti-grid>
@@ -1209,6 +1213,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 ### Rows asked of a datasource in blocks
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=1).
+
+rowModel: 'server' asks the datasource for the blocks in view, so only those rows are held.
 
 ```js
 <drishti-grid layout="terminal" density="compact"></drishti-grid>
@@ -1288,6 +1294,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=1).
 
+The pivot opens in the terminal layout with desk and book down the side and region and currency across.
+
 ```js
 <drishti-grid layout="terminal" density="terminal"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1326,6 +1334,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 ### Side panel, desk × region
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2).
+
+Desks against regions, with the pivot's wells in the side panel.
 
 ```js
 <drishti-grid layout="panel" density="compact"></drishti-grid>
@@ -1405,6 +1415,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1).
 
+The server answers after 800 ms: rows not yet here are drawn as placeholders while you scroll.
+
 ```js
 <drishti-grid layout="wells" density="compact"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1479,6 +1491,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 ### A slow server: each level's placeholders
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1).
+
+Each level is asked when its parent opens; placeholders stand in until the slow server answers.
 
 ```js
 <drishti-grid layout="wells" density="compact"></drishti-grid>
@@ -1616,29 +1630,42 @@ Changes by row id from a feed (a manual feed here: server-sent events and WebSoc
 connectLive takes any feed; push a transaction and the changed cells flash.
 
 ```js
-<div id="example" style="height: 440px"></div>
+<drishti-grid layout="wells" density="compact"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 // data: your own values; this example uses the gallery's synthetic samples:
 //   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
 //   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
 //   data.getRowId: the row identity, (row) => row.ID (your key)
-Drishti.elements.load('drishti-grid-view').then(() => {
-  const host = document.getElementById('example');
-  const create = function (host, data) {
-    const rows = data.trades.map(function (r) { return Object.assign({}, r); });
-    const grid = new Drishti.elements.grid_view.Grid(host, { rows: rows, columns: data.columns, getRowId: data.getRowId, layout: 'wells', density: 'compact', title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } });
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: data.trades,
+      columns: data.columns,
+      getRowId: data.getRowId,
+      title: 'Live MTM',
+      live: { flashMs: 1200, asyncWaitMs: 50 }
+    }
+  });
+  (function (el, data) {
+    // a feed: a server-sent-events or WebSocket feed in a real page; a manual one here, pushed by Tick (one change) or Stream (one every 500 ms)
     const feed = Drishti.elements.grid_live.manualFeed();
-    grid.connectLive(feed);
-    let turn = 0;
-    const timer = setInterval(function () {
-      const row = rows[(turn++ * 7) % 40];
-      row.MTM = Math.round(row.MTM + (turn % 2 ? 250000 : -180000));
-      feed.push({ type: 'transaction', update: [Object.assign({}, row)] });
-    }, 500);
-    return { destroy: function () { clearInterval(timer); grid.destroy(); } };
-  };
-  const made = create(host, data);
+    el.grid.connectLive(feed);
+    let turn = 0, timer = 0;
+    const tick = function () {
+      if (!el.isConnected) { clearInterval(timer); return; }   // the grid left the page: the stream stops
+      const at = (turn++ * 7) % 40, row = Object.assign({}, data.trades[at], { MTM: Math.round(data.trades[at].MTM + (turn % 2 ? 250000 : -180000)) });
+      data.trades[at] = row;
+      feed.push({ type: 'transaction', update: [row] });
+    };
+    const B = Drishti.elements.inputs_core;
+    const stream = B.button(document, { label: 'Stream', action: 'stream', pressed: false, toggle: true, onClick: function () {
+      clearInterval(timer);
+      if (stream.getAttribute('aria-pressed') === 'true') { timer = setInterval(tick, 500); }
+    } });
+    el.before(B.button(document, { label: 'Tick', action: 'tick', onClick: tick }), stream);
+  })(el, data);
 });
 </script>
 ```
@@ -1663,6 +1690,7 @@ runAction does what the Export menu does; the download option says where a file 
 //   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
 //   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
 //   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
 Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-grid');
   Drishti.elements.kits.bindElement(el, {
@@ -1671,10 +1699,11 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
       columns: data.columns,
       getRowId: data.getRowId,
       title: 'Export',
+      download: data.download,
       pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] }
     }
   });
-  const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', onClick: function () { el.grid.runAction('export-xlsx'); } });
+  const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', action: 'export-xlsx', onClick: function () { el.grid.runAction('export-xlsx'); } });
   el.parentNode.insertBefore(button, el);
 });
 </script>

@@ -59,7 +59,7 @@
       {
         id: 'grid-the-terminal-layout-var-screens',
         title: 'The terminal layout (VaR screens)',
-        words: '',
+        words: 'layout: \'terminal\' with the terminal density: the arrangement used on VaR screens.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'terminal', density: 'terminal' },
@@ -80,7 +80,7 @@
       {
         id: 'grid-the-side-panel',
         title: 'The side panel',
-        words: '',
+        words: 'layout: \'panel\' puts the grouping, pivot and column tools in a panel at the side of the grid.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'panel', density: 'comfortable' },
@@ -135,7 +135,7 @@
       {
         id: 'row-models-rows-asked-of-a-datasource',
         title: 'Rows asked of a datasource in blocks',
-        words: '',
+        words: 'rowModel: \'server\' asks the datasource for the blocks in view, so only those rows are held.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'terminal', density: 'compact' },
@@ -197,7 +197,7 @@
       {
         id: 'pivot-terminal-as-var-screens-open',
         title: 'Terminal, as VaR screens open',
-        words: '',
+        words: 'The pivot opens in the terminal layout with desk and book down the side and region and currency across.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'terminal', density: 'terminal' },
@@ -225,7 +225,7 @@
       {
         id: 'pivot-side-panel-desk-region',
         title: 'Side panel, desk × region',
-        words: '',
+        words: 'Desks against regions, with the pivot\'s wells in the side panel.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'panel', density: 'compact' },
@@ -288,7 +288,7 @@
       {
         id: 'server-rows-a-slow-server-the-placeholders',
         title: 'A slow server: the placeholders',
-        words: '',
+        words: 'The server answers after 800 ms: rows not yet here are drawn as placeholders while you scroll.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'wells', density: 'compact' },
@@ -348,7 +348,7 @@
       {
         id: 'server-tree-a-slow-server-each-level',
         title: 'A slow server: each level\'s placeholders',
-        words: '',
+        words: 'Each level is asked when its parent opens; placeholders stand in until the slow server answers.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'wells', density: 'compact' },
@@ -447,30 +447,37 @@
         return { destroy: function () { made.forEach(function (g) { g.destroy(); }); host.textContent = ''; } };
       } }] });
 
-  demos.push({ id: 'live', library: 'drishti-grid-view', title: 'Live updates', about: 'drishti_grid-view.js', types: [],
+  demos.push({ id: 'live', library: 'drishti-grid-view', title: 'Live updates', about: 'drishti_grid-view.js', types: [], events: ['GRID_EVENTS', 'VIEW_EVENTS'],
     summary: 'Changes by row id from a feed (a manual feed here: server-sent events and WebSocket feeds take the same messages), batched, with the up and down flash.',
-    examples: [{ id: 'live-feed', title: 'A feed that ticks the MTM', words: 'connectLive takes any feed; push a transaction and the changed cells flash.', height: 440, data: trades, component: 'drishti-grid-view#Grid',
-      create: function (host, data) {
-        const rows = data.trades.map(function (r) { return Object.assign({}, r); });
-        const grid = new Drishti.elements.grid_view.Grid(host, { rows: rows, columns: data.columns, getRowId: data.getRowId, layout: 'wells', density: 'compact', title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } });
+    examples: [{ id: 'live-feed', title: 'A feed that ticks the MTM', words: 'connectLive takes any feed; push a transaction and the changed cells flash.', height: 440,
+      element: { tag: 'drishti-grid', attrs: { layout: 'wells', density: 'compact' },
+        props: { options: { rows: { $data: 'trades' }, columns: { $data: 'trade-columns' }, getRowId: { $data: 'row-id' }, title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } } } },
+      after: function (el, data) {
+        // a feed: a server-sent-events or WebSocket feed in a real page; a manual one here, pushed by Tick (one change) or Stream (one every 500 ms)
         const feed = Drishti.elements.grid_live.manualFeed();
-        grid.connectLive(feed);
-        let turn = 0;
-        const timer = setInterval(function () {
-          const row = rows[(turn++ * 7) % 40];
-          row.MTM = Math.round(row.MTM + (turn % 2 ? 250000 : -180000));
-          feed.push({ type: 'transaction', update: [Object.assign({}, row)] });
-        }, 500);
-        return { destroy: function () { clearInterval(timer); grid.destroy(); } };
+        el.grid.connectLive(feed);
+        let turn = 0, timer = 0;
+        const tick = function () {
+          if (!el.isConnected) { clearInterval(timer); return; }   // the grid left the page: the stream stops
+          const at = (turn++ * 7) % 40, row = Object.assign({}, data.trades[at], { MTM: Math.round(data.trades[at].MTM + (turn % 2 ? 250000 : -180000)) });
+          data.trades[at] = row;
+          feed.push({ type: 'transaction', update: [row] });
+        };
+        const B = Drishti.elements.inputs_core;
+        const stream = B.button(document, { label: 'Stream', action: 'stream', pressed: false, toggle: true, onClick: function () {
+          clearInterval(timer);
+          if (stream.getAttribute('aria-pressed') === 'true') { timer = setInterval(tick, 500); }
+        } });
+        el.before(B.button(document, { label: 'Tick', action: 'tick', onClick: tick }), stream);
       } }] });
 
   demos.push({ id: 'export', library: 'drishti-grid-view', title: 'Export (CSV, Excel)', about: 'drishti_grid-view.js', types: [],
     summary: 'CSV and a real .xlsx (values, outline levels, number formats) written in the browser by the grid\'s own writer: no dependency.',
     examples: [{ id: 'export-pivot', title: 'Export a pivot', words: 'runAction does what the Export menu does; the download option says where a file goes.', height: 440, data: trades,
-      element: { tag: 'drishti-grid', props: { options: { rows: { $data: 'trades' }, columns: { $data: 'trade-columns' }, getRowId: { $data: 'row-id' }, title: 'Export',
+      element: { tag: 'drishti-grid', props: { options: { rows: { $data: 'trades' }, columns: { $data: 'trade-columns' }, getRowId: { $data: 'row-id' }, title: 'Export', download: { $data: 'download' },
         pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] } } } },
       after: function (el) {
-        const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', onClick: function () { el.grid.runAction('export-xlsx'); } });
+        const button = Drishti.elements.inputs_core.button(document, { label: 'Export to Excel', action: 'export-xlsx', onClick: function () { el.grid.runAction('export-xlsx'); } });
         el.parentNode.insertBefore(button, el);
       } }] });
 

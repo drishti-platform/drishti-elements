@@ -462,6 +462,8 @@ Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=1).
 
+The same lineage as rows with a measure column, every level open.
+
 ```js
 <drishti-tree mode="grid" density="compact"></drishti-tree>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

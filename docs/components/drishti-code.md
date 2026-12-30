@@ -54,6 +54,8 @@ Use it to edit a formula, YAML, JSON, Python or JavaScript in the page, with com
 
 ### YAML, read-only
 
+A YAML document shown with its checks but not editable.
+
 ```example code-editor-yaml-read-only
 <drishti-code></drishti-code>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -81,6 +83,8 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#code-editor-yaml-read-only)
 
 ### JSON with a schema: completion and lint
+
+A JSON Schema drives both: completion offers the property names valid at the cursor, and lint names the wrong type and the unknown property.
 
 ```example code-editor-json-with-a-schema-completion
 <drishti-code></drishti-code>
@@ -174,10 +178,10 @@ The `options` property takes [`CodeEditorOptions`](../api/drishti-inputs-code.md
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `value` | `string` |  |  |
+| `value` | `string` |  | the text when the editor is made |
 | `mode` | `('rachana'\|'yaml'\|'json'\|'python'\|'javascript'\|'html'\|'text')` | `'rachana'` | a built-in language, or the name of one the host added with registerMode |
-| `readOnly` | `boolean` | `false` |  |
-| `lineNumbers` | `boolean` | `true` |  |
+| `readOnly` | `boolean` | `false` | the text is shown and selectable but cannot be edited |
+| `lineNumbers` | `boolean` | `true` | a numbered gutter beside the text |
 | `height` | `(number\|'auto')` | `200` | px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight |
 | `minHeight` | `number` |  | px, with height 'auto' |
 | `maxHeight` | `number` |  | px, with height 'auto' (past it the editor scrolls) |
@@ -186,12 +190,12 @@ The `options` property takes [`CodeEditorOptions`](../api/drishti-inputs-code.md
 | `lint` | `function(string): (Promise<LintProblem[]>\|LintProblem[])` |  | the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems) |
 | `jsonSchema` | `import('./drishti_code-json.js').EditorSchema` |  | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
 | `lintDelay` | `number` | `400` | ms after typing stops |
-| `label` | `string` |  |  |
+| `label` | `string` |  | the editor's accessible name, read by a screen reader |
 | `indentUnit` | `number` | `2` | spaces an indent is (Python: 4) |
 | `keys` | `Object<string, function(): *>` |  | the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close); Tab and Shift-Tab indent and dedent a selection |
 | `CodeMirror` | `function(HTMLElement, Object): Object` |  | a CodeMirror to use (default: the vendored one) |
 | `completeAfter` | `function(string): boolean` |  | also opens the completions when the text before the cursor passes this test (a YAML key's "kind: ", a path's "$.") |
-| `lineWrapping` | `boolean` | `false` |  |
+| `lineWrapping` | `boolean` | `false` | long lines wrap inside the editor instead of scrolling sideways |
 | `tabLeaves` | `boolean` | `false` | Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting |
 | `singleLine` | `boolean` | `false` | one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps |
 

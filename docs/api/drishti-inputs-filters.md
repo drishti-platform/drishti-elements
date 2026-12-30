@@ -322,15 +322,15 @@ What the bar holds and emits: the filter model (a column id to its filter) and t
 
 | Name | Type | Meaning |
 |---|---|---|
-| `fields` | `FilterField[]` |  |
-| `[model]` | `Object&lt;string, import('../../drishti-values/src/drishti_index.js').ColumnFilter&gt;` | the filters at the start (a column id to its filter) |
+| `fields` | `FilterField[]` | the fields that can be filtered, each with its id, label and type |
+| `[model]` | `Object&lt;string, import('../../drishti-values/src/drishti_index.js').ColumnFilter&gt;` | the filters at the start |
 | `[bus]` | `import('../../drishti-kernel/src/drishti_index.js').EventBus` | the drishti-core EventBus it emits on (default: the page's shared bus) |
 | `[coordinator]` | `Object` | a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus) |
 | `[channel]` | `string` | the filter channel's name (default 'default'); the topic is 'ui.filter.&lt;channel&gt;' (filterTopic) |
 | `[quick=true]` | `boolean` | the quick-search field |
 | `[asOf]` | `string` | the business date date presets count from |
 | `[calendar]` | `string` | the business calendar of date fields |
-| `[label='Filters']` | `string` |  |
+| `[label='Filters']` | `string` | the bar's accessible name |
 
 ### `QueryField` : `Object`
 
