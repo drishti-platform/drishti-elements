@@ -72,6 +72,8 @@ MASKS = [
     ("", r"\bdc-scale-\d+\b", "dc-scale-<n>", "a colour scale's gradient id is a random number"),
     ('drishti-grid:has([aria-label="Live rates tools"])', r"-?\b\d+(?:\.\d+)?\b", "<n>", "a figure the Connection example's mock feed moves between frames (its grid, found by its toolbar's label)"),
     (".gx-status", r"\btests: \d+ in Node\b", "tests: <n> in Node", "the count of Node tests a demo lists (generated into the catalogue) grows whenever a test is added"),
+    ("[data-drishti-live]", r"\bSorted by Notional descending\b|\bPivot: 6 rows\b", "<announcement>",
+     "the screen reader's announcement holds what was said last: the sorted grid and the pivot of the datasets page finish in either order"),
 ]
 
 # Pages that cannot be compared, and why: each is drawn by something that moves on its own, so two runs on the same release differ. They are

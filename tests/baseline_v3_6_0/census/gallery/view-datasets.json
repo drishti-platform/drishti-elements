@@ -142,7 +142,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "171ae5194718b9f4949169bc99686f95a248eb6a57bc80e53bb0fbf4c8f2254c",
+  "dom": "84a4172c25c64a32c4a5ad24a30e794498ada10919afa328607a6ef46704803c",
   "nodes": 1250,
   "style": "e84c6f856f07d3fdd0823cc1b8b0fc17ba67d68378b6a9f7abe6e44465fb6023",
   "tags": {
@@ -221,7 +221,7 @@
    "gx-type": 8,
    "gx-ver": 75
   },
-  "dom": "98922bba35268d369497a6a0580f22ca51e502136903abb1686be8dd5b57eb83",
+  "dom": "f9e1aeb486621544dbaf844330d8b1237a780cff2e2887bb8956a440900759ee",
   "nodes": 1248,
   "style": "997e576aa2a961666ffe1c453f0c53c4d4d01f45e20682ee346449c46b6b4c03",
   "tags": {
@@ -298,7 +298,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "0f14276170c3f00261f1e0df9d48dd679e7fac59dac73073d9b938051d61d7b2",
+  "dom": "ee35eee14ebcf3b63955e4e66077b9500cc44e2e458d2646c5fcb9a87882f9d2",
   "nodes": 991,
   "style": "c5b246016ded035cdf7a80700eb6ce2ca9809113355078967ef5d16b81e753c3",
   "tags": {
@@ -521,7 +521,7 @@
    "gx-ver": 75,
    "on": 2
   },
-  "dom": "8c62da0a898cd4d1a8c2f132e638fcaccfd22cc0beb341c3c9ef0757a8e2078a",
+  "dom": "84334e469ae343f586782fac2306ad369e7cb47ce076ac99deafda3604b22a95",
   "nodes": 2688,
   "style": "d29f696618d55c55e7c2dea0e0dc21523835da7eb694f3066b71821ec185d43c",
   "tags": {
@@ -648,7 +648,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "14699c448323563ac3dff73f1ec50e9ab2dc25946166fdeb97536fd3ccbbace2",
+  "dom": "842587d7e2d26983fd823eb1d26d833ff7e3dd10e05956c5eae863cefcf16279",
   "nodes": 3378,
   "style": "6c59b748f6d237d10507cd88d759acea834dbf87c5878917dfecff045e6e6fb9",
   "tags": {
@@ -841,7 +841,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "50b3962ec101cb0968a580993336ccf321d4a5cf48393257079b15e8bf00fd12",
+  "dom": "923584bfc1e6e511343099c737aeb62b6f1bee4504ff54c3ec91e5ded5c61421",
   "nodes": 1428,
   "page_errors": [
    "load: the folder of the libraries is not known (the core bundle was not loaded by a script tag, e.g. a JavaScript module import): call configure({ base: \"/path/to/elements/\" })"
