@@ -1,6 +1,6 @@
 {
  "harness:graph:wave2": {
-  "box": "16e7585842dfb2cca280e5ad2691da5d96a8ff9c11c33810e2ce3eee395507ed",
+  "box": "97f908f26ce6c235ba9b286efa57b8920a737610ed700ce49a28acdfe8afced7",
   "classes": {
    "dg": 2,
    "dg-add": 4,
@@ -109,6 +109,7 @@
    "dn-sw-hexagon": 2,
    "dn-sw-square": 2,
    "dn-tab": 1,
+   "dn-tablist": 1,
    "dn-tabs": 1,
    "dn-tb": 1,
    "dn-tip": 1,
@@ -132,15 +133,15 @@
    "hx-top": 1,
    "on": 2
   },
-  "dom": "e48419db3e921fc3e269807d19e5529e2c4c0fdfe5e81646db106085874c0cbc",
-  "nodes": 285,
-  "style": "a535aa618a3df274b339d211d0eebe4581ab354e37462cc5de57a03f60968a53",
+  "dom": "a18f20d4911984be177fea84c271466018aba8c7e364f8c94a2e330f90bb0e0e",
+  "nodes": 287,
+  "style": "0f76f71e1aa02fffb5ab9525af05c50cd6e7d6d530ef3a95562b8bce2daac1ee",
   "tags": {
    "aside": 2,
    "b": 3,
    "button": 60,
    "canvas": 2,
-   "div": 100,
+   "div": 102,
    "drishti-select": 3,
    "h3": 3,
    "header": 1,

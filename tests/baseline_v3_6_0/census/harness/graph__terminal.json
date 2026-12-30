@@ -1,6 +1,6 @@
 {
  "harness:graph:terminal": {
-  "box": "f410476720a60f66eb77a048c3d3c254ad855f565118fe48a8255b1e31f8e6bf",
+  "box": "c43155e54da5c86a66e1943b1d09b108b6892081cb13d61c687c511829e85848",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -75,15 +75,15 @@
    "hx-top": 1,
    "on": 2
   },
-  "dom": "5d00729b55994d5fcbdddd685e29bb3f874f22b495ec35efc4d6443013712325",
-  "nodes": 137,
-  "style": "ebfb9010784f391ec7e266f41a11658add18544112f41e2b3f276d19fa879bbb",
+  "dom": "5226eae04ed354c164417e8518c50b73c1ceb4cc1fdb0c4e5f6e22b540978081",
+  "nodes": 138,
+  "style": "010b7cdf510ea5264b581598062261713db1b49dd223dddaa942987769560ce9",
   "tags": {
    "aside": 1,
    "b": 13,
    "button": 39,
    "canvas": 2,
-   "div": 52,
+   "div": 53,
    "header": 1,
    "input": 3,
    "main": 1,

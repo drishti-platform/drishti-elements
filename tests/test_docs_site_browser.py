@@ -24,6 +24,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "docs"))
 import render_site as site  # noqa: E402
+from browser_harness import ENGINE  # noqa: E402
 
 ORIGIN = "http://localhost"           # a secure context (the clipboard), every request answered by the route: no server
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json", ".svg": "image/svg+xml"}
@@ -58,7 +59,8 @@ def test_a_component_page_runs_its_example_switches_tabs_and_searches(browsers, 
     async def go():
         fetched, errors = [], []
         async with browsers.page(1280, 900, route=router(built, fetched)) as pg:
-            await pg.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=ORIGIN)
+            if ENGINE == "chromium":                     # reading the clipboard back is a Chromium permission; Firefox has no such grant
+                await pg.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=ORIGIN)
             await pg.add_init_script(CSP_JS)
             pg.on("pageerror", lambda e: errors.append(str(e)))
             await pg.goto(ORIGIN + "/docs/components/drishti-grid.html")
@@ -76,7 +78,7 @@ def test_a_component_page_runs_its_example_switches_tabs_and_searches(browsers, 
             results["visible"] = await pg.evaluate("() => { const f = document.querySelector('figure.example'); "
                                                    "return [...f.querySelectorAll('[role=tabpanel]')].filter((p) => !p.hidden).map((p) => p.dataset.fw); }")
             await pg.locator("figure.example").first.locator(".example-copy").click()
-            results["copied"] = await pg.evaluate("() => navigator.clipboard.readText()")
+            results["copied"] = await pg.evaluate("() => navigator.clipboard.readText()") if ENGINE == "chromium" else None
             results["react"] = await pg.locator("figure.example").first.locator("[role=tabpanel][data-fw=react]").inner_text()
             found = {}
             for q in ("density", "drishti:ready", "wells layout"):
@@ -96,6 +98,6 @@ def test_a_component_page_runs_its_example_switches_tabs_and_searches(browsers, 
     assert results["example"]["status"] == "ready", results["example"]
     assert results["figures"] >= 2 and not results["errors"] and not results["csp"] and not results["missing"], results
     assert "fw=react" in results["url"] and set(results["selected"]) == {"react"} and results["visible"] == ["react"]
-    assert results["copied"].strip() == results["react"].strip() and results["copied"].strip()
+    assert results["copied"] is None or (results["copied"].strip() == results["react"].strip() and results["copied"].strip())
     assert "Attributes" in results["found"]["density"] and "Events" in results["found"]["drishti:ready"] and "Examples" in results["found"]["wells layout"]
     assert results["kept"] == "vue"

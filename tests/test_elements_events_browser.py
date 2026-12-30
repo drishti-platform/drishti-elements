@@ -296,7 +296,7 @@ def test_the_gallery_eventing_pages(browsers, site):
         pg = await ctx.new_page()
         pg.errors = []
         pg.on("pageerror", lambda e: pg.errors.append(str(e)))
-        await pg.goto(origin + "/gallery/drishti_gallery.html")
+        await pg.goto(origin + "/gallery/drishti_gallery.html#mode=playground")   # the playground: its catalogue is the left column
         await pg.wait_for_function("() => window.__gallery && document.querySelector('.gx-stage')", timeout=30000)
         await pg.click(".gx-nav-item[data-c='events-ticker']")
         await pg.wait_for_selector(".gx-stage [data-figures][data-sent]")

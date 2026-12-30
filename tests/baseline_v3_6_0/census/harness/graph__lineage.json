@@ -1,6 +1,6 @@
 {
  "harness:graph:lineage": {
-  "box": "2e19ef203c6f956543ab6087423529ea6d0793846553127b2a8ebf99982f0d53",
+  "box": "fd5bfda18e63309ab6041088a969f8514c93bb44afee7402fab4648d0bfc2631",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -85,6 +85,7 @@
    "dn-sw-square": 2,
    "dn-sw-triangle": 2,
    "dn-tab": 1,
+   "dn-tablist": 1,
    "dn-tabs": 1,
    "dn-tb": 1,
    "dn-tip": 1,
@@ -105,15 +106,15 @@
    "hx-top": 1,
    "on": 2
   },
-  "dom": "9c4349afed28f105dced1e9db2b0252f164f18742ad3a38508f7f951d8937b06",
-  "nodes": 171,
-  "style": "1bb9fcb07ce8832b4b4725df4846d6bc6495bd8c243b988f99882b7cb02f24a6",
+  "dom": "b2580a4113e3d84cb87a8d0866da9596576ad61afde384abaeb81a614932f936",
+  "nodes": 173,
+  "style": "a1b965388abae11ee1385fbe88be5212e3f6d53cc4ef751fd807d8c5735c7cf5",
   "tags": {
    "aside": 1,
    "b": 3,
    "button": 41,
    "canvas": 2,
-   "div": 51,
+   "div": 53,
    "drishti-select": 3,
    "h3": 3,
    "header": 1,

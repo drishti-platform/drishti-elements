@@ -18,6 +18,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import os
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]      # the repository's root: elements/, css/, gallery/, vendor/ are its folders
@@ -47,6 +49,11 @@ def browsers():
 
 def pytest_collection_modifyitems(config, items):
     from browser_harness import ENGINE
+    if os.environ.get("DRISHTI_GALLERY_THUMBS") != "write":   # the thumbnail writer runs only when asked; deselected, never skipped
+        out = [i for i in items if i.get_closest_marker("writes_thumbnails")]
+        if out:
+            config.hook.pytest_deselected(items=out)
+            items[:] = [i for i in items if i not in out]
     if ENGINE != "chromium":                        # deselected with its reason on the marker, never skipped (a skip fails the run)
         out = [i for i in items if i.get_closest_marker("chromium_only")]
         if out:

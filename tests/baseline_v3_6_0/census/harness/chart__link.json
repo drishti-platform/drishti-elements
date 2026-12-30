@@ -1,6 +1,6 @@
 {
  "harness:chart:link": {
-  "box": "5ea0336c7eb989dc2fe6c995d136d4ccfbe6c4d378552db8b3c1e81f35464856",
+  "box": "97d49f201fa77cea216a9e4dae5726532f2ddd80f97169c698b34f101573ce10",
   "classes": {
    "dc": 1,
    "dc-badge": 1,
@@ -102,7 +102,7 @@
    "hx-top": 1,
    "on": 2
   },
-  "dom": "b7ce0c2c3a466411f56db8d61c888e8a82ec467a7988d815525d1f9a65babb32",
+  "dom": "430ad04ddbaa6b2cf9538f6e01cd8be7e597fa5b89e2eb6cd0662b93cf2a4cf4",
   "nodes": 360,
   "style": "50a97c74a15314956d690a8df054c99d7b5a5c04bbed0d1bb419414fb8137c09",
   "tags": {
