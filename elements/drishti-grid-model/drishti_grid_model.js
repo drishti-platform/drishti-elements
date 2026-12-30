@@ -2759,7 +2759,7 @@
     var __i = __m["src/drishti_selection.js"], SelectionModel = __i.SelectionModel, rangeStats = __i.rangeStats, toTsv = __i.toTsv, rangeCells = __i.rangeCells;
     var GridNavigator = __m["src/drishti_keyboard.js"].GridNavigator;
     var WellsModel = __m["src/drishti_wells.js"].WellsModel;
-    var PivotState = __m["src/drishti_pivot.js"].PivotState;
+    var __i = __m["src/drishti_pivot.js"], PivotState = __i.PivotState, memberText = __i.memberText;
     var __i = __m["src/drishti_pivot-answer.js"], resultColumns = __i.resultColumns, cellValue = __i.cellValue;
     var GridLive = __m["src/drishti_grid-live.js"].GridLive;
     var GridEditing = __m["src/drishti_grid-edit.js"].GridEditing;
@@ -3082,7 +3082,7 @@
         if (row.kind === 'pivot') {
           const cell = this.answer.cells[row.entry.key + '|' + col.colKey];
           Object.assign(ctx, { measure: col.measure, coords: cell ? cell.coords : row.entry.coords, members: cell ? cell.members : 0, note: cell && cell.notes ? cell.notes[col.measure] || null : null, view: this.pivotView() });
-        } else if (row.kind === 'group') { Object.assign(ctx, { path: row.path || row.keys, field: row.field }, row.tree && row.row ? { rowId: row.id, data: row.row } : {}); }
+        } else if (row.kind === 'group') { Object.assign(ctx, { path: (row.path || row.keys || []).map((k) => memberText(k)), field: row.field }, row.tree && row.row ? { rowId: row.id, data: row.row } : {}); }
         else { Object.assign(ctx, { rowId: row.id, data: row.row }); }
         return ctx;
       }

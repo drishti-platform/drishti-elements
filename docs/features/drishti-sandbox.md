@@ -19,7 +19,7 @@
 
 Generated code in a sandboxed frame (contract 1.0): the page side that mounts a panel's frame and checks its messages (DrishtiSandbox), the one node builder the page's painter shares with the frame renderer (DrishtiNodes), and the frame runtime, frame sheet, worker prelude, vocabulary and schemas the server serves inside the frame document, pinned by the manifest's hashes
 
-library [`drishti-sandbox`](../api/drishti-sandbox.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 80,090 bytes
+library [`drishti-sandbox`](../api/drishti-sandbox.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 80,202 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 

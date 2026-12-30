@@ -101,7 +101,7 @@
 <tr><th scope="row"><code>drishti-grid-headings</code></th><td>1</td><td class="lb-num">17,455</td><td class="lb-num">18,000</td><td>4.0.0</td><td>Heading drag, pin zones, group well, locks and keys of a grid (a lazy part)</td><td>kernel</td><td>provides grid.headings: headings</td></tr>
 <tr><th scope="row"><code>drishti-grid-words</code></th><td>1</td><td class="lb-num">20,654</td><td class="lb-num">22,000</td><td>4.0.0</td><td>The grid&#x27;s word table, pseudo-locale and sample locales (a lazy part)</td><td>kernel</td><td>provides grid.words: words</td></tr>
 <tr><th scope="row"><code>drishti-grid-fill</code></th><td>2</td><td class="lb-num">13,307</td><td class="lb-num">14,000</td><td>4.0.0</td><td>Fill handle of a grid (a lazy part)</td><td>kernel, values</td><td>provides grid.fill: fill</td></tr>
-<tr><th scope="row"><code>drishti-grid-model</code></th><td>2</td><td class="lb-num">215,319</td><td class="lb-num">216,000</td><td>3.7.0</td><td>The grid&#x27;s engine with no look: columns, row models, pivot, wells, selection, viewport, export</td><td>kernel, keys, values</td><td>needs grid.export; needs grid.formula; needs grid.xlsx; provides grid.rowModel: client, server</td></tr>
+<tr><th scope="row"><code>drishti-grid-model</code></th><td>2</td><td class="lb-num">215,393</td><td class="lb-num">216,000</td><td>3.7.0</td><td>The grid&#x27;s engine with no look: columns, row models, pivot, wells, selection, viewport, export</td><td>kernel, keys, values</td><td>needs grid.export; needs grid.formula; needs grid.xlsx; provides grid.rowModel: client, server</td></tr>
 <tr><th scope="row"><code>drishti-grid-chrome</code></th><td>3</td><td class="lb-num">40,861</td><td class="lb-num">41,000</td><td>4.0.0</td><td>Side panel, status items, menu items, overlays, tooltips and cell notes of a grid (a lazy part)</td><td>kernel, values, grid-model</td><td>provides grid.chrome: sidebar, extras, rowdrag</td></tr>
 <tr><th scope="row"><code>drishti-grid-columnar</code></th><td>3</td><td class="lb-num">21,181</td><td class="lb-num">22,000</td><td>3.7.0</td><td>A grid row model with no object per row: typed-array columns, dictionary-encoded text</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: columnar</td></tr>
 <tr><th scope="row"><code>drishti-grid-formula</code></th><td>3</td><td class="lb-num">15,803</td><td class="lb-num">18,000</td><td>4.0.0</td><td>Calculated columns and cell formulas of a grid (a lazy part)</td><td>kernel, grid-model</td><td>provides grid.formula: formula</td></tr>
@@ -178,7 +178,7 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-sandbox</code></th><td>1</td><td class="lb-num">80,090</td><td class="lb-num">84,000</td><td>5.1.0</td><td>Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files</td><td>kernel</td><td></td></tr>
+<tr><th scope="row"><code>drishti-sandbox</code></th><td>1</td><td class="lb-num">80,202</td><td class="lb-num">84,000</td><td>5.1.0</td><td>Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files</td><td>kernel</td><td></td></tr>
 </tbody>
 </table>
 <h2>Tables</h2>
@@ -222,8 +222,8 @@
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
 <tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">104,285 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">992,346 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,085,630 bytes</td><td>12</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">992,420 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,085,704 bytes</td><td>12</td></tr>
 <tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">451,965 bytes + ECharts</td><td>5</td></tr>
 <tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">401,397 bytes</td><td>5</td></tr>
 <tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">470,179 bytes</td><td>5</td></tr>

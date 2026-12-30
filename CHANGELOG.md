@@ -85,6 +85,11 @@ kernel theme; the server additions of drishti-math with their vectors.
   `spec/1/l3-contract/render-vocabulary-1.json` (SHA-256 `7bb7da52…`).
 - The host policy (`HOST`) and the vocabulary are frozen all the way down and both policies are compiled at load; the invoker
   attributes `command`, `commandfor` and `interestfor` are barred under every policy; a test holds the host policy's key sets exactly.
+- The frame runtime starts only in a frame document (framed, with its configuration and its vocabulary): a page that loads the
+  page-side bundle never starts it, whatever ids the page has. A pack now ships the frame's own sheet beside the frame (it folded every
+  library sheet, the frame's too); a test holds frame/ and contract/ in the release and in a pack.
+- The Playground's frame carries its own `<meta>` policy (all of the served header but `frame-ancestors`): a host that forgets the
+  header, or `file://`, still gets the wall.
 - The library's own Node tests (`elements/*/test`) run in every gate, in `tools/run_tests.py` and in the Maven build.
 - The gallery's Playground stays a documentation tool: its frame is always `sandbox="allow-scripts"` (also from the file system), no product
   page mounts it, and SECURITY.md gives the policy a host must send with the frame.

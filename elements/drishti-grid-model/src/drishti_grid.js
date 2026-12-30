@@ -23,7 +23,7 @@ import { Viewport } from './drishti_viewport.js';
 import { SelectionModel, rangeStats, toTsv, rangeCells } from './drishti_selection.js';
 import { GridNavigator } from './drishti_keyboard.js';
 import { WellsModel } from './drishti_wells.js';
-import { PivotState } from './drishti_pivot.js';
+import { PivotState, memberText } from './drishti_pivot.js';
 import { resultColumns, cellValue } from './drishti_pivot-answer.js';
 import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
@@ -48,7 +48,7 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {boolean} [additive] whether the figure adds up
  * @property {*} [kind] the row's kind: 'pivot', 'group' or 'leaf'
  * @property {Object<string, string>} [coords] a pivot cell: its coordinates, field to member
- * @property {string[]} [path] a group row: the members of its path
+ * @property {string[]} [path] a group row: the members of its path, as text (a number or a blank member as the grid shows it)
  * @property {*} [measure] a pivot cell: its measure
  * @property {*} [members] a pivot cell: its members
  * @property {*} [rowId] a leaf (or a tree group) row: its id
@@ -663,7 +663,7 @@ export class GridModel extends GridModelBase {
     if (row.kind === 'pivot') {
       const cell = this.answer.cells[row.entry.key + '|' + col.colKey];
       Object.assign(ctx, { measure: col.measure, coords: cell ? cell.coords : row.entry.coords, members: cell ? cell.members : 0, note: cell && cell.notes ? cell.notes[col.measure] || null : null, view: this.pivotView() });
-    } else if (row.kind === 'group') { Object.assign(ctx, { path: row.path || row.keys, field: row.field }, row.tree && row.row ? { rowId: row.id, data: row.row } : {}); }
+    } else if (row.kind === 'group') { Object.assign(ctx, { path: (row.path || row.keys || []).map((k) => memberText(k)), field: row.field }, row.tree && row.row ? { rowId: row.id, data: row.row } : {}); }
     else { Object.assign(ctx, { rowId: row.id, data: row.row }); }
     return ctx;
   }

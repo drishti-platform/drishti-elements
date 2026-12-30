@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 215,319 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 215,393 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -3172,7 +3172,7 @@ A cell's context (cellContext): what Explain, the rows behind a cell and their e
 | `[additive]` | `boolean` | whether the figure adds up |
 | `[kind]` | `*` | the row's kind: 'pivot', 'group' or 'leaf' |
 | `[coords]` | `Object&lt;string, string&gt;` | a pivot cell: its coordinates, field to member |
-| `[path]` | `string[]` | a group row: the members of its path |
+| `[path]` | `string[]` | a group row: the members of its path, as text (a number or a blank member as the grid shows it) |
 | `[measure]` | `*` | a pivot cell: its measure |
 | `[members]` | `*` | a pivot cell: its members |
 | `[rowId]` | `*` | a leaf (or a tree group) row: its id |
