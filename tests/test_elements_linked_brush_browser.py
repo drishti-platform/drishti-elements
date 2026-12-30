@@ -103,7 +103,7 @@ def test_a_range_is_brushed_from_the_keyboard_on_a_line_and_the_other_panels_say
         await pg.keyboard.press("Escape")
         assert await ctxs(pg) == {}
         assert await ev(pg, "R.querySelector('[data-panel=orders] .dl-badge').hidden")
-    run(browsers, body)
+    run(browsers, body, "debounce=1000")   # Space and the three Shift+ArrowRight land in one debounce however slow the machine (20 ms did not under load)
 
 
 def test_a_range_is_dragged_with_the_mouse_and_a_single_click_picks_a_step(browsers):

@@ -274,7 +274,7 @@
   }
  },
  "gallery:linked-live:docs:page": {
-  "box": "6bed8c5fd717b3867d0785363be58b712cb588ffa194df5de55e28956d7d8856",
+  "box": "1f46cadd2e7fee6ea83894a749ee7174d7c2c794ee0183c01cb4e87ee78b90cb",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -305,8 +305,8 @@
    "cm-tag": 2,
    "di": 3,
    "di-btn-bare": 171,
-   "di-btn-plain": 5,
-   "di-button": 176,
+   "di-btn-plain": 4,
+   "di-button": 175,
    "di-button-group": 1,
    "di-code": 2,
    "di-code-box": 2,
@@ -331,6 +331,7 @@
    "gx-options": 1,
    "gx-page": 1,
    "gx-page-error": 1,
+   "gx-page-frame": 1,
    "gx-page-status": 1,
    "gx-page-visual": 1,
    "gx-pagelinks": 1,
@@ -351,17 +352,18 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "6458dd38f350880321c8fe674b01179f452a58200ef3a87317eafc70ce375991",
-  "nodes": 1320,
-  "style": "f59a2ab8a40aeb7f625810a8c6b729e295d8d9bfc5ab61610552ffdfc4d4e856",
+  "dom": "dd11c59ef6055917810f7c2cb8a9fb576abdd195d9d010159960625a7c94497b",
+  "nodes": 1319,
+  "style": "6c4df33771dc20a0963b9fb1167c42fe437beae7729f38eb322ab6cc5d61bd9a",
   "tags": {
    "a": 2,
    "aside": 1,
-   "button": 176,
+   "button": 175,
    "div": 142,
    "h1": 1,
    "h2": 79,
    "header": 1,
+   "iframe": 1,
    "input": 1,
    "li": 163,
    "main": 1,
@@ -369,9 +371,28 @@
    "p": 3,
    "pre": 30,
    "section": 77,
-   "span": 563,
+   "span": 562,
    "textarea": 2,
    "ul": 77
+  }
+ },
+ "gallery:linked-live:docs:page:frame1": {
+  "box": "e3b3796309a547901958895fabc21f6771aa4e25635b15029df5196e1ae7628e",
+  "classes": {
+   "di-btn-plain": 2,
+   "di-button": 2,
+   "dl-waiting": 1
+  },
+  "dom": "6fd8dbafb4441516e1b0ebc7e86b4889c230a92bad9bc485fdd5c318093e4292",
+  "nodes": 10,
+  "style": "0e2fe1de74246ce809a720b8eddcbd928120c2b9593800ac04e524e48549b6e0",
+  "tags": {
+   "button": 2,
+   "div": 1,
+   "li": 3,
+   "p": 2,
+   "span": 1,
+   "ul": 1
   }
  },
  "gallery:linked-live:playground": {
@@ -429,9 +450,6 @@
   },
   "dom": "06ba35479a50b7f5b8bdc89ff0343e2c41523073989618b456b944e55e7a840c",
   "nodes": 1007,
-  "page_errors": [
-   "Cannot read properties of undefined (reading 'button')"
-  ],
   "style": "b4f3435e0b69f0bdc814d088100bcb751c7e7e38cb00a16bdbd2f2ce7917843d",
   "tags": {
    "a": 2,

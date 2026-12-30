@@ -293,7 +293,7 @@
   }
  },
  "gallery:tour:docs:page": {
-  "box": "65871c12d9f4f9a43886f79c99741372222d884599f4c3d68e9a1836f88f3110",
+  "box": "cfe618ac6ae33180af52fa924322457887b41fd04ef3f89260390e056f2d6b25",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -307,7 +307,6 @@
    "CodeMirror-hscrollbar": 2,
    "CodeMirror-line": 29,
    "CodeMirror-line-like": 2,
-   "CodeMirror-linebackground": 1,
    "CodeMirror-linenumber": 29,
    "CodeMirror-linenumbers": 2,
    "CodeMirror-lines": 2,
@@ -325,8 +324,8 @@
    "cm-tag": 2,
    "di": 3,
    "di-btn-bare": 171,
-   "di-btn-plain": 5,
-   "di-button": 176,
+   "di-btn-plain": 4,
+   "di-button": 175,
    "di-button-group": 1,
    "di-code": 2,
    "di-code-box": 2,
@@ -358,8 +357,8 @@
    "gx-opt-type": 4,
    "gx-options": 1,
    "gx-page": 1,
-   "gx-page-badline": 1,
    "gx-page-error": 1,
+   "gx-page-frame": 1,
    "gx-page-status": 1,
    "gx-page-visual": 1,
    "gx-pagelinks": 1,
@@ -382,19 +381,20 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "3f42faaf8536978d80ffb46e78112f0a93580796c7ffc1d7292beff87f66b3b3",
-  "nodes": 1363,
-  "style": "91220777eabe9212ebab279bd9c6bf9efa2b7c740c3a9f951b9e3959f357ec37",
+  "dom": "846f2aa81bfb3b164cc15bcb30aa3deeec2a3c236463918afc0f9a959a06e71a",
+  "nodes": 1361,
+  "style": "61328eedb2e2d80bcf2bc67b7d85d020a282791099df427bff67677d398329a1",
   "tags": {
    "a": 2,
    "aside": 1,
-   "button": 176,
+   "button": 175,
    "details": 1,
-   "div": 163,
+   "div": 162,
    "h1": 1,
    "h2": 79,
    "h3": 1,
    "header": 1,
+   "iframe": 1,
    "input": 3,
    "label": 2,
    "li": 163,
@@ -403,10 +403,26 @@
    "p": 5,
    "pre": 31,
    "section": 77,
-   "span": 575,
+   "span": 574,
    "summary": 1,
    "textarea": 2,
    "ul": 77
+  }
+ },
+ "gallery:tour:docs:page:frame1": {
+  "box": "57ad8b3a0b50bd29332d38a2c05a8d322146a918226413fcf4a7d89c9ccc4169",
+  "classes": {
+   "di-btn-plain": 2,
+   "di-button": 2
+  },
+  "dom": "4c5dcae83d30031552802c0ecf563187d59541bfd8b18ef019e282e6eb0803c0",
+  "nodes": 11,
+  "style": "3f86d43bafa8445150198e7ec17e4836bf638d9538277ef4d3c222bb06e650aa",
+  "tags": {
+   "button": 2,
+   "div": 3,
+   "p": 5,
+   "span": 1
   }
  },
  "gallery:tour:playground": {
@@ -472,9 +488,6 @@
   },
   "dom": "f798c81fb5127ad350325c8e84948fbe14af39866c1a11dfda6e99c7cb5241e3",
   "nodes": 1035,
-  "page_errors": [
-   "Cannot read properties of undefined (reading 'button')"
-  ],
   "style": "38dc5b6a09588b2949a66006b367a47fb12f541838ba08800ae8709b09c374a6",
   "tags": {
    "a": 2,

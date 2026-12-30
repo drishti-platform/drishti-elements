@@ -232,6 +232,12 @@ One release carries the legal and contract work, the proof, the kits, the compon
   descriptor (the element, its attributes, properties and handlers, or a class and its create), drawn by one mounter through the kits' binding
   and printed in the five forms from that same descriptor, so the code shown is the code that runs. Each form has Copy, Open in playground
   and Edit the code (docs/EXAMPLES.md).
+- **The events and approval examples keep what they showed before they became descriptors.** The ticker has its status badge, an Open
+  the inspector button and its sent count; the offline example switches the network off and on, makes five edits and says how many wait;
+  the approval request again carries a review block and a field to check that is not in the request.
+- **An example's editable page loads the libraries its code reaches.** A page whose create calls another library (`E.inputs_core.button`)
+  drew nothing in the sandbox; it now inlines that library as the printed code loads it (the Across tabs, Accessibility helpers, API
+  client, Live rows, Dialogs, drawers and toasts, and Tour pages draw again).
 - **A landing page for the gallery.** A card per demo with its picture, grouped by family, filtered by family, library and what is new in this
   release, with one search; showcases (whole applications made of the gallery's examples, each panel with its source) open full width.
 - **The gallery in high contrast, right to left and at phone width.** Buttons in the gallery's bar; the example frames and showcases take
