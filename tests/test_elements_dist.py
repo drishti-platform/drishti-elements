@@ -112,6 +112,21 @@ def test_the_hand_written_workers_ship_beside_their_bundles(built):
     assert "elements/drishti-graph-core/src/drishti_graph-layout-solve.js" in files and "elements/drishti-data-core/src/drishti_data-compute.js" in files
 
 
+def test_the_sandbox_ships_its_frame_and_its_contract(built, tmp_path):
+    """drishti-sandbox's frame document runtime (frame/) and the vocabulary contract (contract/) it pins by hash ship byte for byte in the
+    release and in a pack, beside the manifest of their hashes: a host serves them as they are or the frame refuses to start."""
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    lib = dist.ELEMENTS / "drishti-sandbox"
+    want = {f.relative_to(dist.ROOT).as_posix(): f for d in ("frame", "contract") for f in (lib / d).rglob("*") if f.is_file()}
+    assert {"elements/drishti-sandbox/frame/drishti_sandbox_frame.js", "elements/drishti-sandbox/contract/drishti_render-vocabulary-1.json"} <= set(want)
+    for rel, f in want.items():
+        assert files.get(rel) == f.read_bytes(), rel
+    assert files["elements/drishti-sandbox/drishti_sandbox_manifest.json"] == (lib / "drishti_sandbox_manifest.json").read_bytes()
+    assert cli.main(["pack", "--libs", "sandbox", "--out", str(tmp_path), "--no-engines"]) == 0
+    for rel, f in want.items():
+        assert (tmp_path / rel).is_file() and (tmp_path / rel).read_bytes() == f.read_bytes(), rel
+
+
 def test_the_shipped_build_tool_runs_alone_from_the_tree(built):
     import subprocess
     tree = next(p for p in built.iterdir() if p.is_dir())

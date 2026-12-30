@@ -732,7 +732,10 @@
     fromHost: fromHost, sizeOf: sizeOf, start: start };
   var cjs = typeof module === 'object' && module && module.exports;
   if (cjs) { module.exports = api; }
-  if (!cjs && G && G.document && G.document.getElementById && G.document.getElementById('drishti-config')) { start(G); }
+  // the frame runtime starts only in a frame document: framed (its parent another window) and holding both its configuration and its
+  // vocabulary; a page that loads this file (the page-side bundle, for the node builder) never starts it, whatever ids the page has
+  var framed = !!(G && G.document && G.document.getElementById && G.parent && G.parent !== G);
+  if (!cjs && framed && G.document.getElementById('drishti-config') && G.document.getElementById('drishti-vocabulary')) { start(G); }
   else if (G && !G.DrishtiSandboxNodes) {
     // a page (not a frame document) loaded this file for its node builder: drishti_nodes.js reads it from here; nothing starts
     Object.defineProperty(G, 'DrishtiSandboxNodes', { value: Object.freeze({ contract: CONTRACT, compile: compile, createNodeBuilder: createNodeBuilder }),

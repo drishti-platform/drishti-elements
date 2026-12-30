@@ -658,7 +658,8 @@
         fromHost: fromHost, sizeOf: sizeOf, start: start };
       var cjs = typeof module === 'object' && module && module.exports;
       if (cjs) { module.exports = api; }
-      if (!cjs && G && G.document && G.document.getElementById && G.document.getElementById('drishti-config')) { start(G); }
+      var framed = !!(G && G.document && G.document.getElementById && G.parent && G.parent !== G);
+      if (!cjs && framed && G.document.getElementById('drishti-config') && G.document.getElementById('drishti-vocabulary')) { start(G); }
       else if (G && !G.DrishtiSandboxNodes) {
         Object.defineProperty(G, 'DrishtiSandboxNodes', { value: Object.freeze({ contract: CONTRACT, compile: compile, createNodeBuilder: createNodeBuilder }),
           configurable: false, writable: false });

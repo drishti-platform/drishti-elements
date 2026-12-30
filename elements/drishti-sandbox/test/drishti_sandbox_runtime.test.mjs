@@ -56,6 +56,8 @@ function boot(o) {
     JSON: JSON, Math: Math, Object: Object, String: String, Number: Number, RegExp: RegExp, Error: Error, TypeError: TypeError, isFinite: isFinite,
   };
   win.window = win;
+  if (o.unframed) { win.parent = win; }            // a page, not a frame: its parent is itself
+  if (o.noVocabulary) { doc.byId.delete('drishti-vocabulary'); }
   vm.createContext(win);
   SCRIPT.runInContext(win);
   const t = {
@@ -77,6 +79,19 @@ async function started(o) {           // the hash is checked by WebCrypto, async
   await settle();
   return t;
 }
+
+test('a page that loads the frame file (the page-side bundle) never starts the runtime, even with a #drishti-config: only a frame does', async () => {
+  for (const o of [{ unframed: true }, { noVocabulary: true }]) {
+    const t = boot(o);
+    await settle();
+    assert.deepEqual(t.toHost, [], JSON.stringify(o));
+    assert.equal(t.worker, null);
+    assert.equal(typeof t.win.DrishtiSandboxNodes.createNodeBuilder, 'function', 'the node builder is there for the page');
+  }
+  const f = boot();
+  await settle();
+  assert.ok(f.toHost.length > 0, 'a frame document starts');
+});
 
 test('hello comes first, before the worker starts; the blob address is revoked; every post goes to the host origin only (I5)', async () => {
   const t = await started();
