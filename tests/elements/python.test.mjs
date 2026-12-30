@@ -30,6 +30,7 @@ const FUNCS = [
   { name: 'demo.slow', url: '/static/modules/demo/slow.py', sha256: SHA, in: { x: 'float64[]' }, out: 'number', timeoutMs: 5000 },
   { name: 'demo.fail', url: '/static/modules/demo/fail.py', sha256: SHA, in: {}, out: 'number' },
   { name: 'demo.crash', url: '/static/modules/demo/crash.py', sha256: SHA, in: { x: 'float64[]' }, out: 'number' },
+  { name: 'demo.fatal', url: '/static/modules/demo/fatal.py', sha256: SHA, in: {}, out: 'number' },
   { name: 'demo.unprepared', url: '/static/modules/demo/unprepared.py', sha256: SHA, in: {}, out: 'number', timeoutMs: 10 }
 ];
 
@@ -58,6 +59,7 @@ function fakeWorkers(o) {
         answer({ id: copy.id, ok: false, error: { name: 'PythonError', message: 'division by zero', pythonType: 'ZeroDivisionError', line: 7, detail: 'Traceback (most recent call last):\n  ...' } });
         return;
       }
+      if (copy.name === 'demo.fatal') { answer({ id: copy.id, ok: false, error: { name: 'RuntimeError', message: 'memory access out of bounds', pythonType: null, line: null, detail: null, fatal: true } }); return; }
       if (copy.name === 'demo.crash') { setTimeout(() => this.onerror && this.onerror({ message: 'out of memory', preventDefault() {} }), 1); return; }
       // demo.slow: answers only when told to
     }
@@ -194,6 +196,17 @@ test('a worker that dies mid-call: a copied call runs once more on a fresh worke
   py.dispose();
 });
 
+test('a fatal interpreter is never kept as ready: the call fails, the worker is ended, the next call starts a fresh one (S15 review 6.7)', async () => {
+  const w = fakeWorkers(), py = runner({}, w);
+  await assert.rejects(py.call('demo.fatal', {}), (e) => { assert.ok(e instanceof P.PythonError); assert.equal(e.code, 'error'); assert.match(e.message, /runtime failed/); return true; });
+  assert.equal(w.made[0].terminated, true, 'the broken worker was ended');
+  assert.notEqual(py.state, 'ready');
+  const r = await py.call('demo.echo', echoArgs());
+  assert.equal(r.preview, true);
+  assert.equal(w.made.length, 2, 'a fresh worker for the next call');
+  py.dispose();
+});
+
 test('unavailable: no runtime set, a runtime the browser refuses, a worker file that does not load, the start-up limit; sticky', async () => {
   const none = new P.PythonRunner({ functions: FUNCS, Worker: fakeWorkers().W });
   await assert.rejects(none.call('demo.echo', echoArgs()), code('unavailable'));
@@ -259,4 +272,12 @@ test('one runner per page through the kernel registry; the library is a preview,
   assert.equal(lib.stability, 'preview'); assert.deepEqual(lib.requires, ['drishti-kernel']);
   assert.ok(!('indexOrder' in lib), 'not in the default index load');
   assert.equal(P.PYTHON_WORKER, 'elements/drishti-python/drishti_python-worker.js');
+});
+
+test('the worker unregisters js and pyodide_js from Pyodide before the prelude, and answers nothing more after a fatal error (S15 review 6.5, 6.7)', () => {
+  const src = readFileSync(new URL('../../elements/drishti-python/drishti_python-worker.js', import.meta.url), 'utf8');
+  const boot = src.slice(src.indexOf('async function boot('), src.indexOf('py.runPython(PRELUDE)'));
+  assert.match(boot, /\['js', 'pyodide_js'\]\.forEach\(\(n\) => \{ try \{ py\.unregisterJsModule\(n\); \}/);
+  assert.match(src, /if \(fatal\) \{ post\(\{ id, ok: false, error: fatal \}\); return; \}/);
+  assert.match(src, /out\.fatal = true;/);
 });

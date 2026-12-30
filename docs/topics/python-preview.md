@@ -94,7 +94,7 @@ browser:
 ```
 
 The worker fetches the file from the host, checks its SHA-256 against the table, runs it once in its own namespace and then calls only the
-declared function; no code travels in a message, and Python cannot reach the page (`js` and `pyodide_js` are hidden). The same file runs
+declared function; no code travels in a message, and Python cannot reach the page (`js` and `pyodide_js` are unregistered from Pyodide and hidden). The same file runs
 under the server's CPython, so it is tested there. A function with `mirrors` passes the same shared vector files as its `drishti-math`
 twin (to their tolerance, today 1e-12 relative); one without a twin carries vectors the server's CPython wrote from the same file
 (`tools/elements/python_vectors.py`), to at most 1e-9 relative with a stated reason.

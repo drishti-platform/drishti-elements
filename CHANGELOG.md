@@ -28,6 +28,9 @@ Each release lists what changed, by library. One version for every library: the 
 - **`tools/elements/python_runtime.py`** installs the pinned Pyodide runtime (profile `maths`: numpy and scipy) by command, never committed:
   only the packages' closure, a lock file listing exactly those, and their licences. `tools/elements/python_vectors.py` writes a function's
   vectors from the server's CPython. Guide: [Python in the browser](docs/topics/python-preview.md).
+- A fatal interpreter (a WebAssembly trap, Pyodide's own fatal error) is never kept as ready: the call fails with `error`, the worker is
+  ended and the next call starts a fresh one; the worker answers nothing more once it is broken. `js` and `pyodide_js` are unregistered
+  from Pyodide itself (its finder's table), not only hidden in `sys.modules`.
 
 ## 5.0.0 (unreleased)
 

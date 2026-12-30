@@ -169,6 +169,13 @@ export class PythonRunner {
       }
     } else {
       const e = m.error || {};
+      if (e.fatal) {                       // the interpreter is broken (a wasm trap, Pyodide's fatal error): never kept as ready; the next call starts afresh
+        j.reject(new PythonError(j.name + ': the Python runtime failed and the worker was ended (' + (e.message || 'fatal') + '): run again', { code: 'error' }));
+        this.kill();
+        this.setState('off');
+        this.pump();
+        return;
+      }
       j.reject(new PythonError(e.message || 'the Python function failed', { pythonType: e.pythonType, line: e.line, detail: e.detail, code: e.pythonType ? 'python' : (e.name === 'PythonError' ? 'shape' : 'error') }));
     }
     this.setState('ready');

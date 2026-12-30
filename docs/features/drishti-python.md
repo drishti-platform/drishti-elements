@@ -19,7 +19,7 @@
 
 Python in the browser, as a preview: a runner that calls host-declared, reviewed Python functions (NumPy, SciPy) by name in a Pyodide worker, with typed arrays in and out, one call at a time, timeouts and cancellation that end the worker, and every answer marked as a preview
 
-library [`drishti-python`](../api/drishti-python.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 20,430 bytes
+library [`drishti-python`](../api/drishti-python.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 20,876 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
