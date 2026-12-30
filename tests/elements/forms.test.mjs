@@ -93,3 +93,15 @@ test('a form the server drew: a host without a schema is left alone, the same Fo
   assert.deepEqual(I.upgradeForms(null), []);
   assert.deepEqual(I.upgradeForms({ querySelectorAll: () => [] }), []);
 });
+
+test('a hook or path attribute a form is given is a data-* name or nothing: an event handler name becomes an inert data-*, a broken name gives null', async () => {
+  const { dataAttrOf } = I_2;
+  assert.equal(dataAttrOf('onclick'), 'data-onclick');   // never the handler itself: a data-* attribute runs nothing
+  assert.equal(dataAttrOf('data-onclick'), 'data-onclick');
+  assert.equal(dataAttrOf('x" y'), null);
+  assert.equal(dataAttrOf('data-x" onmouseover="y'), null);
+  assert.equal(dataAttrOf('DATA-X'), null);
+  assert.equal(dataAttrOf(undefined), null);
+  assert.equal(dataAttrOf('data-path'), 'data-path');
+  assert.equal(dataAttrOf('data-row-id'), 'data-row-id');
+});
