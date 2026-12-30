@@ -27,19 +27,33 @@ MAKE = """(opts) => { const host = document.createElement('div'); host.id = 'bd-
   return window.Drishti.elements.kernel.load('drishti-views-board').then((P) => { window.__bd = new P.Board(host, opts); window.__P = P; return true; }); }"""
 COLS = {"field": "status", "order": ["todo", "doing", "done"], "labels": {"todo": "To do"}}
 
+#: the cards of the drawing test: one column's worth of each kind, a restricted title and a status that is no column
+CARDS = [dict(zip(("id", "title", "status", "team", "prio", "pts"), r)) for r in [
+    ("c1", "Fix the curve", "todo", "rates", "P1", 3), ("c2", "Add the source", "todo", "rates", "P2", 1), ("c3", "Review limits", "doing", "risk", "P1", 5),
+    ("c4", "Close the audit", "doing", "risk", "P3", 2), ("c5", "Publish the report", "done", "rates", "P2", 2),
+    ("c6", {"$masked": True, "reason": "desk"}, "todo", "risk", "P1", 8), ("c7", "Old ticket", "parked", "rates", "P3", 1)]]
+FIXTURE = """(rows) => { window.Drishti.elements.values.registerMaskReasons({ desk: 'this card is restricted to its desk' });
+  const host = document.createElement('div'); host.id = 'bd-test'; document.body.prepend(host);
+  return window.Drishti.elements.kernel.load('drishti-views-board').then((P) => { window.__bd = new P.Board(host, { rows, columns: { field: 'status', order: ['todo', 'doing', 'done'], labels: { todo: 'To do', doing: 'Doing', done: 'Done' } },
+    card: { title: 'title', chips: [{ field: 'prio', tone: 'warn' }, 'team'], measure: { field: 'pts', format: (v) => v + ' pts' } }, move: true, density: 'compact', label: 'Work board', height: 280 }); return true; }); }"""
+
 
 def test_the_board_draws_columns_other_the_restricted_chip_and_the_hosts_counts(browsers):
     async def body(pg):
-        await pg.wait_for_selector(STAGE + " .dv-bd-card")
-        heads = await pg.eval_on_selector_all(STAGE + " .dv-bd-head", "els => els.map((e) => e.textContent)")
+        await pg.wait_for_selector(STAGE + " .dv-bd-card")                    # the gallery's own demo draws its board
+        assert await pg.locator(STAGE + " .dv-bd-card").count() == 5
+        await pg.evaluate(FIXTURE, CARDS)
+        await pg.wait_for_selector("#bd-test .dv-bd-card")
+        heads = await pg.eval_on_selector_all("#bd-test .dv-bd-head", "els => els.map((e) => e.textContent)")
         assert heads == ["To do3", "Doing2", "Done1", "Other1"]               # held cards: the board's own count, no "loaded" for a board not fed in pages
-        groups = await pg.eval_on_selector_all(STAGE + " .dv-bd-cell", "els => els.map((e) => e.getAttribute('aria-label'))")
+        groups = await pg.eval_on_selector_all("#bd-test .dv-bd-cell", "els => els.map((e) => e.getAttribute('aria-label'))")
         assert groups[0] == "To do, 3 cards"
-        assert await pg.locator(STAGE + " .dv-bd-cell [role=list]").count() == 4
-        assert await pg.locator(STAGE + " .dv-bd-card .drishti-mask").count() == 1
-        assert (await pg.text_content(STAGE + " .dv-bd-cell[data-column=done] .dv-bd-card")).startswith("Publish the report")
+        assert await pg.locator("#bd-test .dv-bd-cell [role=list]").count() == 4
+        assert await pg.locator("#bd-test .dv-bd-card .drishti-mask").count() == 1
+        assert (await pg.text_content("#bd-test .dv-bd-cell[data-column=done] .dv-bd-card")).startswith("Publish the report")
         # a chip is its words; the measure is formatted by the host's function
-        assert "3 pts" in await pg.text_content(STAGE + " [data-id=c1]")
+        assert "3 pts" in await pg.text_content("#bd-test [data-id=c1]")
+        await pg.evaluate("() => { window.__bd.destroy(); document.getElementById('bd-test').remove(); }")
         # lanes
         await pg.evaluate("window.__x = 0")
         await pg.evaluate(MAKE, {"rows": [{"id": "1", "status": "todo", "team": "a", "t": "x"}, {"id": "2", "status": "todo", "team": "b", "t": "y"}], "columns": COLS, "lanes": {"field": "team", "order": ["b", "a"]}, "card": {"title": "t"}, "counts": {"b": {"todo": 40}}})
