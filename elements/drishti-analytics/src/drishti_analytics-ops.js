@@ -37,7 +37,7 @@ import { writeAnswer } from './drishti_analytics-result.js';
 export const MESSAGE_FIELDS = Object.freeze({
   decode: ['id', 'op', 'buffer'], bin: ['id', 'op', 'values', 'options'], column: ['op', 'key', 'name', 'parts', 'first'],
   query: ['id', 'op', 'key', 'spec'], cancel: ['op', 'target'], drop: ['op', 'key'],
-  'an.put': ['id', 'op', 'key', 'name', 'bytes', 'columns', 'caps'], 'an.query': ['id', 'op', 'key', 'plan'], 'an.drop': ['id', 'op', 'key'], 'an.stats': ['id', 'op', 'key']
+  'an.put': ['id', 'op', 'key', 'name', 'bytes', 'columns', 'caps'], 'an.query': ['id', 'op', 'key', 'plan', 'consumer'], 'an.drop': ['id', 'op', 'key'], 'an.stats': ['id', 'op', 'key']
 });
 
 /**
@@ -56,13 +56,14 @@ export function checkMessage(m) {
     if (m.op !== 'an.stats' && typeof m.key !== 'string') { return 'the operation ' + m.op + ' names its table (key)'; }
     if (m.op === 'an.put' && !(m.bytes instanceof ArrayBuffer) && !(m.columns && typeof m.columns === 'object')) { return 'an.put takes Arrow bytes (an ArrayBuffer) or columns'; }
     if (m.op === 'an.query' && (!m.plan || typeof m.plan !== 'object')) { return 'an.query takes a plan object'; }
+    if (m.op === 'an.query' && m.consumer !== undefined && typeof m.consumer !== 'string') { return 'an.query\'s consumer is a name (text)'; }
   }
   return null;
 }
 
 let file = null;
 let chain = Promise.resolve();
-const latest = new Map();                                                               // table -> the id of its newest query waiting
+const latest = new Map();                                                               // table and consumer -> the id of that consumer's newest query waiting
 
 /** @private the compiled kernel file (once a worker): fetched from the fixed address beside this worker file, its SHA-256 checked */
 function kernelFile() {
@@ -123,9 +124,12 @@ async function reseat(e) {
  */
 export async function putTable(store, m) {
   const caps = capsOf(m.caps), f = await kernelFile();
-  if (store.has(m.key)) { store.drop(m.key); }
+  // the estimate: the source's bytes, words at 8 bytes a row (a code and its share of the dictionary); the table it replaces is counted free, but
+  // dropped only once the new one fits
   const est = m.bytes ? m.bytes.byteLength : Object.values(m.columns).reduce((s, v) => s + (v && v.matrix ? v.matrix.byteLength : ArrayBuffer.isView(v) ? v.byteLength : 8 * v.length), 0);     /* plan */
-  fits(store, est, caps, 'this table');
+  const old = store.get(m.key);
+  fits(store, est - (old ? old.bytes : 0), caps, 'this table');
+  if (old) { store.drop(m.key); }
   const K = await Kernel.create(f);
   const t = m.bytes ? tableFromArrow(K, await workerArrow(), m.bytes, caps) : tableFromColumns(K, m.columns, caps);
   const v = { K: K, t: t, caps: caps };
@@ -148,8 +152,10 @@ export async function queryTable(store, m) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
   let ans;
   try { ans = execute(v.t, p, v.K); } catch (err) {
-    if (err && err.code === 'AN-500') { store.drop(m.key); }                           // a malformed answer: the table's instance is dropped
-    throw err;
+    if (err instanceof AnalyticsError && err.code !== 'AN-500') { throw err; }
+    store.drop(m.key);                                                                  // a malformed answer or a trap: the table's instance is dropped
+    if (err instanceof AnalyticsError) { throw err; }
+    throw new AnalyticsError('AN-500', 'the kernel stopped (' + String((err && err.message) || err).slice(0, 80) + '); the table was dropped');
   }
   const meta = { form: ans.form, rows: ans.rows, total: ans.total, preview: ans.preview || e.preview, table: m.key, origin: e.origin, grant: null, asOf: null,
     dataVersion: null, wasm: v.K.sha256, plan: await sha256Hex(new TextEncoder().encode(canonicalPlan(m.plan))), ms: 0, collation: ans.collation, pivotColumns: ans.pivotColumns };
@@ -177,9 +183,13 @@ export function stats(store) {
 export function registerAnalyticsOps() {
   registerOp('an.put', (m, ctx) => serial(() => putTable(ctx.store, m)));
   registerOp('an.query', (m, ctx) => {
-    latest.set(m.key, m.id);
+    // newest wins per consumer (a chart's feed, say): a plan without a consumer is never cancelled by another, so two components on one table
+    // never drop each other's answers
+    const slot = m.consumer === undefined ? null : m.key + '\u001f' + m.consumer;
+    if (slot) { latest.set(slot, m.id); }
     return serial(async () => {
-      if (latest.get(m.key) !== m.id) { return { cancelled: true }; }
+      if (slot && latest.get(slot) !== m.id) { return { cancelled: true }; }
+      if (slot) { latest.delete(slot); }
       const r = await queryTable(ctx.store, m);
       return { result: r, transfer: [r.bytes] };
     });

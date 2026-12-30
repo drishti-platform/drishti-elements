@@ -62,5 +62,7 @@ lead with words; the code (`AN-400` … `AN-503`) is for a log.
 
 `analyticsSource(an, table)` is a data source of drishti-data-core, so a grid uses its server-side row model with the worker as the server
 (sort, filter, quick filter over the text columns, group levels with `childCount`; a filter with no plan form is the grid's error state).
+`analyticsPivot(an, table)` (the lazy part `pivot`, `Drishti.elements.analytics_pivot`) is the grid's `serverPivot`: one plan per cell level,
+the answer in the pivot's own shape; top N, value filters, show as and measures beyond sum, count, avg, min and max are refused in words.
 `chartFeed(an, table, plan, chart)` gives a chart its `{columns, values}` data and runs again on `update()`. Both are code a host writes: no
 option is added to the grid's or the chart's schema.

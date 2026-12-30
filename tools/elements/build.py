@@ -574,8 +574,10 @@ def gen_manifest(m: dict) -> str:
         if spec.get("provides"):
             row["provides"] = {pt: list(ns) for pt, ns in spec["provides"].items()}
         if spec.get("parts"):
-            row["parts"] = {k: {"file": name + "/" + v["file"], "css": list(v.get("css") or [])} for k, v in spec["parts"].items()}
+            row["parts"] = {k: {"file": name + "/" + v["file"]} for k, v in spec["parts"].items()}
             for k, v in spec["parts"].items():
+                if v.get("css"):                              # no empty default: the loader reads a missing css as none (drishti_loader.js)
+                    row["parts"][k]["css"] = list(v["css"])
                 if v.get("alias"):
                     row["parts"][k]["alias"] = list(v["alias"])
         # (no title: the title is for people and lives in the index file; 50 libraries' titles would cost the core 20 KB)

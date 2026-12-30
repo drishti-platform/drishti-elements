@@ -27,8 +27,9 @@ import { Kernel, compileKernel } from '../../elements/drishti-analytics/src/dris
 import { tableFromColumns, capsOf } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
 import { execute } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
 import { writeAnswer } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
-import { analyticsSource, chartFeed, planOf, planFilter, analyticsPivot } from '../../elements/drishti-analytics/src/drishti_index.js';
+import { analyticsSource, chartFeed, planOf, planFilter } from '../../elements/drishti-analytics/src/drishti_index.js';
 import { pivotLocal, PivotState } from '../../elements/drishti-grid-model/src/drishti_index.js';
+import { analyticsPivot } from '../../elements/drishti-analytics/src/drishti_analytics-pivot.js';
 
 workerScope();
 const N = 2000;
@@ -129,8 +130,36 @@ test('pivot binding (P9): cells, totals, entries and member order equal the pivo
       expanded: [{ axis: 'rows', path: [['ccy', 'eur']] }] },
     { rows: [], columns: ['desk'], values: [{ measure: 'sum(px)' }], filters: { ccy: { in: ['usd', 'jpy'], notIn: [] } } }
   ];
+  await samePivots(pivot, ROWS, views);
+  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'var(99, 1d)' }] } }), (e) => e.code === 'AN-422' && /not in this preview pivot/.test(e.message));
+  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'sum(px)' }], top: { desk: { n: 2 } } } }), (e) => e.code === 'AN-422' && /top N/.test(e.message));
+  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'sum(px)', showAs: 'percentOfTotal' }] } }), (e) => e.code === 'AN-422' && /show as/.test(e.message));
+  const ctl = new AbortController();
+  ctl.abort();
+  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'sum(px)' }] } }, ctl.signal), (e) => e.name === 'AbortError');
+  assert.throws(() => analyticsPivot(fakeRunner, Object.assign({}, TABLE, { origin: 'granted' })), (e) => e.code === 'AN-409');
+});
+
+test('pivot binding (P9): a missing and an empty word are one (blank) member, true/false members match, a number dimension is refused in words', async () => {
+  const n = 600, d = [], b = [], x = new Float64Array(n), q = new Float64Array(n);
+  for (let i = 0; i < n; i++) { d.push(i % 7 === 0 ? null : i % 11 === 0 ? '' : ['a', 'b', 'c'][i % 3]); b.push(i % 13 === 0 ? null : i % 2 === 0); x[i] = (i * 37) % 101 - 50; q[i] = i % 4; }
+  const rows = d.map((_, i) => ({ d: d[i], b: b[i], x: x[i], q: q[i] }));
+  const H = tableFromColumns(K, { d: d, b: b, x: x, q: q }, capsOf({}));
+  const run = { async query(t, plan) { const ans = execute(H, checkPlan(plan), K); return { table: await D.streamTable(writeAnswer(A, ans, { total: ans.total }), { Arrow: A }), meta: { total: ans.total, form: ans.form } }; } };
+  const T = { id: 't2', origin: 'page', columns: H.names.map((nm) => ({ name: nm, kind: H.cols.get(nm).kind })) };
+  const pivot = analyticsPivot(run, T);
+  await samePivots(pivot, rows, [
+    { rows: ['d'], columns: ['b'], values: [{ measure: 'sum(x)' }, { measure: 'count()' }, { measure: 'avg(x)' }, { measure: 'min(x)' }, { measure: 'max(x)' }] },
+    { rows: ['b', 'd'], columns: [], values: [{ measure: 'sum(x)' }], expandTo: { rows: 2, columns: 1 }, filters: { b: { in: ['true', '(blank)'], notIn: [] } } },
+    { rows: ['d'], columns: [], values: [{ measure: 'count(x)' }], filters: { d: { in: [], notIn: ['(blank)'] } } }
+  ]);
+  await assert.rejects(pivot({ view: { rows: ['q'], values: [{ measure: 'sum(x)' }] } }), (e) => e.code === 'AN-422' && /grouping by the number column q/.test(e.message));
+});
+
+/** The adapter's answers equal pivotLocal's: entries, cell keys, members, coordinates, figures (sums within 1e-9), measures. */
+async function samePivots(pivot, records, views) {
   for (const view of views) {
-    const want = pivotLocal(ROWS, view, { state: new PivotState(view) });
+    const want = pivotLocal(records, view, { state: new PivotState(view) });
     const got = await pivot({ view: view });
     const what = JSON.stringify(view);
     assert.deepEqual(got.rows, want.rows, what + ' rows');
@@ -147,7 +176,4 @@ test('pivot binding (P9): cells, totals, entries and member order equal the pivo
     }
     assert.deepEqual(got.measures, want.measures, what + ' measures');
   }
-  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'var(99, 1d)' }] } }), (e) => e.code === 'AN-422' && /not in this preview pivot/.test(e.message));
-  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'sum(px)' }], top: { desk: { n: 2 } } } }), (e) => e.code === 'AN-422' && /top N/.test(e.message));
-  assert.throws(() => analyticsPivot(fakeRunner, Object.assign({}, TABLE, { origin: 'granted' })), (e) => e.code === 'AN-409');
-});
+}

@@ -65,7 +65,7 @@ const WINDOW_KEYS = ['as', 'op', 'col', 'fn', 'size', 'lag', 'ties', 'partitionB
 
 const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const isName = (x) => typeof x === 'string' && x.length > 0 && x.length <= 256;
-const isNum = (x) => typeof x === 'number';
+const isNum = (x) => typeof x === 'number' && isFinite(x);                     // NaN and the infinities are no plan number (AN-400)
 const isInt = (x) => Number.isInteger(x) && x >= 0;
 
 /** @private refuses a key not in the list */

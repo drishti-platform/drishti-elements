@@ -95,6 +95,20 @@ def test_the_zip_holds_every_library_with_matching_hashes(built):
     assert not any("drishti_harness" in p or p.startswith("tests/") for p in files)            # harness pages and tests are not shipped
 
 
+def test_the_release_carries_the_analytics_kernel_with_its_pinned_hash(built):
+    """S15 (Fable R3): the analytics worker fetches kernel/drishti_kernel.wasm beside itself, so the release ships it (the manifest's ``assets``),
+    byte for byte the vendored file whose SHA-256 the library pins (KERNEL_SHA256); without it every install but the checkout answers AN-503."""
+    import hashlib
+    import re
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    lib = dist.ELEMENTS / "drishti-analytics"
+    pinned = re.search(r"KERNEL_SHA256 = '([0-9a-f]{64})'", (lib / "src" / "drishti_analytics-kernel.js").read_text(encoding="utf-8")).group(1)
+    wasm = files["elements/drishti-analytics/kernel/drishti_kernel.wasm"]
+    assert hashlib.sha256(wasm).hexdigest() == pinned
+    assert wasm == (lib / "kernel" / "drishti_kernel.wasm").read_bytes()
+    assert "elements/drishti-analytics/src/drishti_analytics-engine.js" in files       # the worker's own modules ship beside it
+
+
 def test_the_hand_written_workers_ship_beside_their_bundles(built):
     """3.5 (F1): a module worker is not generated, so the manifest names it (``workers``) and the release ships it; a dist install otherwise fell
     back to the page's thread. Every worker file under elements/ is declared (a part, a ``workers`` entry) so none is forgotten again."""

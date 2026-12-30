@@ -69,7 +69,8 @@ export function execute(t, p, K) {
 }
 
 class Run {
-  constructor(t, p, K) { this.t = t; this.p = p; this.K = K; this.n = t.rows; this.preview = !!t.preview; t.cache = t.cache || {}; this.collation = null; }
+  // every answer from a page-held table is a preview (server-computes-risk): preview is never false here
+  constructor(t, p, K) { this.t = t; this.p = p; this.K = K; this.n = t.rows; this.preview = true; t.cache = t.cache || {}; this.collation = null; }
 
   /** @private a column by name (AN-404) */
   col(name) { const c = this.t.cols.get(name); if (!c) { refuse('AN-404', 'the table has no column ' + name); } return c; }
@@ -156,7 +157,10 @@ class Run {
     else if (op === 'in') {
       const nums = v.filter((y) => typeof y === 'number');                            /* plan */
       if (nums.length !== v.length) { refuse('AN-422', 'an "in" list of the number column ' + c.name + ' takes numbers'); }
-      m = nums.length ? nums.map((y) => this.k('mask_compare', { x: this.num(c), op: CMP.eq, value: y }).mask).reduce((a, b) => this.k('mask_or', { a: a, b: b }).mask) : new Uint8Array(this.n);   /* plan */
+      if (nums.length > 64) { refuse('AN-413', 'an "in" list of the number ' + c.name + ' takes at most 64 numbers'); }
+      m = null;                                                                         // one mask held, never one a value
+      nums.forEach((y) => { const e = this.k('mask_compare', { x: this.num(c), op: CMP.eq, value: y }).mask; m = m ? this.k('mask_or', { a: m, b: e }).mask : e; });   /* plan */
+      if (!m) { m = new Uint8Array(this.n); }
     } else if (op === 'present') { m = this.k('mask_present', { x: this.num(c) }).mask; if (!v) { m = this.k('mask_not', { a: m }).mask; } }
     else { this.kindRefused(c, 'the comparison ' + op); }
     return negate ? this.k('mask_not', { a: m }).mask : m;

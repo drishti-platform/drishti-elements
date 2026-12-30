@@ -69,7 +69,7 @@ kernel theme; the server additions of drishti-math with their vectors.
   column is a call into the first-party WebAssembly kernel copied from drishti-math by hash (36 functions, ABI 1); answers come back as Arrow
   streams by transfer and are read as a `ColumnTable`. `AnalyticsRunner` is off unless the page says `enabled: true`; without a worker or
   WebAssembly it is `unavailable`, with no JavaScript stand-in. `analyticsSource` (a grid's server-side source), `chartFeed` (a chart's data)
-  and `analyticsPivot` (the grid's `serverPivot`) bind components to it with no new option. Page-held tables only: no grants, no fetch.
+  and `analyticsPivot` (the grid's `serverPivot`, in the lazy part `pivot`) bind components to it with no new option. Page-held tables only: no grants, no fetch.
 - The data worker no longer imports an address from a message: Arrow JS comes from one fixed vendored address resolved from the worker file.
   Its query tables live in one table store shared with the operations a library adds (one worker, one protocol, one store).
 

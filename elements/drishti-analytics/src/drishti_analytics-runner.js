@@ -119,7 +119,8 @@ export class AnalyticsRunner {
    * Runs a plan over a table: the answer as a ColumnTable with its metadata (frozen). Refused in words (AnalyticsError with its code).
    * @param {{id: string}|string} t the table (what table() gave, or its id)
    * @param {Object} plan the plan (version 1)
-   * @param {{signal: AbortSignal, timeoutMs: number}} [o]
+   * @param {{signal: AbortSignal, timeoutMs: number, consumer: string}} [o] consumer: a name for one component; its newer plan on the same table
+   *   cancels its older one still waiting (the answer is {meta: {cancelled: true}}); without it no plan is cancelled by another
    * @returns {Promise<{table: Object, meta: Object}>}
    */
   async query(t, plan, o) {
@@ -135,7 +136,7 @@ export class AnalyticsRunner {
     }
     const limit = o.timeoutMs || this.o.timeoutMs;
     let timer = null, onAbort = null;
-    const run = this.op('an.query', id, { plan: plan });
+    const run = this.op('an.query', id, o.consumer === undefined ? { plan: plan } : { plan: plan, consumer: String(o.consumer) });
     const stop = new Promise((resolve, reject) => {
       timer = setTimeout(() => { reject(new AnalyticsError('AN-408', 'the plan ran past its time limit (' + Math.round(limit / 1000) + ' s); the worker was started again')); run.catch(() => undefined); this.restart(); }, limit);     // silent: the late answer of the ended worker is dropped; the caller has AN-408
       if (o.signal) {

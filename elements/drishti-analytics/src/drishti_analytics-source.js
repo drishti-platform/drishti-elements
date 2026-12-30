@@ -130,6 +130,9 @@ export function analyticsSource(an, table, o) {
   };
 }
 
+/** @private the feeds made: each one's consumer name (its newer plan cancels its older one, never another component's) */
+let feeds = 0;
+
 /**
  * Feeds a chart from a plan: its answer as the chart's {columns, values} data. Runs now, again on update(), and stops on stop() or when the
  * chart's element has left the page.
@@ -143,10 +146,11 @@ export function analyticsSource(an, table, o) {
 export function chartFeed(an, table, plan, chart, o) {
   o = o || {};
   let stopped = false, current = { table: table, plan: plan }, seq = 0;
+  const consumer = 'chart:' + (++feeds);
   const gone = () => stopped || (chart.el && chart.el.isConnected === false);
   const run = () => {
     const mine = ++seq;
-    return an.query(current.table, current.plan).then((r) => {
+    return an.query(current.table, current.plan, { consumer: consumer }).then((r) => {
       if (gone() || mine !== seq || r.meta.cancelled) { return; }
       const t = r.table, values = new Array(t.length);
       for (let i = 0; i < t.length; i++) { values[i] = t.names.map((n) => t.value(n, i)); }       /* shape: the answer's rows */

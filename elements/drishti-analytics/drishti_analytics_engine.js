@@ -73,6 +73,7 @@
       rank: { in: ['x', 'descending', 'method', 'partition'], out: ['values', 'present'] }
     });
     async function sha256Hex(bytes) {
+      if (!globalThis.crypto || !globalThis.crypto.subtle) { refuse('AN-503', 'no crypto.subtle here (plain http): the kernel file cannot be checked; the analytics worker is unavailable'); }
       const d = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
       return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');           /* bits */
     }
@@ -248,7 +249,7 @@
     function kindOfArrow(A, type) {
       const T = A.Type;
       switch (type.typeId) {
-        case T.Float: return 'f64';
+        case T.Float: return type.precision === 0 ? 'passive' : 'f64';                   // half floats are 16-bit codes
         case T.Int: return type.bitWidth === 64 ? 'i64' : 'f64';
         case T.Date: case T.Timestamp: return 'i64';
         case T.Bool: return 'bool';
@@ -304,6 +305,7 @@
         let at = 0;
         chunks.forEach((d) => {                                                           /* blocks */
           const c = d.children[0];
+          if (d.nullCount > 0 || (c.nullCount || 0) > 0) { refuse('AN-422', 'the matrix ' + name + ' has missing values (refused)'); }
           out.set(c.values.subarray((c.offset + d.offset * width), (c.offset + (d.offset + d.length) * width)), at * width);
           at += d.length;
         });
@@ -415,7 +417,7 @@
       return x.run();
     }
     class Run {
-      constructor(t, p, K) { this.t = t; this.p = p; this.K = K; this.n = t.rows; this.preview = !!t.preview; t.cache = t.cache || {}; this.collation = null; }
+      constructor(t, p, K) { this.t = t; this.p = p; this.K = K; this.n = t.rows; this.preview = true; t.cache = t.cache || {}; this.collation = null; }
       col(name) { const c = this.t.cols.get(name); if (!c) { refuse('AN-404', 'the table has no column ' + name); } return c; }
       k(fn, args) { return this.K.call(fn, args); }
       fixed(kind) {
@@ -481,7 +483,10 @@
         else if (op === 'in') {
           const nums = v.filter((y) => typeof y === 'number');                            /* plan */
           if (nums.length !== v.length) { refuse('AN-422', 'an "in" list of the number column ' + c.name + ' takes numbers'); }
-          m = nums.length ? nums.map((y) => this.k('mask_compare', { x: this.num(c), op: CMP.eq, value: y }).mask).reduce((a, b) => this.k('mask_or', { a: a, b: b }).mask) : new Uint8Array(this.n);   /* plan */
+          if (nums.length > 64) { refuse('AN-413', 'an "in" list of the number ' + c.name + ' takes at most 64 numbers'); }
+          m = null;                                                                         // one mask held, never one a value
+          nums.forEach((y) => { const e = this.k('mask_compare', { x: this.num(c), op: CMP.eq, value: y }).mask; m = m ? this.k('mask_or', { a: m, b: e }).mask : e; });   /* plan */
+          if (!m) { m = new Uint8Array(this.n); }
         } else if (op === 'present') { m = this.k('mask_present', { x: this.num(c) }).mask; if (!v) { m = this.k('mask_not', { a: m }).mask; } }
         else { this.kindRefused(c, 'the comparison ' + op); }
         return negate ? this.k('mask_not', { a: m }).mask : m;
@@ -862,7 +867,7 @@
     const MESSAGE_FIELDS = Object.freeze({
       decode: ['id', 'op', 'buffer'], bin: ['id', 'op', 'values', 'options'], column: ['op', 'key', 'name', 'parts', 'first'],
       query: ['id', 'op', 'key', 'spec'], cancel: ['op', 'target'], drop: ['op', 'key'],
-      'an.put': ['id', 'op', 'key', 'name', 'bytes', 'columns', 'caps'], 'an.query': ['id', 'op', 'key', 'plan'], 'an.drop': ['id', 'op', 'key'], 'an.stats': ['id', 'op', 'key']
+      'an.put': ['id', 'op', 'key', 'name', 'bytes', 'columns', 'caps'], 'an.query': ['id', 'op', 'key', 'plan', 'consumer'], 'an.drop': ['id', 'op', 'key'], 'an.stats': ['id', 'op', 'key']
     });
     function checkMessage(m) {
       if (!m || typeof m !== 'object' || Array.isArray(m)) { return 'a message is an object'; }
@@ -875,12 +880,13 @@
         if (m.op !== 'an.stats' && typeof m.key !== 'string') { return 'the operation ' + m.op + ' names its table (key)'; }
         if (m.op === 'an.put' && !(m.bytes instanceof ArrayBuffer) && !(m.columns && typeof m.columns === 'object')) { return 'an.put takes Arrow bytes (an ArrayBuffer) or columns'; }
         if (m.op === 'an.query' && (!m.plan || typeof m.plan !== 'object')) { return 'an.query takes a plan object'; }
+        if (m.op === 'an.query' && m.consumer !== undefined && typeof m.consumer !== 'string') { return 'an.query\'s consumer is a name (text)'; }
       }
       return null;
     }
     let file = null;
     let chain = Promise.resolve();
-    const latest = new Map();                                                               // table -> the id of its newest query waiting
+    const latest = new Map();                                                               // table and consumer -> the id of that consumer's newest query waiting
     function kernelFile() {
       if (!file) {
         file = (async () => {
@@ -922,9 +928,10 @@
     }
     async function putTable(store, m) {
       const caps = capsOf(m.caps), f = await kernelFile();
-      if (store.has(m.key)) { store.drop(m.key); }
       const est = m.bytes ? m.bytes.byteLength : Object.values(m.columns).reduce((s, v) => s + (v && v.matrix ? v.matrix.byteLength : ArrayBuffer.isView(v) ? v.byteLength : 8 * v.length), 0);     /* plan */
-      fits(store, est, caps, 'this table');
+      const old = store.get(m.key);
+      fits(store, est - (old ? old.bytes : 0), caps, 'this table');
+      if (old) { store.drop(m.key); }
       const K = await Kernel.create(f);
       const t = m.bytes ? tableFromArrow(K, await workerArrow(), m.bytes, caps) : tableFromColumns(K, m.columns, caps);
       const v = { K: K, t: t, caps: caps };
@@ -940,8 +947,10 @@
       const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
       let ans;
       try { ans = execute(v.t, p, v.K); } catch (err) {
-        if (err && err.code === 'AN-500') { store.drop(m.key); }                           // a malformed answer: the table's instance is dropped
-        throw err;
+        if (err instanceof AnalyticsError && err.code !== 'AN-500') { throw err; }
+        store.drop(m.key);                                                                  // a malformed answer or a trap: the table's instance is dropped
+        if (err instanceof AnalyticsError) { throw err; }
+        throw new AnalyticsError('AN-500', 'the kernel stopped (' + String((err && err.message) || err).slice(0, 80) + '); the table was dropped');
       }
       const meta = { form: ans.form, rows: ans.rows, total: ans.total, preview: ans.preview || e.preview, table: m.key, origin: e.origin, grant: null, asOf: null,
         dataVersion: null, wasm: v.K.sha256, plan: await sha256Hex(new TextEncoder().encode(canonicalPlan(m.plan))), ms: 0, collation: ans.collation, pivotColumns: ans.pivotColumns };
@@ -958,9 +967,11 @@
     function registerAnalyticsOps() {
       registerOp('an.put', (m, ctx) => serial(() => putTable(ctx.store, m)));
       registerOp('an.query', (m, ctx) => {
-        latest.set(m.key, m.id);
+        const slot = m.consumer === undefined ? null : m.key + '\u001f' + m.consumer;
+        if (slot) { latest.set(slot, m.id); }
         return serial(async () => {
-          if (latest.get(m.key) !== m.id) { return { cancelled: true }; }
+          if (slot && latest.get(slot) !== m.id) { return { cancelled: true }; }
+          if (slot) { latest.delete(slot); }
           const r = await queryTable(ctx.store, m);
           return { result: r, transfer: [r.bytes] };
         });

@@ -706,11 +706,17 @@
         "drishti_analytics-worker.js"
       ],
       "css": [],
-      "assets": [],
+      "assets": [
+        "elements/drishti-analytics/kernel/"
+      ],
       "parts": {
         "engine": {
           "file": "drishti_analytics_engine.js",
           "entry": "src/drishti_analytics-engine.js"
+        },
+        "pivot": {
+          "file": "drishti_analytics_pivot.js",
+          "entry": "src/drishti_analytics-pivot.js"
         }
       }
     },

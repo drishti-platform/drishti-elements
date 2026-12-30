@@ -85,7 +85,7 @@ function jsBytes(col) {
 export function kindOfArrow(A, type) {
   const T = A.Type;
   switch (type.typeId) {
-    case T.Float: return 'f64';
+    case T.Float: return type.precision === 0 ? 'passive' : 'f64';                   // half floats are 16-bit codes
     case T.Int: return type.bitWidth === 64 ? 'i64' : 'f64';
     case T.Date: case T.Timestamp: return 'i64';
     case T.Bool: return 'bool';
@@ -143,6 +143,7 @@ function fromArrowColumn(K, A, name, vec, field, n) {
     let at = 0;
     chunks.forEach((d) => {                                                           /* blocks */
       const c = d.children[0];
+      if (d.nullCount > 0 || (c.nullCount || 0) > 0) { refuse('AN-422', 'the matrix ' + name + ' has missing values (refused)'); }
       out.set(c.values.subarray((c.offset + d.offset * width), (c.offset + (d.offset + d.length) * width)), at * width);
       at += d.length;
     });

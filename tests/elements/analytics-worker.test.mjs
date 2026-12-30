@@ -61,7 +61,7 @@ test('runner: a table from Arrow bytes; a plan\'s answer is a ColumnTable with i
   assert.deepEqual(r.table.names, ['desk', 'n']);
   assert.equal(r.table.length, 3);
   assert.equal(r.meta.total, 5);
-  assert.deepEqual([r.meta.form, r.meta.origin, r.meta.preview, r.meta.wasm], ['groups', 'page', false, KERNEL_SHA256]);
+  assert.deepEqual([r.meta.form, r.meta.origin, r.meta.preview, r.meta.wasm], ['groups', 'page', true, KERNEL_SHA256]);     // every answer of a page-held table is a preview
   assert.match(r.meta.plan, /^[0-9a-f]{64}$/);
   assert.equal(typeof r.table.rowView(0).n, 'number');
   const s = await an.stats();
@@ -131,5 +131,17 @@ test('runner: a matrix answer reaches the page as drishti-data-core\'s ListVecto
   assert.ok(col.get(0) instanceof Float64Array && col.get(0).buffer === col.get(1).buffer);
   assert.deepEqual([Array.from(col.get(0)), Array.from(col.get(1))], [[6, 8], [3, 4]]);
   assert.equal(r.meta.preview, true);
+  an.dispose();
+});
+
+test('runner: newest wins per consumer: a component\'s newer plan cancels its own older one, never another component\'s', async () => {
+  const an = runner();
+  const t = await an.table({ columns: { d: ['a', 'b', 'a'], x: Float64Array.of(1, 2, 3) } });
+  const plan = { v: 1, aggregates: [{ as: 's', op: 'sum', col: 'x' }] };
+  const [grid, chartOld, chartNew, other] = await Promise.all([an.query(t, plan), an.query(t, plan, { consumer: 'chart' }), an.query(t, plan, { consumer: 'chart' }), an.query(t, plan, { consumer: 'pivot' })]);
+  assert.equal(grid.table.value('s', 0), 6);                                             // no consumer: never cancelled
+  assert.equal(chartOld.meta.cancelled, true);                                            // the chart's older plan gave way to its newer one
+  assert.equal(chartNew.table.value('s', 0), 6);
+  assert.equal(other.table.value('s', 0), 6);                                             // another consumer is untouched
   an.dispose();
 });

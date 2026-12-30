@@ -81,6 +81,7 @@ export const EXPECTED = Object.freeze({
  * @returns {Promise<string>}
  */
 export async function sha256Hex(bytes) {
+  if (!globalThis.crypto || !globalThis.crypto.subtle) { refuse('AN-503', 'no crypto.subtle here (plain http): the kernel file cannot be checked; the analytics worker is unavailable'); }
   const d = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
   return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');           /* bits */
 }

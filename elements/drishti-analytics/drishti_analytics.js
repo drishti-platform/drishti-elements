@@ -53,7 +53,7 @@
     const WINDOW_KEYS = ['as', 'op', 'col', 'fn', 'size', 'lag', 'ties', 'partitionBy', 'orderBy'];
     const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
     const isName = (x) => typeof x === 'string' && x.length > 0 && x.length <= 256;
-    const isNum = (x) => typeof x === 'number';
+    const isNum = (x) => typeof x === 'number' && isFinite(x);                     // NaN and the infinities are no plan number (AN-400)
     const isInt = (x) => Number.isInteger(x) && x >= 0;
     function only(o, keys, where) {
       if (!isObj(o)) { refuse('AN-400', 'the plan is not understood: ' + where + ' must be an object'); }
@@ -240,143 +240,6 @@
     });
     return { AnalyticsError, refuse, PLAN_VERSION, FILTER_OPS, AGGREGATE_OPS, MATRIX_OPS, WINDOW_OPS, QUANTILE_RULES, PLAN_CAPS, checkPlan, canonicalPlan, PLAN_SCHEMA };
   })();
-  /* ---- src/drishti_analytics-pivot.js ---- */
-  __m["src/drishti_analytics-pivot.js"] = (function () {
-    var AnalyticsError = __m["src/drishti_analytics-plan.js"].AnalyticsError;
-    const SEP = '\u001f', BLANK = '(blank)';
-    const FUNCS = { sum: 'sum', count: 'count', avg: 'mean', mean: 'mean', min: 'min', max: 'max' };
-    function member(w) { return w === null || w === undefined || w === '' ? BLANK : typeof w === 'boolean' ? (w ? 'true' : 'false') : String(w); }
-    function word(t) { return t === BLANK ? null : t; }
-    function measuresOf(view) {
-      return view.values.map((x, i) => {                                                    /* plan */
-        const m = /^\s*([A-Za-z_]\w*)\s*\(\s*([A-Za-z_][\w.]*)?\s*\)\s*$/.exec(String(x.measure || ''));
-        const op = m && FUNCS[m[1].toLowerCase()];
-        if (!op || (op !== 'count' && !m[2])) { throw new AnalyticsError('AN-422', 'the measure ' + x.measure + ' is not in this preview pivot: sum, count, avg, min and max of a column are'); }
-        return { index: i, id: x.measure, label: x.as || x.measure, op: op, col: m[2] || null, func: m[1].toLowerCase() === 'mean' ? 'avg' : m[1].toLowerCase() };
-      });
-    }
-    function filterOf(filters) {
-      const parts = [];
-      Object.keys(filters || {}).forEach((d) => {                                           /* plan */
-        const f = filters[d];
-        if (f.in && f.in.length) { parts.push({ col: d, in: f.in.map(word) }); }                    /* plan */
-        if (f.notIn && f.notIn.length) { parts.push({ not: { col: d, in: f.notIn.map(word) } }); }     /* plan */
-      });
-      return parts.length === 0 ? undefined : parts.length === 1 ? parts[0] : { and: parts };
-    }
-    function analyticsPivot(an, table) {
-      if (table.origin === 'granted') { throw new AnalyticsError('AN-409', 'a granted table gives no rows to a page: its pivot is the server\'s'); }
-      return (request) => pivotOf(an, table, request && request.view ? request.view : request);
-    }
-    async function pivotOf(an, table, view) {
-      const v = Object.assign({ rows: [], columns: [], values: [], filters: {}, expanded: [], expandTo: { rows: 1, columns: 1 }, sort: {}, top: {}, subtotals: 'below', valueFilters: [] }, view);
-      if (Object.keys(v.top || {}).length) { throw new AnalyticsError('AN-422', 'top N is not in this preview pivot'); }
-      if ((v.valueFilters || []).length) { throw new AnalyticsError('AN-422', 'value filters are not in this preview pivot'); }
-      if (!v.values.length) { throw new AnalyticsError('AN-400', 'a pivot needs at least one value: {measure: "sum(NOTIONAL)"}'); }
-      const ms = measuresOf(v), R = v.rows.length, C = v.columns.length, filter = filterOf(v.filters);
-      const aggregates = [{ as: '_an_n', op: 'count' }];
-      ms.forEach((m) => {                                                                   /* plan */
-        aggregates.push({ as: '_an_m' + m.index, op: m.op, col: m.col || undefined });
-        if (m.op === 'sum') { aggregates.push({ as: '_an_c' + m.index, op: 'count', col: m.col }); }     // a sum of no value is no figure (null), as the pivot's
-      });
-      const cells = new Map(), rowsAxis = axis(), colsAxis = axis();
-      for (let i = 0; i <= R; i++) {                                                        /* plan: one plan per cell level */
-        for (let j = 0; j <= C; j++) {                                                         /* plan */
-          const dims = v.rows.slice(0, i).concat(v.columns.slice(0, j));
-          const plan = { v: 1, aggregates: aggregates };
-          if (filter) { plan.filter = filter; }
-          if (dims.length) { plan.groupBy = dims; }
-          const t = (await an.query(table, plan)).table;
-          for (let g = 0; g < t.length; g++) {                                              /* groups: the answer's groups */
-            const rv = v.rows.slice(0, i).map((d) => member(t.value(d, g))), cv = v.columns.slice(0, j).map((d) => member(t.value(d, g)));     /* plan */
-            if (i === R && j === C) { touch(rowsAxis, rv); touch(colsAxis, cv); }
-            const values = {};
-            ms.forEach((m) => {                                                             /* plan */
-              const x = t.value('_an_m' + m.index, g);
-              values[m.label] = m.op === 'sum' && !t.value('_an_c' + m.index, g) ? null : typeof x === 'number' && !isFinite(x) ? null : x;
-            });
-            cells.set(rv.join(SEP) + '|' + cv.join(SEP), { values: values, members: t.value('_an_n', g) });
-          }
-        }
-      }
-      return layout(v, ms, cells, rowsAxis, colsAxis);
-    }
-    function axis() { const root = { key: '', path: [], depth: 0, children: [], childKeys: new Set() }; return { root: root, nodes: new Map([['', root]]) }; }
-    function touch(ax, values) {
-      let parent = ax.root, key = '';
-      values.forEach((x, i) => {                                                            /* plan */
-        key = i === 0 ? x : key + SEP + x;
-        let n = ax.nodes.get(key);
-        if (!n) { n = { key: key, path: values.slice(0, i + 1), depth: i + 1, children: [], childKeys: new Set() }; ax.nodes.set(key, n); }
-        if (!parent.childKeys.has(key)) { parent.childKeys.add(key); parent.children.push(n); }
-        parent = n;
-      });
-    }
-    function layout(v, ms, cells, rowsAxis, colsAxis) {
-      const expandTo = { rows: Math.max(1, (v.expandTo && v.expandTo.rows) || 1), columns: Math.max(1, (v.expandTo && v.expandTo.columns) || 1) };
-      const open = { rows: new Set(), columns: new Set() };
-      (v.expanded || []).forEach((e) => open[e.axis === 'columns' ? 'columns' : 'rows'].add(e.path.map((p) => p[1]).join(SEP)));     /* plan */
-      const isOpen = (ax, path) => path.length < expandTo[ax] || open[ax].has(path.join(SEP));
-      const figure = (rk, ck, label) => { const c = cells.get(rk + '|' + ck); return c ? c.values[label] : null; };
-      const coll = typeof Intl !== 'undefined' ? new Intl.Collator(undefined, { numeric: true }) : null;
-      const order = (ax, dims, name) => ax.nodes.forEach((n) => {                           /* groups */
-        if (n.depth >= dims.length) { return; }
-        const s = (v.sort || {})[dims[n.depth]], byLabel = !s || !s.by || s.by === 'label';
-        n.children.sort((a, b) => {                                                         /* groups */
-          let c;
-          if (byLabel) {
-            const x = a.path[a.path.length - 1], y = b.path[b.path.length - 1];
-            c = x === BLANK ? (y === BLANK ? 0 : 1) : y === BLANK ? -1 : coll ? coll.compare(x, y) : x < y ? -1 : x > y ? 1 : 0;
-          } else {
-            const x = name === 'rows' ? figure(a.key, '', s.by) : figure('', a.key, s.by), y = name === 'rows' ? figure(b.key, '', s.by) : figure('', b.key, s.by);
-            c = x === null ? (y === null ? 0 : 1) : y === null ? -1 : x - y;
-          }
-          return s && s.desc ? -c : c;
-        });
-      });
-      order(rowsAxis, v.rows, 'rows');
-      order(colsAxis, v.columns, 'columns');
-      const pairs = (dims, path) => path.map((x, i) => [dims[i], x]);                       /* plan */
-      const coords = (dims, path) => { const c = {}; path.forEach((x, i) => { c[dims[i]] = x; }); return c; };     /* plan */
-      const entry = (dims, n, kind, name) => {
-        const value = n.path.length ? n.path[n.path.length - 1] : null, deeper = n.path.length > 0 && n.depth < dims.length;
-        return { key: n.key, kind: kind, depth: n.depth, label: !n.path.length ? 'Grand total' : kind === 'total' ? value + ' total' : value, dim: n.path.length ? dims[n.path.length - 1] : null,
-          value: value, path: pairs(dims, n.path), coords: coords(dims, n.path), expandable: deeper, expanded: deeper && isOpen(name, n.path), others: undefined };
-      };
-      const rows = [], cols = [], above = v.subtotals === 'above';
-      const emitRows = (n) => {
-        if (!n.path.length) {
-          if (above || !n.children.length) { rows.push(entry(v.rows, n, 'grand', 'rows')); }
-          n.children.forEach(emitRows);                                                     /* groups */
-          if (!above && n.children.length) { rows.push(entry(v.rows, n, 'grand', 'rows')); }
-          return;
-        }
-        if (n.children.length && isOpen('rows', n.path)) {
-          if (above) { rows.push(entry(v.rows, n, 'node', 'rows')); n.children.forEach(emitRows); }     /* groups */
-          else { rows.push(entry(v.rows, n, 'header', 'rows')); n.children.forEach(emitRows); rows.push(entry(v.rows, n, 'total', 'rows')); }     /* groups */
-        } else { rows.push(entry(v.rows, n, 'node', 'rows')); }
-      };
-      const emitCols = (n) => {
-        if (!n.path.length) { n.children.forEach(emitCols); cols.push(entry(v.columns, n, 'grand', 'columns')); return; }     /* groups */
-        if (n.children.length && isOpen('columns', n.path)) { n.children.forEach(emitCols); cols.push(entry(v.columns, n, 'total', 'columns')); }     /* groups */
-        else { cols.push(entry(v.columns, n, 'node', 'columns')); }
-      };
-      emitRows(rowsAxis.root);
-      emitCols(colsAxis.root);
-      const out = {};
-      rows.forEach((r) => {                                                                 /* groups: the answer's entries */
-        if (r.kind === 'header') { return; }
-        cols.forEach((c) => {                                                               /* groups */
-          const cell = cells.get(r.key + '|' + c.key);
-          if (cell) { out[r.key + '|' + c.key] = { values: cell.values, members: cell.members, coords: Object.assign({}, r.coords, c.coords) }; }
-        });
-      });
-      return { measures: ms.map((m) => ({ index: m.index, id: m.id, label: m.label, kind: 'mergeable', plainSum: m.func === 'sum', exact: true, server: false })),     /* plan */
-        rowDimensions: v.rows, columnDimensions: v.columns, rows: rows, columns: cols, cells: out, pending: [], computedBy: 'browser',
-        notes: ['computed in the browser by the analytics preview: every figure is a preview'] };
-    }
-    return { analyticsPivot };
-  })();
   /* ---- src/drishti_analytics-runner.js ---- */
   __m["src/drishti_analytics-runner.js"] = (function () {
     var staticUrl = __lib("drishti-kernel").staticUrl;
@@ -444,7 +307,7 @@
         }
         const limit = o.timeoutMs || this.o.timeoutMs;
         let timer = null, onAbort = null;
-        const run = this.op('an.query', id, { plan: plan });
+        const run = this.op('an.query', id, o.consumer === undefined ? { plan: plan } : { plan: plan, consumer: String(o.consumer) });
         const stop = new Promise((resolve, reject) => {
           timer = setTimeout(() => { reject(new AnalyticsError('AN-408', 'the plan ran past its time limit (' + Math.round(limit / 1000) + ' s); the worker was started again')); run.catch(() => undefined); this.restart(); }, limit);     // silent: the late answer of the ended worker is dropped; the caller has AN-408
           if (o.signal) {
@@ -566,13 +429,15 @@
         }
       };
     }
+    let feeds = 0;
     function chartFeed(an, table, plan, chart, o) {
       o = o || {};
       let stopped = false, current = { table: table, plan: plan }, seq = 0;
+      const consumer = 'chart:' + (++feeds);
       const gone = () => stopped || (chart.el && chart.el.isConnected === false);
       const run = () => {
         const mine = ++seq;
-        return an.query(current.table, current.plan).then((r) => {
+        return an.query(current.table, current.plan, { consumer: consumer }).then((r) => {
           if (gone() || mine !== seq || r.meta.cancelled) { return; }
           const t = r.table, values = new Array(t.length);
           for (let i = 0; i < t.length; i++) { values[i] = t.names.map((n) => t.value(n, i)); }       /* shape: the answer's rows */
@@ -591,7 +456,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "AnalyticsError": __m["src/drishti_analytics-plan.js"].AnalyticsError, "refuse": __m["src/drishti_analytics-plan.js"].refuse, "PLAN_VERSION": __m["src/drishti_analytics-plan.js"].PLAN_VERSION, "FILTER_OPS": __m["src/drishti_analytics-plan.js"].FILTER_OPS, "AGGREGATE_OPS": __m["src/drishti_analytics-plan.js"].AGGREGATE_OPS, "MATRIX_OPS": __m["src/drishti_analytics-plan.js"].MATRIX_OPS, "WINDOW_OPS": __m["src/drishti_analytics-plan.js"].WINDOW_OPS, "QUANTILE_RULES": __m["src/drishti_analytics-plan.js"].QUANTILE_RULES, "PLAN_CAPS": __m["src/drishti_analytics-plan.js"].PLAN_CAPS, "checkPlan": __m["src/drishti_analytics-plan.js"].checkPlan, "canonicalPlan": __m["src/drishti_analytics-plan.js"].canonicalPlan, "PLAN_SCHEMA": __m["src/drishti_analytics-plan.js"].PLAN_SCHEMA, "ANALYTICS_WORKER": __m["src/drishti_analytics-runner.js"].ANALYTICS_WORKER, "PLAN_TIMEOUT_MS": __m["src/drishti_analytics-runner.js"].PLAN_TIMEOUT_MS, "workerError": __m["src/drishti_analytics-runner.js"].workerError, "AnalyticsRunner": __m["src/drishti_analytics-runner.js"].AnalyticsRunner, "planFilter": __m["src/drishti_analytics-source.js"].planFilter, "planOf": __m["src/drishti_analytics-source.js"].planOf, "analyticsSource": __m["src/drishti_analytics-source.js"].analyticsSource, "chartFeed": __m["src/drishti_analytics-source.js"].chartFeed, "analyticsPivot": __m["src/drishti_analytics-pivot.js"].analyticsPivot };
+    return { "AnalyticsError": __m["src/drishti_analytics-plan.js"].AnalyticsError, "refuse": __m["src/drishti_analytics-plan.js"].refuse, "PLAN_VERSION": __m["src/drishti_analytics-plan.js"].PLAN_VERSION, "FILTER_OPS": __m["src/drishti_analytics-plan.js"].FILTER_OPS, "AGGREGATE_OPS": __m["src/drishti_analytics-plan.js"].AGGREGATE_OPS, "MATRIX_OPS": __m["src/drishti_analytics-plan.js"].MATRIX_OPS, "WINDOW_OPS": __m["src/drishti_analytics-plan.js"].WINDOW_OPS, "QUANTILE_RULES": __m["src/drishti_analytics-plan.js"].QUANTILE_RULES, "PLAN_CAPS": __m["src/drishti_analytics-plan.js"].PLAN_CAPS, "checkPlan": __m["src/drishti_analytics-plan.js"].checkPlan, "canonicalPlan": __m["src/drishti_analytics-plan.js"].canonicalPlan, "PLAN_SCHEMA": __m["src/drishti_analytics-plan.js"].PLAN_SCHEMA, "ANALYTICS_WORKER": __m["src/drishti_analytics-runner.js"].ANALYTICS_WORKER, "PLAN_TIMEOUT_MS": __m["src/drishti_analytics-runner.js"].PLAN_TIMEOUT_MS, "workerError": __m["src/drishti_analytics-runner.js"].workerError, "AnalyticsRunner": __m["src/drishti_analytics-runner.js"].AnalyticsRunner, "planFilter": __m["src/drishti_analytics-source.js"].planFilter, "planOf": __m["src/drishti_analytics-source.js"].planOf, "analyticsSource": __m["src/drishti_analytics-source.js"].analyticsSource, "chartFeed": __m["src/drishti_analytics-source.js"].chartFeed };
   })();
   return Object.freeze(Object.assign({ library: "drishti-analytics", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

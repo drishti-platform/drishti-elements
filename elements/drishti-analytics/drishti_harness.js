@@ -147,7 +147,7 @@
     await plans(an, t);
     const tp = now();
     try {
-      const a = await AN.analyticsPivot(an, t)({ view: { rows: ['desk', 'ccy'], columns: ['book'], values: [{ measure: 'sum(mtm)' }, { measure: 'count()' }], expandTo: { rows: 2, columns: 1 } } });
+      const a = await E.analytics_pivot.analyticsPivot(an, t)({ view: { rows: ['desk', 'ccy'], columns: ['book'], values: [{ measure: 'sum(mtm)' }, { measure: 'count()' }], expandTo: { rows: 2, columns: 1 } } });
       h.pivot = { ms: Math.round(now() - tp), rows: a.rows.length, columns: a.columns.length, cells: Object.keys(a.cells).length, code: null };
     } catch (e) { h.pivot = { ms: Math.round(now() - tp), code: e.code || null, words: String(e.message) }; }
     const capped = new AN.AnalyticsRunner({ enabled: true, caps: { rows: 1000 } });

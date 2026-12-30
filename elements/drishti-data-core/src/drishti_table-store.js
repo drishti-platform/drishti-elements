@@ -39,10 +39,10 @@ export class TableStoreError extends Error {
 /** The tables of one worker. */
 export class TableStore {
   /**
-   * @param {{maxTables: number}} [o] maxTables: tables at once (default 16; the analytics library's cap). The data worker's own tables are not capped
-   *   (today's behaviour): it passes Infinity.
+   * @param {{maxTables: number, capped: string[]}} [o] maxTables: tables at once (default 16, the design's cap); capped: the kinds the cap counts
+   *   (default every kind; the data worker counts only the analytics tables, so its own query tables keep today's behaviour)
    */
-  constructor(o) { this.o = Object.assign({ maxTables: 16 }, o); this.map = new Map(); }
+  constructor(o) { this.o = Object.assign({ maxTables: 16, capped: null }, o); this.map = new Map(); }
 
   /**
    * Holds a table under a key (a table put again under the same key replaces the first, keeping no part of it).
@@ -54,7 +54,8 @@ export class TableStore {
     if (TABLE_KINDS.indexOf(entry.kind) < 0) { throw new TableStoreError('AN-400', 'a table of kind ' + entry.kind + ' cannot be held'); }
     const origin = entry.origin || 'page';
     if (ORIGINS.indexOf(origin) < 0) { throw new TableStoreError('AN-400', 'a table of origin ' + origin + ' cannot be held'); }
-    if (!this.map.has(key) && this.map.size >= this.o.maxTables) { throw new TableStoreError('AN-413', 'a page holds at most ' + this.o.maxTables + ' tables; drop one first'); }
+    const counts = (k) => !this.o.capped || this.o.capped.indexOf(k) >= 0;
+    if (!this.map.has(key) && counts(entry.kind) && Array.from(this.map.values()).filter((x) => counts(x.kind)).length >= this.o.maxTables) {     /* tables held */ throw new TableStoreError('AN-413', 'a page holds at most ' + this.o.maxTables + ' tables; drop one first'); }
     const e = Object.assign({ bytes: 0, rows: 0, preview: false, name: key }, entry, { origin: origin, key: key });
     e.preview = !!entry.preview || origin === 'granted';
     this.map.set(key, e);
