@@ -136,6 +136,7 @@ def test_a_live_feed_follows_a_reader_at_the_bottom_and_tells_another_reader_how
     run(browsers, body, "#c=sequence")
 
 
+@pytest.mark.budget
 def test_twenty_thousand_events_by_five_hundred_participants_make_a_screenful_of_nodes_and_scroll_fast(browsers):
     async def body(pg):
         await pg.wait_for_selector(STAGE + " .dq-ev")
