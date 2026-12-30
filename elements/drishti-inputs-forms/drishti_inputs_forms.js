@@ -433,6 +433,9 @@
     }
     function dataAttrOf(name) {
       if (typeof name !== 'string' || !name) { return null; }
+      if (/^on/i.test(name)) {
+        throw new TypeError('drishti-form: the attribute name "' + name.slice(0, 40) + '" starts with "on" (an event handler) and is refused: name a data-* attribute');
+      }
       const n = name.indexOf('data-') === 0 ? name : 'data-' + name;
       return /^data-[a-z0-9-]+$/.test(n) && attrAllowed(n) ? n : null;
     }

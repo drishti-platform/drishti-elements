@@ -71,7 +71,8 @@ kernel theme; the server additions of drishti-math with their vectors.
   focus rings; text reads at 7:1 or more on every ground and tint, lines and chart series at 3:1 or more. The gallery, its example frames
   and the showcases use it (`?theme=contrast`, the High contrast button) instead of an override of their own. A contrast check covers every
   theme (text at 4.5:1 or more).
-- `dataAttrOf` (drishti-inputs-forms) is exported: the one check that turns a hook name into a data-* attribute or nothing.
+- `dataAttrOf` (drishti-inputs-forms) is exported: the one check that turns a hook name into a data-* attribute or nothing. A name that
+  starts with "on" (any case: `pathAttr`, `submitHook`, a field's `optionHook` or hook) is refused with a TypeError that names it.
 - A one-theme sheet (`themes/drishti-theme-<id>.css`, a pack's `--theme`) carries only its own theme's blocks; the contrast theme's
   focus ring was riding in every other sheet.
 - The kernel's generated theme table is written compact, one theme a line (about 5,000 bytes less): the contrast theme and the manifest
