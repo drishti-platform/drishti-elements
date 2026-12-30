@@ -1,7 +1,7 @@
 {
   "about": "SHA-256 of each vector file as its generator wrote it (tools/elements/math-vectors)",
   "files": {
-    "additions.json": "2eca57b4d96f417593f3edfef4048707f3ea25c046aaf9cc0e929a65e1e2f67c",
+    "additions.json": "19756b773038cac655a023f8bfd87e7cd5f3da6df0d5beb5f24c083aa35e81f0",
     "distributions-reference.json": "b44b03c8efb740e2dafd2a3343235f59141a42f6170d4fe76a9e1412cc61ef4f",
     "distributions.json": "43248e996489cf1fc26bcf371f88047fe0f0383502f11174e4839737e899cf85",
     "finance.json": "612a958c668dba50bbcd881d88b01939a7f63a7668ed8cc2341093e16a4f7431",

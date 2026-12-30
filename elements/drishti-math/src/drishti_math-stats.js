@@ -319,7 +319,8 @@ export function spearman(x, y) { return correlation(rank(x, 'AVERAGE'), rank(y, 
 /**
  * A histogram of `bins` equal-width bins over [lo, hi] (NaN for either takes the values' own minimum or maximum): counts[i] holds the values in
  * edges[i] <= v < edges[i + 1], the last bin also holding hi; values outside the range are not counted (outside says how many). NaN in the values: a
- * MathError. A single repeated value with no range given gets [v - 0.5, v + 0.5]. No server twin.
+ * MathError. A single repeated value with no range given gets [v - 0.5, v + 0.5]; with one bound
+ * given and equal to the data's, the other is set 1 beyond it (a given bound is never changed). No server twin.
  * @example histogram([1, 2, 2, 3, 9], 4, 0, 8)   // → {edges: [0, 2, 4, 6, 8], counts: [1, 3, 0, 0], outside: 1}
  * @param {ArrayLike<number>} x
  * @param {number} bins at least 1
@@ -332,17 +333,19 @@ export function histogram(x, bins, lo, hi) {
   if (typeof lo !== 'number' || typeof hi !== 'number') { throw new MathError('lo and hi must be numbers (NaN for the data range): ' + lo + ', ' + hi); }
   const own = lo !== lo || hi !== hi;
   if (own && x.length === 0) { throw new MathError('a histogram of no values needs lo and hi'); }
+  const given = { lo: lo === lo, hi: hi === hi };
   if (lo !== lo) { lo = min(x); }
   if (hi !== hi) { hi = max(x); }
   if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi < lo) { throw new MathError('the histogram range must be finite with lo <= hi: ' + lo + ', ' + hi); }
-  if (lo === hi) { if (!own) { throw new MathError('the histogram range is empty: ' + lo); } lo -= 0.5; hi += 0.5; }
-  const edges = new Float64Array(bins + 1), counts = new Float64Array(bins), w = (hi - lo) / bins;
-  for (let i = 0; i <= bins; i++) { edges[i] = i === bins ? hi : lo + i * w; }
+  if (lo === hi) { if (!own) { throw new MathError('the histogram range is empty: ' + lo); } if (given.lo) { hi += 1; } else if (given.hi) { lo -= 1; } else { lo -= 0.5; hi += 0.5; } }
+  const huge = !Number.isFinite(hi - lo), w = huge ? hi / bins - lo / bins : (hi - lo) / bins;   // huge: bounds of opposite sign near the largest number
+  const edges = new Float64Array(bins + 1), counts = new Float64Array(bins);
+  for (let i = 0; i <= bins; i++) { edges[i] = i === bins ? hi : huge ? lo * (1 - i / bins) + hi * (i / bins) : lo + i * w; }
   let outside = 0;
   for (let i = 0; i < x.length; i++) {
     const v = x[i];
     if (v < lo || v > hi) { outside++; continue; }
-    let b = v === hi ? bins - 1 : Math.min(bins - 1, Math.floor((v - lo) / w));
+    let b = v === hi ? bins - 1 : Math.min(bins - 1, Math.floor(huge ? v / w - lo / w : (v - lo) / w));
     while (b > 0 && v < edges[b]) { b--; }
     while (b < bins - 1 && v >= edges[b + 1]) { b++; }
     counts[b]++;
