@@ -34,7 +34,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-analytics`](api/drishti-analytics.md) | preview | 3 | 35,395 | Preview: page-held tables, JSON plans run by the vendored kernel in the data worker, Arrow answers, grid and chart sources | `kernel`, `values`, `data-core` |
+| [`drishti-analytics`](api/drishti-analytics.md) | preview | 3 | 45,621 | Preview: page-held tables, JSON plans run by the vendored kernel in the data worker, Arrow answers, grid and chart sources | `kernel`, `values`, `data-core` |
 
 ## Chart
 
@@ -53,7 +53,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-data-core`](api/drishti-data-core.md) | stable | 2 | 65,942 | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `kernel`, `values` |
+| [`drishti-data-core`](api/drishti-data-core.md) | stable | 2 | 62,468 | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `kernel`, `values` |
 | [`drishti-data-rdp`](api/drishti-data-rdp.md) | preview | 3 | 52,394 | The Data Protocol client: rdpSource and its wire | `kernel`, `values`, `data-core` |
 
 ## Designer

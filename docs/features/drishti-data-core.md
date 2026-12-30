@@ -19,7 +19,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-library [`drishti-data-core`](../api/drishti-data-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 65,942 bytes
+library [`drishti-data-core`](../api/drishti-data-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 62,468 bytes
 
 ```example columnar-kernels
 <div id="example" style="height: 240px"></div>
@@ -166,12 +166,6 @@ Every name below is on [the library's reference](../api/drishti-data-core.md) wi
 | [`answerBuffers`](../api/drishti-data-core.md#answerbuffersa) | function | The buffers of an answer, to hand to postMessage as the transfer list. |
 | [`OPS`](../api/drishti-data-core.md#ops) | constant | The operations added to the data worker, by name (registerOp fills it; |
 | [`registerOp`](../api/drishti-data-core.md#registeropname-fn) | function | Adds an operation to the data worker (and to the page's thread, for a table held without a worker). |
-| [`workerArrowUrl`](../api/drishti-data-core.md#workerarrowurlworkerhref) | function | The vendored Arrow JS's fixed address, seen from a worker file two folders below the static root. |
-| [`workerArrow`](../api/drishti-data-core.md#workerarrow) | function | Arrow JS inside a worker: |
-| [`ORIGINS`](../api/drishti-data-core.md#origins) | constant | The origins a table may have. |
-| [`TABLE_KINDS`](../api/drishti-data-core.md#table_kinds) | constant | The kinds a table may have. |
-| [`TableStoreError`](../api/drishti-data-core.md#class-tablestoreerror) | class | An answer refused with a code and words: |
-| [`TableStore`](../api/drishti-data-core.md#class-tablestore) | class | The tables of one worker. |
 | [`MaskedVector`](../api/drishti-data-core.md#class-maskedvector) | class | A column whose cells may be masked: |
 | [`TableStream`](../api/drishti-data-core.md#class-tablestream) | class | Reads an Arrow stream into tables as it arrives. |
 | [`streamTable`](../api/drishti-data-core.md#streamtablesource-o) | function | Reads an Arrow IPC stream batch by batch into a table by column, calling onTable as it grows (see the top of this file). |

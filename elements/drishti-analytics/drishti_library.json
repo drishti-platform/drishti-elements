@@ -16,8 +16,8 @@
   "assets": [],
   "indexOrder": 6,
   "budget": {
-    "js": 36000,
-    "min": 24300,
+    "js": 46500,
+    "min": 31000,
     "why": "35,395 bytes generated, 23,785 minified: the plan checker and schema, the runner and the grid and chart sources (the page's side; the worker's side is the engine part). The budget follows the generated and minified sizes + 2%"
   },
   "since": "5.1.0",

@@ -852,12 +852,13 @@
   })();
   /* ---- src/drishti_analytics-ops.js ---- */
   __m["src/drishti_analytics-ops.js"] = (function () {
-    var __i = __lib("drishti-data-core"), registerOp = __i.registerOp, workerArrow = __i.workerArrow;
+    var registerOp = __lib("drishti-data-core").registerOp;
     var __i = __lib("drishti-analytics"), checkPlan = __i.checkPlan, canonicalPlan = __i.canonicalPlan, AnalyticsError = __i.AnalyticsError;
     var __i = __m["src/drishti_analytics-kernel.js"], KERNEL_FILE = __i.KERNEL_FILE, Kernel = __i.Kernel, compileKernel = __i.compileKernel, sha256Hex = __i.sha256Hex;
     var __i = __m["src/drishti_analytics-table.js"], tableFromArrow = __i.tableFromArrow, tableFromColumns = __i.tableFromColumns, capsOf = __i.capsOf, tableJsBytes = __i.tableJsBytes, tableKernelBytes = __i.tableKernelBytes;
     var __i = __m["src/drishti_analytics-exec.js"], execute = __i.execute, scratchBytes = __i.scratchBytes;
     var writeAnswer = __m["src/drishti_analytics-result.js"].writeAnswer;
+    const workerArrow = () => (typeof self !== 'undefined' ? self : globalThis).drishtiArrow();
     const MESSAGE_FIELDS = Object.freeze({
       decode: ['id', 'op', 'buffer'], bin: ['id', 'op', 'values', 'options'], column: ['op', 'key', 'name', 'parts', 'first'],
       query: ['id', 'op', 'key', 'spec'], cancel: ['op', 'target'], drop: ['op', 'key'],

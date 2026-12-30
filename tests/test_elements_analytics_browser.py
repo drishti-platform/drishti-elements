@@ -18,7 +18,7 @@ the put and plan timings over 1 000 000 rows x 8 columns, and the worker's ledge
 Cases: `worker` (page policy strict plus 'wasm-unsafe-eval' for the page's bits check; the worker file served with
 default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src the static files): the vendored kernel's bits equal kernel.bits.json on the page,
 every plan of the harness is answered (sorts, two filters and the pivot included), the caps refused in words, a
-restart brings back a load() table and loses the other (AN-410), the grid source equals memorySource where answered; `workers-forbidden` (the page
+pivot binding answers over the million rows (P9, timed), a restart brings back a load() table and loses the other (AN-410), the grid source equals memorySource where answered; `workers-forbidden` (the page
 forbids workers): the runner says unavailable; `wasm-refused` (the worker's policy lacks 'wasm-unsafe-eval'): a table is refused AN-503 in words.
 Run per engine (DRISHTI_BROWSER=chromium, chrome, firefox); DRISHTI_SP2_OUT names a file the harness's figures are appended to."""
 import json
@@ -85,6 +85,7 @@ def test_analytics_harness_under_the_worker_policy(browsers, case):
             assert h["wasm"] == h["bits"]["wasm"]
             assert h["put"]["rows"] == 1000000, h["put"]
             assert all(p["ok"] for p in h["plans"]), h["plans"]
+            assert h["pivot"]["code"] is None and h["pivot"]["cells"] > 0, h["pivot"]       # P9: the pivot binding over 1M rows (its time listed)
             assert h["caps"]["code"] == "AN-413" and "1000" in h["caps"]["words"], h["caps"]
             assert h["restart"] == {"back": 6, "gone": "AN-410"}, h["restart"]
             for m in h["mapping"]:

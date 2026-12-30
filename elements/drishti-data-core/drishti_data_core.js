@@ -646,23 +646,9 @@
   })();
   /* ---- src/drishti_worker-ops.js ---- */
   __m["src/drishti_worker-ops.js"] = (function () {
-    var ARROW_VENDOR = __m["src/drishti_arrow.js"].ARROW_VENDOR;
     const OPS = new Map();
     function registerOp(name, fn) { OPS.set(name, fn); }
-    let arrowLoaded = null;
-    function workerArrowUrl(workerHref) { return new URL('../../' + ARROW_VENDOR, workerHref).href; }
-    function workerArrow() {
-      const scope = typeof self !== 'undefined' ? self : globalThis;
-      if (scope.Arrow && scope.Arrow.tableFromIPC) { return Promise.resolve(scope.Arrow); }
-      if (!arrowLoaded) {
-        arrowLoaded = import(workerArrowUrl(scope.location.href)).then(() => {
-          if (!scope.Arrow) { throw new Error('Arrow JS did not load in the worker'); }
-          return scope.Arrow;
-        }, (e) => { arrowLoaded = null; throw e; });
-      }
-      return arrowLoaded;
-    }
-    return { OPS, registerOp, workerArrowUrl, workerArrow };
+    return { OPS, registerOp };
   })();
   /* ---- src/drishti_data-worker-client.js ---- */
   __m["src/drishti_data-worker-client.js"] = (function () {
@@ -920,43 +906,6 @@
     }
     return { rowRequest, memorySource, restSource, serverSideSource, arrowSource, liveSource, readAll };
   })();
-  /* ---- src/drishti_table-store.js ---- */
-  __m["src/drishti_table-store.js"] = (function () {
-    const ORIGINS = Object.freeze(['page', 'granted']);
-    const TABLE_KINDS = Object.freeze(['columns', 'kernel']);
-    class TableStoreError extends Error {
-      constructor(code, message) { super(message); this.name = 'TableStoreError'; this.code = code; }
-    }
-    class TableStore {
-      constructor(o) { this.o = Object.assign({ maxTables: 16 }, o); this.map = new Map(); }
-      put(key, entry) {
-        if (TABLE_KINDS.indexOf(entry.kind) < 0) { throw new TableStoreError('AN-400', 'a table of kind ' + entry.kind + ' cannot be held'); }
-        const origin = entry.origin || 'page';
-        if (ORIGINS.indexOf(origin) < 0) { throw new TableStoreError('AN-400', 'a table of origin ' + origin + ' cannot be held'); }
-        if (!this.map.has(key) && this.map.size >= this.o.maxTables) { throw new TableStoreError('AN-413', 'a page holds at most ' + this.o.maxTables + ' tables; drop one first'); }
-        const e = Object.assign({ bytes: 0, rows: 0, preview: false, name: key }, entry, { origin: origin, key: key });
-        e.preview = !!entry.preview || origin === 'granted';
-        this.map.set(key, e);
-        return e;
-      }
-      get(key) { return this.map.get(key); }
-      need(key) {
-        const e = this.map.get(key);
-        if (!e) { throw new TableStoreError('AN-410', 'the table is gone; give it again'); }
-        return e;
-      }
-      drop(key) { const e = this.map.get(key); this.map.delete(key); return e; }
-      has(key) { return this.map.has(key); }
-      list() { return Array.from(this.map.values(), (e) => ({ id: e.key, name: e.name, kind: e.kind, origin: e.origin, rows: e.rows, bytes: e.bytes, preview: e.preview })); }
-      bytes() { let n = 0; this.map.forEach((e) => { n += e.bytes || 0; }); return n; }
-      checkOrigins(keys, ask) {
-        const entries = keys.map((k) => this.need(k));
-        if (new Set(entries.map((e) => e.origin)).size > 1) { throw new TableStoreError('AN-409', 'a request may not combine tables of different origins'); }
-        if (ask && ask.rows && entries.some((e) => e.origin === 'granted')) { throw new TableStoreError('AN-409', 'a granted table gives groups, a pivot or figures, never rows'); }
-      }
-    }
-    return { ORIGINS, TABLE_KINDS, TableStoreError, TableStore };
-  })();
   /* ---- src/drishti_stream.js ---- */
   __m["src/drishti_stream.js"] = (function () {
     var __i = __m["src/drishti_arrow.js"], readColumn = __i.readColumn, vectorOfArrow = __i.vectorOfArrow;
@@ -1065,7 +1014,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "NumberVector": __m["src/drishti_vectors.js"].NumberVector, "DictVector": __m["src/drishti_vectors.js"].DictVector, "BoolVector": __m["src/drishti_vectors.js"].BoolVector, "ArrayVector": __m["src/drishti_vectors.js"].ArrayVector, "ColumnTable": __m["src/drishti_vectors.js"].ColumnTable, "vectorOf": __m["src/drishti_vectors.js"].vectorOf, "vectorOfColumn": __m["src/drishti_vectors.js"].vectorOfColumn, "vectorParts": __m["src/drishti_vectors.js"].vectorParts, "vectorFromParts": __m["src/drishti_vectors.js"].vectorFromParts, "concatVectors": __m["src/drishti_vectors.js"].concatVectors, "BitSet": __m["src/drishti_kernels.js"].BitSet, "columnBits": __m["src/drishti_kernels.js"].columnBits, "sortKeyOf": __m["src/drishti_kernels.js"].sortKeyOf, "sortIndex": __m["src/drishti_kernels.js"].sortIndex, "queryable": __m["src/drishti_query.js"].queryable, "runQuery": __m["src/drishti_query.js"].runQuery, "answerBuffers": __m["src/drishti_query.js"].answerBuffers, "OPS": __m["src/drishti_worker-ops.js"].OPS, "registerOp": __m["src/drishti_worker-ops.js"].registerOp, "workerArrowUrl": __m["src/drishti_worker-ops.js"].workerArrowUrl, "workerArrow": __m["src/drishti_worker-ops.js"].workerArrow, "ORIGINS": __m["src/drishti_table-store.js"].ORIGINS, "TABLE_KINDS": __m["src/drishti_table-store.js"].TABLE_KINDS, "TableStoreError": __m["src/drishti_table-store.js"].TableStoreError, "TableStore": __m["src/drishti_table-store.js"].TableStore, "MaskedVector": __m["src/drishti_stream.js"].MaskedVector, "TableStream": __m["src/drishti_stream.js"].TableStream, "streamTable": __m["src/drishti_stream.js"].streamTable };
+    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "NumberVector": __m["src/drishti_vectors.js"].NumberVector, "DictVector": __m["src/drishti_vectors.js"].DictVector, "BoolVector": __m["src/drishti_vectors.js"].BoolVector, "ArrayVector": __m["src/drishti_vectors.js"].ArrayVector, "ColumnTable": __m["src/drishti_vectors.js"].ColumnTable, "vectorOf": __m["src/drishti_vectors.js"].vectorOf, "vectorOfColumn": __m["src/drishti_vectors.js"].vectorOfColumn, "vectorParts": __m["src/drishti_vectors.js"].vectorParts, "vectorFromParts": __m["src/drishti_vectors.js"].vectorFromParts, "concatVectors": __m["src/drishti_vectors.js"].concatVectors, "BitSet": __m["src/drishti_kernels.js"].BitSet, "columnBits": __m["src/drishti_kernels.js"].columnBits, "sortKeyOf": __m["src/drishti_kernels.js"].sortKeyOf, "sortIndex": __m["src/drishti_kernels.js"].sortIndex, "queryable": __m["src/drishti_query.js"].queryable, "runQuery": __m["src/drishti_query.js"].runQuery, "answerBuffers": __m["src/drishti_query.js"].answerBuffers, "OPS": __m["src/drishti_worker-ops.js"].OPS, "registerOp": __m["src/drishti_worker-ops.js"].registerOp, "MaskedVector": __m["src/drishti_stream.js"].MaskedVector, "TableStream": __m["src/drishti_stream.js"].TableStream, "streamTable": __m["src/drishti_stream.js"].streamTable };
   })();
   return Object.freeze(Object.assign({ library: "drishti-data-core", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

@@ -18,9 +18,7 @@
    module and then the data worker; DataWorker.run(op, key, payload) calls it in the worker, or on the page's thread when there is no worker: the same
    function, so the same answer either way. An operation may answer a promise: the worker waits for it.
 
-   workerArrow(): Arrow JS in a worker, from one fixed address (the vendored file, resolved from the worker file's own address: both worker files sit
-   two folders below the static root). No message names the address (FD-2b section 6): a field of a message is never imported. */
-import { ARROW_VENDOR } from './drishti_arrow.js';
+   Arrow JS in the worker comes from one fixed address: drishti_worker-arrow.js (worker side only, not in the page's bundle). */
 
 /** The operations added to the data worker, by name (registerOp fills it; the worker and the page's thread read it). */
 export const OPS = new Map();
@@ -32,28 +30,3 @@ export const OPS = new Map();
  * @returns {void}
  */
 export function registerOp(name, fn) { OPS.set(name, fn); }
-
-let arrowLoaded = null;
-
-/**
- * The vendored Arrow JS's fixed address, seen from a worker file two folders below the static root.
- * @param {string} workerHref the worker file's own address (self.location.href)
- * @returns {string}
- */
-export function workerArrowUrl(workerHref) { return new URL('../../' + ARROW_VENDOR, workerHref).href; }
-
-/**
- * Arrow JS inside a worker: loaded once from the fixed address (workerArrowUrl), or the one a test or the scope already holds.
- * @returns {Promise<Object>}
- */
-export function workerArrow() {
-  const scope = typeof self !== 'undefined' ? self : globalThis;
-  if (scope.Arrow && scope.Arrow.tableFromIPC) { return Promise.resolve(scope.Arrow); }
-  if (!arrowLoaded) {
-    arrowLoaded = import(workerArrowUrl(scope.location.href)).then(() => {
-      if (!scope.Arrow) { throw new Error('Arrow JS did not load in the worker'); }
-      return scope.Arrow;
-    }, (e) => { arrowLoaded = null; throw e; });
-  }
-  return arrowLoaded;
-}

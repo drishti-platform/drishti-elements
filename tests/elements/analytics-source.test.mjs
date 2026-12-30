@@ -27,7 +27,8 @@ import { Kernel, compileKernel } from '../../elements/drishti-analytics/src/dris
 import { tableFromColumns, capsOf } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
 import { execute } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
 import { writeAnswer } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
-import { analyticsSource, chartFeed, planOf, planFilter } from '../../elements/drishti-analytics/src/drishti_index.js';
+import { analyticsSource, chartFeed, planOf, planFilter, analyticsPivot } from '../../elements/drishti-analytics/src/drishti_index.js';
+import { pivotLocal, PivotState } from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 workerScope();
 const N = 2000;
@@ -117,4 +118,36 @@ test('AN-E: chartFeed gives the chart {columns, values} from a grouped plan, aga
   const again = chartFeed(fakeRunner, TABLE, { v: 1, aggregates: [{ op: 'count' }] }, chart);
   await again.ready;
   assert.equal(set.length, 2);                                                           // a chart that has left the page is not fed
+});
+
+test('pivot binding (P9): cells, totals, entries and member order equal the pivot component\'s own engine on 2 000 seeded rows', async () => {
+  const pivot = analyticsPivot(fakeRunner, TABLE);
+  const views = [
+    { rows: ['desk'], columns: ['ccy'], values: [{ measure: 'sum(px)' }, { measure: 'count()' }, { measure: 'avg(qty)', as: 'Avg qty' }] },
+    { rows: ['desk', 'ccy'], columns: [], values: [{ measure: 'min(qty)' }, { measure: 'max(px)' }, { measure: 'count(px)' }], expandTo: { rows: 2, columns: 1 }, subtotals: 'above' },
+    { rows: ['ccy', 'desk'], columns: ['name'], values: [{ measure: 'sum(qty)' }], filters: { desk: { in: [], notIn: ['Fx'] } }, sort: { ccy: { by: 'sum(qty)', desc: true } },
+      expanded: [{ axis: 'rows', path: [['ccy', 'eur']] }] },
+    { rows: [], columns: ['desk'], values: [{ measure: 'sum(px)' }], filters: { ccy: { in: ['usd', 'jpy'], notIn: [] } } }
+  ];
+  for (const view of views) {
+    const want = pivotLocal(ROWS, view, { state: new PivotState(view) });
+    const got = await pivot({ view: view });
+    const what = JSON.stringify(view);
+    assert.deepEqual(got.rows, want.rows, what + ' rows');
+    assert.deepEqual(got.columns, want.columns, what + ' columns');
+    assert.deepEqual(Object.keys(got.cells).sort(), Object.keys(want.cells).sort(), what + ' cell keys');
+    for (const k of Object.keys(want.cells)) {
+      const a = got.cells[k], b = want.cells[k];
+      assert.equal(a.members, b.members, what + ' members ' + k);
+      assert.deepEqual(a.coords, b.coords, what + ' coords ' + k);
+      for (const m of Object.keys(b.values)) {
+        const x = a.values[m], y = b.values[m];
+        if (y === null || x === null) { assert.equal(x, y, what + ' ' + m + ' ' + k); } else { assert.ok(Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y)), what + ' ' + m + ' ' + k + ': ' + x + ' vs ' + y); }
+      }
+    }
+    assert.deepEqual(got.measures, want.measures, what + ' measures');
+  }
+  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'var(99, 1d)' }] } }), (e) => e.code === 'AN-422' && /not in this preview pivot/.test(e.message));
+  await assert.rejects(pivot({ view: { rows: ['desk'], values: [{ measure: 'sum(px)' }], top: { desk: { n: 2 } } } }), (e) => e.code === 'AN-422' && /top N/.test(e.message));
+  assert.throws(() => analyticsPivot(fakeRunner, Object.assign({}, TABLE, { origin: 'granted' })), (e) => e.code === 'AN-409');
 });

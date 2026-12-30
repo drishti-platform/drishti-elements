@@ -62,6 +62,17 @@ kernel theme; the server additions of drishti-math with their vectors.
   named format or a page's function), the live connect (`LiveConnect`: `auth` and `headers` are code), upload answers, the shell's route and
   effects are typed at source; a guard holds it. The view's `controls` values are typed.
 
+### Analytics in the browser (preview, off as shipped)
+
+- New library `drishti-analytics` (stability preview): a page hands a table it already holds (Arrow IPC bytes or typed columns) to the data
+  worker by transfer, and asks it with one JSON plan (version 1; schema in `docs/api/drishti-analytics-plan.schema.json`). Every pass over a
+  column is a call into the first-party WebAssembly kernel copied from drishti-math by hash (36 functions, ABI 1); answers come back as Arrow
+  streams by transfer and are read as a `ColumnTable`. `AnalyticsRunner` is off unless the page says `enabled: true`; without a worker or
+  WebAssembly it is `unavailable`, with no JavaScript stand-in. `analyticsSource` (a grid's server-side source), `chartFeed` (a chart's data)
+  and `analyticsPivot` (the grid's `serverPivot`) bind components to it with no new option. Page-held tables only: no grants, no fetch.
+- The data worker no longer imports an address from a message: Arrow JS comes from one fixed vendored address resolved from the worker file.
+  Its query tables live in one table store shared with the operations a library adds (one worker, one protocol, one store).
+
 ### Theme
 
 - **High contrast (`contrast`) is a kernel theme**: black grounds, white text and lines, one yellow accent, no gradients or shadows, thick

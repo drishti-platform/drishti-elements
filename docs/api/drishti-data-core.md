@@ -18,7 +18,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 65,942 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 62,468 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -813,127 +813,6 @@ Adds an operation to the data worker (and to the page's thread, for a table held
 |---|---|---|
 | `name` | `string` |  |
 | `fn` | `function(Object, {tableOf: function(string): Object}): *` |  |
-
-Returns `void`.
-
-### `workerArrowUrl(workerHref)`
-
-The vendored Arrow JS's fixed address, seen from a worker file two folders below the static root.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `workerHref` | `string` | the worker file's own address (self.location.href) |
-
-Returns `string`.
-
-### `workerArrow()`
-
-Arrow JS inside a worker: loaded once from the fixed address (workerArrowUrl), or the one a test or the scope already holds.
-
-Returns `Promise&lt;Object&gt;`.
-
-## drishti_table-store.js
-
-### `ORIGINS`
-
-The origins a table may have.
-
-### `TABLE_KINDS`
-
-The kinds a table may have.
-
-### class `TableStoreError`
-
-An answer refused with a code and words: `code` is AN-4xx/AN-5xx (the words lead, the code is for a log).
-
-#### `new TableStoreError(code, message)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `code` | `string` |  |
-| `message` | `string` |  |
-
-### class `TableStore`
-
-The tables of one worker.
-
-#### `new TableStore(o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `{maxTables: number}` | maxTables: tables at once (default 16; the analytics library's cap). The data worker's own tables are not capped (today's behaviour): it passes Infinity. |
-
-#### `TableStore.put(key, entry)`
-
-Holds a table under a key (a table put again under the same key replaces the first, keeping no part of it).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-| `entry` | `{kind: string, origin: string, value: *, bytes: number, rows: number, preview: boolean, name: string}` |  |
-
-Returns `Object`: the entry held.
-
-#### `TableStore.get(key)`
-
-The entry of a key, or undefined.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-
-Returns `?Object`.
-
-#### `TableStore.need(key)`
-
-The entry of a key; refused in words when there is none.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-
-Returns `Object`.
-
-#### `TableStore.drop(key)`
-
-Forgets a table; returns the entry that was held (its owner frees what it holds).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-
-Returns `?Object`.
-
-#### `TableStore.has(key)`
-
-Whether a key is held.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-
-Returns `boolean`.
-
-#### `TableStore.list()`
-
-The tables held, without their values.
-
-Returns `Array&lt;{id: string, name: string, kind: string, origin: string, rows: number, bytes: number, preview: boolean}&gt;`.
-
-#### `TableStore.bytes()`
-
-The bytes of every table held (the ledger's table part).
-
-Returns `number`.
-
-#### `TableStore.checkOrigins(keys, ask)`
-
-The origin guard: one request may name one origin only, and rows of a granted table are never given.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` | the tables a request names |
-| `[ask]` | `{rows: boolean}` | rows: the request asks for rows (not groups, a pivot or scalars) |
 
 Returns `void`.
 

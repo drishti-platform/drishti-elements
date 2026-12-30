@@ -25,13 +25,15 @@ import { readColumn } from './src/drishti_arrow.js';
 import { binCounts } from './src/drishti_data-compute.js';
 import { runQuery, answerBuffers } from './src/drishti_query.js';
 import { ColumnTable, vectorFromParts } from './src/drishti_vectors.js';
-import { OPS, workerArrow } from './src/drishti_worker-ops.js';
+import { OPS } from './src/drishti_worker-ops.js';
+import { workerArrow } from './src/drishti_worker-arrow.js';
 import { TableStore } from './src/drishti_table-store.js';
 
 /* The tables held (the one store: the query tables here are kind `columns`, value {names, vectors, table}); the queries waiting (the newest of a table is the
    only one run) and the ones cancelled. The data worker's own tables are not capped (as before the store). */
 const store = new TableStore({ maxTables: Infinity }), waiting = [], cancelled = new Set();
 self.drishtiTableStore = store;                                                    // the one store: a library's worker file built on this one reads it
+self.drishtiArrow = workerArrow;                                                   // Arrow JS from the one fixed address, for the same files
 
 /** @private the query table of a key (kind `columns`) */
 function held(key) { const e = store.get(key); return e && e.kind === 'columns' ? e.value : undefined; }

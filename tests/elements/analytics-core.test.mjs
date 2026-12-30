@@ -23,9 +23,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { ROOT, workerScope, kernelBytes, fixture } from './analytics/support.mjs';
 import * as P from '../../elements/drishti-analytics/src/drishti_index.js';
 import { Kernel, compileKernel, KERNEL_SHA256, EXPECTED } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
-import { TableStore } from '../../elements/drishti-data-core/src/drishti_index.js';
 
 workerScope();
+await import('../../elements/drishti-analytics/drishti_analytics-worker.js');      // the worker's one store: its class makes a fresh store per test
+const TableStore = self.drishtiTableStore.constructor;
 const ops = await import('../../elements/drishti-analytics/src/drishti_analytics-engine.js');
 const file = await compileKernel(kernelBytes());
 const code = (fn, c) => { try { fn(); } catch (e) { assert.equal(e.code, c, e.message); return e; } assert.fail('not refused: expected ' + c); };

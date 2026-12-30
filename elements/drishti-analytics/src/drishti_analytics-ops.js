@@ -23,7 +23,10 @@
    resolved from the worker file's own.
 
    Refusals reach the page as `<words> [AN-xxx]`: the runner reads the code back. */
-import { registerOp, workerArrow } from '../../drishti-data-core/src/drishti_index.js';
+import { registerOp } from '../../drishti-data-core/src/drishti_index.js';
+
+/** @private Arrow JS in the worker: the data worker's, from its one fixed address (self.drishtiArrow) */
+const workerArrow = () => (typeof self !== 'undefined' ? self : globalThis).drishtiArrow();
 import { checkPlan, canonicalPlan, AnalyticsError } from './drishti_index.js';
 import { KERNEL_FILE, Kernel, compileKernel, sha256Hex } from './drishti_analytics-kernel.js';
 import { tableFromArrow, tableFromColumns, capsOf, tableJsBytes, tableKernelBytes } from './drishti_analytics-table.js';

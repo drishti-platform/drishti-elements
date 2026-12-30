@@ -14,13 +14,13 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The analytics harness (drishti_harness.html). window.__harness is what the browser test reads:
-   {ready, error, state, wasm, bits: {cases, mismatches}, put: {rows, ms, bytes}, plans: [{name, ms, ok, rows, code, words}], caps: {code, words},
+   {ready, error, state, wasm, bits: {cases, mismatches}, put: {rows, ms, bytes}, plans: [{name, ms, ok, rows, code, words}], caps: {code, words}, pivot: {ms, rows, columns, cells},
     restart: {back, gone}, mapping: [{name, same, code}], unavailable: {state, code}, ledger, longest}. Figures are timings and counts; nothing here
    is a server figure. */
 (function () {
   'use strict';
   const E = window.Drishti.elements, AN = E.analytics, D = E.data_core, q = new URLSearchParams(location.search);
-  const h = (window.__harness = { ready: false, error: null, state: null, wasm: null, bits: null, put: null, plans: [], caps: null, restart: null, mapping: [], unavailable: null, ledger: 0, longest: 0 });
+  const h = (window.__harness = { ready: false, error: null, state: null, wasm: null, bits: null, put: null, plans: [], caps: null, pivot: null, restart: null, mapping: [], unavailable: null, ledger: 0, longest: 0 });
   const status = (t) => { document.getElementById('status').textContent = t; };
   const N = Math.max(1000, Math.min(4000000, Number(q.get('rows')) || 1000000));
   const now = () => performance.now();
@@ -145,6 +145,11 @@
     h.wasm = t.wasm;
     status('Running the plans over ' + t.rows.toLocaleString('en') + ' rows…');
     await plans(an, t);
+    const tp = now();
+    try {
+      const a = await AN.analyticsPivot(an, t)({ view: { rows: ['desk', 'ccy'], columns: ['book'], values: [{ measure: 'sum(mtm)' }, { measure: 'count()' }], expandTo: { rows: 2, columns: 1 } } });
+      h.pivot = { ms: Math.round(now() - tp), rows: a.rows.length, columns: a.columns.length, cells: Object.keys(a.cells).length, code: null };
+    } catch (e) { h.pivot = { ms: Math.round(now() - tp), code: e.code || null, words: String(e.message) }; }
     const capped = new AN.AnalyticsRunner({ enabled: true, caps: { rows: 1000 } });
     try { await capped.table({ columns: { x: new Float64Array(2000) } }); h.caps = { code: null }; } catch (e) { h.caps = { code: e.code, words: String(e.message) }; }
     capped.dispose();

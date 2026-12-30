@@ -18,7 +18,7 @@
 
 Analytics in the browser (preview, off as shipped): page-held tables in the data worker, one JSON plan run by the first-party WebAssembly kernel, answers as Arrow streams, and a grid's and a chart's source over them
 
-Bundle `elements/drishti-analytics/drishti_analytics.js`, global `Drishti.elements.analytics`, declarations `elements/drishti-analytics/drishti-analytics.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.1.0, bundle 35,395 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-analytics/drishti_analytics.js`, global `Drishti.elements.analytics`, declarations `elements/drishti-analytics/drishti-analytics.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.1.0, bundle 45,621 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -231,6 +231,19 @@ Feeds a chart from a plan: its answer as the chart's {columns, values} data. Run
 | `[o]` | `{onError: function(Error): void}` |  |
 
 Returns `{update: function(Object=, Object=): Promise&lt;void&gt;, stop: function(): void, ready: Promise&lt;void&gt;}`.
+
+## drishti_analytics-pivot.js
+
+### `analyticsPivot(an, table)`
+
+The grid's `serverPivot` over a page-held table in the analytics worker: `(request) =&gt; Promise&lt;answer&gt;`, the answer in the pivot's own shape (computedBy 'browser', every figure a preview). A grid pivots its rows with it when its rows are server-side (rowModel 'server' over analyticsSource) or its clientAggregation is off.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `an` | `{query: function(Object, Object): Promise&lt;Object&gt;}` | an AnalyticsRunner |
+| `table` | `{id: string, origin: string}` | a page-held table |
+
+Returns `function({view: Object}, AbortSignal=): Promise&lt;Object&gt;`.
 
 ## drishti_analytics-kernel.js
 

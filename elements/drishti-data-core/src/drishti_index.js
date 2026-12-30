@@ -24,6 +24,5 @@ export { rowRequest, memorySource, restSource, serverSideSource, arrowSource, li
 export { NumberVector, DictVector, BoolVector, ArrayVector, ColumnTable, vectorOf, vectorOfColumn, vectorParts, vectorFromParts, concatVectors } from './drishti_vectors.js';
 export { BitSet, columnBits, sortKeyOf, sortIndex } from './drishti_kernels.js';
 export { queryable, runQuery, answerBuffers } from './drishti_query.js';
-export { OPS, registerOp, workerArrowUrl, workerArrow } from './drishti_worker-ops.js';
-export { ORIGINS, TABLE_KINDS, TableStoreError, TableStore } from './drishti_table-store.js';
+export { OPS, registerOp } from './drishti_worker-ops.js';
 export { MaskedVector, TableStream, streamTable } from './drishti_stream.js';

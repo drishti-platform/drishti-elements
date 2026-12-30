@@ -22,7 +22,7 @@ over a million rows, written as one JSON plan and run by the first-party WebAsse
 **preview and off as shipped**: nothing happens until the page that builds the runner says `enabled: true`, no product page mounts it, and no
 Sutra can name it.
 
-library [`drishti-analytics`](../api/drishti-analytics.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 35,395 bytes
+library [`drishti-analytics`](../api/drishti-analytics.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 45,621 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
@@ -126,6 +126,7 @@ Every name below is on [the library's reference](../api/drishti-analytics.md) wi
 | [`planOf`](../api/drishti-analytics.md#planofreq-t) | function | A grid's request as a plan over a table (exported for the tests and for a host that shows the plan). |
 | [`analyticsSource`](../api/drishti-analytics.md#analyticssourcean-table-o) | function | A grid's data source over a page-held table in the analytics worker. |
 | [`chartFeed`](../api/drishti-analytics.md#chartfeedan-table-plan-chart-o) | function | Feeds a chart from a plan: |
+| [`analyticsPivot`](../api/drishti-analytics.md#analyticspivotan-table) | function | The grid's `serverPivot` over a page-held table in the analytics worker: |
 | [`KERNEL_FILE`](../api/drishti-analytics.md#kernel_file) | constant | The kernel file, relative to the analytics worker file. |
 | [`KERNEL_SHA256`](../api/drishti-analytics.md#kernel_sha256) | constant | The SHA-256 of the vendored kernel file (equal to kernel/drishti_kernel.wasm.sha256 and drishti_kernel.md: |
 | [`KERNEL_ABI`](../api/drishti-analytics.md#kernel_abi) | constant | The ABI this library speaks. |
