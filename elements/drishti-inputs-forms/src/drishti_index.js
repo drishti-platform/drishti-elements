@@ -22,7 +22,7 @@ export { words, pathParts, getPath, setPath, conditionHolds, conditionProblems, 
 export { Form } from './drishti_form.js';
 export { GuardedAction, guardedAction } from './drishti_guarded-action.js';
 export { FORM_HOST_SELECTOR, formOf, upgradeForms } from './drishti_form-host.js';
-export { defineWidget, defaultWidget, applyHook } from './drishti_form-fields.js';
+export { defineWidget, defaultWidget, applyHook, dataAttrOf } from './drishti_form-fields.js';
 export { upgradeDateInput, upgradeTimeInput, upgradeDateTimeInput, upgradeCheckboxes, upgradeFields } from './drishti_native.js';
 import { registerInputElements, installInputElements } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Form } from './drishti_form.js';

@@ -30,7 +30,7 @@ export {
 } from './drishti_math-distributions.js';
 export {
   ewma, ewmaVariance, difference, rollingMean, rollingVariance, rollingMax, rollingMin, INTERPOLATION_KINDS, EXTRAPOLATIONS, Curve, curve,
-  simpleReturns, logReturns, cumulativeSum, cumulativeReturns, drawdown, resample
+  relativeChanges, logChanges, cumulativeSum, cumulativeReturns, drawdown, resample
 } from './drishti_math-series.js';
 export { dot, gemm, gemv, cholesky, lu, solve, qr, leastSquares, symmetricEigen } from './drishti_math-linalg.js';
 export { NELDER_MEAD_DEFAULTS, findRoot, minimiseScalar, nelderMead, simpson, integrate } from './drishti_math-numerics.js';

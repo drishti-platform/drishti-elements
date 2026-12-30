@@ -388,13 +388,13 @@ public class DrishtiMathVectors {
     static VFile additions() {
         VFile f = new VFile("additions.json", "SERVER ADDITIONS, NO SERVER TWIN YET: exact BigDecimal references written in the generator (returns, cumulative figures, drawdown, resampling, histogram); the server's maths compares against this file, and computes it once it has the functions", 1e-12, 0);
         double[] p = data(21, 25, 100, 3), r = data(22, 25, 0.001, 0.02), pnl = data(23, 25, 0, 5), empty = {};
-        f.add("simpleReturns", "simpleReturns", a(p), () -> bdReturns(p, false));
-        f.add("logReturns", "logReturns", a(p), () -> bdReturns(p, true));
-        f.add("simpleReturns of one price", "simpleReturns", a(new double[] {5}), () -> new double[0]);
-        f.add("logReturns of one price", "logReturns", a(new double[] {5}), () -> new double[0]);
-        f.add("simpleReturns of a zero price refused", "simpleReturns", a(new double[] {5, 0, 2}), () -> THROWS);
-        f.add("simpleReturns of an infinite price refused", "simpleReturns", a(new double[] {5, Double.POSITIVE_INFINITY}), () -> THROWS);
-        f.add("logReturns of a negative price refused", "logReturns", a(new double[] {5, -1}), () -> THROWS);
+        f.add("relativeChanges", "relativeChanges", a(p), () -> bdReturns(p, false));
+        f.add("logChanges", "logChanges", a(p), () -> bdReturns(p, true));
+        f.add("relativeChanges of one price", "relativeChanges", a(new double[] {5}), () -> new double[0]);
+        f.add("logChanges of one price", "logChanges", a(new double[] {5}), () -> new double[0]);
+        f.add("relativeChanges of a zero price refused", "relativeChanges", a(new double[] {5, 0, 2}), () -> THROWS);
+        f.add("relativeChanges of an infinite price refused", "relativeChanges", a(new double[] {5, Double.POSITIVE_INFINITY}), () -> THROWS);
+        f.add("logChanges of a negative price refused", "logChanges", a(new double[] {5, -1}), () -> THROWS);
         f.add("cumulativeSum", "cumulativeSum", a(pnl), () -> bdCumsum(pnl));
         f.add("cumulativeSum of no values", "cumulativeSum", a(empty), () -> new double[0]);
         f.add("cumulativeReturns", "cumulativeReturns", a(r), () -> bdCumret(r));
