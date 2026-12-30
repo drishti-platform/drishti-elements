@@ -19,7 +19,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-library [`drishti-data-core`](../api/drishti-data-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 60,428 bytes
+library [`drishti-data-core`](../api/drishti-data-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 62,528 bytes
 
 ```example columnar-kernels
 <div id="example" style="height: 240px"></div>
@@ -156,6 +156,7 @@ Every name below is on [the library's reference](../api/drishti-data-core.md) wi
 | [`vectorOfColumn`](../api/drishti-data-core.md#vectorofcolumncol-n) | function | A frame's column (drishti_arrow.js: |
 | [`vectorParts`](../api/drishti-data-core.md#vectorpartsvec) | function | A vector's arrays as plain parts to send to a worker (null for a column of anything else, which the query kernels do not read). |
 | [`vectorFromParts`](../api/drishti-data-core.md#vectorfrompartsp) | function | The vector that vectorParts described. |
+| [`concatVectors`](../api/drishti-data-core.md#concatvectorsparts) | function | Vectors of one column, one per batch, as one vector. |
 | [`BitSet`](../api/drishti-data-core.md#class-bitset) | class | A bitmap of n bits (one 32-bit word per 32 rows). |
 | [`columnBits`](../api/drishti-data-core.md#columnbitsvec-test) | function | The rows of a vector whose value passes a test. |
 | [`sortKeyOf`](../api/drishti-data-core.md#sortkeyofvec-compare-numeric) | function | One typed sort key per row for a vector: |
@@ -166,7 +167,6 @@ Every name below is on [the library's reference](../api/drishti-data-core.md) wi
 | [`OPS`](../api/drishti-data-core.md#ops) | constant | The operations added to the data worker, by name (registerOp fills it; |
 | [`registerOp`](../api/drishti-data-core.md#registeropname-fn) | function | Adds an operation to the data worker (and to the page's thread, for a table held without a worker). |
 | [`MaskedVector`](../api/drishti-data-core.md#class-maskedvector) | class | A column whose cells may be masked: |
-| [`concatVectors`](../api/drishti-data-core.md#concatvectorsparts) | function | Vectors of one column, one per batch, as one vector. |
 | [`TableStream`](../api/drishti-data-core.md#class-tablestream) | class | Reads an Arrow stream into tables as it arrives. |
 | [`streamTable`](../api/drishti-data-core.md#streamtablesource-o) | function | Reads an Arrow IPC stream batch by batch into a table by column, calling onTable as it grows (see the top of this file). |
 

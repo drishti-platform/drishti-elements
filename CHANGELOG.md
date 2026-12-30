@@ -71,6 +71,20 @@ kernel theme; the server additions of drishti-math with their vectors.
 - Budget: the kernel bundle 102,100 -> 105,000 bytes (the contrast theme's colour table, about 2,300 bytes; room for the manifest rows of
   the libraries 5.1.0 adds).
 
+### Data (Arrow stays columnar)
+
+- **`streamTable` / `TableStream` keep Arrow's columns**: a dictionary column is read as codes into one dictionary per column (each word decoded
+  once per batch, never once per row); number columns stay views on the batches' buffers; a table's columns read each cell from its batch and
+  are joined into one array only when a kernel (sort, filter, group) asks for it. The values, kinds, nulls, NaN and word order are the ones
+  the general reader makes (a test compares them cell by cell). Measured (BM-0 shapes): 100,000 × 9 in 160 -> 50–90 ms; 1,000,000 × 12
+  peak memory 2.3 -> 1.3 × the stream.
+- **A fixed-size list of floats is a list vector** (kind `list`): one typed array, a row a view of its numbers (a null row reads null, a
+  null number inside a row NaN), in a stream and in `ColumnTable.fromFrame`. It was a `"[…]"` word per row (P&L 20,000 × 509: 2.4 s and
+  196 MB, now about 15 ms and the stream's own buffer).
+- `concatVectors` joins lists of one size; it is exported from `drishti_vectors.js` (the same name in the library).
+- Smaller code elsewhere in drishti-data-core, behaviour unchanged (shared page address, JSON body and capabilities helpers), so the bundle
+  stays within its budgets (unchanged).
+
 ### Maths (preview)
 
 - **The server additions** (simple and log returns, cumulative sum and returns, drawdown, resampling, histogram, Simpson and adaptive
