@@ -17,7 +17,7 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 5.0.0 (unreleased)
+## 5.0.0 (2026-12-30)
 
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
