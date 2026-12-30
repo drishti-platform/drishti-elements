@@ -1,0 +1,40 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* The rest of the kernel theme `contrast` (drishti_tokens.css, 5.1): not a second theme. The kernel theme sets the grounds, text, accent,
+   meaning and series colours; this sheet sets only what it leaves behind (the fixed colours that do not follow a theme) and the few of its
+   values that drop under the bar where a tint or a fill lies beneath the text. Text reads at 7:1 or more (WCAG AAA), lines and marks at 3:1
+   or more (non-text contrast); checked by tests/test_elements_contrast_tokens.py. Not registered in any bundle: a page would load it after
+   drishti_tokens.css. `screen` only, so the kernel sheet's print colours keep winning on paper. */
+@media screen {
+  :root[data-theme="contrast"] {
+    /* the kernel theme's own values, adjusted: red and orange text, and fainter tints under text */
+    --d-neg: #ffae5c;
+    --d-bad: #ffa8a8;
+    --d-accent-tint: rgba(255, 212, 0, .14);
+    --d-highlight: rgba(255, 255, 255, .08);
+    --d-emph-bg: rgba(255, 212, 0, .18);
+    /* fixed colours: a label on a bright fill is black; edges and messages are visible */
+    --d-on-color: #000000;
+    --d-calc-edge: #8c8c8c;
+    --d-form-problem: #ffa8a8;
+    --d-print-edge: #555555;
+    /* the FRTB-SA view: black panel, not the Terminal navy */
+    --d-frtb-panel: #0a0a0a;
+    --d-frtb-line: #ffffff;
+    --d-frtb-muted: #f0f0f0;
+    --d-frtb-bad: #ffa8a8;
+  }
+}

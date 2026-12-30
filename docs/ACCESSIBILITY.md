@@ -46,6 +46,13 @@ run against these libraries. It is not a VPAT. It says what the automated tests 
 - Reflow at 320 px and text spacing for every component (1.4.10, 1.4.12); charts and canvas drawings by keyboard beyond their table view.
 - Safari (WebKit).
 
+## High contrast
+
+The kernel theme `contrast` (from 5.1) is completed by `css/drishti_tokens-contrast.css`, loaded after `drishti_tokens.css`; no bundle or
+theme file includes it yet. It sets the fixed colours the theme does not (labels on fills, edges, form messages, the FRTB-SA view) and adjusts
+the theme's values that fall short under a tint. `tests/test_elements_contrast_tokens.py` computes every pair: text 7:1 or more (AAA), lines
+and marks 3:1 or more. This is arithmetic on the token values; no page has been run through axe with it.
+
 ## Results
 
 Browsers: [POLICY.md](POLICY.md#browsers).

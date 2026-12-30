@@ -17,6 +17,10 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 5.1.0 (unreleased)
+
+- **High-contrast tokens completed (not yet in any bundle).** `css/drishti_tokens-contrast.css` sets what the `contrast` theme leaves below 7:1 text or 3:1 marks: fixed colours and a few values under tints.
+
 ## 5.0.0 (unreleased)
 
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
