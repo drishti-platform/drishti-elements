@@ -16,7 +16,7 @@
 /* The page's side of the data worker: decode Arrow IPC bytes into a DataFrame and count bins, in a worker when the browser has one and
    the worker file loads, else on the page's thread with the same functions (never both, never a different answer). */
 import { staticUrl, trustedScriptUrl } from '../../drishti-kernel/src/drishti_index.js';
-import { DataFrame, fromArrow, arrowLib, ARROW_VENDOR } from './drishti_arrow.js';
+import { DataFrame, fromArrow, arrowLib } from './drishti_arrow.js';
 import { binCounts } from './drishti_data-compute.js';
 import { runQuery, queryable } from './drishti_query.js';
 import { vectorParts } from './drishti_vectors.js';
@@ -78,7 +78,7 @@ export class DataWorker {
    */
   decode(buffer) {
     if (this.w) {
-      return this.ask({ op: 'decode', buffer: buffer, arrow: new URL(staticUrl(ARROW_VENDOR), (typeof location !== 'undefined' ? location.href : undefined)).href }, [buffer]).then(frameFromWorker);
+      return this.ask({ op: 'decode', buffer: buffer }, [buffer]).then(frameFromWorker);       // the worker loads Arrow JS from its own fixed address
     }
     return arrowLib(this.o.arrow).then((A) => fromArrow(buffer, A));
   }
@@ -148,10 +148,11 @@ export class DataWorker {
    * @param {string} op the operation's name
    * @param {string} key the table
    * @param {Object} [payload] plain data the operation reads
+   * @param {Transferable[]} [transfer] buffers of the payload moved to the worker, not copied (do not use them after)
    * @returns {Promise<*>}
    */
-  run(op, key, payload) {
-    if (this.w) { return this.ask(Object.assign({}, payload, { op: op, key: key })); }
+  run(op, key, payload, transfer) {
+    if (this.w) { return this.ask(Object.assign({}, payload, { op: op, key: key }), transfer); }
     return Promise.resolve().then(() => {
       const fn = OPS.get(op);
       if (!fn) { throw new Error('no operation ' + op); }

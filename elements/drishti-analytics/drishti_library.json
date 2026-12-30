@@ -1,0 +1,23 @@
+{
+  "name": "drishti-analytics",
+  "title": "Analytics in the browser (preview, off as shipped): page-held tables in the data worker, one JSON plan run by the first-party WebAssembly kernel, answers as Arrow streams, and a grid's and a chart's source over them",
+  "summary": "Preview: page-held tables, JSON plans run by the vendored kernel in the data worker, Arrow answers, grid and chart sources",
+  "stability": "preview",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-data-core"
+  ],
+  "workers": [
+    "drishti_analytics-worker.js"
+  ],
+  "css": [],
+  "assets": [],
+  "indexOrder": 6,
+  "budget": {
+    "js": 40000,
+    "min": 24000
+  },
+  "since": "5.1.0"
+}

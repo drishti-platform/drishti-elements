@@ -390,6 +390,7 @@
         "drishti-data-rdp": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"]},
         "drishti-designer-graph": {"entry": "drishti-designer-graph/src/drishti_graph-entry.js", "requires": ["drishti-kernel", "drishti-designer", "drishti-graph-core"], "css": ["elements/drishti-designer-graph/drishti_designer-graph.css"]},
         "drishti-grid-export": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-grid-xlsx"], "provides": {"grid.export": ["workbook"]}},
+        "drishti-analytics": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"]},
         "drishti-chart-core": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core"], "css": ["elements/drishti-chart-core/drishti_chart-head.css", "elements/drishti-chart-core/drishti_chart-print.css", "elements/drishti-chart-core/drishti_chart-tail.css"], "scripts": ["vendor/echarts/echarts.min.js"]},
         "drishti-chart-kinds": {"requires": ["drishti-kernel", "drishti-chart-core"]},
         "drishti-chart-maps": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-chart-core", "drishti-maps"]},

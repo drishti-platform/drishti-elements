@@ -693,6 +693,21 @@
         ]
       }
     },
+    "drishti-analytics": {
+      "title": "Analytics in the browser (preview, off as shipped): page-held tables in the data worker, one JSON plan run by the first-party WebAssembly kernel, answers as Arrow streams, and a grid's and a chart's source over them",
+      "summary": "Preview: page-held tables, JSON plans run by the vendored kernel in the data worker, Arrow answers, grid and chart sources",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-data-core"
+      ],
+      "workers": [
+        "drishti_analytics-worker.js"
+      ],
+      "css": [],
+      "assets": []
+    },
     "drishti-chart-core": {
       "title": "The chart's core: one engine-neutral spec over the vendored ECharts (the spec and its checks, the axis kinds, layers and the map kind, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates, and <drishti-chart>",
       "summary": "The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, <drishti-chart>",
