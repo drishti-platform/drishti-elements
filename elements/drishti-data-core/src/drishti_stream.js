@@ -17,14 +17,15 @@
 /* Arrow streaming ingest (grid parity E06): an Arrow IPC stream read batch by batch into a table held by column, so a grid paints the first rows
    when the first batch lands and the row count grows as the rest arrive. Nothing is turned into row objects: each batch's columns are read the way
    drishti_arrow.js reads a whole table (a 64-bit integer is a number while it is safe and exact text past 2^53, a decimal exact text, words a
-   dictionary), kept as vectors, and the batches are joined into one vector per column at the moments a table is handed out (the first batch at
-   once, then each time the rows have doubled, and at the end), so the joins cost about two copies of the data in all.
+   dictionary), straight from the batch's buffers: numbers stay the buffer, words are codes into one dictionary per column (each word made once),
+   lists of floats views. A table is handed out when the first batch lands, then each time the rows have doubled, and at the end; its columns read
+   each cell from its batch and are joined into one array only when a kernel asks for it, so the stream is the one copy.
 
    A masked cell: the stream's columns `<name>$masked` (a boolean per row) and `<name>$reason` (words, optional) are not data columns; they make
    `<name>` a MaskedVector, whose cell is {$masked: true, reason} where the mask is set (the value the grid draws as the restricted chip, never
    sorted, filtered or summed). The Data Protocol's field metadata (rachana.masked = <name>, rachana.reason = <name>) names the same columns. */
-import { readColumn } from './drishti_arrow.js';
-import { vectorOfColumn, vectorOf, NumberVector, DictVector, BoolVector, ArrayVector, ColumnTable } from './drishti_vectors.js';
+import { readColumn, vectorOfArrow } from './drishti_arrow.js';
+import { vectorOfColumn, NumberVector, DictVector, ArrayVector, ColumnTable, concatVectors, joined } from './drishti_vectors.js';
 
 /** A column whose cells may be masked: the cell is {$masked: true, reason?} where the mask is set, the inner vector's value elsewhere. Not read by the query kernels. */
 export class MaskedVector {
@@ -57,38 +58,36 @@ export class MaskedVector {
   bytes() { return this.inner.bytes() + this.mask.byteLength; }
 }
 
-/** @private one typed array of pieces joined */
-function joined(T, pieces, n) { const out = new T(n); let at = 0; pieces.forEach((p) => { out.set(p, at); at += p.length; }); return out; }
 
-/**
- * Vectors of one column, one per batch, as one vector. Numbers keep a typed array (of the common type, else Float64), words are one dictionary,
- * booleans stay bytes; pieces of different kinds (a 64-bit column that was exact text in one batch and a number in another) become exact text.
- * @param {Array} parts the batches' vectors, in order
- * @returns {Object}
- */
-export function concatVectors(parts) {
-  if (parts.length === 1) { return parts[0]; }
-  const n = parts.reduce((s, p) => s + p.length, 0), kinds = new Set(parts.map((p) => p.kind));
-  if (kinds.size === 1 && kinds.has('number')) {
-    const T = parts[0].data.constructor, same = parts.every((p) => p.data.constructor === T), Out = same ? T : Float64Array;
-    const nulls = parts.some((p) => p.nulls !== null) ? joined(Uint8Array, parts.map((p) => p.nulls || new Uint8Array(p.length)), n) : null;
-    return new NumberVector(joined(Out, parts.map((p) => p.data), n), nulls);
+/** @private a class of vector over its batches' own vectors (pc, starting at rows s): a cell is read from its batch; the arrays named lazy are
+    joined only when asked for, by a kernel */
+function pieced(Base, lazy, join) {
+  class P extends Base {
+    at(i) { const s = this.s; let k = this.k; while (k > 0 && i < s[k]) { k--; } while (k < s.length - 2 && i >= s[k + 1]) { k++; } this.k = k; return this.pc[k]; }
+    get(i) { return this.pc ? this.at(i).get(i - this.s[this.k]) : super.get(i); }
+    bytes() { return this.pc ? this.pc.reduce((s, p) => s + p.bytes(), 0) : super.bytes(); }
   }
-  if (kinds.size === 1 && kinds.has('text')) {
-    const dict = [], seen = new Map(), codes = new Int32Array(n);
-    let at = 0;
-    parts.forEach((p) => {
-      const map = new Int32Array(p.dict.length);
-      p.dict.forEach((w, d) => { let c = seen.get(w); if (c === undefined) { c = dict.length; dict.push(w); seen.set(w, c); } map[d] = c; });
-      for (let i = 0; i < p.length; i++, at++) { const c = p.codes[i]; codes[at] = c < 0 ? -1 : map[c]; }
-    });
-    return new DictVector(codes, dict);
-  }
-  if (kinds.size === 1 && kinds.has('boolean')) { return new BoolVector(joined(Uint8Array, parts.map((p) => p.bits), n)); }
-  const mixed = kinds.has('text') || kinds.has('number');                                      // numbers beside words: all words (exact)
-  const all = [];
-  parts.forEach((p) => { for (let i = 0; i < p.length; i++) { const v = p.get(i); all.push(mixed && v !== null && v !== undefined && typeof v !== 'string' ? String(v) : v); } });
-  return vectorOf((i) => all[i], n);
+  lazy.forEach((f) => Object.defineProperty(P.prototype, f, { configurable: true, set(v) { void this[f]; this['$' + f] = v; },
+    get() { if (this.pc) { const w = join(this.pc, this); this.pc = null; lazy.forEach((g) => { this['$' + g] = w[g]; }); } return this['$' + f]; } }));
+  return P;
+}
+const PiecedNumbers = pieced(NumberVector, ['data', 'nulls'], concatVectors), PiecedWords = pieced(DictVector, ['codes'], (pc, v) => ({ codes: joined(Int32Array, pc.map((p) => p.codes), v.length) }));
+
+/** @private one column's batches as one vector without copying them; words coded into the stream's dictionary share it (a copy of its words so far) */
+function lazyJoin(parts, dict) {
+  const C = parts[0].constructor, W = C === DictVector, P = W ? PiecedWords : C === NumberVector && parts[1] && PiecedNumbers;
+  if (!P || parts.some((p) => p.constructor !== C || (W && p.dict !== dict))) { return concatVectors(parts); }
+  const v = new P([], W ? dict.slice() : null);
+  v.pc = parts.slice(); v.s = [0]; v.k = 0;
+  parts.forEach((p, k) => v.s.push(v.s[k] + p.length));
+  v.length = v.s[parts.length];
+  return v;
+}
+
+/** @private words to codes for one column over a stream: dict (in order of first appearance), code(word) (-1: null) */
+function wordCoder() {
+  const dict = [], seen = new Map();
+  return { dict: dict, code: (w) => { if (w === null) { return -1; } if (!seen.has(w)) { seen.set(w, dict.push(w) - 1); } return seen.get(w); } };
 }
 
 /** @private the base name of a sidecar column, and which one it is */
@@ -109,7 +108,7 @@ export class TableStream {
    */
   constructor(o) {
     this.o = Object.assign({ first: 1, grow: 2 }, o);
-    this.names = null; this.cols = null; this.masks = new Map(); this.reasons = new Map(); this.side = new Set();
+    this.names = null; this.cols = null; this.words = new Map(); this.masks = new Map(); this.reasons = new Map(); this.side = new Set();
     this.rows = 0; this.batches = 0; this.handed = 0;
   }
 
@@ -121,6 +120,7 @@ export class TableStream {
       if (s) { this.side.add(f.name); (s.kind === 'mask' ? this.masks : this.reasons).set(s.base, { name: f.name, parts: [] }); return; }
       this.names.push(f.name);
       this.cols.set(f.name, []);
+      this.words.set(f.name, wordCoder());
     });
   }
 
@@ -133,13 +133,14 @@ export class TableStream {
     const A = this.o.Arrow;
     if (!this.names) { this.begin(batch.schema); }
     batch.schema.fields.forEach((f, i) => {
-      const col = readColumn(batch.getChildAt(i), f, A), n = batch.numRows;
+      const vec = batch.getChildAt(i), n = batch.numRows;
       if (this.side.has(f.name)) {
+        const col = readColumn(vec, f, A);
         this.masks.forEach((m) => { if (m.name === f.name) { m.parts.push(Uint8Array.from({ length: n }, (_, k) => (col.get(k) === true ? 1 : 0))); } });
         this.reasons.forEach((r) => { if (r.name === f.name) { r.parts.push(Array.from({ length: n }, (_, k) => col.get(k))); } });
         return;
       }
-      this.cols.get(f.name).push(vectorOfColumn(col, n));
+      this.cols.get(f.name).push(vectorOfArrow(vec, f, A, this.words.get(f.name)) || vectorOfColumn(readColumn(vec, f, A), n));
     });
     this.rows += batch.numRows;
     this.batches++;
@@ -159,7 +160,7 @@ export class TableStream {
   table() {
     if (!this.names) { return new ColumnTable([], []); }
     const vecs = this.names.map((name) => {
-      const v = concatVectors(this.cols.get(name) && this.cols.get(name).length ? this.cols.get(name) : [new ArrayVector([])]), m = this.masks.get(name);
+      const p = this.cols.get(name), v = p && p.length ? lazyJoin(p, this.words.get(name).dict) : new ArrayVector([]), m = this.masks.get(name);
       if (!m) { return v; }
       const mask = joined(Uint8Array, m.parts, this.rows), r = this.reasons.get(name);
       return new MaskedVector(v, mask, r ? [].concat.apply([], r.parts) : null);

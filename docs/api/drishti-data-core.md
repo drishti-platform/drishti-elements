@@ -18,7 +18,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 60,428 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 62,528 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -665,6 +665,16 @@ The vector that vectorParts described.
 
 Returns `(NumberVector\|DictVector\|BoolVector)`.
 
+### `concatVectors(parts)`
+
+Vectors of one column, one per batch, as one vector. Numbers keep a typed array (of the common type, else Float64), words are one dictionary, booleans stay bytes, lists of one size one typed array; pieces of different kinds (a 64-bit column that was exact text in one batch and a number in another) become exact text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `parts` | `Array` | the batches' vectors, in order |
+
+Returns `Object`.
+
 ## drishti_kernels.js
 
 ### class `BitSet`
@@ -844,16 +854,6 @@ Returns `boolean`.
 The bytes the vector holds.
 
 Returns `number`.
-
-### `concatVectors(parts)`
-
-Vectors of one column, one per batch, as one vector. Numbers keep a typed array (of the common type, else Float64), words are one dictionary, booleans stay bytes; pieces of different kinds (a 64-bit column that was exact text in one batch and a number in another) become exact text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `parts` | `Array` | the batches' vectors, in order |
-
-Returns `Object`.
 
 ### class `TableStream`
 
