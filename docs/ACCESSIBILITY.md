@@ -59,7 +59,8 @@ Browsers: [POLICY.md](POLICY.md#browsers).
 - **Chromium:** the keyboard and screen-reader semantics, right-to-left, more-contrast and axe tests pass; axe has no open finding. The code
   editor's scroll box is excluded from the run (it is scrolled with the text cursor).
 - **Firefox:** the same tests pass, but for one touch-screen test of the tree grid, which needs a browser feature only Chromium offers (emulating
-  a touch screen on a live page) and is marked with that reason. In Firefox the playground's error message does not name the line; the code
+  a touch screen on a live page) and is marked with that reason. The census comparison with the recorded pages is a Chromium measurement (style and boxes differ by engine) and is
+  marked the same way; its two-run stability test runs on Firefox too. In Firefox the playground's error message does not name the line; the code
   runs and the error is shown.
 - **WebKit:** not tested.
 - **drishti-inputs-more** (number input, slider, masked input, tags input, accordion, wizard): its keyboard tests and its gallery pages under axe

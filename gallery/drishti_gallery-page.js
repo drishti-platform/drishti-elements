@@ -129,9 +129,11 @@
       libsCode = '<script>' + codes.join('\n;\n').replace(/<\/script/gi, '<\\/script') + '\n<\/script>';
     }
     const headTop = '<!doctype html><html data-theme="' + (g.doc.documentElement.getAttribute('data-theme') || 'terminal') + '"><head><meta charset="utf-8">' + head + '</head><body>' + html +
-      '\n' + libsCode + '\n<script>var failed=false,count=__COUNT__;function rel(n){var f=window.drishtiFirstLine;if(!f){return n;}n=n-f+1;return n>0&&n<=count?n:0;}function at(x){var m=/(?:drishti-playground-code\.js|about:srcdoc):(\d+)/.exec(x&&x.stack||"");return m?rel(+m[1]):0;}function rep(m,own,l){failed=true;parent.postMessage({type:"drishti-playground-error",message:String(m),own:own,line:l},"*");}window.addEventListener("error",function(e){var f=e.filename||"",own=/drishti-playground-code\.js$/.test(f)||(!!window.drishtiFirstLine&&/^about:srcdoc/.test(f)&&rel(e.lineno)>0),line=own?rel(e.lineno):at(e.error);rep(e.message,own||line>0,line);});window.addEventListener("unhandledrejection",function(e){rep(e.reason&&e.reason.message||e.reason,false,at(e.reason));});<\/script>\n<script>window.drishtiFirstLine=(new Error()).lineNumber||0;<\/script><script>';
-    /* Chromium names the code by its sourceURL and counts its own lines; Firefox counts the document's lines: a script on the code's
-       first line says which document line that is (drishtiFirstLine, Firefox only) */
+      '\n' + libsCode + '\n<script>var failed=false,count=__COUNT__;function rel(n){var f=window.drishtiFirstLine;if(!f){return n;}n=n-f+1;return n>0&&n<=count?n:0;}function at(x){var m=/drishti-playground-code\\.js:(\\d+)/.exec(x&&x.stack||"");return m?rel(+m[1]):0;}function rep(m,own,l){failed=true;parent.postMessage({type:"drishti-playground-error",message:String(m),own:own,line:l},"*");}window.addEventListener("error",function(e){var f=e.filename||"",own=/drishti-playground-code\\.js$/.test(f)||(!!window.drishtiFirstLine&&/^about:srcdoc|> injectedScript$/.test(f)&&rel(e.lineno)>0),line=own?rel(e.lineno):at(e.error);rep(e.message,own||line>0,line);});window.addEventListener("unhandledrejection",function(e){rep(e.reason&&e.reason.message||e.reason,false,at(e.reason));});<\/script>\n<script>window.drishtiFirstLine=(new Error()).lineNumber||0;<\/script><script>';
+    /* Chromium names the code by its sourceURL and counts its own lines; Firefox names a written script '<frame> line N > injectedScript'
+       and counts the document's lines (its stacks name the sourceURL with the document's lines): a script on the code's first line says
+       which document line that is (drishtiFirstLine, Firefox only). The reporter is a string: its regular expressions double each
+       backslash, or \d reaches the page as d */
     const html2 = headTop.replace('__COUNT__', String(js.split('\n').length)) + js + '\n//# sourceURL=drishti-playground-code.js\n<\/script>\n<script>setTimeout(function(){if(!failed){parent.postMessage({type:"drishti-playground-ok"},"*");}},60);<\/script></body></html>';
     return { html: html2 };
   }
@@ -143,11 +145,28 @@
    * @param {HTMLElement} panel
    * @returns {void}
    */
+  /** The libraries a page's code loads itself (Drishti.elements.load('x') or load([...])): the sandbox can fetch nothing, so they are inlined with the rest. */
+  function loadedBy(code) {
+    const out = [];
+    (code.match(/\.load\(\s*(\[[^\]]*\]|'[^']*'|"[^"]*")/g) || []).forEach((m) => (m.match(/drishti-[\w-]+/g) || []).forEach((n) => { if (out.indexOf(n) < 0) { out.push(n); } }));
+    return out;
+  }
+
+  /**
+   * A demo whose component reads files at run time has no editable page: the sandbox can fetch nothing. Maps read their shapes from the maps
+   * folder; the painter's chart panels load the chart engine when a panel first draws. Their Examples tab draws them.
+   * @param {Object} d the demo
+   * @returns {boolean}
+   */
+  GAL.pageless = function (d) {
+    return /^drishti_(map|geo|chart-regions)/.test(d.about || '') || /^drishti-(maps|chart-(panels|map[\w-]*))$/.test(d.library || '');
+  };
+
   GAL.renderPage = function (g, d, panel) {
     const doc = g.doc, h = g.h, values = g.values[d.id] || g.initial(d);
-    const src = g.described(d) ? GAL.mount.pageSource(g.descriptorOf(d, values), g.G) : GAL.pageSource(d, values, g.makeContext());
+    const src = GAL.pageless(d) ? null : g.described(d) ? GAL.mount.pageSource(g.descriptorOf(d, values), g.G) : GAL.pageSource(d, values, g.makeContext());
     if (!src) { panel.appendChild(h(doc, 'p', { cls: 'gx-note', text: 'This component has no editable page yet: see Examples.' })); return; }
-    const libs = [d.library].concat(src.uses || []);
+    const libs = [d.library].concat(src.uses || [], loadedBy(src.html + '\n' + src.js));
     const original = { html: src.html, js: src.js };
     let rows = src.rows ? src.rows.map((r) => Object.assign({}, r)) : null;
     const live = h(doc, 'div', { cls: 'gx-page-visual gx-stage', attrs: { 'data-page-live': d.id } });

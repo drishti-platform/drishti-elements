@@ -17,7 +17,6 @@ demo's first example on the playground stage, each showcase full width, scaled t
 then the index with the fingerprint of each one's source. Without the variable it is skipped: the pictures are checked by
 tests/test_elements_gallery_thumbs.py, which needs no browser."""
 import io
-import os
 import sys
 from pathlib import Path
 
@@ -28,7 +27,8 @@ from test_elements_gallery_browser import ORIGIN, PAGE, READY, STATIC, audited, 
 sys.path.insert(0, str(STATIC / "tools" / "docs"))
 import gallery_thumbs  # noqa: E402
 
-pytestmark = pytest.mark.skipif(os.environ.get("DRISHTI_GALLERY_THUMBS") != "write", reason="takes pictures only when DRISHTI_GALLERY_THUMBS=write")
+# takes pictures only when DRISHTI_GALLERY_THUMBS=write; otherwise deselected by tests/conftest.py (a skip would fail the run)
+pytestmark = pytest.mark.writes_thumbnails
 
 
 def save(png: bytes, name: str) -> None:

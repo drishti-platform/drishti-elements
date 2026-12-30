@@ -1,6 +1,6 @@
 {
  "harness:views:V001-phone": {
-  "box": "8c031fd1b1ec93c898b160a1a71bce4fe18c54fd0c042116554ea369cfbfb70b",
+  "box": "33604605e92dbebfebbc161a13c50bef22f958a9b3f44c82a201e76a81c28e08",
   "classes": {
    "drishti-notices": 9,
    "drishti-state": 3,
@@ -95,7 +95,7 @@
   },
   "dom": "0a70064bf0cd2f52079bb577435415537e91434c642d571642f8d4a5601f75de",
   "nodes": 286,
-  "style": "e3c5a8d917699bce4acecd61023525738c08940257ecc213fa53a21ad05c046d",
+  "style": "58979e629ce24b02b4ed53ddcfa3b3953e90b9934bc046b28868d5031b753bc8",
   "tags": {
    "a": 1,
    "b": 1,
