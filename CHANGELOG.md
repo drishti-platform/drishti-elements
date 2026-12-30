@@ -111,7 +111,7 @@ kernel theme; the server additions of drishti-math with their vectors.
   integration) carry examples that run as written, and their exact vectors have a file of their own (`math-vectors/additions.json`):
   the server's acceptance vectors until its own functions compute them.
 
-## 5.0.0 (unreleased)
+## 5.0.0 (2026-12-30)
 
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
