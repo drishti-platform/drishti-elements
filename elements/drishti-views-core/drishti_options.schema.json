@@ -260,8 +260,7 @@
     "live": {
      "$ref": "#/$defs/LiveOptions",
      "description": "the view's live stream over drishti-events (subscribed after the first paint)",
-     "x-class": "value",
-     "x-untyped": "$.events: open (says nothing about what it holds); $.connect: open (says nothing about what it holds)"
+     "x-class": "value"
     },
     "linked": {
      "x-code": "hooks",
@@ -306,10 +305,6 @@
   "LiveOptions": {
    "type": "object",
    "properties": {
-    "events": {
-     "type": "object",
-     "description": "the page's Events (drishti-events) to subscribe through"
-    },
     "url": {
      "x-code": "set by a page's script"
     },
@@ -324,11 +319,31 @@
     },
     "connect": {
      "type": "object",
+     "properties": {
+      "auth": {
+       "type": "string"
+      },
+      "headers": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string"
+       }
+      },
+      "namespace": {
+       "type": "string"
+      },
+      "share": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false,
      "description": "more options for drishti-events' connect (auth, headers, namespace, share)"
     }
    },
    "additionalProperties": false,
    "x-code-dropped": [
+    "$.connect.auth|function",
+    "$.events",
     "$.resync"
    ]
   }

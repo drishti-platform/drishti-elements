@@ -130,7 +130,8 @@ test('the gallery\'s examples are accepted once their page-script parts and samp
       for (const [n, v] of Object.entries(flat)) {
         const o = k.options[n];
         if (o && (o.class === 'code-only' || o.class === 'data' || o.host)) { continue; }   // the page's script and the host set these
-        const w = writable(v);
+        // a button of a group: its action, data and attrs are a page's script's, like the button's own
+        const w = writable(k.tag === 'drishti-button-group' && n === 'buttons' ? v.map(({ action, data, attrs, ...b }) => b) : v);
         if (w !== undefined) { props[n] = w; }
       }
       seen += 1;

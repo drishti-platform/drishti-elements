@@ -312,11 +312,12 @@ def test_a_sutra_writes_no_data_or_named_attribute_on_a_button_or_a_form_control
         assert kinds["el.button"]["options"][name]["class"] == "code-only", name
     inputs = json.loads((ROOT / "elements" / "drishti-inputs-core" / "drishti_options.schema.json").read_text(encoding="utf-8"))
     button = inputs["$defs"]["ButtonOptions"]
-    assert not {"action", "data", "attrs"} & set(button["properties"]), "a button of a group takes no action, data or attrs from a Sutra"
+    for name in ("action", "data", "attrs"):
+        assert "x-code" in button["properties"][name], f"a button of a group takes no {name} from a Sutra"
     assert button["additionalProperties"] is False
     forms = json.loads((ROOT / "elements" / "drishti-inputs-forms" / "drishti_options.schema.json").read_text(encoding="utf-8"))
     field = forms["$defs"]["FieldSchema"]
-    assert "hook" not in field["properties"] and field["additionalProperties"] is False
+    assert "x-code" in field["properties"]["hook"] and field["additionalProperties"] is False
 
 
 ADDRESS = re.compile(r"^(src|url|href|routes|link)$|(Src|Url|URL|Href|Base)$")
@@ -349,3 +350,38 @@ def test_no_address_like_option_is_one_a_sutra_writes():
         walk(lib["$defs"][kind["tag"]], kind["tag"], lib["$defs"], frozenset())
     bad = sorted(set(bad) - names_a_field)
     assert not bad, f"an address a Sutra may write: {bad}"
+
+
+def _open_places(s, defs, path, walking=()):
+    """The places under ``s`` that hold an open object (as Rachana's compiler reads them): not closed, not a typed map, not x-loose
+    (deliberately any JSON), not code and not rows of a data entry."""
+    if not isinstance(s, dict) or s.get("x-loose") or "x-code" in s or s.get("x-class") in ("code-only", "data"):
+        return []
+    ref = s.get("$ref", "")
+    if ref.startswith("#/$defs/"):
+        name = ref.split("/")[-1]
+        return [] if name in walking else _open_places(defs[name], defs, path, walking + (name,))
+    if "anyOf" in s:
+        return [p for i, a in enumerate(s["anyOf"]) for p in _open_places(a, defs, f"{path}|{i}", walking)]
+    if s.get("type") == "object" or "properties" in s:
+        rest = s.get("additionalProperties")
+        if rest is not False and not isinstance(rest, dict):
+            return [path]
+        out = _open_places(rest, defs, path + ".*", walking) if isinstance(rest, dict) else []
+        return out + [p for k, v in s.get("properties", {}).items() for p in _open_places(v, defs, f"{path}.{k}", walking)]
+    return _open_places(s.get("items"), defs, path + "[]", walking)
+
+
+@pytest.mark.static
+def test_no_open_nested_object_in_an_event_detail_or_in_the_options_of_an_offered_or_use_kind():
+    """A release copy leaves out no kind for its event details, and no kind a Sutra places (or is told the Core way for) has a nested
+    bare object in its options."""
+    bad = []
+    for kind in _kinds().values():
+        defs = json.loads((ROOT / "elements" / kind["library"] / "drishti_options.schema.json").read_text(encoding="utf-8"))["$defs"]
+        for name, event in kind["eventDetail"].items():
+            bad += _open_places(event["detail"], defs, f"{kind['kind']} event {name}")
+        if kind["genui"] == "offered" or kind.get("use"):
+            bad += _open_places(defs[kind["tag"]], defs, f"{kind['kind']} options")
+    assert not bad, "open nested objects: close them in the JSDoc source (typed fields or a named record type): " + ", ".join(bad)
+

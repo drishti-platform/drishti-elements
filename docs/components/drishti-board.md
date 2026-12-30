@@ -110,7 +110,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` | `{ board: object }` | After the element has drawn; `detail.board` is the plain JavaScript Board. |
+| `drishti:ready` | `{ board: import('./drishti_board-view.js').Board }` | After the element has drawn; `detail.board` is the plain JavaScript Board. |
 
 ### Methods
 

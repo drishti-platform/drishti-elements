@@ -838,6 +838,27 @@
    "additionalProperties": false,
    "description": "One choice of a list, given whole."
   },
+  "JsonValue": {
+   "description": "any JSON value (no function, no element): what a form's value or a default holds; its shape is set by the element's own schema option",
+   "x-loose": true,
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Scalar"
+    },
+    {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/JsonValue"
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/JsonValue"
+     }
+    }
+   ]
+  },
   "NavItem": {
    "type": "object",
    "properties": {
@@ -874,6 +895,23 @@
    "required": [
     "id",
     "label"
+   ]
+  },
+  "Scalar": {
+   "description": "one plain value: text, a number, true or false, or nothing",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "number"
+    },
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "null"
+    }
    ]
   },
   "SplitPaneDef": {

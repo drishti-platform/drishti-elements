@@ -23,13 +23,13 @@
 
 /**
  * @typedef {Object} LiveOptions
- * @property {Object} [events] the page's Events (drishti-events) to subscribe through
+ * @property {import('../../drishti-events-core/src/drishti_events-hub.js').Events} [events] the page's Events (drishti-events) to subscribe through
  * @property {string} [url] the server's events address, connected for this view when no events is given
  * @property {string} [topic] the view's topic (default "views.<ref.id>")
  * @property {boolean} [raw=false] the address is a plain stream: SSE events named "view" and "frame", no protocol, nothing replayed
  * @property {function(): *} [resync] the ViewModel again (a ViewModel, an address or a promise of either), after a gap that could not be
  *   filled; default the address the view was painted from
- * @property {Object} [connect] more options for drishti-events' connect (auth, headers, namespace, share)
+ * @property {{auth?: (string|function(): *), headers?: Object<string, string>, namespace?: string, share?: boolean}} [connect] more options for drishti-events' connect (auth, headers, namespace, share)
  */
 
 /** The message kinds a view's stream carries. */

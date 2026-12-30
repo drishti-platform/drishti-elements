@@ -194,6 +194,34 @@ Returns `Shell`.
 
 ## Types of drishti-views-shell
 
+### `ShellRoute` : `Object`
+
+A page of the host by its route (the ViewModel contract's RouteRef).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `route` | `string` |  |
+| `[args]` | `Object&lt;string, string&gt;` |  |
+| `[target]` | `('same'\|'new')` |  |
+| `[anchor]` | `string` | the place in the page, without a # |
+
+### `ShellEffect` : `Object`
+
+One effect of a page action (the ViewModel contract's EffectView).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `do` | `('set'\|'toggle'\|'clear'\|'notify'\|'host'\|'open'\|'close')` |  |
+| `[state]` | `string` |  |
+| `[value]` | `JsonValue` |  |
+| `[text]` | `string` |  |
+| `[tone]` | `('ok'\|'warn'\|'bad'\|'accent')` |  |
+| `[action]` | `string` | host: the host's action, a dotted name |
+| `[with]` | `Object&lt;string, JsonValue&gt;` | host: its arguments |
+| `[event]` | `string` |  |
+| `[withEvent]` | `Object&lt;string, string&gt;` |  |
+| `[overlay]` | `string` |  |
+
 ### `PageShellOptions` : `Object`
 
 | Name | Type | Meaning |

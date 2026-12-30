@@ -53,7 +53,7 @@ const MODE_NAMES = { grid: 'Tree grid', org: 'Org chart', sunburst: 'Sunburst', 
  * @property {number} [serverDebounceMs=60] how long to wait before asking the host for figures, in milliseconds
  * @property {function(Object): Promise<*>} [explain] the Explain hook: given a node's context ({id, label, kind, path, field, measure,
  *   value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node)
- * @property {{channel: string, bus: Object}} [link] share the selection on drishti-core's bus (a grid, a chart, a graph on the channel)
+ * @property {{channel: string, bus: import('../../drishti-kernel/src/drishti_events.js').EventBus}} [link] share the selection on drishti-core's bus (a grid, a chart, a graph on the channel)
  * @property {boolean} [editable=false] offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes
  * @property {string} [proposalNote] words under the proposal (who approves, the impact)
  * @property {string} [sizeBy] the additive measure that sizes a partition (default: the first additive one)

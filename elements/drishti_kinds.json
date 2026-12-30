@@ -8,17 +8,17 @@
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
   "drishti-grid-view/drishti_options.schema.json": "0d31bf25c96979b09af6c0072afbfe198859ffcba158acba09f077df7d7d1362",
   "drishti-inputs-code/drishti_options.schema.json": "1dcffe26e7642e520dcf0462e5b860589967d474af6433e36c6aa3f83d78ed75",
-  "drishti-inputs-core/drishti_options.schema.json": "9cbdb372d14bdf9b01d76b3e7941f1a72647d97c2ae8dce2a3454534d43485f8",
+  "drishti-inputs-core/drishti_options.schema.json": "46001ee40375f2f88efcb629e4420d3527e56529b6b399c896479f1909034dc0",
   "drishti-inputs-dates/drishti_options.schema.json": "c068e0ff93366424ac8185ca1cf4460f2976967a7ae540a5ba1f76ed84f76005",
   "drishti-inputs-filters/drishti_options.schema.json": "f8ef185ada6805c10897e895b9cb87dada6040e8ee7dd92ce6eadb49a866e8b7",
   "drishti-inputs-forms/drishti_options.schema.json": "9f16b577052af3062037c3fa494efb916dbbdcff52789152d061dc98949d9bd9",
   "drishti-inputs-more/drishti_options.schema.json": "89eadf0c2c6b3b739b0a5d2f6b1f1ed790b454f07700fb8cd87074264495898c",
-  "drishti-tree-core/drishti_options.schema.json": "a1dfef19547a483aed3e587b798385afbfe5a98dec291ee63f3008c058da3b0f",
+  "drishti-tree-core/drishti_options.schema.json": "6902fc3b34c5d96b6120672e3160a44bd7185fa3defa9d8f009ad60610a4439d",
   "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
   "drishti-tree-spans/drishti_options.schema.json": "2b4f92287763e3dc4011a04b98c951d725e820ac89f01c47189c184eb37c9e8c",
   "drishti-views-board/drishti_options.schema.json": "c3f41af9ffb323e67f8775c977b84f7d0505f59c38bb29d11dcf4d483eec9b57",
-  "drishti-views-core/drishti_options.schema.json": "80a94c3fcf3b2fd07f859a52fac3e2f31abf4bad784be003f308839552c50a04",
-  "drishti-views-shell/drishti_options.schema.json": "cc1e21442b47c1b182fcf14004f223c1e8d4598d1bfa3e7c344410f59efdf8a7",
+  "drishti-views-core/drishti_options.schema.json": "ec8bd7542003347e9dea90dd4b5c9735dc071706d02c0eaab9b3032b81891365",
+  "drishti-views-shell/drishti_options.schema.json": "7f43522d92d7fc84d3707689eeac7816f3c05f068b5dc28c2c38ff716f6f8044",
   "drishti-views-threads/drishti_options.schema.json": "2d5babe55a8d4c403cbb74fc7136d6e76ef2250b6aface11eb175db57afc8f75"
  },
  "kinds": [
@@ -181,15 +181,12 @@
       "type": "object",
       "properties": {
        "board": {
-        "type": "object"
+        "x-code": "Board"
        }
       },
       "additionalProperties": false
      },
-     "doc": "After the element has drawn; `detail.board` is the plain JavaScript Board.",
-     "untyped": [
-      "board: $: open (says nothing about what it holds)"
-     ]
+     "doc": "After the element has drawn; `detail.board` is the plain JavaScript Board."
     }
    },
    "bind": {},
@@ -1499,28 +1496,12 @@
         "type": "number"
        },
        "body": {
-        "anyOf": [
-         {
-          "type": "object"
-         },
-         {
-          "type": "array",
-          "items": {
-           "type": "object"
-          }
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "$ref": "#/$defs/JsonValue"
        }
       },
       "additionalProperties": false
      },
-     "doc": "The upload finished.",
-     "untyped": [
-      "body: $|0: open (says nothing about what it holds); $|1[]: open (says nothing about what it holds)"
-     ]
+     "doc": "The upload finished."
     },
     "file": {
      "dom": "drishti:file",
@@ -1534,22 +1515,12 @@
         "type": "number"
        },
        "body": {
-        "anyOf": [
-         {
-          "type": "object"
-         },
-         {
-          "type": "null"
-         }
-        ]
+        "$ref": "#/$defs/JsonValue"
        }
       },
       "additionalProperties": false
      },
-     "doc": "One file of several finished.",
-     "untyped": [
-      "body: $|0: open (says nothing about what it holds)"
-     ]
+     "doc": "One file of several finished."
     },
     "pick": {
      "dom": "drishti:pick",
@@ -4293,16 +4264,13 @@
        "effects": {
         "type": "array",
         "items": {
-         "type": "object"
+         "$ref": "#/$defs/ShellEffect"
         }
        }
       },
       "additionalProperties": false
      },
-     "doc": "When a page action is pressed.",
-     "untyped": [
-      "effects: $[]: open (says nothing about what it holds)"
-     ]
+     "doc": "When a page action is pressed."
     },
     "shell-asof": {
      "dom": "drishti:shell-asof",
@@ -4441,15 +4409,12 @@
       "type": "object",
       "properties": {
        "route": {
-        "type": "object"
+        "$ref": "#/$defs/ShellRoute"
        }
       },
       "additionalProperties": false
      },
-     "doc": "When a route link or button is picked.",
-     "untyped": [
-      "route: $: open (says nothing about what it holds)"
-     ]
+     "doc": "When a route link or button is picked."
     },
     "shell-server": {
      "dom": "drishti:shell-server",
@@ -5619,8 +5584,7 @@
     "link": {
      "class": "value",
      "type": "json",
-     "doc": "share the selection on drishti-core's bus (a grid, a chart, a graph on the channel)",
-     "untyped": true
+     "doc": "share the selection on drishti-core's bus (a grid, a chart, a graph on the channel)"
     },
     "editable": {
      "class": "expression",
@@ -5695,8 +5659,7 @@
     "grid": {
      "class": "value",
      "type": "json",
-     "doc": "the host's look in the tree grid (its columns, a row's class, widths)",
-     "untyped": true
+     "doc": "the host's look in the tree grid (its columns, a row's class, widths)"
     },
     "loadChildren": {
      "class": "code-only",
@@ -5719,15 +5682,12 @@
       "type": "object",
       "properties": {
        "tree": {
-        "type": "object"
+        "x-code": "Tree"
        }
       },
       "additionalProperties": false
      },
-     "doc": "After the element has drawn; `detail.tree` is the plain JavaScript Tree.",
-     "untyped": [
-      "tree: $: open (says nothing about what it holds)"
-     ]
+     "doc": "After the element has drawn; `detail.tree` is the plain JavaScript Tree."
     }
    },
    "bind": {},
@@ -6025,8 +5985,7 @@
     "live": {
      "class": "value",
      "type": "json",
-     "doc": "the view's live stream over drishti-events (subscribed after the first paint)",
-     "untyped": true
+     "doc": "the view's live stream over drishti-events (subscribed after the first paint)"
     },
     "linked": {
      "class": "code-only",
