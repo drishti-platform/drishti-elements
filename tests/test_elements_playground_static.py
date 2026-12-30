@@ -53,3 +53,14 @@ def test_security_md_names_the_frame_policy_the_tests_serve():
     sec = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
     assert f"Content-Security-Policy: {policy}" in sec
     assert "documentation tool" in sec
+
+
+def test_the_frame_carries_its_own_policy():
+    """A host that forgets the header, or file://: the frame's own <meta> holds the served policy, all but frame-ancestors."""
+    census = (ROOT / "tools" / "elements" / "census.py").read_text(encoding="utf-8")
+    policy = re.search(r'FRAME_HEADERS = \{"content-security-policy": "([^"]+)"\}', census).group(1)
+    want = "; ".join(d.strip() for d in policy.split(";") if not d.strip().startswith("frame-ancestors"))
+    html = (ROOT / "gallery" / FRAME).read_text(encoding="utf-8")
+    metas = re.findall(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
+    assert metas == [want]
+    assert html.index("Content-Security-Policy") < html.index("<script")

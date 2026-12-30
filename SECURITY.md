@@ -62,8 +62,10 @@ runs in `drishti-sandbox`, which contains code nobody on the page wrote), and no
 
 - Every run draws in a new frame `gallery/drishti_playground-frame.html` with `sandbox="allow-scripts"` and no same origin, served or opened
   from the file system: no cookie, no storage, no access to the gallery page.
-- **A host that serves the gallery must send the frame's policy** with `drishti_playground-frame.html` (the frame has no other wall against
-  the network):
+- The frame carries the policy below in its own `<meta http-equiv="Content-Security-Policy">` (all of it but `frame-ancestors`, which a
+  meta cannot carry), so a host that forgets the header, or a reader who opens the gallery from the file system, still gets the wall.
+- **A host that serves the gallery should still send the frame's policy** with `drishti_playground-frame.html` (only the header carries
+  `frame-ancestors`):
   `Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'self'`.
   The gallery's own pages keep the strict policy of [installing](docs/topics/installing.md#content-security-policy); only this frame
   allows inline code, because the code it runs is what the reader typed.
