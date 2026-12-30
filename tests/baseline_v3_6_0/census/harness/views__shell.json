@@ -1,6 +1,6 @@
 {
  "harness:views:shell": {
-  "box": "1219c1e83ac8b823ea9ebd55647467772ff77bc45e970622cb4759fc6cea4702",
+  "box": "d6f27eee38155c9006fa06b366737f1b6d3f5b40b844fdcfe8080994c84bfda1",
   "classes": {
    "dsh": 1,
    "dsh-active": 3,
@@ -35,7 +35,7 @@
    "dsh-foot": 1,
    "dsh-foot-in": 1,
    "dsh-ic": 184,
-   "dsh-item": 16,
+   "dsh-item": 17,
    "dsh-ldot": 1,
    "dsh-live": 1,
    "dsh-main": 1,
@@ -74,8 +74,9 @@
    "dsh-signed-in": 1,
    "dsh-skip": 1,
    "dsh-strong": 1,
-   "dsh-sw": 12,
+   "dsh-sw": 13,
    "dsh-sw-blue": 1,
+   "dsh-sw-contrast": 1,
    "dsh-sw-crimson": 1,
    "dsh-sw-crimson-dark": 1,
    "dsh-sw-green": 1,
@@ -102,12 +103,12 @@
    "dsh-who": 1,
    "dv-icon": 184
   },
-  "dom": "7fa37059d20d1c02761124e5ead0785948495a14ba28ac450bfdc5c4bce88cca",
-  "nodes": 1676,
-  "style": "ff44d15498034213ebab801034d2d8fdf239d928c778e0fbba43037dd2bf695c",
+  "dom": "64d4dc9cd58d4636d48758731a858d9c0c9c02241e97314e3a32855d0c406366",
+  "nodes": 1679,
+  "style": "344b04c3f923f8cd21cde58aa7b9435816e57dd71ddfcfbeb59a44f9fa0b76dd",
   "tags": {
    "a": 177,
-   "button": 27,
+   "button": 28,
    "code": 61,
    "div": 85,
    "footer": 1,
@@ -118,12 +119,12 @@
    "input": 27,
    "kbd": 1,
    "label": 27,
-   "li": 12,
+   "li": 13,
    "main": 1,
    "nav": 2,
    "p": 4,
    "path": 184,
-   "span": 874,
+   "span": 875,
    "svg": 184,
    "ul": 2
   }

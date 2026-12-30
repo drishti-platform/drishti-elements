@@ -129,7 +129,7 @@
   }
  },
  "gallery:view-element:docs:api": {
-  "box": "9d00250157fabb2dd872d107472458cf3ccffe2da2fd5210f8c2f2123995d388",
+  "box": "06889ad5712bfcb6a91c1eb2b4829561d11e8d23c16953f6e0bbdab14279c231",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -177,7 +177,7 @@
    "gx-type": 1,
    "gx-ver": 75
   },
-  "dom": "378aae70e73279357244be66d07fad211b660ae795b7c230588ffe345b267746",
+  "dom": "56b8a8c6541607491230a9d4c839d18230f882dfeb12658bb665b2ff90e34ea8",
   "nodes": 1221,
   "style": "0d2e54241b0a8d00de53ad321969cfff3f0becd3642ac999ce600637c4b7d338",
   "tags": {
@@ -536,7 +536,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "925147ced860f44b8bae2c89a4d04a1f0247ff785390995ee72f8b380dc929d3",
+  "dom": "c1ab24dbabe333cfacda80c30c0059a7cd84a91f1612e07d39dc0aadac0738c1",
   "nodes": 1427,
   "style": "577d8ed1db20b3e685c9f21f84987516586430924e4dce04059090f410243170",
   "tags": {
@@ -565,7 +565,7 @@
   }
  },
  "gallery:view-element:playground": {
-  "box": "fe081cbb20572af53b0b96faa4a17f12cb6f0c80751ccf127396791e9ae570f9",
+  "box": "c26527714d2d28717b16461064122fe3750d1abeacc7d445edb0ae37c1b483e0",
   "classes": {
    "di": 4,
    "di-btn-bare": 171,
@@ -673,7 +673,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "e5957c4a7e341fedbe14475e94121df79164d3c33bfa0b33d3f3e943dfd77a38",
+  "dom": "9abddbc6b4d0ecc7ce2ee30bb8724f31ec478884a724724724361564b6d0b33e",
   "nodes": 1301,
   "page_errors": [
    "load: the folder of the libraries is not known (the core bundle was not loaded by a script tag, e.g. a JavaScript module import): call configure({ base: \"/path/to/elements/\" })"

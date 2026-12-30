@@ -129,7 +129,7 @@
   }
  },
  "gallery:designer-parts:docs:api": {
-  "box": "43104e946726053de74b88fcd413f92f486aa2ed1cd55085de121cb9b8a09f86",
+  "box": "458140ce21e75dbba83c3327ac149ad0cfcaa67c201c857d54d8c26a4a21f0b9",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -178,7 +178,7 @@
    "gx-type": 46,
    "gx-ver": 75
   },
-  "dom": "ae629b36123a1e62bf33d00c232368483bffd30888124bf6cc98b8bee795e8e7",
+  "dom": "ed31352cf61e0e92a142e5821ce274c6a90d168b289643512cd594fe44f9faf1",
   "nodes": 1781,
   "style": "721315721ded63b59e8bc03e6ae66abb4d6c1834ab19ef206f4d1fcd27c7b0ac",
   "tags": {

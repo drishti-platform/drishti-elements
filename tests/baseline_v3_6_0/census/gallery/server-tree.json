@@ -141,7 +141,7 @@
   }
  },
  "gallery:server-tree:docs:api": {
-  "box": "6ab1db4d633894f07aba6e079e73fb584d7547dac2435a641ffd14ee3a6bb37c",
+  "box": "6020b1c6ca6a67492a2c779c73e8fd08c6180913e0238fba295cc8cfea3a3a8b",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -190,15 +190,15 @@
    "gx-type": 49,
    "gx-ver": 75
   },
-  "dom": "e6f37925b63e3391a951790b1f833ec9afebfd379ce1ded4eca82971dd0bd6bc",
-  "nodes": 2376,
-  "style": "bac353041c481241c35a582fefb581fb8d0eb5d87ac8df02f8f9dbf0eefa5b27",
+  "dom": "c62a6b023d7ff71e9df383c024ea725d8125960f3e11ed2b2727868dc5794175",
+  "nodes": 2390,
+  "style": "a6c0b6244ebeb3e5ad593b83d77cc5854bea43915b6eeba994e3ac0662adcb99",
   "tags": {
    "a": 2,
    "aside": 1,
    "button": 174,
    "caption": 2,
-   "code": 429,
+   "code": 433,
    "details": 1,
    "div": 49,
    "h1": 1,
@@ -215,10 +215,10 @@
    "summary": 1,
    "table": 3,
    "tbody": 3,
-   "td": 498,
+   "td": 506,
    "th": 10,
    "thead": 3,
-   "tr": 152,
+   "tr": 154,
    "ul": 107
   }
  },
@@ -501,7 +501,7 @@
   }
  },
  "gallery:server-tree:playground": {
-  "box": "bccccce6c3e8280d7f677c89cc34943625297f146d2009a38f640b4fe0278200",
+  "box": "9e3d394b5830b0025827ebb27c13c9d66d0e1da1e4b3f1e7f111e7022b7337fd",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -600,12 +600,12 @@
    "gx-nav-lib": 75,
    "gx-nav-list": 1,
    "gx-note": 1,
-   "gx-opt": 97,
-   "gx-opt-code": 54,
-   "gx-opt-desc": 94,
-   "gx-opt-head": 97,
-   "gx-opt-name": 54,
-   "gx-opt-type": 97,
+   "gx-opt": 99,
+   "gx-opt-code": 56,
+   "gx-opt-desc": 96,
+   "gx-opt-head": 99,
+   "gx-opt-name": 56,
+   "gx-opt-type": 99,
    "gx-options": 1,
    "gx-pagelinks": 1,
    "gx-panel": 3,
@@ -628,9 +628,9 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "f7a1bfddb8ed537b1781609075fb970757aefd3bc63d0b27482e4b922403bf6b",
-  "nodes": 1767,
-  "style": "7273770285ccb2fc37c93b9cbe682e8ae876902a7bf7ca2b9bcb198113cafe43",
+  "dom": "e5e690a964103a09621fc6218e930d4d60e2d9e05ffdd90e773c81ee5ea4cb66",
+  "nodes": 1777,
+  "style": "9f6d0da2d426fe4660954d5b833cfeddb1a94b312d2057a42269083ee02631d4",
   "tags": {
    "a": 2,
    "aside": 2,
@@ -638,7 +638,7 @@
    "button": 203,
    "code": 2,
    "details": 1,
-   "div": 500,
+   "div": 508,
    "drishti-grid": 1,
    "drishti-select": 6,
    "h1": 1,
@@ -654,7 +654,7 @@
    "p": 4,
    "pre": 1,
    "section": 79,
-   "span": 551,
+   "span": 553,
    "summary": 1,
    "ul": 76
   }

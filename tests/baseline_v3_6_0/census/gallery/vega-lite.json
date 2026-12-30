@@ -115,7 +115,7 @@
   }
  },
  "gallery:vega-lite:docs:api": {
-  "box": "a7c0b165b7ed6a38a467a3620ad2301531d18780f1ac37b5930ef1a2cfcaff4d",
+  "box": "992623b9ee83576e3f30a15ce03b89c4380d4338e860ed5e3b04d1a11559b2bf",
   "classes": {
    "di": 1,
    "di-btn-bare": 171,
@@ -163,7 +163,7 @@
    "gx-type": 9,
    "gx-ver": 75
   },
-  "dom": "1eca6045090dd4de7b864b782c1ccd7a3c2e7603b0607a71fb6682ace4d282d0",
+  "dom": "be30330af906c45e92adcfbc943c316c91d825bf40ab7a69a892eb58cb76eb82",
   "nodes": 1262,
   "style": "69de77000b7b28c7a6c2003575ba55dd229d6a2782c39177c6108410797fdba4",
   "tags": {
@@ -539,7 +539,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "403661bc562677fb4eee9c9a0c79789c965984dafe30f1a99eb93814fed64d98",
+  "dom": "2e34cb473ac6b2eda542fb2b03d510865ce0fe9ffdde08a1abc87c32b41e2528",
   "nodes": 2570,
   "style": "c3b38ea4707cd656a2c3e2dd810b44ada6257ead4ed5bac2443312483aefb0e5",
   "tags": {
@@ -628,7 +628,7 @@
   }
  },
  "gallery:vega-lite:playground": {
-  "box": "b43f7de1f7216065eb56359a66af1e4606ac1c70fb4d3af355131ad8f250389a",
+  "box": "98f6928661a707711ab00a99b40fd091c82740e556e860bd85916752972a6544",
   "classes": {
    "dc": 1,
    "dc-badge": 1,
@@ -733,7 +733,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "ef296d9f55d0aa27b8e1d67ce27cef5b606837c93d462c36ae363d0d3b69a4e9",
+  "dom": "75156a1b1db2d08bb58ddba715d698aff08f81648e6169eb48dedda5cfa6f109",
   "nodes": 1132,
   "style": "b7c2c29318f5644fb1d028abdfc32045c4be5190f918d92a8d0779c2f89c27ef",
   "tags": {
