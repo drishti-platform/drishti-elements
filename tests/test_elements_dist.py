@@ -118,7 +118,7 @@ def test_the_sandbox_ships_its_frame_and_its_contract(built, tmp_path):
     files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
     lib = dist.ELEMENTS / "drishti-sandbox"
     want = {f.relative_to(dist.ROOT).as_posix(): f for d in ("frame", "contract") for f in (lib / d).rglob("*") if f.is_file()}
-    assert {"elements/drishti-sandbox/frame/drishti_sandbox_frame.js", "elements/drishti-sandbox/contract/drishti_render-vocabulary-1.json"} <= set(want)
+    assert {"elements/drishti-sandbox/frame/drishti_sandbox_nodes.js", "elements/drishti-sandbox/frame/drishti_sandbox_frame.js", "elements/drishti-sandbox/contract/drishti_render-vocabulary-1.json"} <= set(want)
     for rel, f in want.items():
         assert files.get(rel) == f.read_bytes(), rel
     assert files["elements/drishti-sandbox/drishti_sandbox_manifest.json"] == (lib / "drishti_sandbox_manifest.json").read_bytes()

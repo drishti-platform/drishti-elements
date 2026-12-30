@@ -14,17 +14,17 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-sandbox: DrishtiNodes, the ONE node builder of Drishti's generated screens (S16-1b). It is the frame renderer's own builder
-   (frame/drishti_sandbox_frame.js, createNodeBuilder), loaded here so that the painter of a page and the renderer of a frame make DOM nodes
+   (frame/drishti_sandbox_nodes.js, createNodeBuilder), loaded here so that the painter of a page and the renderer of a frame make DOM nodes
    with the same code: createElementNS, createTextNode, setAttribute and style.setProperty against a closed policy, never markup.
    - strict(doc): exactly the render vocabulary (contract 7.1), the policy the frame applies to a worker's patches;
    - host(doc): the vocabulary widened by HOST for the painter's own chrome (trusted code: its own class names, data-* hooks, a few more
      HTML elements and roles, custom elements, listeners). No policy can name a barred element or attribute (on*, style, href, src, ...).
    A builder answers element/text (a node or the reason), attr/style/listen (true or the reason), build(tag, props, kids) (throws). */
-import '../frame/drishti_sandbox_frame.js';
+import '../frame/drishti_sandbox_nodes.js';
 import { VOCABULARY } from './drishti_sandbox_vocabulary.js';
 
 const F = globalThis.DrishtiSandboxNodes;
-if (!F || typeof F.createNodeBuilder !== 'function') { throw new Error('drishti-sandbox: the frame runtime did not load its node builder'); }
+if (!F || typeof F.createNodeBuilder !== 'function') { throw new Error('drishti-sandbox: drishti_sandbox_nodes.js did not load its node builder'); }
 
 /** Freezes an object and everything under it: a page script cannot widen a policy by changing HOST or the vocabulary after load. */
 function deepFreeze(o) {

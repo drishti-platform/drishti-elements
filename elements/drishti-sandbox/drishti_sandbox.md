@@ -8,14 +8,16 @@ address, a right or a declaration from it; the server decides every read and wri
 | Part | File | Runs in | Trusted |
 |---|---|---|---|
 | Host library `DrishtiSandbox` | `src/drishti_sandbox_host.js` (entry `src/drishti_index.js`, page sheet `drishti_sandbox.css`) | the console page | yes |
-| Frame runtime | `frame/drishti_sandbox_frame.js` | the frame's main thread, pinned by hash | yes |
+| Node builder | `frame/drishti_sandbox_nodes.js` | the frame's main thread (its first script, pinned by hash) and the page (through `src/drishti_nodes.js`) | yes |
+| Frame runtime | `frame/drishti_sandbox_frame.js` | the frame's main thread (its second script, pinned by hash); never on the page | yes |
 | Frame sheet | `frame/drishti_sandbox_frame.css` | the frame, pinned by hash | yes |
 | Worker prelude `drishti` | `frame/drishti_sandbox_worker.js` | the worker, before the generated script | **no** (a layer) |
 | Vocabulary and schemas | `contract/drishti_*-1*.json` | data (byte-for-byte copies of contract 1.0) | – |
 | Manifest | `drishti_sandbox_manifest.json` (`tools/drishti_sandbox_manifest.mjs`) | read by the server at start-up | – |
 
-The server builds the frame document (contract 4.4) from the three frame files and the vocabulary, and refuses to serve frames when
-their hashes do not match the manifest.
+The server builds the frame document (contract 4.4) from the frame files and the vocabulary, and refuses to serve frames when their
+hashes do not match the manifest. The document carries two inline scripts, in this order: `drishti_sandbox_nodes.js`, then
+`drishti_sandbox_frame.js`; the frame's policy names both hashes in `script-src`. The runtime refuses to load without the builder before it.
 
 ## Host API
 
@@ -40,9 +42,9 @@ refused in the worker (a rejected promise with `code`), so a slip does not end t
 
 ## The one node builder (`DrishtiNodes`)
 
-Every DOM node of a generated screen is made by one builder: the frame renderer's own (`createNodeBuilder` in
-`frame/drishti_sandbox_frame.js`). The page side loads the same file through `src/drishti_nodes.js`, so the Rachana painter and the
-frame renderer share one copy of the code that creates elements, text, attributes and style properties. It builds nodes only:
+Every DOM node of a generated screen is made by one builder (`createNodeBuilder` in `frame/drishti_sandbox_nodes.js`). The frame
+document loads it before the runtime, and the page side loads the same file through `src/drishti_nodes.js` (the page carries no frame
+runtime), so the Rachana painter and the frame renderer share one copy of the code that creates elements, text, attributes and style properties. It builds nodes only:
 `createElementNS`, `createTextNode`, `setAttribute`, `style.setProperty`, never markup.
 
 ```js

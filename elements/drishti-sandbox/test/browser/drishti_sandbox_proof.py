@@ -102,6 +102,7 @@ def inert(obj) -> str:
 
 def frame_document(bundle: str, page_origin: str, mid: str) -> tuple[bytes, str]:
     """The frame document and its policy, as contract 4.4 writes them."""
+    nodes = (LIB / "frame" / "drishti_sandbox_nodes.js").read_text(encoding="utf-8")   # the first script: the one node builder
     js = (LIB / "frame" / "drishti_sandbox_frame.js").read_text(encoding="utf-8")
     css = (LIB / "frame" / "drishti_sandbox_frame.css").read_text(encoding="utf-8")
     prelude = (LIB / "frame" / "drishti_sandbox_worker.js").read_text(encoding="utf-8")
@@ -117,8 +118,8 @@ def frame_document(bundle: str, page_origin: str, mid: str) -> tuple[bytes, str]
            '<script type="application/json" id="drishti-config">' + inert(config) + '</script>'
            '<script type="application/json" id="drishti-vocabulary">' + inert(vocab) + '</script>'
            '<script type="application/json" id="drishti-bundle" data-sha256="' + digest + '">' + inert(text) + '</script>'
-           '<script>' + js + '</script></body></html>')
-    policy = ("default-src 'none'; script-src " + sha_b64(js) + "; worker-src blob:; style-src " + sha_b64(css) + "; img-src 'none'; font-src 'none'; "
+           '<script>' + nodes + '</script><script>' + js + '</script></body></html>')
+    policy = ("default-src 'none'; script-src " + sha_b64(nodes) + " " + sha_b64(js) + "; worker-src blob:; style-src " + sha_b64(css) + "; img-src 'none'; font-src 'none'; "
               "connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; manifest-src 'none'; form-action 'none'; "
               "base-uri 'none'; frame-ancestors " + page_origin + "; sandbox allow-scripts; require-trusted-types-for 'script'; "
               "trusted-types drishti-boot; webrtc 'block'")

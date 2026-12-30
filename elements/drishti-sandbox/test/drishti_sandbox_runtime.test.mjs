@@ -27,6 +27,7 @@ const HERE = new URL('..', import.meta.url);
 const SRC = readFileSync(new URL('frame/drishti_sandbox_frame.js', HERE), 'utf8');
 const VOCAB = JSON.parse(readFileSync(new URL('contract/drishti_render-vocabulary-1.json', HERE), 'utf8'));
 const SCRIPT = new vm.Script(SRC, { filename: 'drishti_sandbox_frame.js' });
+const NODES = new vm.Script(readFileSync(new URL('frame/drishti_sandbox_nodes.js', HERE), 'utf8'), { filename: 'drishti_sandbox_nodes.js' });
 const HOST = 'https://console.example.test';
 const MID = 'AAAAAAAAAAAAAAAAAAAAAA';
 
@@ -59,7 +60,8 @@ function boot(o) {
   if (o.unframed) { win.parent = win; }            // a page, not a frame: its parent is itself
   if (o.noVocabulary) { doc.byId.delete('drishti-vocabulary'); }
   vm.createContext(win);
-  SCRIPT.runInContext(win);
+  if (!o.noNodes) { NODES.runInContext(win); }     // the frame document's order: the node builder, then the runtime
+  if (o.noNodes) { assert.throws(() => SCRIPT.runInContext(win), /needs drishti_sandbox_nodes\.js loaded first/); } else { SCRIPT.runInContext(win); }
   const t = {
     doc, root, log, toHost, win,
     get worker() { return worker; },
@@ -80,14 +82,18 @@ async function started(o) {           // the hash is checked by WebCrypto, async
   return t;
 }
 
-test('a page that loads the frame file (the page-side bundle) never starts the runtime, even with a #drishti-config: only a frame does', async () => {
+test('the frame runtime starts only in a frame document (framed, with its configuration and vocabulary), after the node builder', async () => {
   for (const o of [{ unframed: true }, { noVocabulary: true }]) {
     const t = boot(o);
     await settle();
     assert.deepEqual(t.toHost, [], JSON.stringify(o));
     assert.equal(t.worker, null);
-    assert.equal(typeof t.win.DrishtiSandboxNodes.createNodeBuilder, 'function', 'the node builder is there for the page');
+    assert.equal(typeof t.win.DrishtiSandboxNodes.createNodeBuilder, 'function');
   }
+  const early = boot({ noNodes: true });                  // the runtime loaded before the node builder: refuses, starts nothing
+  await settle();
+  assert.deepEqual(early.toHost, []);
+  assert.equal(early.worker, null);
   const f = boot();
   await settle();
   assert.ok(f.toHost.length > 0, 'a frame document starts');

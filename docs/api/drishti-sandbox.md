@@ -18,7 +18,7 @@
 
 Generated code in a sandboxed frame (contract 1.0): the page side that mounts a panel's frame and checks its messages (DrishtiSandbox), the one node builder the page's painter shares with the frame renderer (DrishtiNodes), and the frame runtime, frame sheet, worker prelude, vocabulary and schemas the server serves inside the frame document, pinned by the manifest's hashes
 
-Bundle `elements/drishti-sandbox/drishti_sandbox.js`, global `Drishti.elements.sandbox`, declarations `elements/drishti-sandbox/drishti-sandbox.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.1.0, bundle 80,202 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-sandbox/drishti_sandbox.js`, global `Drishti.elements.sandbox`, declarations `elements/drishti-sandbox/drishti-sandbox.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.1.0, bundle 55,992 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

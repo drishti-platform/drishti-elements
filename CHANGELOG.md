@@ -89,8 +89,11 @@ kernel theme; the server additions of drishti-math with their vectors.
   `spec/1/l3-contract/render-vocabulary-1.json` (SHA-256 `7bb7da52…`).
 - The host policy (`HOST`) and the vocabulary are frozen all the way down and both policies are compiled at load; the invoker
   attributes `command`, `commandfor` and `interestfor` are barred under every policy; a test holds the host policy's key sets exactly.
-- The frame runtime starts only in a frame document (framed, with its configuration and its vocabulary): a page that loads the
-  page-side bundle never starts it, whatever ids the page has. A pack now ships the frame's own sheet beside the frame (it folded every
+- **The node builder and the frame runtime are two files**: `frame/drishti_sandbox_nodes.js` (the helpers, `compile`,
+  `createNodeBuilder`) and `frame/drishti_sandbox_frame.js` (the runtime). The page bundle carries only the builder (bundle 80,202 ->
+  55,992 bytes, minified 52,378 -> 38,485; budgets 84,000 -> 57,000 and min 50,000 -> 39,500); the frame document loads both, the
+  builder first, and its policy names both hashes; the runtime refuses to load without the builder. Still one node builder. The
+  runtime starts only in a frame document (framed, with its configuration and its vocabulary). A pack now ships the frame's own sheet beside the frame (it folded every
   library sheet, the frame's too); a test holds frame/ and contract/ in the release and in a pack.
 - The Playground's frame carries its own `<meta>` policy (all of the served header but `frame-ancestors`): a host that forgets the
   header, or `file://`, still gets the wall.

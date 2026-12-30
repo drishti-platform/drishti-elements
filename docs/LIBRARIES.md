@@ -154,7 +154,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-sandbox`](api/drishti-sandbox.md) | preview | 1 | 80,202 | Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files | `kernel` |
+| [`drishti-sandbox`](api/drishti-sandbox.md) | preview | 1 | 55,992 | Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files | `kernel` |
 
 ## Tables
 

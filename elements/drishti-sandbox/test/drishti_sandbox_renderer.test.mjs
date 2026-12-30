@@ -284,13 +284,14 @@ test('I2: 100 000 schema-driven random patches; refused ops change nothing; the 
 
 // ---------------------------------------------------------------------------------------------------- I3: the source test
 test('I3: the frame runtime uses no markup parser, no style text and no code from text, and cannot close its own script element', () => {
-  const src = readFileSync(new URL('frame/drishti_sandbox_frame.js', HERE), 'utf8');
-  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'setAttributeNS', 'DOMParser', 'createContextualFragment',
-    'cssText', 'eval(', 'Function(', 'setTimeout(', 'importScripts', 'srcdoc', '.src =', 'createElement(']) {
-    assert.ok(code.indexOf(bad) < 0, 'the frame runtime holds ' + bad);
+  for (const f of ['frame/drishti_sandbox_nodes.js', 'frame/drishti_sandbox_frame.js']) {     // the frame document's two scripts
+    const code = readFileSync(new URL(f, HERE), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'setAttributeNS', 'DOMParser', 'createContextualFragment',
+      'cssText', 'eval(', 'Function(', 'setTimeout(', 'importScripts', 'srcdoc', '.src =', 'createElement(']) {
+      assert.ok(code.indexOf(bad) < 0, f + ' holds ' + bad);
+    }
   }
-  for (const f of ['frame/drishti_sandbox_frame.js', 'frame/drishti_sandbox_frame.css', 'frame/drishti_sandbox_worker.js']) {
+  for (const f of ['frame/drishti_sandbox_nodes.js', 'frame/drishti_sandbox_frame.js', 'frame/drishti_sandbox_frame.css', 'frame/drishti_sandbox_worker.js']) {
     const text = readFileSync(new URL(f, HERE), 'utf8');
     assert.ok(!/<\/(script|style)/i.test(text) && text.indexOf('<!--') < 0, f + ' could end its element in the frame document');
   }

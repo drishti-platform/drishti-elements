@@ -30,13 +30,24 @@ import { moduleText } from '../tools/drishti_sandbox_vocabulary.mjs';
 const require = createRequire(import.meta.url);
 const HERE = new URL('..', import.meta.url);
 const F = require('../frame/drishti_sandbox_frame.js');
+const NODES = require('../frame/drishti_sandbox_nodes.js');
 const V = JSON.parse(readFileSync(new URL('contract/drishti_render-vocabulary-1.json', HERE), 'utf8'));
 const TAGS = Object.keys(V.html).concat(Object.keys(V.svg));
 
-test('one builder: the page side is the frame runtime\'s own createNodeBuilder, and the renderer makes its nodes with it', () => {
-  assert.equal(globalThis.DrishtiSandboxNodes.createNodeBuilder, F.createNodeBuilder);
-  assert.equal(globalThis.DrishtiSandboxNodes.compile, F.compile);
+test('one builder: the page side and the frame runtime share drishti_sandbox_nodes.js\'s createNodeBuilder, and the renderer makes its nodes with it', () => {
+  assert.equal(globalThis.DrishtiSandboxNodes, NODES);
+  assert.equal(F.createNodeBuilder, NODES.createNodeBuilder);
+  assert.equal(F.compile, NODES.compile);
+  assert.ok(Object.isFrozen(NODES) && Object.isFrozen(NODES.util));
+  const nodesSrc = readFileSync(new URL('frame/drishti_sandbox_nodes.js', HERE), 'utf8');
+  assert.equal((nodesSrc.match(/function createNodeBuilder\(/g) || []).length, 1);
+  assert.equal((nodesSrc.match(/function compile\(/g) || []).length, 1);
   const src = readFileSync(new URL('frame/drishti_sandbox_frame.js', HERE), 'utf8');
+  assert.doesNotMatch(src, /function (createNodeBuilder|compile|widen)\(/, 'the runtime defines no builder or compiler of its own');
+  assert.match(src, /require\('\.\/drishti_sandbox_nodes\.js'\)/);
+  const page = readFileSync(new URL('drishti_sandbox.js', HERE), 'utf8');      // the page bundle: the builder, never the runtime
+  assert.ok(page.includes('__m["frame/drishti_sandbox_nodes.js"]') && !page.includes('drishti_sandbox_frame.js'));
+  assert.doesNotMatch(page, /function (createRenderer|fromWorker|fromHost)\(|function start\(win\)|drishti-config/);
   const renderer = src.slice(src.indexOf('function createRenderer('));
   assert.match(renderer, /B = createNodeBuilder\(doc, C\)/);
   for (const sink of ['createElementNS', 'createTextNode', 'setAttribute(', 'style.setProperty']) {
@@ -157,7 +168,7 @@ test('a widening may not name a barred element or attribute, nor retype a vocabu
   assert.throws(() => F.compile(V, null, { html: { section: ['nope'] } }), /no type for nope/);
   const src = readFileSync(new URL('frame/drishti_sandbox_frame.js', HERE), 'utf8');
   assert.match(src, /C = compile\(V, CONFIG\.limits \|\| \{\}\);/, 'the frame compiles the vocabulary alone');
-  assert.equal((src.match(/compile\(/g) || []).length, 2, 'one definition and the frame\'s one call');
+  assert.equal((src.match(/compile\(/g) || []).length, 1, 'the frame\'s one call (the definition is in drishti_sandbox_nodes.js)');
   const C = F.compile(V);
   assert.equal(C.custom, null); assert.equal(C.listeners, false); assert.equal(C.classRe, null); assert.equal(C.attrRe, null);
 });
@@ -224,7 +235,7 @@ test('HOST is data only and names nothing barred; its text limit applies to the 
 });
 
 test('no markup sink in the shared code (contract 7.2 source rule, page side)', () => {
-  for (const p of ['src/drishti_nodes.js', 'frame/drishti_sandbox_frame.js']) {
+  for (const p of ['src/drishti_nodes.js', 'frame/drishti_sandbox_nodes.js', 'frame/drishti_sandbox_frame.js']) {
     const src = readFileSync(new URL(p, HERE), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'setAttributeNS', 'DOMParser', 'createContextualFragment',
       'cssText', 'eval(', 'Function(', 'createElement(', 'className']) {

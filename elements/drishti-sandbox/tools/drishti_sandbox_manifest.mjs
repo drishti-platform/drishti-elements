@@ -21,6 +21,7 @@ import { createHash } from 'node:crypto';
 
 const HERE = new URL('..', import.meta.url);
 export const FILES = {
+  'drishti_sandbox_nodes.js': 'frame/drishti_sandbox_nodes.js',   // the frame document's first script, then the runtime
   'drishti_sandbox_frame.js': 'frame/drishti_sandbox_frame.js',
   'drishti_sandbox_frame.css': 'frame/drishti_sandbox_frame.css',
   'drishti_sandbox_worker.js': 'frame/drishti_sandbox_worker.js',
