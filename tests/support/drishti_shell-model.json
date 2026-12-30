@@ -1641,11 +1641,11 @@
        {
         "active": false,
         "cmd": "",
-        "desc": "Vendor by vendor: banking and risk, and data platforms · internal, administrators only",
+        "desc": "What changed in each release",
         "fill": false,
-        "href": "/help/competitive-analysis",
-        "icon": "binoculars",
-        "label": "Competitive analysis",
+        "href": "/help/release-notes",
+        "icon": "journal-text",
+        "label": "Release notes",
         "match": ""
        }
       ],
