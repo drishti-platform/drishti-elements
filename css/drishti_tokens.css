@@ -499,58 +499,68 @@
    (tests/test_elements_contrast.py). Under the system's forced colours the browser's own colours win, as the components' sheets allow. */
 /* @theme contrast "High contrast" 13 */
 :root[data-theme="contrast"] {
-  --d-bg: #000000;
-  --d-bg-2: #000000;
-  --d-surface: #000000;
+  --d-bg: #000;
+  --d-bg-2: #000;
+  --d-surface: #000;
   --d-surface-2: #0a0a0a;
-  --d-border: #ffffff;
-  --d-ink: #ffffff;
+  --d-border: #fff;
+  --d-ink: #fff;
   --d-muted: #f0f0f0;
   --d-faint: #e0e0e0;
   --d-accent: #ffd400;
   --d-accent-strong: #ffe14d;
-  --d-accent-tint: rgba(255, 212, 0, .25);
-  --d-on-accent: #000000;
+  --d-accent-tint: rgba(255,212,0,.14);
+  --d-on-accent: #000;
   --d-fill: #ffd400;
   --d-fill-strong: #ffe14d;
-  --d-on-fill: #000000;
-  --d-link: #66ccff;
-  --d-pos: #66ccff;
-  --d-neg: #ff9e3d;
-  --d-ok: #33ff33;
+  --d-on-fill: #000;
+  --d-link: #6cf;
+  --d-pos: #6cf;
+  --d-neg: #ffae5c;
+  --d-ok: #3f3;
   --d-warn: #ffd400;
-  --d-bad: #ff7070;
-  --d-ok-tint: rgba(51, 255, 51, .22);
-  --d-warn-tint: rgba(255, 212, 0, .22);
-  --d-bad-tint: rgba(255, 112, 112, .22);
-  --d-highlight: rgba(255, 255, 255, .18);
-  --d-emph-bg: rgba(255, 212, 0, .35);
+  --d-bad: #ffa8a8;
+  --d-ok-tint: rgba(51,255,51,.22);
+  --d-warn-tint: rgba(255,212,0,.22);
+  --d-bad-tint: rgba(255,112,112,.22);
+  --d-highlight: rgba(255,255,255,.08);
+  --d-emph-bg: rgba(255,212,0,.18);
   --d-glow: #ffd400;
   --d-grad-from: #ffd400;
   --d-grad-to: #ffd400;
   --d-gold-from: #ffd400;
   --d-gold-to: #ffd400;
-  --d-nav: #000000;
-  --d-nav-from: #000000;
-  --d-nav-via: #000000;
-  --d-nav-to: #000000;
+  --d-nav: #000;
+  --d-nav-from: #000;
+  --d-nav-via: #000;
+  --d-nav-to: #000;
   --d-shadow: none;
   --d-radius: 8px;
   --d-radius-control: 6px;
   --d-market-violet: #d0b3ff;
-  --d-trading-green: #33ff33;
+  --d-trading-green: #3f3;
   --d-world-teal: #33ffe0;
   --d-cap-violet: #e0b3ff;
   --d-cap-teal: #33ffe0;
-  --d-band-button-ink: #000000;
+  --d-band-button-ink: #000;
   --d-series-1: #ffd400;
-  --d-series-2: #66ccff;
-  --d-series-3: #33ff33;
+  --d-series-2: #6cf;
+  --d-series-3: #3f3;
   --d-series-4: #ff9e3d;
-  --d-series-5: #ff66ff;
-  --d-series-6: #ffffff;
+  --d-series-5: #f6f;
+  --d-series-6: #fff;
   --d-series-7: #ff7070;
   --d-series-8: #33ffe0;
+  /* the fixed colours this theme changes: a label on a bright fill is black; edges and form messages are visible */
+  --d-on-color: #000;
+  --d-calc-edge: #8c8c8c;
+  --d-form-problem: #ffa8a8;
+  --d-print-edge: #555;
+  /* the FRTB-SA view: black panel here, not the Terminal navy */
+  --d-frtb-panel: #0a0a0a;
+  --d-frtb-line: #fff;
+  --d-frtb-muted: #f0f0f0;
+  --d-frtb-bad: #ffa8a8;
   color-scheme: dark;
 }
 :root[data-theme="contrast"] :focus-visible { outline: 3px solid #ffd400 !important; outline-offset: 2px; }
@@ -765,6 +775,8 @@
     --d-nav: #fff;
     --d-shadow: none;
     --d-glow: none;
+    --d-on-color: #fff;      /* the print fills are dark: the high-contrast theme's black labels do not apply on paper */
+    --d-form-problem: #c33;
     color-scheme: light;
   }
 }

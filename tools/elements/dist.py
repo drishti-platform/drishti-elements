@@ -264,17 +264,22 @@ def theme_css(name: str, table: dict | None = None) -> str:
              f':root,\n:root[data-theme="{theme_alias(name, table)}"] {{\n']
     lines += [f"  {k}: {v};\n" for k, v in t["decls"].items()]
     lines.append("}\n\n")
-    lines += [b + "\n\n" for b in (theme_block(b, theme_alias(name, table)) for b in table[""]["shared"]) if b]
+    base = table[theme_names(table)[0]]["decls"]
+    own = {k for k, v in t["decls"].items() if base.get(k) != v}
+    lines += [b + "\n\n" for b in (theme_block(b, theme_alias(name, table), own) for b in table[""]["shared"]) if b]
     return "".join(lines).rstrip("\n") + "\n"
 
 
-def theme_block(block: str, name: str) -> str | None:
+def theme_block(block: str, name: str, own: set[str] = frozenset()) -> str | None:
     """A shared block as one theme's sheet carries it: a block for named themes only (the contrast theme's focus ring) goes to those
-    themes alone, its selector on :root as the theme's tokens are; every other block as it is."""
+    themes alone, its selector on :root as the theme's tokens are; every other block as it is. A token the theme changes (``own``) is left out of
+    the shared :root blocks: on a page with no data-theme the later :root would win over the theme."""
     prelude, brace, body = block.partition("{")
     named = re.findall(r'data-theme="([\w-]+)"', prelude)
     if not named:
-        return block
+        if prelude.strip() != ":root":
+            return block
+        return prelude + brace + re.sub(r"(--d-[\w-]+)\s*:[^;{}]*;", lambda m: "" if m[1] in own else m[0], body)
     if name not in named:
         return None
     keep = [s.strip() for s in prelude.split(",") if f'data-theme="{name}"' in s or "data-theme" not in s]

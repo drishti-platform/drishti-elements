@@ -46,6 +46,12 @@ run against these libraries. It is not a VPAT. It says what the automated tests 
 - Reflow at 320 px and text spacing for every component (1.4.10, 1.4.12); charts and canvas drawings by keyboard beyond their table view.
 - Safari (WebKit).
 
+## High contrast
+
+The theme `contrast` reads at 7:1 or more (AAA) for text and 3:1 or more for lines and marks, tints and fixed colours included.
+`tests/test_elements_contrast.py` and `tests/test_elements_contrast_tokens.py` compute the pairs from the token values; no page has been run
+through axe under this theme.
+
 ## Results
 
 Browsers: [POLICY.md](POLICY.md#browsers).

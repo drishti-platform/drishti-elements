@@ -24,6 +24,8 @@ kernel theme; the server additions of drishti-math with their vectors.
 
 ### Breaking
 
+- **The `contrast` theme reads at 7:1 under tints and on fills too.** Red and orange text are lighter, tints fainter, labels on bright fills black, and the FRTB-SA view, form messages and edges follow the theme.
+
 - **A fixed-size list of floats reads as numbers, not words** (drishti-data-core): each cell is a Float32Array or Float64Array view of
   its row's numbers (a null row null, a null number inside a row NaN) in `fromArrow` frames, `ColumnTable`, `streamTable` and both paths of
   `arrowSource`. It was a `"[…]"` word per row; a list column is no longer filtered, sorted or quick-searched as text by the query
