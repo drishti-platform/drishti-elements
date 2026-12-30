@@ -238,6 +238,8 @@ One release carries the legal and contract work, the proof, the kits, the compon
 - **The render census reads a live grid the same on every run.** A cell's change flash (`dg-flash-up` / `dg-flash-down`) is left out
   of the record with its colour, and a demo whose mock feed moves its figures marks its host `data-mock-feed`, whose numbers the census masks
   (the Connection example). The Connection and Trade blotter pages are compared again; the masks are ten.
+- **The render census reads every page on the day it was recorded** (`CENSUS_DAY` in `tools/elements/census.py`; the page's clock
+  runs on from that moment), so a page that shows today's date (as-of, the app shell, datasets dated from today) draws the same on any later day.
 - **An example's editable page loads the libraries its code reaches.** A page whose create calls another library (`E.inputs_core.button`)
   drew nothing in the sandbox; it now inlines that library as the printed code loads it (the Across tabs, Accessibility helpers, API
   client, Live rows, Dialogs, drawers and toasts, and Tour pages draw again).
