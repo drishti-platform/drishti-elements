@@ -1,0 +1,62 @@
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+-->
+
+drishti-analytics answers questions about a table **the page already holds**, off the page's thread: filters, sorts, groups, pivots and figures
+over a million rows, written as one JSON plan and run by the first-party WebAssembly kernel inside the page's one data worker. It is a
+**preview and off as shipped**: nothing happens until the page that builds the runner says `enabled: true`, no product page mounts it, and no
+Sutra can name it.
+
+## When to use
+
+Use it when the rows are already on the page (an answer the page fetched with its own rights, a file the person opened, typed arrays a module
+made) and the person wants to slice them faster than a round trip: a grid's sort, filter and group levels, a chart from a grouped plan, a quick
+figure. Hand it the bytes by transfer (`an.table({arrow})` or `an.table({columns})`) and query with `an.query(table, plan)`.
+
+**Use the server source instead** when the figure is official (anything stored, exported, pinned, shared, reported or checked against a limit:
+the server's engines compute those, and server VaR is never replaced by a browser figure), when the rows are not on the page (this release
+fetches nothing: no desktop grants, no worker-side fetch), when the page cannot run a worker or WebAssembly (the runner's state is then
+`unavailable` and there is no JavaScript stand-in), or when the table is larger than the caps (1 000 000 rows and 256 MB a table by default,
+512 MB a page). Tails, component tails and what-ifs are always answered with `preview: true`.
+
+## The plan
+
+One JSON object, version 1, one table. The steps run in a fixed order: `whatIf`, `filter`, `window`, one output form (rows with `select`, groups
+with `groupBy` + `aggregates`, figures with `aggregates` alone, or a `pivot`), `sort`, `limit`. A plan with a key it does not know is refused whole
+(`AN-400`, naming the key). The JSON Schema is generated from the code into
+[drishti-analytics-plan.schema.json](../api/drishti-analytics-plan.schema.json); `checkPlan` is the one checker, on the page and in the worker.
+
+```js
+const an = new Drishti.elements.analytics.AnalyticsRunner({ enabled: true });
+const t = await an.table({ arrow: bytes, name: 'trades', load: () => fetchAgain() });
+const r = await an.query(t, { v: 1, filter: { col: 'desk', in: ['FX', 'Rates'] }, groupBy: ['desk'],
+  aggregates: [{ as: 'total', op: 'sum', col: 'mtm' }, { as: 'n', op: 'count' }] });
+r.table;   // a ColumnTable of drishti-data-core; r.meta: {form, rows, total, preview, wasm, plan, ms, ...}
+```
+
+## The kernel and what it lacks
+
+Every pass over a column is a call into the vendored kernel file (`kernel/drishti_kernel.wasm`, copied by hash from drishti-math; its
+`drishti_kernel.md` names the commit). The file of this release exports 16 functions: masks of a comparison, a range and a set of words, grouped sums and
+counts, quantiles, histograms, tails and the matrix totals. A plan step whose function the file does not export (sorting, combined filters,
+grouped minimum and maximum, keys of several columns, pivots, windows) is refused in words, `AN-422` "this kernel file has no argsort", and
+lights up when a drishti-math file that exports it is copied in. Refusals lead with words; the code (`AN-400` … `AN-500`) is for a log.
+
+## Grid and chart
+
+`analyticsSource(an, table)` is a data source of drishti-data-core, so a grid uses its server-side row model with the worker as the server
+(sort, filter, quick filter over the text columns, group levels with `childCount`; a filter with no plan form is the grid's error state).
+`chartFeed(an, table, plan, chart)` gives a chart its `{columns, values}` data and runs again on `update()`. Both are code a host writes: no
+option is added to the grid's or the chart's schema.

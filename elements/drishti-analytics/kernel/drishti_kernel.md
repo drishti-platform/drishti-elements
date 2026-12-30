@@ -16,7 +16,7 @@
 # The kernel file of drishti-analytics
 
 `drishti_kernel.wasm` is the first-party browser kernel of **drishti-math**, copied here by hash. It is not built in this repository and is
-never edited here: a new kernel is a new copy from drishti-math, with this page, `drishti_kernel.wasm.sha256`, `kernel.abi.json` and
+never edited here: a new kernel is a new copy from drishti-math, with this page, `drishti_kernel.wasm.sha256`, `drishti_kernel.abi.json` and
 `KERNEL_SHA256` in `src/drishti_analytics-kernel.js` changed together (a Node test holds the four equal).
 
 | | |

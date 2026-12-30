@@ -23,12 +23,12 @@ import assert from 'node:assert/strict';
 import { A, workerScope, kernelBytes } from './analytics/support.mjs';
 import { FakeKernel } from './analytics/fake-kernel.mjs';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
-import { checkPlan } from '../../elements/drishti-analytics/src/drishti_analytics-plan.js';
-import { Kernel, compileKernel } from '../../elements/drishti-analytics/src/drishti_analytics-kernel.js';
-import { tableFromColumns, capsOf } from '../../elements/drishti-analytics/src/drishti_analytics-table.js';
-import { execute } from '../../elements/drishti-analytics/src/drishti_analytics-exec.js';
-import { writeAnswer } from '../../elements/drishti-analytics/src/drishti_analytics-result.js';
-import { analyticsSource, chartFeed, planOf, planFilter } from '../../elements/drishti-analytics/src/drishti_analytics-source.js';
+import { checkPlan } from '../../elements/drishti-analytics/src/drishti_index.js';
+import { Kernel, compileKernel } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { tableFromColumns, capsOf } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { execute } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { writeAnswer } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { analyticsSource, chartFeed, planOf, planFilter } from '../../elements/drishti-analytics/src/drishti_index.js';
 
 workerScope();
 const N = 2000;

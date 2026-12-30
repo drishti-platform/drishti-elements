@@ -24,7 +24,7 @@
 
    The loops in this file are over words (building a dictionary) and over validity bits; no loop reads a number of a column: numbers are copied by
    TypedArray.set into the kernel's memory. */
-import { refuse } from './drishti_analytics-plan.js';
+import { refuse } from './drishti_index.js';
 
 /** The most distinct words a text column holds as a dictionary. */
 export const MAX_WORDS = 1048576;

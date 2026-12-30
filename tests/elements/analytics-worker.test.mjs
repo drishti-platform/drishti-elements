@@ -26,8 +26,8 @@ import { A, workerScope, fixture } from './analytics/support.mjs';
 workerScope();
 const scope = globalThis.self;
 await import('../../elements/drishti-analytics/drishti_analytics-worker.js');
-const { AnalyticsRunner } = await import('../../elements/drishti-analytics/src/drishti_analytics-runner.js');
-const { KERNEL_SHA256 } = await import('../../elements/drishti-analytics/src/drishti_analytics-kernel.js');
+const { AnalyticsRunner } = await import('../../elements/drishti-analytics/src/drishti_index.js');
+const { KERNEL_SHA256 } = await import('../../elements/drishti-analytics/src/drishti_analytics-engine.js');
 
 let posted = 0;
 class ShimWorker {

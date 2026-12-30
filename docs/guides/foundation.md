@@ -32,6 +32,7 @@ Every page uses it: the kernel loads first and then each library a page asks for
 | [`drishti-resize`](../api/drishti-resize.md) | Resize handles for panels and tables |
 | [`drishti-values`](../api/drishti-values.md) | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value |
 | [`drishti-visual`](../api/drishti-visual.md) | Tone and ramp colours, sparkline, Explain's drawing, the figure tile |
+| [`drishti-analytics`](../api/drishti-analytics.md) | Preview: page-held tables, JSON plans run by the vendored kernel in the data worker, Arrow answers, grid and chart sources |
 | [`drishti-icons`](../api/drishti-icons.md) | The icon library |
 | [`drishti-locale-hi`](../api/drishti-locale-hi.md) | Hindi words for the libraries and the grid (a lazy library) |
 
@@ -57,6 +58,7 @@ Each link opens the gallery's Documentation page on the example, running; every 
 
 | Component | What it shows | Examples |
 |---|---|---|
+| [Analytics in the browser (preview): a million page-held rows](../../gallery/drishti_gallery.html#mode=docs&c=analytics-preview&tab=examples) | A table the page already holds, handed to the one data worker by transfer and asked by JSON plans that the vendored WebAssembly kernel runs: a grid's sort, filter and group levels and a chart from a grouped plan, off the page's thread. Preview and off as shipped; official figures stay the server's. | [A grid and a chart over 1,000,000 rows](../../gallery/drishti_gallery.html#mode=docs&c=analytics-preview&tab=examples&ex=0) |
 | [Resizable panels](../../gallery/drishti_gallery.html#mode=docs&c=resize-panels&tab=examples) | A side panel the reader can widen, declared in the markup: no script of your own, the width is kept. | [A panel with a drag handle](../../gallery/drishti_gallery.html#mode=docs&c=resize-panels&tab=examples&ex=0) |
 | [Icons](../../gallery/drishti_gallery.html#mode=docs&c=icons&tab=examples) | The icon set as one-colour SVG that follows the text colour; names by meaning (limit, breach, counterparty) or by Bootstrap Icons id. | [Icons beside their words](../../gallery/drishti_gallery.html#mode=docs&c=icons&tab=examples&ex=0) |
 | [Key registry](../../gallery/drishti_gallery.html#mode=docs&c=key-registry&tab=examples) | One place for every shortcut of a page: sequences such as G then R, scopes, a list for a help sheet, and a clear error when two bindings claim one key. | [Shortcuts for a risk page](../../gallery/drishti_gallery.html#mode=docs&c=key-registry&tab=examples&ex=0) |

@@ -137,7 +137,7 @@ export class AnalyticsRunner {
     let timer = null, onAbort = null;
     const run = this.op('an.query', id, { plan: plan });
     const stop = new Promise((resolve, reject) => {
-      timer = setTimeout(() => { reject(new AnalyticsError('AN-408', 'the plan ran past its time limit (' + Math.round(limit / 1000) + ' s); the worker was started again')); run.catch(() => undefined); this.restart(); }, limit);
+      timer = setTimeout(() => { reject(new AnalyticsError('AN-408', 'the plan ran past its time limit (' + Math.round(limit / 1000) + ' s); the worker was started again')); run.catch(() => undefined); this.restart(); }, limit);     // silent: the late answer of the ended worker is dropped; the caller has AN-408
       if (o.signal) {
         onAbort = () => { const e = new Error('aborted'); e.name = 'AbortError'; reject(e); };
         if (o.signal.aborted) { onAbort(); } else { o.signal.addEventListener('abort', onAbort); }

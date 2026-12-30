@@ -22,7 +22,8 @@
 
    Refusals lead with words; the code is for a log: AN-400 plan not understood (names the key), AN-404 no such table or column, AN-409 origin, AN-410
    table gone, AN-413 over a cap (names the cap and the figure), AN-422 not defined for the column's kind or not in this kernel file, AN-408 time
-   limit, AN-500 the kernel answered a malformed block. */
+   limit, AN-500 the kernel answered a malformed block, AN-503 unavailable here (the preview off, no worker, WebAssembly refused or the kernel file
+   not fetched): a component keeps its server source. */
 
 /** A refusal of drishti-analytics: `code` (AN-4xx, AN-5xx) and words. */
 export class AnalyticsError extends Error {

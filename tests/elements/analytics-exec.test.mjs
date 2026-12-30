@@ -22,11 +22,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { A, workerScope, kernelBytes, fixture, rowsOf } from './analytics/support.mjs';
 import { FakeKernel } from './analytics/fake-kernel.mjs';
-import { checkPlan } from '../../elements/drishti-analytics/src/drishti_analytics-plan.js';
-import { Kernel, compileKernel } from '../../elements/drishti-analytics/src/drishti_analytics-kernel.js';
-import { tableFromArrow, tableFromColumns, capsOf } from '../../elements/drishti-analytics/src/drishti_analytics-table.js';
-import { execute, scratchBytes } from '../../elements/drishti-analytics/src/drishti_analytics-exec.js';
-import { writeAnswer } from '../../elements/drishti-analytics/src/drishti_analytics-result.js';
+import { checkPlan } from '../../elements/drishti-analytics/src/drishti_index.js';
+import { Kernel, compileKernel } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { tableFromArrow, tableFromColumns, capsOf } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { execute, scratchBytes } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { writeAnswer } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
 
 workerScope();
 const file = await compileKernel(kernelBytes());

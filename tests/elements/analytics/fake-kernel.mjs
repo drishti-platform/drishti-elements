@@ -17,7 +17,7 @@
    executor's sequencing (sort, row windows, groups of several keys, pivots, windows) is tested before AN-K's file is vendored. The shipped library
    never uses this: it refuses a missing function in words (AN-422). Every function the real file exports is called on the real file. The names and
    argument names are those of EXPECTED in src/drishti_analytics-kernel.js. */
-import { Block } from '../../../elements/drishti-analytics/src/drishti_analytics-kernel.js';
+import { Block } from '../../../elements/drishti-analytics/src/drishti_analytics-engine.js';
 
 const bit = (v, i) => !v || ((v[i >> 3] >> (i & 7)) & 1) === 1;
 

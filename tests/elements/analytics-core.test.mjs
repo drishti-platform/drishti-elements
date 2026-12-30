@@ -14,19 +14,19 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-analytics (preview), part 1: the plan checker (every key, every refusal), the kernel file (its SHA-256 equal in the code, the .sha256 file and
-   KERNEL.md; ABI 1 refusals; kernel.bits.json replayed bit for bit through the library's own Kernel class; 10 000 resident calls leave the memory
+   drishti_kernel.md; ABI 1 refusals; kernel.bits.json replayed bit for bit through the library's own Kernel class; 10 000 resident calls leave the memory
    where it was), the message guard, the origin guard and the source rules (every loop of the library tagged by what it walks, none over a table
    column; the executor imports nothing from drishti-data-core's query code; the grid source never calls runQuery nor starts the pivot worker). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ROOT, workerScope, kernelBytes, fixture } from './analytics/support.mjs';
-import * as P from '../../elements/drishti-analytics/src/drishti_analytics-plan.js';
-import { Kernel, compileKernel, KERNEL_SHA256, EXPECTED } from '../../elements/drishti-analytics/src/drishti_analytics-kernel.js';
-import { TableStore } from '../../elements/drishti-data-core/src/drishti_table-store.js';
+import * as P from '../../elements/drishti-analytics/src/drishti_index.js';
+import { Kernel, compileKernel, KERNEL_SHA256, EXPECTED } from '../../elements/drishti-analytics/src/drishti_analytics-engine.js';
+import { TableStore } from '../../elements/drishti-data-core/src/drishti_index.js';
 
 workerScope();
-const ops = await import('../../elements/drishti-analytics/src/drishti_analytics-ops.js');
+const ops = await import('../../elements/drishti-analytics/src/drishti_analytics-engine.js');
 const file = await compileKernel(kernelBytes());
 const code = (fn, c) => { try { fn(); } catch (e) { assert.equal(e.code, c, e.message); return e; } assert.fail('not refused: expected ' + c); };
 
@@ -91,14 +91,14 @@ test('plan: the JSON Schema has the checker\'s keys and operations; the canonica
 
 // ---- the kernel file ------------------------------------------------------------------------------------------------------------------
 
-test('kernel: the vendored file\'s SHA-256 equals the code, its .sha256 file and KERNEL.md; ABI 1 is checked', async () => {
+test('kernel: the vendored file\'s SHA-256 equals the code, its .sha256 file and drishti_kernel.md; ABI 1 is checked', async () => {
   assert.equal(file.sha256, KERNEL_SHA256);
   const dir = new URL('elements/drishti-analytics/kernel/', ROOT);
   assert.equal(readFileSync(new URL('drishti_kernel.wasm.sha256', dir), 'utf8').split(/\s+/)[0], KERNEL_SHA256);
-  const md = readFileSync(new URL('KERNEL.md', dir), 'utf8');
+  const md = readFileSync(new URL('drishti_kernel.md', dir), 'utf8');
   assert.match(md, new RegExp(KERNEL_SHA256));
   assert.match(md, /drishti-math/);
-  assert.equal(JSON.parse(readFileSync(new URL('kernel.abi.json', dir), 'utf8')).functions.length, file.abi.functions.length);
+  assert.equal(JSON.parse(readFileSync(new URL('drishti_kernel.abi.json', dir), 'utf8')).functions.length, file.abi.functions.length);
   await assert.rejects(compileKernel(kernelBytes(), '0'.repeat(64)), (e) => e.code === 'AN-500' && /not the vendored one/.test(e.message));
   for (const [name, f] of Object.entries(EXPECTED)) {                                    // the functions marked present are exported, with the argument names the library gives
     const has = file.abi.functions.find((x) => x.name === name);
@@ -157,7 +157,7 @@ test('kernel: 10 000 calls on one resident table leave the instance\'s memory wh
   const x = Float64Array.from({ length: 20000 }, (_, i) => (i % 97) - 48), d = Array.from({ length: 20000 }, (_, i) => ['a', 'b', 'c'][i % 3]);
   await ops.putTable(store, { key: 'mem', columns: { x: x, d: d } });
   const v = store.get('mem').value, plans = [{ v: 1, filter: { col: 'x', gt: 0 }, aggregates: [{ op: 'sum', col: 'x' }, { op: 'count' }] }, { v: 1, groupBy: ['d'], aggregates: [{ op: 'sum', col: 'x' }] }];
-  const { execute } = await import('../../elements/drishti-analytics/src/drishti_analytics-exec.js');
+  const { execute } = await import('../../elements/drishti-analytics/src/drishti_analytics-engine.js');
   const { checkPlan } = P;
   const cp = plans.map(checkPlan);
   let after100 = 0;
@@ -239,5 +239,10 @@ test('one way: the executor imports nothing from drishti_query.js; the grid sour
   assert.match(worker, /import '\.\.\/drishti-data-core\/drishti_data-worker\.js'/);
   const dw = readFileSync(new URL('elements/drishti-data-core/drishti_data-worker.js', ROOT), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(dw, /import\(\s*m\./);                                              // the data worker no longer imports an address from a message
-  assert.doesNotMatch(readFileSync(new URL('elements/drishti-data-core/src/drishti_data-worker-client.js', ROOT), 'utf8'), /arrow:\s*new URL/);
+  assert.doesNotMatch(readFileSync(new URL('elements/drishti-data-core/drishti_data_core.js', ROOT), 'utf8'), /arrow:\s*new URL/);
+});
+
+test('docs: the plan\'s JSON Schema in docs/api is the one the code holds (node tools/docs/analytics_plan_schema.mjs writes it)', async () => {
+  const { schemaText, SCHEMA_FILE } = await import('../../tools/docs/analytics_plan_schema.mjs');
+  assert.equal(readFileSync(SCHEMA_FILE, 'utf8'), schemaText());
 });

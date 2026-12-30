@@ -24,7 +24,7 @@
 
    Refusals reach the page as `<words> [AN-xxx]`: the runner reads the code back. */
 import { registerOp, workerArrow } from '../../drishti-data-core/src/drishti_index.js';
-import { checkPlan, canonicalPlan, AnalyticsError } from './drishti_analytics-plan.js';
+import { checkPlan, canonicalPlan, AnalyticsError } from './drishti_index.js';
 import { KERNEL_FILE, Kernel, compileKernel, sha256Hex } from './drishti_analytics-kernel.js';
 import { tableFromArrow, tableFromColumns, capsOf, tableJsBytes, tableKernelBytes } from './drishti_analytics-table.js';
 import { execute, scratchBytes } from './drishti_analytics-exec.js';
@@ -69,7 +69,11 @@ function kernelFile() {
       let r;
       try { r = await fetch(new URL(KERNEL_FILE, scope.location.href).href); } catch (e) { throw new AnalyticsError('AN-503', 'the kernel file could not be fetched: the analytics worker is unavailable'); }
       if (!r.ok) { throw new AnalyticsError('AN-503', 'the kernel file could not be fetched (HTTP ' + r.status + '): the analytics worker is unavailable'); }
-      return compileKernel(await r.arrayBuffer());
+      const bytes = await r.arrayBuffer();
+      try { return await compileKernel(bytes); } catch (e) {
+        if (e && e.code) { throw e; }
+        throw new AnalyticsError('AN-503', 'WebAssembly is refused here (the worker\'s policy needs \'wasm-unsafe-eval\'): the analytics worker is unavailable', String((e && e.message) || e));
+      }
     })();
     file.catch(() => { file = null; });
   }
@@ -79,7 +83,7 @@ function kernelFile() {
 /** @private one call at a time; a refusal leaves as `<words> [code]` */
 function serial(fn) {
   const run = chain.then(fn);
-  chain = run.catch(() => undefined);
+  chain = run.catch(() => undefined);                                                  // silent: the caller gets this refusal below; the chain only orders calls
   return run.catch((e) => { const err = new Error(String((e && e.message) || e) + (e && e.code ? ' [' + e.code + ']' : '')); throw err; });
 }
 
@@ -109,8 +113,8 @@ async function reseat(e) {
 }
 
 /**
- * Makes a page-held table (the work of an.put, exported for the tests).
- * @param {import('../../drishti-data-core/src/drishti_table-store.js').TableStore} store
+ * Makes a page-held table (the work of an.put).
+ * @param {Object} store the worker's one TableStore (drishti-data-core)
  * @param {Object} m {key, name, bytes | columns, caps}
  * @returns {Promise<Object>} the table's description
  */
@@ -129,7 +133,7 @@ export async function putTable(store, m) {
 }
 
 /**
- * Runs a plan over a kernel table (the work of an.query, exported for the tests): the answer's Arrow bytes and metadata.
+ * Runs a plan over a kernel table (the work of an.query): the answer's Arrow bytes and metadata.
  * @param {Object} store
  * @param {{key: string, plan: Object}} m
  * @returns {Promise<{bytes: ArrayBuffer, meta: Object}>}
@@ -163,14 +167,20 @@ export function stats(store) {
   return { tables: store.list(), bytes: store.bytes(), wasm: file ? 'loaded' : 'not loaded' };
 }
 
-registerOp('an.put', (m, ctx) => serial(() => putTable(ctx.store, m)));
-registerOp('an.query', (m, ctx) => {
-  latest.set(m.key, m.id);
-  return serial(async () => {
-    if (latest.get(m.key) !== m.id) { return { cancelled: true }; }
-    const r = await queryTable(ctx.store, m);
-    return { result: r, transfer: [r.bytes] };
+/**
+ * Adds the kernel operations to the data worker (the analytics worker file calls it once; nothing is registered by importing this module).
+ * @returns {void}
+ */
+export function registerAnalyticsOps() {
+  registerOp('an.put', (m, ctx) => serial(() => putTable(ctx.store, m)));
+  registerOp('an.query', (m, ctx) => {
+    latest.set(m.key, m.id);
+    return serial(async () => {
+      if (latest.get(m.key) !== m.id) { return { cancelled: true }; }
+      const r = await queryTable(ctx.store, m);
+      return { result: r, transfer: [r.bytes] };
+    });
   });
-});
-registerOp('an.drop', (m, ctx) => serial(() => { const e = ctx.store.get(m.key); if (e && e.kind === 'kernel') { ctx.store.drop(m.key); } return { dropped: !!e }; }));
-registerOp('an.stats', (m, ctx) => serial(() => stats(ctx.store)));
+  registerOp('an.drop', (m, ctx) => serial(() => { const e = ctx.store.get(m.key); if (e && e.kind === 'kernel') { ctx.store.drop(m.key); } return { dropped: !!e }; }));
+  registerOp('an.stats', (m, ctx) => serial(() => stats(ctx.store)));
+}

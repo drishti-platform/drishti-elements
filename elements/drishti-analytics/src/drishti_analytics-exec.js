@@ -21,7 +21,7 @@
    and bins, at most the answer's size), bits (validity bits of an answer's window). A lint test holds every loop tagged; none walks a table column.
    This file imports nothing from drishti-data-core's query code (drishti_query.js): the grid's own JavaScript queries are a separate, declared exception
    until S18 (FD-2b section 6). */
-import { refuse, MATRIX_OPS } from './drishti_analytics-plan.js';
+import { refuse, MATRIX_OPS } from './drishti_index.js';
 
 const CMP = { lt: 0, le: 1, gt: 2, ge: 3, eq: 4, ne: 5 };
 const GROUP_AGG = { min: 0, max: 1, var: 2 };

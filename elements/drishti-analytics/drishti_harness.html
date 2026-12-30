@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+  drishti-analytics' harness: a seeded table of a million rows and eight columns handed to the analytics worker by transfer, a set of plans timed,
+  the refusals in words, the caps, a restart that brings back a table made with load(), the grid source against memorySource on 2 000 rows, the
+  ledger; with ?bits=1 the vendored kernel's bits (tests/elements/analytics/kernel.bits.json) compared on the page through the engine part. The
+  browser test (tests/test_elements_analytics_browser.py) serves it under a strict policy (page: 'wasm-unsafe-eval' for the bits; worker:
+  default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src the static files). ?rows=N: another size. Nothing inline.
+-->
+<html lang="en" data-theme="terminal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drishti-analytics · harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+</head>
+<body>
+<main>
+  <h1>drishti-analytics <small>(preview)</small></h1>
+  <p id="status" role="status">Starting…</p>
+  <table id="plans"><caption>Plans over the page-held table</caption><thead><tr><th scope="col">Plan</th><th scope="col">ms</th><th scope="col">Answer</th></tr></thead><tbody></tbody></table>
+  <p id="ledger"></p>
+</main>
+<script src="../drishti-kernel/drishti_kernel.js"></script>
+<script src="../drishti-values/drishti_values.js"></script>
+<script src="../drishti-data-core/drishti_data_core.js"></script>
+<script src="drishti_analytics.js"></script>
+<script src="drishti_analytics_engine.js"></script>
+<script src="drishti_harness.js"></script>
+</body>
+</html>

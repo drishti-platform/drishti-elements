@@ -85,8 +85,8 @@ export function planOf(req, t) {
     const g = req.rowGroupCols[req.groupKeys.length];
     plan.groupBy = [g];
     plan.aggregates = [{ as: 'childCount', op: 'count' }].concat(req.valueCols.map((v) => {     /* plan */
-      const a = AGG[v.agg || v.aggFunc || 'sum'];
-      if (!a) { throw new AnalyticsError('AN-422', 'the figure "' + (v.agg || v.aggFunc) + '" of ' + v.colId + ' has no form in an analytics plan'); }
+      const a = AGG[v.agg || 'sum'];
+      if (!a) { throw new AnalyticsError('AN-422', 'the figure "' + v.agg + '" of ' + v.colId + ' has no form in an analytics plan'); }
       return a === 'count' ? { as: v.colId, op: 'count', col: v.colId } : { as: v.colId, op: a, col: v.colId };
     }));
     const keys = req.sortModel.filter((s) => s.colId === g || req.valueCols.some((v) => v.colId === s.colId));        /* plan */
@@ -111,7 +111,7 @@ function rowsOf(table) {
  * @param {import('./drishti_analytics-runner.js').AnalyticsRunner} an
  * @param {{id: string, origin: string, columns: Array<{name: string, kind: string}>}} table what an.table gave
  * @param {{plans: function(Object, Object): void}} [o] plans: called with each plan and its answer's metadata (a host's log)
- * @returns {import('../../drishti-data-core/src/drishti_sources.js').DataSource}
+ * @returns {{getRows: function(Object): Promise<{rows: Object[], rowCount: number}>, capabilities: Object}} a DataSource of drishti-data-core
  */
 export function analyticsSource(an, table, o) {
   o = o || {};

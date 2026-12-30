@@ -15,7 +15,7 @@
  */
 /* The kernel file in the analytics worker: ABI 1 of drishti-math's browser kernel (FD-1 sections 3 and 4, FD-2b section 4), resident.
 
-   The file is the vendored kernel/drishti_kernel.wasm (KERNEL.md names its drishti-math commit); it is compiled once per worker after its SHA-256 is
+   The file is the vendored kernel/drishti_kernel.wasm (drishti_kernel.md names its drishti-math commit); it is compiled once per worker after its SHA-256 is
    found equal to KERNEL_SHA256, and refused when it imports anything or carries no single `drishti.abi` section. Each table gets its own instance:
    its columns are written once into dr_alloc blocks and stay (resident); a request block points at them by address; every request and response block
    is freed with dr_free after it is read, so a long run of calls leaves the memory's size where it was.
@@ -24,11 +24,11 @@
    positions. A function the file does not export is refused in words (AN-422 "this kernel file has no <fn>"): there is no JavaScript stand-in for a
    kernel function. EXPECTED lists every function this library calls and the argument names it gives; the functions RW-1b exports today are marked
    `present`, the others are AN-K's and light up when a file that exports them is vendored. */
-import { AnalyticsError, refuse } from './drishti_analytics-plan.js';
+import { AnalyticsError, refuse } from './drishti_index.js';
 
 /** The kernel file, relative to the analytics worker file. */
 export const KERNEL_FILE = 'kernel/drishti_kernel.wasm';
-/** The SHA-256 of the vendored kernel file (equal to kernel/drishti_kernel.wasm.sha256 and KERNEL.md: a guard test holds the three equal). */
+/** The SHA-256 of the vendored kernel file (equal to kernel/drishti_kernel.wasm.sha256 and drishti_kernel.md: a guard test holds the three equal). */
 export const KERNEL_SHA256 = 'e8514d116b6a6b82779a54982360685567301a411ccfab9d363a636b5fba00d3';
 /** The ABI this library speaks. */
 export const KERNEL_ABI = 1;

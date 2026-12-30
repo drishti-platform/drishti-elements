@@ -17,7 +17,7 @@
 
 # Features
 
-One page for each of the 67 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
+One page for each of the 68 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
 
 
 ## Charts and maps
@@ -54,6 +54,7 @@ One page for each of the 67 libraries that a page uses through functions and cla
 
 | Page | What it is |
 |---|---|
+| [`drishti-analytics`](drishti-analytics.md) | Preview: page-held tables, JSON plans run by the vendored kernel in the data worker, Arrow answers, grid and chart sources |
 | [`drishti-app`](drishti-app.md) | The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour |
 | [`drishti-icons`](drishti-icons.md) | The icon library |
 | [`drishti-kernel`](drishti-kernel.md) | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library |

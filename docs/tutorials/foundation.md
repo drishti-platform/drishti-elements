@@ -32,7 +32,79 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: Resizable panels
+## Step 1: Analytics in the browser (preview): a million page-held rows
+
+A table the page already holds, handed to the one data worker by transfer and asked by JSON plans that the vendored WebAssembly kernel runs: a grid's sort, filter and group levels and a chart from a grouped plan, off the page's thread. Preview and off as shipped; official figures stay the server's.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=analytics-preview&tab=examples).
+
+### A grid and a chart over 1,000,000 rows
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=analytics-preview&tab=examples&ex=0).
+
+AnalyticsRunner({enabled: true}) is the page turning the preview on; analyticsSource is the grid's server-side source, chartFeed the chart's. A step this kernel file cannot run yet is refused in words.
+
+```js
+<div id="example" style="height: 640px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-analytics').then(() => {
+  const host = document.getElementById('example');
+  const options = { rows: 1000000 };
+  const create = function (host, data, options) {
+    const AN = Drishti.elements.analytics;
+    /** A seeded table held by column: words as arrays, numbers as typed arrays. */
+    const seeded = function (n) {
+      const DESK = ['Rates', 'Credit', 'FX', 'Equities', 'Commodities', 'Treasury'];
+      const CCY = ['USD', 'CAD', 'EUR', 'JPY'];
+      const desk = new Array(n);
+      const ccy = new Array(n);
+      const book = new Array(n);
+      const mtm = new Float64Array(n);
+      const qty = new Float64Array(n);
+      let s = 20261229;
+      const next = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      for (let i = 0; i < n; i++) {
+        desk[i] = DESK[Math.floor(next() * 6)]; ccy[i] = CCY[Math.floor(next() * 4)]; book[i] = 'B' + Math.floor(next() * 40);
+        mtm[i] = Math.round((next() - 0.48) * 2000000) / 100; qty[i] = Math.floor(next() * 200) - 100;
+      }
+      return { desk: desk, ccy: ccy, book: book, mtm: mtm, qty: qty };
+    };
+    const an = new AN.AnalyticsRunner({ enabled: true });              // off unless the page says so: this demo is the page saying so
+    const top = host.appendChild(document.createElement('p'));
+    top.setAttribute('role', 'status');
+    const ledger = host.appendChild(document.createElement('p'));
+    const gridBox = host.appendChild(document.createElement('div'));
+    gridBox.style.height = '300px';
+    const chart = host.appendChild(document.createElement('drishti-chart'));
+    let grid = null;
+    let feed = null;
+    let gone = false;
+    if (an.state !== 'ready') { top.textContent = 'The analytics preview is unavailable here (' + an.state + '): a page keeps its server source.'; return { destroy: () => { host.textContent = ''; } }; }
+    top.textContent = 'Handing ' + options.rows.toLocaleString('en') + ' seeded rows to the analytics worker…';
+    const t0 = performance.now();
+    an.table({ columns: seeded(options.rows), name: 'trades', load: () => ({ columns: seeded(options.rows) }) }).then(function (t) {
+      if (gone) { return null; }
+      top.textContent = t.rows.toLocaleString('en') + ' rows in the worker in ' + Math.round(performance.now() - t0) + ' ms (kernel ' + t.wasm.slice(0, 12) + '…). Figures here are previews.';
+      grid = new Drishti.elements.grid_view.Grid(gridBox, { rowModel: 'server', datasource: AN.analyticsSource(an, t), title: 'Trades (page-held, asked of the worker)', layout: 'terminal', density: 'compact',
+        columns: [{ field: 'desk', header: 'Desk', filter: 'set', values: ['Rates', 'Credit', 'FX', 'Equities', 'Commodities', 'Treasury'] }, { field: 'ccy', header: 'Ccy' }, { field: 'book', header: 'Book' },
+          { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }, { field: 'qty', header: 'Qty', type: 'number', agg: 'sum' }] });
+      const view = { el: chart, spec: null, setSpec: function (next) { view.spec = next; chart.spec = next; } };
+      view.setSpec({ kind: 'bar', title: 'MTM by desk (preview)', x: 'desk', series: ['mtm'], y: { format: 'money' }, data: { columns: ['desk', 'mtm'], values: [] } });
+      feed = AN.chartFeed(an, t, { v: 1, groupBy: ['desk'], aggregates: [{ as: 'mtm', op: 'sum', col: 'mtm' }] }, view,
+        { onError: function (e) { top.textContent = 'The chart\'s plan was refused: ' + e.message; } });
+      return feed.ready.then(() => an.stats());
+    }).then(function (st) {
+      if (st && !gone) { ledger.textContent = 'Ledger: ' + st.tables.length + ' table(s), ' + Math.round(st.bytes / 1048576) + ' MB held in the worker.'; }
+    }, function (e) { if (!gone) { top.textContent = 'Refused: ' + e.message; } });
+    return { destroy: function () { gone = true; if (feed) { feed.stop(); } if (grid) { grid.destroy(); } an.dispose(); host.textContent = ''; } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 2: Resizable panels
 
 A side panel the reader can widen, declared in the markup: no script of your own, the width is kept.
 
@@ -79,7 +151,7 @@ Drishti.elements.load('drishti-resize').then(() => {
 </script>
 ```
 
-## Step 2: Icons
+## Step 3: Icons
 
 The icon set as one-colour SVG that follows the text colour; names by meaning (limit, breach, counterparty) or by Bootstrap Icons id.
 
@@ -114,7 +186,7 @@ Drishti.elements.load('drishti-icons').then(() => {
 </script>
 ```
 
-## Step 3: Key registry
+## Step 4: Key registry
 
 One place for every shortcut of a page: sequences such as G then R, scopes, a list for a help sheet, and a clear error when two bindings claim one key.
 
@@ -157,7 +229,7 @@ Drishti.elements.load('drishti-keys').then(() => {
 </script>
 ```
 
-## Step 4: One binding for every framework
+## Step 5: One binding for every framework
 
 bindElement is the single way the React, Vue, Angular and Svelte kits set an element: properties, attributes and onName handlers from one flat object.
 
@@ -193,7 +265,7 @@ Drishti.elements.load('drishti-kits').then(() => {
 </script>
 ```
 
-## Step 5: Limit bars and figure tiles
+## Step 6: Limit bars and figure tiles
 
 A value against its limit as a short bar with ok, warn and bad bands, the same drawing the grid and charts use.
 
@@ -232,7 +304,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 6: A second language for the fixed labels
+## Step 7: A second language for the fixed labels
 
 A lazy library of Hindi words for the labels the libraries and the grid say themselves. A page that wants it calls use('hi') before it makes its components; without it every label is English. The Hindi text is machine-prepared, not reviewed by a native speaker.
 
@@ -273,7 +345,7 @@ Drishti.elements.load('drishti-locale-hi').then(() => {
 </script>
 ```
 
-## Step 7: Module switcher
+## Step 8: Module switcher
 
 One control for the lenses and the person's modules by family: a trigger and a menu with a filter field that takes the typing, My modules at the end, and a note when the host cannot say which modules the person has.
 
@@ -329,7 +401,7 @@ Drishti.elements.load('drishti-modules').then(() => {
 </script>
 ```
 
-## Step 8: States: empty, loading, error, stale
+## Step 9: States: empty, loading, error, stale
 
 The states every component shows in place of its content, drawn one way: empty (and why), a loading skeleton, an error with a fix, stale figures with their age, restricted.
 
@@ -437,7 +509,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 9: Restricted values and notices
+## Step 10: Restricted values and notices
 
 A value the reader may not see is {"$masked": true, "reason": "..."}: you register the words of each reason and every component draws the same chip. Notices say facts about the whole panel.
 
@@ -472,7 +544,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 10: Command palette
+## Step 11: Command palette
 
 Ctrl+K (Cmd+K) opens a fuzzy-searched list of the commands, pages and words a page registers. Keyboard first: Up, Down, Enter, Escape.
 
@@ -512,7 +584,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 11: Bullet (limit) bar
+## Step 12: Bullet (limit) bar
 
 A figure against its limit and the bands behind it: horizontal or vertical, with its words for a screen reader. The grid's bullet and bar cells are this drawing.
 
@@ -614,7 +686,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 12: Dock layout
+## Step 13: Dock layout
 
 Panels in tab groups and splits, kept as a workspace: Split right and down, Close, the splitters by pointer or arrows. The layout is data and a saved one still opens when panels change.
 
@@ -652,7 +724,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 13: Selection chip and history
+## Step 14: Selection chip and history
 
 What is selected across the cards of a page as one chip with a Clear, and a history to go back to an earlier selection.
 
@@ -691,7 +763,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 14: Application shell, command line and keys
+## Step 15: Application shell, command line and keys
 
 The frame of a screen from options: skip link, top bar with a command line and as-of slot, sub-bar of facts and actions, tabs, footer and notifications. Keys come from one registry. Try: type VAR rates, press Tab, press Enter.
 
@@ -731,7 +803,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 15: As-of control
+## Step 16: As-of control
 
 One as-of value ("live" or a date, instant or position) and one control: a Live toggle, a field, a slider, step buttons and Play. Every change is one bus event, asof.changed.
 
@@ -821,7 +893,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 16: Figure tile
+## Step 17: Figure tile
 
 A KPI tile: label, value, a delta told in an arrow and words as well as a colour, and optionally a sparkline and a meter against a limit.
 
@@ -857,7 +929,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 17: Formats
+## Step 18: Formats
 
 Numbers, money and compact figures by the server's rules: half up on the decimal value, the true minus sign, the named formats of formats.yaml.
 
@@ -953,7 +1025,7 @@ Drishti.elements.load('drishti-values').then(() => {
 </script>
 ```
 
-## Step 18: Theme tokens
+## Step 19: Theme tokens
 
 The theme as CSS custom properties: the themes, the switch and WCAG contrast arithmetic on text tokens.
 
@@ -990,7 +1062,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 19: Event bus
+## Step 20: Event bus
 
 A small event bus: on, once, off, emit; the grid, the chart and linked selection talk through it.
 
@@ -1025,7 +1097,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 20: Tour
+## Step 21: Tour
 
 A page walked in steps: the parts marked for a step are shown, with Back and Next and the step in words.
 
@@ -1066,7 +1138,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 21: Dialogs, drawers and toasts
+## Step 22: Dialogs, drawers and toasts
 
 A modal dialog that gives focus back, a drawer that keeps Tab inside and closes on Escape, and toasts in one shared tray.
 
@@ -1104,7 +1176,7 @@ Drishti.elements.load('drishti-kernel').then(() => {
 </script>
 ```
 
-## Step 22: Explain
+## Step 23: Explain
 
 How a figure was made, drawn the same for a grid cell, a chart mark and a map place: the scope, the steps, the parts, the worst scenarios and the trend. Your server supplies the figures.
 
@@ -1156,7 +1228,7 @@ Drishti.elements.load('drishti-visual').then(() => {
 </script>
 ```
 
-## Step 23: API client
+## Step 24: API client
 
 fetch with the person's token: problems in words with their code and fix, GET retries, a time limit, abort and the as-of header. A stand-in server answers here.
 
@@ -1194,7 +1266,7 @@ Drishti.elements.load('drishti-app').then(() => {
 </script>
 ```
 
-## Step 24: Accessibility helpers
+## Step 25: Accessibility helpers
 
 A live region (announce), a roving tab index (one Tab stop, arrows inside) and a focus trap: what every component uses for its keyboard.
 
