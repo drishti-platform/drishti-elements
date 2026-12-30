@@ -145,9 +145,7 @@ SIGNATURE_JS = r"""
     if (el.tagName === 'SECTION' && el.classList.contains('gx-nav-lib') && newOnly(el)) { return; }
     const tag = el.tagName.toLowerCase();
     tags[tag] = (tags[tag] || 0) + 1;
-    // a live grid marks a changed cell for a moment (dg-flash-up / dg-flash-down, a colour animation): which cells flash is the feed's timing, never the drawing
-    const flashing = Array.from(el.classList).some((c) => /^dg-flash-/.test(c));
-    const cls = Array.from(el.classList).filter((c) => !/^dg-flash-/.test(c)).sort();
+    const cls = Array.from(el.classList).sort();
     cls.forEach((c) => { classes[c] = (classes[c] || 0) + 1; });
     const attrs = [];
     Array.from(el.attributes).sort((a, b) => (a.name < b.name ? -1 : 1)).forEach((a) => {
@@ -162,7 +160,7 @@ SIGNATURE_JS = r"""
     const text = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(' ').replace(/\s+/g, ' ').trim();
     dom.push(depth + (shadow ? 's' : '') + '|' + tag + '|' + cls.join('.') + '|' + attrs.join(';') + '|' + mask(el, text));
     const cs = getComputedStyle(el);
-    sty.push(PROPS.map((p) => (flashing && (p === 'color' || p === 'background-color') ? '<flash>' : cs.getPropertyValue(p))).join('|'));
+    sty.push(PROPS.map((p) => cs.getPropertyValue(p)).join('|'));
     const r = el.getBoundingClientRect();
     box.push(Math.round(r.width) + 'x' + Math.round(r.height));
     if (el.shadowRoot) { Array.from(el.shadowRoot.children).forEach((c) => walk(c, depth + 1, true)); }
@@ -170,8 +168,13 @@ SIGNATURE_JS = r"""
   };
   // a masked text is laid out as its placeholder, so a width that follows the digits of a time or a clock is the same on every run
   const swapped = [];
+  // two states that last a moment are read at rest, the same on a fast and a slow machine: a live grid's mark on a changed cell (dg-flash-up,
+  // dg-flash-down) is taken off, so the cell shows its resting colours (which cells flash is the feed's timing, never the drawing), and the
+  // grid's message (dg-toast, which hides itself after 2.6 s) is hidden
   const swap = (el) => {
     if (SKIP.has(el.tagName)) { return; }
+    el.classList.remove('dg-flash-up', 'dg-flash-down');
+    if (el.classList.contains('dg-toast')) { el.setAttribute('hidden', ''); }
     Array.from(el.childNodes).forEach((n) => {
       if (n.nodeType === 3) { const m = mask(el, n.nodeValue); if (m !== n.nodeValue) { swapped.push([n, n.nodeValue]); n.nodeValue = m; } }
     });
@@ -312,7 +315,7 @@ async def stable(frame, args: dict, agree: int = 2, tries: int = 14) -> dict:
     last, same = None, 1
     for _ in range(tries):
         sig = await frame.evaluate(SIGNATURE_JS, args)
-        key = (sig["dom"], sig["box"])
+        key = (sig["dom"], sig["box"], sig["style"])
         same = same + 1 if key == last else 1
         if same >= agree:
             return sig
@@ -391,6 +394,8 @@ async def draw_gallery_page(browsers, root: Path, demo: str, into: dict) -> None
         for tab in DOC_TABS:
             await pg.click(f".gx-doctabs [data-tab={tab}]")
             await pg.wait_for_selector(f".gx-doctabs [data-tab={tab}][aria-selected=true]", timeout=15000)
+            # the click redrew what is under the pointer; a busy machine marks the new tab hovered late, so the pointer is put on it again
+            await pg.hover(f".gx-doctabs [data-tab={tab}]")
             if tab == "page":                                       # the page's frame draws after the editors: wait for its own word (or for the note that there is no page)
                 await pg.wait_for_function("() => !document.querySelector('.gx-page') || /^Drawn from/.test((document.querySelector('[data-page-status]') || {textContent: ''}).textContent) || !document.querySelector('[data-page-error]').hidden", timeout=30000)
             await read(pg, root, f"gallery:{demo}:docs:{tab}", into)
