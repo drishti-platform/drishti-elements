@@ -55,7 +55,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
 | [`drishti-designer-rules`](api/drishti-designer-rules.md) | preview | 1 | 33,588 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
-| [`drishti-designer`](api/drishti-designer.md) | preview | 5 | 167,813 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
+| [`drishti-designer`](api/drishti-designer.md) | preview | 5 | 168,580 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
 | [`drishti-designer-graph`](api/drishti-designer-graph.md) | preview | 6 | 56,480 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 
 ## Events
@@ -102,7 +102,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 118,118 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
+| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 118,601 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
 | [`drishti-inputs-code`](api/drishti-inputs-code.md) | stable | 3 | 52,751 | The code editor and diff over CodeMirror | `kernel`, `inputs-core` |
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | stable | 3 | 51,914 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 58,131 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
@@ -190,15 +190,15 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 96,509 bytes | 1 |
-| A grid | `grid-view` | 985,345 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,078,629 bytes | 12 |
-| A chart | `chart-core` | 444,189 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 393,621 bytes | 5 |
-| A network | `graph-core` | 462,403 bytes | 5 |
+| A grid | `grid-view` | 985,828 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,079,112 bytes | 12 |
+| A chart | `chart-core` | 444,672 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 394,104 bytes | 5 |
+| A network | `graph-core` | 462,886 bytes | 5 |
 | A painted view of words and tables | `views-core`, `views-kinds` | 510,662 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 543,176 bytes + ECharts | 7 |
 | In-page events | `events-core` | 252,935 bytes | 3 |
-| The designer | `designer` | 773,028 bytes | 10 |
+| The designer | `designer` | 774,278 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

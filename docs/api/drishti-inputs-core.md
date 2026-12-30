@@ -18,7 +18,7 @@
 
 The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox
 
-Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 118,118 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 118,601 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -771,7 +771,7 @@ Returns `void`.
 
 ### `selectElement(doc, options, attrs)`
 
-A Select in its own &lt;drishti-select&gt; element, for a screen or a library that draws one in code: the element carries the attributes (an id, a hook, a class), its value and component are as on any page (el.value, el.component, el.disabled, el.focus()), and a pick fires input and change on it as a native select's did. options as the Select's; options.options may be values, [value, label] pairs or objects.
+A Select in its own &lt;drishti-select&gt; element, for a screen or a library that draws one in code: the element carries the attributes (an id, a hook, a class, a name), its value and component are as on any page (el.value, el.component, el.disabled, el.focus()), and a pick fires input and change on it as a native select's did. options as the Select's; options.options may be values, [value, label] pairs or objects.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -1494,7 +1494,7 @@ One choice of a list, given whole.
 | `[placeholder]` | `string` | the words while nothing is picked (and nothing is picked at first) |
 | `[search='auto']` | `(boolean\|string)` | the search field in the open list: true, false, or auto (more than searchMin options) |
 | `[searchMin=8]` | `number` | the number of options above which search=auto shows the search field |
-| `[name]` | `string` | a hidden input of this name carries the value in a plain form |
+| `[name]` | `string` | the field's name in a form: &lt;drishti-select&gt; is the field itself; a plain element gets a hidden input of this name |
 | `[disabled=false]` | `boolean` | the control cannot be opened or changed |
 | `[renderOption]` | `function(Object, HTMLElement): void` | draws an option's content |
 | `[native=false]` | `boolean` | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |

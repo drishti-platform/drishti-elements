@@ -68,7 +68,7 @@
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>drishti-designer-rules</code></th><td>1</td><td class="lb-num">33,588</td><td class="lb-num">40,000</td><td>4.0.0</td><td>The Format pane&#x27;s rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer)</td><td>kernel</td><td>provides designer.control: rules</td></tr>
-<tr><th scope="row"><code>drishti-designer</code></th><td>5</td><td class="lb-num">167,813</td><td class="lb-num">169,000</td><td>before 3.7.0</td><td>The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell</td><td>kernel, values, keys, inputs-core, inputs-forms, inputs-code, tree-core</td><td>needs designer.control</td></tr>
+<tr><th scope="row"><code>drishti-designer</code></th><td>5</td><td class="lb-num">168,580</td><td class="lb-num">169,000</td><td>before 3.7.0</td><td>The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell</td><td>kernel, values, keys, inputs-core, inputs-forms, inputs-code, tree-core</td><td>needs designer.control</td></tr>
 <tr><th scope="row"><code>drishti-designer-graph</code></th><td>6</td><td class="lb-num">56,480</td><td class="lb-num">58,000</td><td>4.0.0</td><td>Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer)</td><td>kernel, designer, graph-core</td><td></td></tr>
 </tbody>
 </table>
@@ -119,7 +119,7 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-inputs-core</code></th><td>2</td><td class="lb-num">118,118</td><td class="lb-num">121,000</td><td>3.7.0</td><td>Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls</td><td>kernel, values</td><td>provides inputs.widget: Select</td></tr>
+<tr><th scope="row"><code>drishti-inputs-core</code></th><td>2</td><td class="lb-num">118,601</td><td class="lb-num">121,000</td><td>3.7.0</td><td>Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls</td><td>kernel, values</td><td>provides inputs.widget: Select</td></tr>
 <tr><th scope="row"><code>drishti-inputs-code</code></th><td>3</td><td class="lb-num">52,751</td><td class="lb-num">54,000</td><td>3.7.0</td><td>The code editor and diff over CodeMirror</td><td>kernel, inputs-core</td><td>provides inputs.widget: CodeEditor</td></tr>
 <tr><th scope="row"><code>drishti-inputs-dates</code></th><td>3</td><td class="lb-num">51,914</td><td class="lb-num">54,000</td><td>3.7.0</td><td>Date, date-range, time and date-time pickers with holiday calendars</td><td>kernel, values, inputs-core</td><td>provides inputs.widget: DatePicker</td></tr>
 <tr><th scope="row"><code>drishti-inputs-more</code></th><td>3</td><td class="lb-num">58,131</td><td class="lb-num">70,000</td><td>5.0.0</td><td>Number input, slider, masked text, tags input, accordion and wizard</td><td>kernel, values, inputs-core</td><td></td></tr>
@@ -215,15 +215,15 @@
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
 <tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">96,509 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">985,345 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,078,629 bytes</td><td>12</td></tr>
-<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">444,189 bytes + ECharts</td><td>5</td></tr>
-<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">393,621 bytes</td><td>5</td></tr>
-<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">462,403 bytes</td><td>5</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">985,828 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with live rows</th><td>grid-live</td><td class="lb-num">1,079,112 bytes</td><td>12</td></tr>
+<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">444,672 bytes + ECharts</td><td>5</td></tr>
+<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">394,104 bytes</td><td>5</td></tr>
+<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">462,886 bytes</td><td>5</td></tr>
 <tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">510,662 bytes</td><td>6</td></tr>
 <tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">543,176 bytes + ECharts</td><td>7</td></tr>
 <tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">252,935 bytes</td><td>3</td></tr>
-<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">773,028 bytes</td><td>10</td></tr>
+<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">774,278 bytes</td><td>10</td></tr>
 </tbody>
 </table>
 </main>

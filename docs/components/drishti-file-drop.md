@@ -19,7 +19,7 @@
 
 A place to drop or pick files, with progress while they upload.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,118 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · not form-associated · light DOM
 
 ```example file-drop
 <drishti-file-drop></drishti-file-drop>

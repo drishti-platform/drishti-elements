@@ -35,6 +35,14 @@ grid.options = { columns, datasource };
 
 `drishti-data-core` has ready-made sources: `memorySource` (rows in the page), `restSource(url)` (GET or POST), `serverSideSource(url)` (groups and totals from the server, Arrow when offered) and `arrowSource`.
 
+### Arrow stays columnar
+
+`arrowSource` and `TableStream` keep Arrow's columns. A dictionary column is read as codes into one dictionary, and a number column stays a
+view on the batch's buffer until a sort, a filter or a group needs it as one array. A fixed-size list of floats (a scenario vector, say) is a list
+column: each cell is a `Float32Array` or `Float64Array` view of its row's numbers, a null row is `null` and a null number inside a row is
+`NaN`. Read a cell as numbers; a list column is not filtered, sorted or searched as text in the page, so ask your row source for that.
+`concatVectors` joins list columns of one size.
+
 Pass `signal` to your request so an answer that is no longer wanted is cancelled.
 
 ## Who computes what

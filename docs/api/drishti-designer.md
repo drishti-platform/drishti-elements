@@ -18,7 +18,7 @@
 
 The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)
 
-Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability [preview](../POLICY.md#stability-tiers), since before 3.7.0, bundle 167,813 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability [preview](../POLICY.md#stability-tiers), since before 3.7.0, bundle 168,580 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2459,7 +2459,7 @@ One of the header's actions.
 | `[mode='both']` | `string` | which view shows first: 'visual', 'yaml' or 'both' |
 | `[search]` | `string` | the objects' search placeholder (none: no objects pane) |
 | `[preview=true]` | `boolean` | the right pane |
-| `[label='Designer']` | `string` | the name for a screen reader |
+| `[label]` | `string` | the shell's name for a screen reader (also shell.label) |
 | `[rail]` | `Array&lt;{id: string, label: string}&gt;` | the left rail's tabs besides the objects (palette, outline); shell.rail(id) is each tab's element |
 | `[inspector=false]` | `boolean` | an inspector pane (shell.inspector) |
 | `[layout='studio']` | `('studio'\|'side-by-side'\|'terminal')` | the options A, B and C |

@@ -19,7 +19,7 @@
 
 The structure of a design as a tree: select, rename your view of it, and move items by keyboard.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,813 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
 
 ```example designer-outline
 <drishti-outline></drishti-outline>

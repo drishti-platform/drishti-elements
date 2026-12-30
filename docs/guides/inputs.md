@@ -37,9 +37,7 @@ Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.m
 ## More controls
 
 [`drishti-inputs-more`](../api/drishti-inputs-more.md) adds six controls to the everyday ones. Each is an element and a class. The four that
-hold a value are form-associated, and so are the everyday value inputs: select, multi-select, combobox, switch, tree picker and the date,
-date range, time and date-and-time pickers. A plain `<form>` submits them under their `name` (a list as one entry per item, a date range
-as `from/to`, a switch that is on as `on`), resets them, turns them off with a disabled fieldset and asks them whether they are valid.
+hold a value are form-associated, like the everyday value inputs ([in a form](#in-a-form)).
 
 | Element | Class | Value | Keys |
 |---|---|---|---|
@@ -64,6 +62,44 @@ as `from/to`, a switch that is on as `on`), resets them, turns them off with a d
   step's `check()` returns words (or a promise of them) to keep the person on the step.
 - **Attributes.** `label`, `value`, `min`, `max`, `step`, `mask`, `required`, `disabled`, `readonly` and `name` are read when the element joins
   the page; lists (a slider's ticks, a tag's suggestions, sections, steps) are given as `el.options = {...}`.
+
+## In a form
+
+The value inputs are form-associated: select, multi-select, combobox, switch, tree picker, the date, date range, time and date-and-time
+pickers, the number input, slider, masked text and tags. The element itself is the form's field, so give it a `name` once and nothing else: no
+hidden input is needed, and a second field of the same name would make `form.elements[name]` a list. A plain `<form>` submits the value
+under that name (a list as one entry per item, a date range as `from/to`, a switch that is on as `on`), turns the input off with a disabled
+fieldset and asks it whether it is valid. `form.reset()` puts back the value the element started with.
+
+```html
+<form id="order">
+  <drishti-select name="ccy" label="Currency" options-json='{"options": ["USD", "EUR"], "value": "EUR"}'></drishti-select>
+  <button>Send</button>
+  <button type="reset">Reset</button>
+</form>
+```
+
+```js
+const form = document.getElementById('order');
+form.addEventListener('submit', (e) => { e.preventDefault(); console.log(new FormData(form).get('ccy')); });
+form.elements.ccy.value = 'USD';          // reads and sets the input
+```
+
+A page that draws a select in code uses `selectElement`; give the `name` among the element's attributes or the options:
+
+```js
+const inputs = Drishti.elements.libs['drishti-inputs-core'];
+const ccy = inputs.selectElement(document, { options: ['USD', 'EUR'], label: 'Currency' }, { name: 'ccy' });
+form.prepend(ccy);
+```
+
+The class used on a plain element of your own (`new Select(div, { name: 'ccy' })`) adds a hidden input of the name instead. The same
+inputs from a screen written in Sutra are described in [option schemas](../topics/sutra-options.md).
+
+### Hook attributes of a drawn form
+
+A form's `pathAttr`, `submitHook` and a field's `hook` or `optionHook` name `data-*` attributes your page's handlers find. A name that
+starts with `on` (in any case) is refused with a `TypeError` before the form draws.
 
 ## Load it
 

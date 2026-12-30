@@ -37,6 +37,10 @@ Every page uses it: the kernel loads first and then each library a page asks for
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).
 
+## Screens described as data
+
+What a screen written in Sutra may set on an element, and how a host checks it, is in [option schemas and the kinds manifest](../topics/sutra-options.md).
+
 ## Load it
 
 A page loads the kernel, then asks for what it uses; the loader brings what each library requires, once.

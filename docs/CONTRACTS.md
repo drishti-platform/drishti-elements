@@ -23,6 +23,8 @@ Drishti.elements.kernel.configure({ endpoints: { live: '/api/live', changes: '/a
                                              events: '/events' } });
 ```
 
+The shapes a Sutra writes on an element are typed by [option schemas](topics/sutra-options.md).
+
 ## The error contract
 
 A failed call is an `ApiError` in words, never a bare status. The server answers a non-2xx status with JSON `{ "code": "<any string>", "detail": "<words>" }`

@@ -28,6 +28,7 @@ Each library is one bundle that names what it requires. Pack just the libraries 
 | up to a few thousand rows | the default |
 | many rows with repeated words, grouping or pivot | `rowModel: 'columnar'` (load `drishti-grid-columnar`) |
 | rows the server holds | a `datasource` (see the server data guide) |
+| Arrow in the page, with scenario vectors | `arrowSource` or `TableStream`: the columns are kept ([Arrow stays columnar](server-data.md#arrow-stays-columnar)) |
 | many small changes per second | `'client'` or `'window'`, not columnar |
 
 A grid draws only the rows in view. From 100,000 rows the columnar model does heavy work (sorting, filtering, pivot) in a data worker, so the page stays responsive; a page needs `worker-src 'self'` for that. Measured figures are in the [benchmark](../BENCHMARK.md).
