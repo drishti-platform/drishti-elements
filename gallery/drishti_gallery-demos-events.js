@@ -32,7 +32,6 @@
     'A connection to a server over Server-Sent Events or a WebSocket, with reconnect and resume; a subscription can feed a grid directly. Drop the line and watch it come back.',
     [one('events-feed-grid', 'A feed into a grid', 'toGrid applies each batch as a transaction.', 520, function (host) {
       const E = Drishti.elements;
-      host.setAttribute('data-mock-feed', '');     // its figures move with the mock feed: the render census masks them
       const server = new E.events_mock.MockServer({ address: null });
       const events = E.events_link.connect(server, { backoff: { baseMs: 200, maxMs: 1000, jitter: false } });
       const add = (tag, text) => { const node = host.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };

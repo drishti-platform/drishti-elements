@@ -398,7 +398,7 @@
   }
  },
  "gallery:rdp-source:docs:page": {
-  "box": "98d60534da98ebf9324cccbe4315da5865ae13aed26d45bd563cf7bf5b1d3d14",
+  "box": "2cffaf5c8fffd280f047ed33a22e3a317fa0611a0458e120099389b2773c4437",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -412,6 +412,7 @@
    "CodeMirror-hscrollbar": 2,
    "CodeMirror-line": 28,
    "CodeMirror-line-like": 2,
+   "CodeMirror-linebackground": 1,
    "CodeMirror-linenumber": 28,
    "CodeMirror-linenumbers": 2,
    "CodeMirror-lines": 2,
@@ -455,6 +456,7 @@
    "gx-nav-list": 1,
    "gx-options": 1,
    "gx-page": 1,
+   "gx-page-badline": 1,
    "gx-page-error": 1,
    "gx-page-status": 1,
    "gx-page-visual": 1,
@@ -477,16 +479,16 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "cbc32384424ad3c9830e3786f3f7b38271e75585b7d5116bd8bb15e75dc4fbd4",
-  "nodes": 1344,
-  "style": "850c893bd8eeafb2ed15c996088c5aced106177f3a14285e500446dbd77eec0b",
+  "dom": "5fa8d3186e4ba4e78f794dfa7b0d51f3a18824245e154962b981503197dacf3f",
+  "nodes": 1345,
+  "style": "7e97f4e9d3cff21dad3805ded5dc2c1b8c73d0f752c5b71cb76e6955c9ff5c9a",
   "tags": {
    "a": 2,
    "aside": 1,
    "button": 176,
    "code": 2,
    "details": 1,
-   "div": 142,
+   "div": 143,
    "h1": 1,
    "h2": 79,
    "header": 1,

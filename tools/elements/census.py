@@ -70,7 +70,7 @@ MASKS = [
     ("", r"\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\b", "<iso-time>", "a moment relative to now (a sample approval's times)"),
     ("", r"\b\d{4}-\d\d-\d\d \d\d:\d\d UTC\b", "<time UTC>", "a message's time in a thread sample, from now"),
     ("", r"\bdc-scale-\d+\b", "dc-scale-<n>", "a colour scale's gradient id is a random number"),
-    ("[data-mock-feed]", r"-?\b\d+(?:\.\d+)?\b", "<n>", "a figure a live demo's mock feed moves between frames (the demo marks its host data-mock-feed)"),
+    ('drishti-grid:has([aria-label="Live rates tools"])', r"-?\b\d+(?:\.\d+)?\b", "<n>", "a figure the Connection example's mock feed moves between frames (its grid, found by its toolbar's label)"),
     (".gx-status", r"\btests: \d+ in Node\b", "tests: <n> in Node", "the count of Node tests a demo lists (generated into the catalogue) grows whenever a test is added"),
 ]
 
@@ -117,8 +117,18 @@ SIGNATURE_JS = r"""
   const idNo = (v) => { if (!ids.has(v)) { ids.set(v, '#' + (ids.size + 1)); } return ids.get(v); };
   const version = args.version.replace(/\./g, '\\.');
   const masks = args.masks.map((m) => [m[0], new RegExp(m[1].replace('{version}', version), 'g'), m[2]]);
+  /* a mask's selector is matched once per document or shadow root, then each node asks whether a match holds it (closest() with :has
+     on every node of a large page is far too slow) */
+  const hosts = new Map();
+  const within = (el, sel) => {
+    const root = el.getRootNode ? el.getRootNode() : document;
+    if (!hosts.has(root)) { hosts.set(root, new Map()); }
+    const byRoot = hosts.get(root);
+    if (!byRoot.has(sel)) { byRoot.set(sel, root.querySelectorAll ? Array.from(root.querySelectorAll(sel)) : []); }
+    return byRoot.get(sel).some((h) => h.contains(el));
+  };
   const mask = (el, text) => {
-    masks.forEach((m) => { if (!m[0] || (el.closest && el.closest(m[0]))) { text = text.replace(m[1], m[2]); } });
+    masks.forEach((m) => { if (!m[0] || within(el, m[0])) { text = text.replace(m[1], m[2]); } });
     return text;
   };
   const dom = [], sty = [], box = [], tags = {}, classes = {};

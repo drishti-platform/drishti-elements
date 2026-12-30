@@ -98,7 +98,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "52d559b2d0ac9e4f48193b087d6cc13109ef610b5cd03f17b1c134c21cdd5fec",
+  "dom": "c87ddd29bdb6f2ad2ce4584a301c372e1e0c3eb7e457d39035678f8611c4ee8a",
   "nodes": 1090,
   "style": "ca114faa892c128d8fda79cc98ea63fe0360fbcfb392363eec404247b8fa1c54",
   "tags": {
@@ -376,7 +376,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "3aadeb6788e5a47dbd05befd2bcf4691fcd7645c41da7d29e8677b427c5c4493",
+  "dom": "9f97f8fe552c73dd8860fb46f42e5e05dc5b23f45a0ab524fcb846b185b43e13",
   "nodes": 1102,
   "style": "55382b168072ab7b8b32e82c62cb136318e0dd643fde88b39f249556bf8e1afa",
   "tags": {
@@ -404,21 +404,21 @@
   }
  },
  "gallery:connection:docs:page": {
-  "box": "2a15c08a88cd43918a3f83e818cc92662b6abe8f7274e27da88308d41b0f4fde",
+  "box": "f0f86cb9b81967201762a9bb0f68ac6eee4ff6e99b21f82aaee65322b9347959",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
    "CodeMirror-cursor": 2,
    "CodeMirror-cursors": 2,
    "CodeMirror-gutter": 4,
-   "CodeMirror-gutter-elt": 45,
+   "CodeMirror-gutter-elt": 44,
    "CodeMirror-gutter-filler": 2,
-   "CodeMirror-gutter-wrapper": 45,
+   "CodeMirror-gutter-wrapper": 44,
    "CodeMirror-gutters": 2,
    "CodeMirror-hscrollbar": 2,
-   "CodeMirror-line": 45,
+   "CodeMirror-line": 44,
    "CodeMirror-line-like": 2,
-   "CodeMirror-linenumber": 45,
+   "CodeMirror-linenumber": 44,
    "CodeMirror-linenumbers": 2,
    "CodeMirror-lines": 2,
    "CodeMirror-measure": 4,
@@ -426,12 +426,12 @@
    "CodeMirror-scrollbar-filler": 2,
    "CodeMirror-sizer": 2,
    "CodeMirror-vscrollbar": 2,
-   "cm-bracket": 168,
-   "cm-comment": 3,
+   "cm-bracket": 165,
+   "cm-comment": 2,
    "cm-keyword": 37,
    "cm-number": 11,
    "cm-s-default": 2,
-   "cm-string": 39,
+   "cm-string": 37,
    "cm-tag": 2,
    "dg-tip": 3,
    "di": 3,
@@ -485,15 +485,15 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "b892967b2d26002a89c30b079589494dea0b8ff1917fb507741a76d298760380",
-  "nodes": 1536,
-  "style": "4c591ece6a3405e1470e1d026e4f44e292b17426a9b8621da92186fae4a1401e",
+  "dom": "6b6e91ca71c3cba90b74e9d1a3f22fde448131ce003d92b676ebd9f092cee373",
+  "nodes": 1525,
+  "style": "245d102a5c87a4dc83a73feb71ca40a16c029d4b8b5a46bb7e90189d727160a0",
   "tags": {
    "a": 2,
    "aside": 1,
    "button": 175,
    "details": 1,
-   "div": 196,
+   "div": 193,
    "h1": 1,
    "h2": 79,
    "header": 1,
@@ -503,9 +503,9 @@
    "main": 1,
    "nav": 1,
    "p": 4,
-   "pre": 47,
+   "pre": 46,
    "section": 77,
-   "span": 705,
+   "span": 698,
    "summary": 1,
    "textarea": 2,
    "ul": 77
@@ -568,7 +568,7 @@
    "drishti-state-overlay": 1,
    "drishti-state-text": 1
   },
-  "dom": "1dbea7ef8891fd27794dec23cb897e6365cb7c52091781aa3ec19482fc7ef902",
+  "dom": "b0a110dc7875e66b0d68c7cb520f3265220fcb97ab19fb5303425d6fa6e99e8f",
   "nodes": 106,
   "style": "d2317857b7caf30a3d89f6886645b9cce5d0adcfc3a993d20d5850a8fe64f03b",
   "tags": {
@@ -688,7 +688,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "abd6a84ed6cffb522c085a676e23a16e2f26d586f1c28585a77dd406fc75c4ec",
+  "dom": "f3bbb997a43b1cc87aca88c31f1a77071071d4dec93e85dcd59189bac893c996",
   "nodes": 1106,
   "style": "f993f18f25ad88d22dc3ea6c3dc9064837f2c65ba06aa408e9598d0938024aa9",
   "tags": {

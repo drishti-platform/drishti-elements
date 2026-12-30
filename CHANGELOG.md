@@ -236,8 +236,8 @@ One release carries the legal and contract work, the proof, the kits, the compon
   the inspector button and its sent count; the offline example switches the network off and on, makes five edits and says how many wait;
   the approval request again carries a review block and a field to check that is not in the request.
 - **The render census reads a live grid the same on every run.** A cell's change flash (`dg-flash-up` / `dg-flash-down`) is left out
-  of the record with its colour, and a demo whose mock feed moves its figures marks its host `data-mock-feed`, whose numbers the census masks
-  (the Connection example). The Connection and Trade blotter pages are compared again; the masks are ten.
+  of the record with its colour, and the numbers of the Connection example's live grid, which its mock feed moves, are masked (the census finds
+  the grid by its toolbar's label; the printed example carries nothing for the census). The Connection and Trade blotter pages are compared again; the masks are ten.
 - **The render census reads every page on the day it was recorded** (`CENSUS_DAY` in `tools/elements/census.py`; the page's clock
   runs on from that moment), so a page that shows today's date (as-of, the app shell, datasets dated from today) draws the same on any later day.
 - **An example's editable page loads the libraries its code reaches.** A page whose create calls another library (`E.inputs_core.button`)
@@ -263,6 +263,9 @@ One release carries the legal and contract work, the proof, the kits, the compon
   (`onChange` of `<drishti-select>` gets the select's change); other handlers keep `unknown`.
 - **Documentation coverage is checked.** `python3 tools/docs/elements_coverage.py --check` lists every element field without words or a type,
   every element or event no example shows and every library without a demo, against a baseline that only shrinks.
+- **The playground names the failing line in Firefox again.** Firefox names a script the sandbox writes `<frame> line N > injectedScript`,
+  not `about:srcdoc`, so an error in the code was reported as a library's without its line; and the reporter's pattern for a stack line
+  lost its backslashes in the page it writes, so it never matched. Both fixed in `gallery/drishti_gallery-page.js`.
 
 ## 4.2.1 (2026-12-29)
 
