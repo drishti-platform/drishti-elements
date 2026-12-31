@@ -19,7 +19,7 @@
 
 One hierarchy, four drawings: a tree grid, an org chart, a sunburst and an icicle. The same data and selection carry over when the mode changes.
 
-library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,546 bytes · not form-associated · light DOM
+library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,623 bytes · not form-associated · light DOM
 
 ```example tree-grid-budget
 <drishti-tree mode="grid" density="compact"></drishti-tree>

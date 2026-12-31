@@ -19,6 +19,8 @@
 
 const NATIVE = { BUTTON: true, SELECT: true, TEXTAREA: true, SUMMARY: true };
 const WIDGET_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'treeitem', 'slider', 'spinbutton', 'combobox', 'textbox', 'searchbox'];
+/** Roles that say an element is nothing to use. */
+const INERT_ROLES = ['img', 'presentation', 'none'];
 /** Composite roles whose items are one tab stop, and the roles of those items. */
 const COMPOSITES = {
   tablist: ['tab'], radiogroup: ['radio'], tree: ['treeitem'], listbox: ['option'],
@@ -72,7 +74,13 @@ function byId(root) {
   return out;
 }
 
-const words = (el) => String(el.textContent || '').trim();
+/** The words an element says: its own text, without the parts hidden from assistive technology or not drawn. */
+function words(el) {
+  const inner = kids(el);
+  if (!inner.length) { return String(el.textContent || '').trim(); }
+  const own = Array.from(el.childNodes || []).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('') || el.text || '';
+  return [own.trim()].concat(inner.filter((c) => !hidden(c) && attr(c, 'aria-hidden') !== 'true').map(words)).filter(Boolean).join(' ');
+}
 
 /**
  * The accessible name, as far as the markup says it (the browser's full algorithm is axe's).
@@ -112,6 +120,7 @@ export function keyboardProblems(root) {
     if (typeof el.tabIndex === 'number' ? el.tabIndex > 0 : Number(attr(el, 'tabindex')) > 0) {
       say('tab-order', el, 'a positive tabindex reorders the page\'s tab order');
     }
+    if (focusable && INERT_ROLES.includes(r)) { say('role', el, 'the keyboard stops on it and its role says it cannot be used'); }
     if (WIDGET_ROLES.includes(r) && !focusable && !managed && !disabled(el)) { say('reach', el, 'a ' + r + ' the keyboard cannot focus'); }
     if (focusable || WIDGET_ROLES.includes(r)) {
       if (!nameOf(el, ancestors, ids, labels)) { say('name', el, 'no accessible name'); }

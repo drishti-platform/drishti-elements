@@ -648,6 +648,7 @@
       'ui:none yet': 'अभी कोई नहीं',
       'ui:Open items': 'खुली वस्तुएँ',
       'ui:Close {label}': '{label} बंद करें',
+      'ui:Press Delete to close': 'बंद करने के लिए Delete दबाएँ',
       'ui:Dock': 'डॉक',
       'ui:Validate': 'जाँचें',
       'ui:Check the definition now (Ctrl+Enter)': 'परिभाषा अभी जाँचें (Ctrl+Enter)',

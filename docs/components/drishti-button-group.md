@@ -19,7 +19,7 @@
 
 A row of buttons where one, or several actions, can be pressed.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 118,601 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 119,367 bytes · not form-associated · light DOM
 
 ```example button-group-window
 <drishti-button-group></drishti-button-group>

@@ -45,6 +45,25 @@ test('tabs: one tab stop, names and references, the arrows visit every tab', asy
   assert.deepEqual(keyboardProblems(host), [], 'and after moving');
 });
 
+test('closable tabs: the x is no control of its own, Delete is said and closes, and the focus stays on the tabs', () => {
+  const { doc, host } = page();
+  const closed = [];
+  const tabs = new Tabs(host, { tabs: sections.map((s) => ({ ...s, closable: true })), label: 'Views' });
+  tabs.on('close', (d) => closed.push(d.value));
+  assert.deepEqual(keyboardProblems(host), []);
+  const items = () => itemsOf(host.querySelector('[role="tablist"]'));
+  assert.equal(host.querySelectorAll('[role="button"]').length, 0);
+  assert.equal(items()[0].getAttribute('aria-keyshortcuts'), 'Delete');
+  assert.equal(doc.getElementById(items()[0].getAttribute('aria-describedby')).textContent, 'Press Delete to close');
+  items()[0].focus();
+  press(doc)(doc.activeElement, 'ArrowRight');
+  press(doc)(doc.activeElement, 'Delete');
+  assert.deepEqual(closed, ['b']);
+  assert.equal(doc.activeElement, items()[1]);
+  assert.equal(tabs.getValue(), 'c');
+  assert.deepEqual(keyboardProblems(host), []);
+});
+
 test('sections: every heading is a button with its panel, the arrows visit each', async () => {
   const { doc, host } = page();
   new Accordion(host, { sections, label: 'Parts', value: ['b'] });

@@ -22,7 +22,8 @@ Two checks an element or a page runs in its own test.
 | `drishti_a11y-axe.js` | `runAxe(axe, context, {exclude})`: the vendored axe-core with the one rule set (WCAG 2.0 to 2.2, A and AA), violations in words | a browser |
 | `drishti_a11y-keyboard.js` | `keyboardProblems(root)` and `walkProblems({items, focused, press, key})` | a browser, or `node --test` on a small document |
 
-`keyboardProblems` rules: `tab-order` (no positive tabindex), `reach` (a widget role the keyboard cannot focus), `name`, `hidden-focus`,
+`keyboardProblems` rules: `tab-order` (no positive tabindex), `reach` (a widget role the keyboard cannot focus), `role` (a focusable element
+whose role is `img`, `presentation` or `none`), `name`, `hidden-focus`,
 `nested` (a control inside a control), `idref` (an ARIA reference to nothing), `selected` (a tab says `aria-selected`), `roving` (a tab list,
 radio group, tree, list box or menu is one tab stop). `walkProblems` presses an arrow key once per item and expects every item and the start
 again (a group that does not wrap round is walked with its own test).

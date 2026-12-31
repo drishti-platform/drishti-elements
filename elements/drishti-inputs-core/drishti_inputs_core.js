@@ -1523,7 +1523,11 @@
         const btn = this.el('button', { cls: 'di-tab', data: { tab: def.id }, attrs: { type: 'button', role: 'tab', id: tid, 'aria-controls': pid, tabindex: '-1', disabled: def.disabled || null } });
         btn.appendChild(this.el('span', { cls: 'di-tab-label', text: def.label }));
         if (def.badge !== undefined && def.badge !== null && def.badge !== '') { btn.appendChild(this.el('span', { cls: 'di-tab-badge', text: String(def.badge) })); }
-        if (def.closable) { btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { role: 'button', 'aria-label': tx('Close {label}', { label: def.label }), title: tx('Close {label}', { label: def.label }) } })); }
+        if (def.closable) {
+          btn.setAttribute('aria-keyshortcuts', 'Delete');
+          btn.setAttribute('aria-describedby', this.closeHint());
+          btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { 'aria-hidden': 'true', title: tx('Close {label}', { label: def.label }) } }));
+        }
         const panel = this.el('div', { cls: 'di-tabpanel', data: { panel: def.id }, attrs: { role: 'tabpanel', id: pid, 'aria-labelledby': tid, tabindex: '0', hidden: true } });
         btn.addEventListener('click', (e) => {
           if (e.target.closest('.di-tab-x')) { this.close(def.id); return; }
@@ -1533,6 +1537,13 @@
         this.list.appendChild(btn);
         this.body.appendChild(panel);
         this.tabs.push({ def: def, btn: btn, panel: panel, made: false, n: n });
+      }
+      closeHint() {
+        if (!this.hint) {
+          this.hint = this.el('span', { text: tx('Press Delete to close'), attrs: { id: this.uid + '-hint', hidden: true } });
+          this.host.appendChild(this.hint);
+        }
+        return this.uid + '-hint';
       }
       fill(t) {
         if (t.made) { return; }
@@ -1592,7 +1603,15 @@
           if (!quiet && this.value !== null) { this.emit('change', { value: this.value, previous: previous }); }
         }
       }
-      close(id) { this.emit('close', { value: id }); this.removeTab(id); }
+      close(id) {
+        const at = this.tabs.findIndex((t) => t.def.id === id), had = at >= 0 && this.doc.activeElement === this.tabs[at].btn;
+        this.emit('close', { value: id });
+        this.removeTab(id);
+        if (!had) { return; }
+        const rest = this.tabs.slice(at).concat(this.tabs.slice(0, at).reverse());
+        const next = rest.find((t) => t.def.id === this.value) || rest.find((t) => !t.def.disabled);
+        if (next) { next.btn.focus(); }
+      }
       setBadge(id, badge) {
         const t = this.tabs.find((x) => x.def.id === id);
         if (!t) { return; }

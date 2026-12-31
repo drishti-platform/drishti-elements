@@ -43,11 +43,20 @@ test('tab order, reach and name', () => {
   assert.deepEqual(keyboardProblems(h('div', {}, h('b', { id: 'w' }, 'Words'), h('button', { 'aria-labelledby': 'w' }))), []);
 });
 
+test('a stop of the keyboard is not a picture', () => {
+  assert.deepEqual(rules(h('div', {}, h('div', { role: 'img', tabindex: '0', 'aria-label': 'Share' }))), ['role']);
+});
+
 test('hidden from assistive technology, a control in a control, a reference to nothing', () => {
   assert.deepEqual(rules(h('div', { 'aria-hidden': 'true' }, h('button', {}, 'Go'))), ['hidden-focus']);
   assert.deepEqual(rules(h('div', {}, h('button', {}, 'Tab', h('span', { role: 'button', tabindex: '-1' }, 'x')))), ['nested']);
   assert.deepEqual(rules(h('div', {}, h('button', { 'aria-controls': 'gone' }, 'Go'))), ['idref']);
   assert.deepEqual(keyboardProblems(h('div', {}, h('button', { 'aria-controls': 'later', 'aria-expanded': 'false' }, 'More'))), []);
+});
+
+test('a mark hidden from assistive technology names nothing', () => {
+  assert.deepEqual(rules(h('div', {}, h('button', {}, h('span', { 'aria-hidden': 'true' }, '×')))), ['name']);
+  assert.deepEqual(keyboardProblems(h('div', {}, h('button', {}, h('span', {}, 'History'), h('span', { 'aria-hidden': 'true' }, '×')))), []);
 });
 
 test('what is not drawn is not read', () => {

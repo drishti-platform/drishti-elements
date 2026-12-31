@@ -17,6 +17,13 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 5.3.0 (unreleased)
+
+- **A closable tab's × is no longer a button inside the tab** (drishti-inputs-core): Delete on the tab closes it and is said as the tab's
+  description; the × stays for the pointer. Focus goes to the tab that opens instead.
+- **Sunburst and icicle slices are tree items** (drishti-tree-core), with their level and selection, so assistive technology can tell what is
+  selected; before they were pictures the keyboard stopped on.
+
 ## 5.1.0 (unreleased)
 
 Typed option schemas for every stable element, so a Sutra can place custom elements and be checked before it runs; high contrast as a
