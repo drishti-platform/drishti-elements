@@ -95,7 +95,7 @@ test('the frame runtime starts only in a frame document (framed, with its config
   assert.deepEqual(early.toHost, []);
   assert.equal(early.worker, null);
   const f = boot();
-  await settle();
+  for (let i = 0; i < 2000 && f.toHost.length === 0; i++) { await settle(); }      // up to 10 s: its first message comes after an asynchronous start, later on a loaded machine
   assert.ok(f.toHost.length > 0, 'a frame document starts');
 });
 
