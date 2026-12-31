@@ -462,7 +462,8 @@
         "drishti-inputs-core"
       ],
       "needs": [
-        "tree.layout"
+        "tree.layout",
+        "views.part"
       ],
       "css": [
         "elements/drishti-tree-core/drishti_tree-core.css",

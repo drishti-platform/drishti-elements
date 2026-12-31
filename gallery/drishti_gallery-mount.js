@@ -34,11 +34,11 @@
   const familyOf = (lib) => { const m = /^drishti-(chart|tree|graph|grid|inputs)(?:-|$)/.exec(lib || ''); return m ? m[1] : null; };
 
   /**
-   * The libraries a page of one library needs: its family's set (or the library alone).
+   * The libraries a page of one library needs: its family's set with the library itself (or the library alone).
    * @param {string} library
    * @returns {string[]}
    */
-  function librariesFor(library) { const f = familyOf(library); return f ? FAMILIES[f].slice() : [library]; }
+  function librariesFor(library) { const f = familyOf(library); return f ? FAMILIES[f].concat(FAMILIES[f].indexOf(library) < 0 ? [library] : []) : [library]; }
 
   /**
    * What the mounter and the writer read: the kit table, the samples (each made once) and the gallery's data and libraries.

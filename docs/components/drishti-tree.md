@@ -19,7 +19,7 @@
 
 One hierarchy, four drawings: a tree grid, an org chart, a sunburst and an icicle. The same data and selection carry over when the mode changes.
 
-library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 95,234 bytes · not form-associated · light DOM
+library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 95,295 bytes · not form-associated · light DOM
 
 ```example tree-grid-budget
 <drishti-tree mode="grid" density="compact"></drishti-tree>
@@ -474,7 +474,7 @@ Each bubbles and carries its data in `detail`.
 |---|---|
 | `answerMove()` | The page's answer to a move (`key`, `{refused: words}` sends the node back with the words; else it stays until the data is drawn). |
 | `mount()` | Draws the tree again from the current data, options and attributes. |
-| `undrag()` |  |
+| `undrag()` | Takes the drag layer off the tree (the element does it itself when it leaves the page or draws again). |
 
 ### Slots and parts
 

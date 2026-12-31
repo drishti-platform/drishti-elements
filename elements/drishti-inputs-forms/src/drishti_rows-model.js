@@ -23,8 +23,6 @@ export const MAX_ROWS = 200;
 /** The field types a row does not take. */
 const NOT_IN_ROWS = Object.freeze(['rows', 'file', 'password', 'code', 'hidden']);
 
-const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-
 /** @private a whole number kept to [lo, hi], or the fallback */
 function whole(v, lo, hi, fallback) {
   const n = v === null || v === undefined || v === '' ? NaN : Number(v);
@@ -58,7 +56,7 @@ function property(f) {
  */
 export function rowsSchema(o, item, list) {
   const properties = {}, required = [], order = [];
-  (Array.isArray(o.fields) ? o.fields : []).filter((f) => f && f.id && !NOT_IN_ROWS.includes(f.type) && !own(properties, f.id)).slice(0, MAX_FIELDS).forEach((f) => {
+  (Array.isArray(o.fields) ? o.fields : []).filter((f) => f && f.id && !NOT_IN_ROWS.includes(f.type) && !Object.prototype.hasOwnProperty.call(properties, f.id)).slice(0, MAX_FIELDS).forEach((f) => {
     properties[f.id] = property(f);
     order.push(f.id);
     if (f.required) { required.push(f.id); }

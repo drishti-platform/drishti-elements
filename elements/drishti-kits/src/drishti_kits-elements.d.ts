@@ -27,6 +27,7 @@ import type { DateChange, DatePickerOptions, DateRangeChange, DateRangeOptions, 
 import type { FilterBarOptions, FilterBarValue } from '@drishti/elements/inputs-filters';
 import type { ColumnMapOptions, FormOptions } from '@drishti/elements/inputs-forms';
 import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOptions, TagsInputOptions, WizardOptions } from '@drishti/elements/inputs-more';
+import type { BulkBarOptions, JobCardOptions, NoticeListOptions, ProgressOptions, UploadListOptions } from '@drishti/elements/inputs-runs';
 import type { CompareOptions } from '@drishti/elements/tree-compare';
 import type { OutlineOptions, TreeOptions } from '@drishti/elements/tree-core';
 import type { SequenceOptions } from '@drishti/elements/tree-sequence';
@@ -63,11 +64,19 @@ export interface DrishtiBoardElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** The detail of each event of <drishti-bulk-bar> that its library types. */
+export interface DrishtiBulkBarEvents {
+  'drishti:action': { id: string, keys: string[] };
+  'drishti:change': { count: number };
+  'drishti:discard': {};
+  'drishti:save': { records: Array<{key: string, values: Object, version: *}> };
+}
+
 /** <drishti-bulk-bar> of drishti-inputs-runs. */
 export interface DrishtiBulkBarElement extends HTMLElement {
   disabled: boolean;
-  options: unknown;
-  value: unknown;
+  options: BulkBarOptions;
+  value: Array<{ key: string; values: Record<string, unknown>; version?: unknown }>;
 }
 
 /** The detail of each event of <drishti-button> that its library types. */
@@ -289,11 +298,16 @@ export interface DrishtiInspectorElement extends HTMLElement {
   options: InspectorOptions;
 }
 
+/** The detail of each event of <drishti-job> that its library types. */
+export interface DrishtiJobEvents {
+  'drishti:cancel': { id: string };
+}
+
 /** <drishti-job> of drishti-inputs-runs. */
 export interface DrishtiJobElement extends HTMLElement {
   disabled: boolean;
-  options: unknown;
-  value: unknown;
+  options: JobCardOptions;
+  value: Array<Record<string, unknown>>;
 }
 
 /** <drishti-layout-canvas> of drishti-designer. */
@@ -344,11 +358,17 @@ export interface DrishtiNavListElement extends HTMLElement {
   value: NavListOptions['value'];
 }
 
+/** The detail of each event of <drishti-notice-list> that its library types. */
+export interface DrishtiNoticeListEvents {
+  'drishti:mark': { key: string };
+  'drishti:open': { key: string };
+}
+
 /** <drishti-notice-list> of drishti-inputs-runs. */
 export interface DrishtiNoticeListElement extends HTMLElement {
   disabled: boolean;
-  options: unknown;
-  value: unknown;
+  options: NoticeListOptions;
+  value: Array<Record<string, unknown>>;
 }
 
 /** The detail of each event of <drishti-number> that its library types. */
@@ -374,11 +394,16 @@ export interface DrishtiPaletteElement extends HTMLElement {
   options: Record<string, unknown>;
 }
 
+/** The detail of each event of <drishti-progress> that its library types. */
+export interface DrishtiProgressEvents {
+  'drishti:cancel': { id: string };
+}
+
 /** <drishti-progress> of drishti-inputs-runs. */
 export interface DrishtiProgressElement extends HTMLElement {
   disabled: boolean;
-  options: unknown;
-  value: unknown;
+  options: ProgressOptions;
+  value: Array<Record<string, unknown>>;
 }
 
 /** The detail of each event of <drishti-select> that its library types. */
@@ -566,11 +591,20 @@ export interface DrishtiTurnElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** The detail of each event of <drishti-upload-list> that its library types. */
+export interface DrishtiUploadListEvents {
+  'drishti:files': { files: Array<{handle: string, name: string, bytes: number, mediaType: string, checks: Array}> };
+  'drishti:ready': { ready: boolean };
+  'drishti:refused': { name: string, reason: string };
+  'drishti:remove': { id: string, handle: string };
+  'drishti:send': { id: string, file: File };
+}
+
 /** <drishti-upload-list> of drishti-inputs-runs. */
 export interface DrishtiUploadListElement extends HTMLElement {
   disabled: boolean;
-  options: unknown;
-  value: unknown;
+  options: UploadListOptions;
+  value: Array<{ handle: string; name: string; bytes: number; mediaType: string; checks: Array<{ name: string; ok: boolean; words: string }> }>;
 }
 
 /** The detail of each event of <drishti-wizard> that its library types. */

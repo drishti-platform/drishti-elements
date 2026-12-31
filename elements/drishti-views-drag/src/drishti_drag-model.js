@@ -18,14 +18,14 @@
    a type, and the keys that open "Move to…". Nothing here moves a row: the layer only raises the reader's gesture, and the host's data
    says where a row is. */
 
+import { isObject as isObj, asText as text } from '../../drishti-kernel/src/drishti_index.js';
+
 /** The view events of the drag layer, raised as `elements-view:<name>` (the names the 1.13 painter expects). */
 export const DRAG_EVENTS = Object.freeze(['move', 'reorder', 'drop', 'move-to']);
 
 /** A drag type (LEVEL-1.13 2.21.9). */
 export const DRAG_TYPE = /^[a-z][a-z0-9-]{0,31}$/;
 
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const text = (v) => (v === null || v === undefined ? '' : String(v));
 const listed = (on, name) => isObj(on) && Array.isArray(on[name]) && on[name].length > 0;
 
 /**

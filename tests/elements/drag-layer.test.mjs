@@ -20,8 +20,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
-import * as D from '../../elements/drishti-views-drag/src/drishti_drag-model.js';
-import { DragLayer } from '../../elements/drishti-views-drag/src/drishti_drag-layer.js';
+import * as D from '../../elements/drishti-views-drag/src/drishti_index.js';
+import { DragLayer } from '../../elements/drishti-views-drag/src/drishti_index.js';
 
 test('drag model: what a panel offers; an older board without a move list offers nothing', () => {
   assert.equal(D.dragFacts({ id: 'b', kind: 'board', data: {} }), null);
@@ -282,7 +282,7 @@ test('drag layer: destroy takes its listeners and its hint away', () => {
 });
 
 test('drag view: the panels a ViewModel offers, nested ones too; a view that offers none binds nothing', async () => {
-  const { dragPanels, viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_drag-view.js');
+  const { dragPanels, viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_index.js');
   const vm = { panels: [{ id: 'g', kind: 'group', panels: [{ id: 'q', kind: 'table', reorder: true }] }, { id: 'c', kind: 'chart' }, { id: 'b', kind: 'board', on: { move: [{ do: 'host' }] } }] };
   assert.deepEqual(dragPanels(vm).map((x) => x.facts.panel), ['q', 'b']);
   const p = fakePage(), root = p.host();
@@ -290,7 +290,7 @@ test('drag view: the panels a ViewModel offers, nested ones too; a view that off
 });
 
 test('drag view: events leave through the view\'s emit; the board reads its cards; answer and a new ViewModel reach the layer', async () => {
-  const { viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_drag-view.js');
+  const { viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_index.js');
   const p = fakePage(), root = p.host(), d = p.doc;
   const mk = (tag, attrs) => { const e = d.createElement(tag); Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
   const q = mk('section'), b = mk('section'), cell = mk('div', { 'data-column': 'done', 'data-lane': 'null' });
@@ -315,7 +315,7 @@ test('drag view: events leave through the view\'s emit; the board reads its card
 });
 
 test('selection gate: an action that sends a selection is off with words while nothing or too much is selected, on in between', async () => {
-  const { eachActions, eachWhy, viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_drag-view.js');
+  const { eachActions, eachWhy, viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_index.js');
   const act = { id: 'confirm', label: 'Confirm', effects: [{ do: 'host', action: 'trades.confirm', with: { trades: { each: 'blotter', record: { id: '@.ID' }, max: 2 } } }] };
   const vm = { panels: [{ id: 'blotter', kind: 'table', select: 'multi', actions: [act, { id: 'other', label: 'Other', effects: [{ do: 'notify', text: 'x' }] }] }] };
   assert.deepEqual(eachActions(vm), [{ panel: 'blotter', id: 'confirm', each: 'blotter', max: 2 }]);
@@ -343,7 +343,7 @@ test('selection gate: an action that sends a selection is off with words while n
 });
 
 test('selection gate: a button the host turned off stays off when the selection fits', async () => {
-  const { viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_drag-view.js');
+  const { viewDrag } = await import('../../elements/drishti-views-drag/src/drishti_index.js');
   const vm = { panels: [{ id: 'q', kind: 'grid', actions: [{ id: 'go', effects: [{ do: 'host', with: { rows: { each: 'q', record: {} } } }] }] }] };
   const p = fakePage(), root = p.host(), d = p.doc, frame = d.createElement('section'), b = d.createElement('button');
   b.setAttribute('data-action', 'go'); b.disabled = true; frame.appendChild(b); root.appendChild(frame);
@@ -354,7 +354,7 @@ test('selection gate: a button the host turned off stays off when the selection 
 });
 
 test('<drishti-tree> with reparent: a node row dragged onto another raises drishti:move {panel, key, parent} on the element; answerMove settles it', async () => {
-  const { treeDrag } = await import('../../elements/drishti-views-drag/src/drishti_drag-view.js');
+  const { treeDrag } = await import('../../elements/drishti-views-drag/src/drishti_index.js');
   const p = fakePage(), d = p.doc, el = d.createElement('drishti-tree');
   el.id = 'org';
   ['NS-1', 'NS-2', 'T-9'].forEach((k) => { const r = d.createElement('div'); r.setAttribute('data-dv-key', k); r.textContent = k; el.appendChild(r); });
@@ -379,7 +379,7 @@ test('<drishti-tree> with reparent: a node row dragged onto another raises drish
 });
 
 test('<drishti-tree>: a selection reaches the page as drishti:selection-changed {ids, path}, listed in the kinds catalogue with move and move-to', async () => {
-  const { Tree } = await import('../../elements/drishti-tree-core/src/drishti_tree-view.js');
+  const { Tree } = await import('../../elements/drishti-tree-core/src/drishti_index.js');
   const p = fakePage(), el = p.doc.createElement('drishti-tree'), heard = [];
   el.addEventListener('drishti:selection-changed', (e) => heard.push(e.detail));
   Tree.prototype.emit.call({ events: { emit() {} }, host: el, win: p.doc.defaultView }, 'selectionChanged', { ids: ['NS-1'], path: ['Group', 'NS-1'] });

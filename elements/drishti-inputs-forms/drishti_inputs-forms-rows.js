@@ -36,7 +36,6 @@
     const MAX_FIELDS = 20;
     const MAX_ROWS = 200;
     const NOT_IN_ROWS = Object.freeze(['rows', 'file', 'password', 'code', 'hidden']);
-    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
     function whole(v, lo, hi, fallback) {
       const n = v === null || v === undefined || v === '' ? NaN : Number(v);
       return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.trunc(n))) : fallback;
@@ -58,7 +57,7 @@
     }
     function rowsSchema(o, item, list) {
       const properties = {}, required = [], order = [];
-      (Array.isArray(o.fields) ? o.fields : []).filter((f) => f && f.id && !NOT_IN_ROWS.includes(f.type) && !own(properties, f.id)).slice(0, MAX_FIELDS).forEach((f) => {
+      (Array.isArray(o.fields) ? o.fields : []).filter((f) => f && f.id && !NOT_IN_ROWS.includes(f.type) && !Object.prototype.hasOwnProperty.call(properties, f.id)).slice(0, MAX_FIELDS).forEach((f) => {
         properties[f.id] = property(f);
         order.push(f.id);
         if (f.required) { required.push(f.id); }
@@ -135,7 +134,7 @@
       return { el: el, setValue: (v) => r.setValue(v), focus: () => r.focus(), destroy: () => r.destroy() };
     }
     defineWidget('rows', rowsWidget);
-    return { Rows, rowsWidget };
+    return { Rows, rowsWidget, "rowsSchema": __m["src/drishti_rows-model.js"].rowsSchema, "rowsProblems": __m["src/drishti_rows-model.js"].rowsProblems, "sameRows": __m["src/drishti_rows-model.js"].sameRows };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-forms:rows", version: "5.1.0" }, __m["src/drishti_rows.js"]));
 });

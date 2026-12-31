@@ -79,8 +79,8 @@
 .di-upload { display: flex; flex-direction: column; gap: var(--d-sp-8); color: var(--d-ink); }
 .di-upload-label { margin: 0; font-weight: 600; }
 .di-upload-note { margin: 0; color: var(--d-bad); }
-.di-upload .di-file-drop .di-drop-zone.di-upload-zone { display: flex; flex-direction: column; align-items: center; gap: var(--d-sp-6); padding: var(--d-sp-16) var(--d-sp-8); min-block-size: 8rem; justify-content: center; }
-.di-upload .di-drop-zone.di-over { border-style: solid; border-color: var(--d-accent); background: var(--d-accent-tint); }
+.di-upload .di-upload-drop .di-upload-zone { display: flex; flex-direction: column; align-items: center; gap: var(--d-sp-6); padding: var(--d-sp-16) var(--d-sp-8); min-block-size: 8rem; justify-content: center; }
+.di-upload .di-upload-drop .di-upload-zone.di-upload-over { border-style: solid; border-color: var(--d-accent); background: var(--d-accent-tint); }
 .di-upload-title { color: var(--d-ink); font-size: var(--d-fs-14); }
 .di-upload-choose { pointer-events: none; }
 .di-upload-files { display: flex; flex-direction: column; gap: var(--d-sp-6); margin: 0; padding: 0; list-style: none; }

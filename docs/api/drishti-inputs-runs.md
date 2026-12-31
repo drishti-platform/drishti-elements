@@ -18,7 +18,7 @@
 
 Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, one job's run as a card, a reader's notices, the Save bar of changes and of a selection, and the file list of an upload
 
-Bundle `elements/drishti-inputs-runs/drishti_inputs_runs.js`, global `Drishti.elements.inputs_runs`, declarations `elements/drishti-inputs-runs/drishti-inputs-runs.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 46,210 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-runs/drishti_inputs_runs.js`, global `Drishti.elements.inputs_runs`, declarations `elements/drishti-inputs-runs/drishti-inputs-runs.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 46,217 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -329,7 +329,7 @@ The runs of a job: the newest as a bar or steps, the earlier ones as a list. Eve
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `options` | `Object` | rows, steps, states, cancel, last, label, empty, every (docs/element-contracts/drishti-progress.md) |
+| `options` | `ProgressOptions` |  |
 
 #### `Progress.setRows(rows)`
 
@@ -390,7 +390,7 @@ A reader's notices. Events: open {key}, mark {key}.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `options` | `Object` | rows, keyField, kinds, label, empty, every (docs/element-contracts/drishti-notice-list.md) |
+| `options` | `NoticeListOptions` |  |
 
 #### `NoticeList.setRows(rows)`
 
@@ -441,7 +441,7 @@ One job's newest run as a card. Events: cancel {id} (only without a cancel hook)
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `options` | `Object` | rows, title, steps, states, cancel, every, hooks.cancel (docs/element-contracts/drishti-job.md) |
+| `options` | `JobCardOptions` |  |
 
 #### `JobCard.setRows(rows)`
 
@@ -492,7 +492,7 @@ Pending changes and a selection of rows, with their buttons. Events: change {cou
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `options` | `Object` | max, actions, label (docs/element-contracts/drishti-bulk-bar.md) |
+| `options` | `BulkBarOptions` |  |
 
 #### `BulkBar.change(key, field, value, o)`
 
@@ -583,7 +583,7 @@ Chosen files on their way to the server. Events: send {id, file}, remove {id, ha
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `options` | `Object` | accept, multiple, maxBytes, label, hint, disabled (docs/element-contracts/drishti-upload-list.md) |
+| `options` | `UploadListOptions` |  |
 
 #### `UploadList.add(files)`
 
@@ -686,3 +686,74 @@ Starts drishti-inputs-runs in a page (the bundle calls it when it loads; nothing
 | `root` | `Window` |  |
 
 Returns `void`.
+
+## Types of drishti-inputs-runs
+
+### `BulkBarOptions` : `Object`
+
+The settings of a bulk bar (docs/element-contracts/drishti-bulk-bar.md).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[max=500]` | `number` | the most rows in one send (1..500) |
+| `[actions]` | `Array&lt;{id: string, label: string}&gt;` | the actions on the selected rows |
+| `[label='Changes to many rows']` | `string` | the name of the region |
+
+### `CancelAnswer` : `(void\|boolean\|{refused: string})`
+
+The host's answer to a cancel: nothing or true keeps "Cancel asked"; false (the reader withdrew) or {refused: words} offers Cancel again.
+
+### `JobCardOptions` : `Object`
+
+The settings of a job's run card (docs/element-contracts/drishti-job.md): those of the progress panel, a title and the cancel hook.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[rows]` | `Array&lt;Object&gt;` | the run rows, newest first (as the progress panel takes them) |
+| `[title='Job']` | `string` | the card's heading, the name of its group and of its bar |
+| `[steps]` | `string[]` | the words of steps 1..n (at most 12) |
+| `[states]` | `Object&lt;string, string&gt;` | the host's words per state, over the defaults |
+| `[cancel=false]` | `boolean` | offer Cancel while the run is running |
+| `[every=0]` | `number` | the least milliseconds between paints; 0: one animation frame |
+| `[hooks]` | `{cancel: function(string): (CancelAnswer\|Promise&lt;CancelAnswer&gt;)}` | cancel: the host's cancel of a run by its id; without it the card raises cancel |
+
+### `NoticeListOptions` : `Object`
+
+The settings of a notice list (docs/element-contracts/drishti-notice-list.md): text, numbers and maps of text only.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[rows]` | `Array&lt;Object&gt;` | the reader's notices: {key, title, at, kind, unread, and the fields of its kind} |
+| `[keyField='key']` | `string` | the field of a row that is its key (the open and mark events carry it) |
+| `[kinds]` | `Object&lt;string, {title: string, fields: Array&lt;{id: string, label: string, type: string}&gt;}&gt;` | the application's kinds, each with its title and the fields drawn |
+| `[label='Notices']` | `string` | the name of the list |
+| `[empty='No notices']` | `string` | the words while there is no notice |
+| `[every=0]` | `number` | the least milliseconds between paints; 0: one animation frame |
+
+### `ProgressOptions` : `Object`
+
+The settings of a progress panel (docs/element-contracts/drishti-progress.md): text, numbers, booleans and lists or maps of text only.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[rows]` | `Array&lt;Object&gt;` | the run rows, newest first: {id, state, step, of, percent, words, started, ended, by, result} |
+| `[steps]` | `string[]` | the words of steps 1..n (at most 12): the newest run is drawn as steps instead of a bar |
+| `[states]` | `Object&lt;string, string&gt;` | the host's words per state (queued, running, done, failed, cancelled, or its own), over the defaults |
+| `[cancel=false]` | `boolean` | offer Cancel on the newest running run (only when the reader may cancel) |
+| `[last=50]` | `number` | the runs drawn, the newest included (1..50) |
+| `[label='Progress']` | `string` | the name of the group |
+| `[empty='No runs yet']` | `string` | the words while there is no run |
+| `[every=0]` | `number` | the least milliseconds between paints; 0: one animation frame |
+
+### `UploadListOptions` : `Object`
+
+The settings of an upload list (docs/element-contracts/drishti-upload-list.md).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[accept]` | `string[]` | the name endings taken ('.jsonl'); none: any file |
+| `[multiple=1]` | `number` | the most files; with 1 a new file replaces the old |
+| `[maxBytes]` | `number` | the size ceiling said in the zone; a larger file is a refused card, never sent |
+| `[label='Files']` | `string` | the name of the group, shown above the zone |
+| `[hint]` | `string` | the zone's line (default: the endings, the ceiling and the most files) |
+| `[disabled=false]` | `boolean` | nothing can be chosen or removed |

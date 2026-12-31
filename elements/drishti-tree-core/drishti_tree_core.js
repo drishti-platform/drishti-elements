@@ -1042,7 +1042,7 @@
           if (o.reparent) { o.grid = Object.assign({}, g, { rowData: (r) => Object.assign({}, g.rowData && g.rowData(r), { dvKey: r.__id }) }); }
           this.undrag();
           this.tree = new Tree(this, o);
-          if (o.reparent) { const t = this.tree; need('views.part', 'drag').then((P) => { if (this.tree === t && !this.drag) { this.drag = P.treeDrag(this); } }).catch(() => {}); }
+          if (o.reparent) { const t = this.tree; need('views.part', 'drag').then((P) => { if (this.tree === t && !this.drag) { this.drag = P.treeDrag(this); } }).catch(() => {}); }   // silent: no drag part, no drag; the tree works as before
           this.dispatchEvent(new w.CustomEvent('drishti:ready', { detail: { tree: this.tree }, bubbles: true }));
         }
       }

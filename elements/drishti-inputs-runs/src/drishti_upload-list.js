@@ -27,12 +27,23 @@ import { InputBase, uid, button, FileDrop, acceptedName } from '../../drishti-in
 import { replyFacts, refusedWords, maxFiles, endings, sizeText, limitBytes, zoneHint, stateWords } from './drishti_upload-model.js';
 
 /**
+ * The settings of an upload list (docs/element-contracts/drishti-upload-list.md).
+ * @typedef {Object} UploadListOptions
+ * @property {string[]} [accept] the name endings taken ('.jsonl'); none: any file
+ * @property {number} [multiple=1] the most files; with 1 a new file replaces the old
+ * @property {number} [maxBytes] the size ceiling said in the zone; a larger file is a refused card, never sent
+ * @property {string} [label='Files'] the name of the group, shown above the zone
+ * @property {string} [hint] the zone's line (default: the endings, the ceiling and the most files)
+ * @property {boolean} [disabled=false] nothing can be chosen or removed
+ */
+
+/**
  * Chosen files on their way to the server. Events: send {id, file}, remove {id, handle}, files {files}, refused {name, reason}, ready {ready}.
  */
 export class UploadList extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {Object} options accept, multiple, maxBytes, label, hint, disabled (docs/element-contracts/drishti-upload-list.md)
+   * @param {UploadListOptions} options
    */
   constructor(host, options) {
     super(host, options, 'di-upload');
@@ -83,7 +94,7 @@ export class UploadList extends InputBase {
   hover(on) {
     if (this.o.disabled || this.over === on) { return; }
     this.over = on;
-    this.drop.zone.classList.toggle('di-over', on);
+    this.drop.zone.classList.toggle('di-upload-over', on);
     this.title();
   }
 
@@ -301,3 +312,16 @@ export class UploadList extends InputBase {
    */
   destroy() { this.drop.destroy(); super.destroy(); }
 }
+
+/**
+ * The file list of an upload (layout U1): a large drop area, then one card per file with its state in words, its progress, the server's
+ * checks and Cancel or Remove. The host sends each file and reports back.
+ * @element drishti-upload-list
+ * @fires drishti:send {{ id: string, file: File }} A file was taken: the host sends it and reports with setProgress, setReply or setRefused.
+ * @fires drishti:remove {{ id: string, handle: string }} The reader removed a card (handle '' while it was going up: the host stops the send).
+ * @fires drishti:files {{ files: Array<{handle: string, name: string, bytes: number, mediaType: string, checks: Array}> }} The accepted files changed.
+ * @fires drishti:refused {{ name: string, reason: string }} A file was not taken (its ending, its size or one too many): it stays as a refused card.
+ * @fires drishti:ready {{ ready: boolean }} Whether there is a file and every card is Ready changed (a Load button follows it).
+ * @prop disabled Turns the zone and every button off and on; reads true while they are off.
+ * @prop value The accepted replies, in the order of the files (only empty can be set: a handle is the server's to give).
+ */

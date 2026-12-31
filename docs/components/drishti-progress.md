@@ -17,15 +17,142 @@
 
 # `<drishti-progress>`
 
-Job progress and run card, notice list, bulk Save bar, upload file list
+The runs of one long job: the newest as a bar or as steps, earlier runs as a short list; each end said once per run.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,210 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example progress
+<drishti-progress></drishti-progress>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-progress');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: [
+        {
+          id: 'R-3',
+          state: 'running',
+          step: 2,
+          of: 4,
+          percent: 55,
+          words: 'Pricing 1,240 of 2,250 positions',
+          started: '2026-12-31T09:12:00Z'
+        },
+        {
+          id: 'R-2',
+          state: 'done',
+          words: '2,248 positions',
+          started: '2026-12-30T09:10:00Z',
+          ended: '2026-12-30T09:31:00Z',
+          by: 'A. Rao'
+        },
+        {
+          id: 'R-1',
+          state: 'failed',
+          words: 'The market data was not ready',
+          started: '2026-12-29T09:10:00Z',
+          ended: '2026-12-29T09:11:00Z',
+          by: 'M. Ito'
+        }
+      ],
+      cancel: true,
+      label: 'Nightly revaluation'
+    },
+    onCancel: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#progress)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to show a long job while it runs: an import, a recalculation, a report being built. It draws the newest run as a bar (or as named steps) and the earlier runs as a short list, from the rows your server sends. It starts nothing and cancels nothing: Cancel raises `cancel` and your page asks the server. Each run's end (`done`, `failed`, `cancelled`) is said once, when the rows say so, never for a run that had already ended when the panel first saw it.
+
+## Examples
+
+### Named steps
+
+With steps the newest run is drawn as the list of steps, the current one marked.
+
+```example progress-steps
+<drishti-progress></drishti-progress>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-progress');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: [
+        {
+          id: 'R-3',
+          state: 'running',
+          step: 2,
+          of: 4,
+          percent: 55,
+          words: 'Pricing 1,240 of 2,250 positions',
+          started: '2026-12-31T09:12:00Z'
+        }
+      ],
+      steps: ['Load trades', 'Price', 'Aggregate', 'Publish'],
+      label: 'Steps of the run'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#progress-steps)
+
+### Every attribute and event
+
+The label as an attribute, the rows as the value property and a handler for each event (see the console).
+
+```example progress-every-field
+<drishti-progress label="Month-end load"></drishti-progress>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-progress');
+  Drishti.elements.kits.bindElement(el, {
+    options: { cancel: true },
+    value: [
+      {
+        id: 'R-3',
+        state: 'running',
+        step: 2,
+        of: 4,
+        percent: 55,
+        words: 'Pricing 1,240 of 2,250 positions',
+        started: '2026-12-31T09:12:00Z'
+      },
+      {
+        id: 'R-2',
+        state: 'done',
+        words: '2,248 positions',
+        started: '2026-12-30T09:10:00Z',
+        ended: '2026-12-30T09:31:00Z',
+        by: 'A. Rao'
+      },
+      {
+        id: 'R-1',
+        state: 'failed',
+        words: 'The market data was not ready',
+        started: '2026-12-29T09:10:00Z',
+        ended: '2026-12-29T09:11:00Z',
+        by: 'M. Ito'
+      }
+    ],
+    disabled: false,
+    onCancel: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#progress-every-field)
 
 ## API
 
@@ -33,17 +160,33 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
+| `label` | `string` | `'Progress'` | once, when it joins the page | the name of the group |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 
-Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
+Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
-| `options` | `unknown` | read and write |  |
-| `value` | `unknown` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads and sets whether the panel is off; the panel has no input of its own, only Cancel. |
+| `options` | `ProgressOptions` | read and write | Every option at once (`ProgressOptions`); setting it draws the element again. |
+| `value` | `Array<Record<string, unknown>>` | read and write | The run rows last given, newest first; setting them is the live path (setRows). |
+
+### Options
+
+The `options` property takes [`ProgressOptions`](../api/drishti-inputs-runs.md#progressoptions--object) of `drishti-inputs-runs`; setting it draws the element again.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `rows` | `Array<Object>` |  | the run rows, newest first: {id, state, step, of, percent, words, started, ended, by, result} |
+| `steps` | `string[]` |  | the words of steps 1..n (at most 12): the newest run is drawn as steps instead of a bar |
+| `states` | `Object<string, string>` |  | the host's words per state (queued, running, done, failed, cancelled, or its own), over the defaults |
+| `cancel` | `boolean` | `false` | offer Cancel on the newest running run (only when the reader may cancel) |
+| `last` | `number` | `50` | the runs drawn, the newest included (1..50) |
+| `label` | `string` | `'Progress'` | the name of the group |
+| `empty` | `string` | `'No runs yet'` | the words while there is no run |
+| `every` | `number` | `0` | the least milliseconds between paints; 0: one animation frame |
 
 ### Events
 
@@ -51,7 +194,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:cancel` |  |  |
+| `drishti:cancel` | `{ id: string }` | The reader asked to cancel the newest running run: the host confirms and runs the cancel. |
 
 ### Methods
 
@@ -91,6 +234,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The panel is a named group; the bar is a `progressbar` with its value and its state in words (`aria-valuetext`), or without a value while the run gives no percent. Steps are a list with the current step marked. The end of a run is announced politely. State is always in words, never by colour alone. Cancel is a native button, reached by Tab.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

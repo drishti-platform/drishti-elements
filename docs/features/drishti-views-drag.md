@@ -19,9 +19,49 @@
 
 Drag and drop on a painted view, drawn in place: move, reorder, reparent and drop with typed targets, the keyboard and menu way, and the item dimmed at its target until the host answers
 
-library [`drishti-views-drag`](../api/drishti-views-drag.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 32,127 bytes
+library [`drishti-views-drag`](../api/drishti-views-drag.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 32,050 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+
+```example views-drag-reorder
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-views-drag').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const D = Drishti.elements.views_drag;
+    const table = document.createElement('table');
+    const body = table.appendChild(document.createElement('tbody'));
+    ['Margin call: Northwind', 'Break: EUR swap', 'Confirm: FX forward', 'Limit review: Credit desk'].forEach(function (words, i) {
+      const tr = body.appendChild(document.createElement('tr'));
+      tr.setAttribute('data-dv-key', 'Q-' + (i + 1));
+      tr.appendChild(document.createElement('td')).textContent = words;
+    });
+    host.appendChild(table);
+    let layer = null;
+    layer = new D.DragLayer(host, { emit: function (name, d) {
+      console.log(name, d);
+      if (name === 'reorder') {
+        setTimeout(function () {
+          const row = body.querySelector('[data-dv-key="' + d.key + '"]'), before = d.before ? body.querySelector('[data-dv-key="' + d.before + '"]') : null;
+          body.insertBefore(row, before);
+          layer.answer('queue', d.key);
+          layer.refresh('queue');
+        }, 300);
+      }
+      return true;
+    } });
+    layer.panel('queue', table, D.dragFacts({ id: 'queue', kind: 'table', title: 'Queue', reorder: true }));
+    return { destroy: function () { layer.destroy(); table.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-drag&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=views-drag&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#views-drag-reorder)
 
 ## When to use
 

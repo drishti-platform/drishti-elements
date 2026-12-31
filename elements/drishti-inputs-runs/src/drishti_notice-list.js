@@ -25,12 +25,23 @@ import { InputBase, uid, button } from '../../drishti-inputs-core/src/drishti_in
 import { Pacer, noticeRow, plainText } from './drishti_runs-model.js';
 
 /**
+ * The settings of a notice list (docs/element-contracts/drishti-notice-list.md): text, numbers and maps of text only.
+ * @typedef {Object} NoticeListOptions
+ * @property {Array<Object>} [rows] the reader's notices: {key, title, at, kind, unread, and the fields of its kind}
+ * @property {string} [keyField='key'] the field of a row that is its key (the open and mark events carry it)
+ * @property {Object<string, {title: string, fields: Array<{id: string, label: string, type: string}>}>} [kinds] the application's kinds, each with its title and the fields drawn
+ * @property {string} [label='Notices'] the name of the list
+ * @property {string} [empty='No notices'] the words while there is no notice
+ * @property {number} [every=0] the least milliseconds between paints; 0: one animation frame
+ */
+
+/**
  * A reader's notices. Events: open {key}, mark {key}.
  */
 export class NoticeList extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {Object} options rows, keyField, kinds, label, empty, every (docs/element-contracts/drishti-notice-list.md)
+   * @param {NoticeListOptions} options
    */
   constructor(host, options) {
     super(host, options, 'di-notices');
@@ -157,3 +168,12 @@ export class NoticeList extends InputBase {
    */
   destroy() { this.pacer.cancel(); super.destroy(); }
 }
+
+/**
+ * A reader's notices, each with its title, time, kind, its kind's fields and an unread mark; it opens nothing and marks nothing itself.
+ * @element drishti-notice-list
+ * @fires drishti:open {{ key: string }} The reader opened a notice (its title, by a click, Enter or Space): the host shows it.
+ * @fires drishti:mark {{ key: string }} The reader pressed Mark read on an unread notice: the host marks it and sends the rows again.
+ * @prop disabled Reads and sets whether the list is off.
+ * @prop value The notices last given; setting them is the live path (setRows).
+ */

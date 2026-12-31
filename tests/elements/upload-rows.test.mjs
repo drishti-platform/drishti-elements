@@ -20,9 +20,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
-import * as U from '../../elements/drishti-inputs-runs/src/drishti_upload-model.js';
-import { UploadList } from '../../elements/drishti-inputs-runs/src/drishti_upload-list.js';
-import * as M from '../../elements/drishti-inputs-forms/src/drishti_rows-model.js';
+import * as U from '../../elements/drishti-inputs-runs/src/drishti_index.js';
+import { UploadList } from '../../elements/drishti-inputs-runs/src/drishti_index.js';
+import * as M from '../../elements/drishti-inputs-forms/src/drishti_rows.js';
 import { Rows, rowsWidget } from '../../elements/drishti-inputs-forms/src/drishti_rows.js';
 import { Form } from '../../elements/drishti-inputs-forms/src/drishti_index.js';
 

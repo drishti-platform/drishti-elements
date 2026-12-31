@@ -37,10 +37,9 @@
   var __m = {};
   /* ---- src/drishti_drag-model.js ---- */
   __m["src/drishti_drag-model.js"] = (function () {
+    var __i = __lib("drishti-kernel"), isObj = __i.isObject, text = __i.asText;
     const DRAG_EVENTS = Object.freeze(['move', 'reorder', 'drop', 'move-to']);
     const DRAG_TYPE = /^[a-z][a-z0-9-]{0,31}$/;
-    const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-    const text = (v) => (v === null || v === undefined ? '' : String(v));
     const listed = (on, name) => isObj(on) && Array.isArray(on[name]) && on[name].length > 0;
     function dragFacts(panel) {
       if (!isObj(panel) || typeof panel.kind !== 'string' || panel.id === undefined || panel.id === null) { return null; }

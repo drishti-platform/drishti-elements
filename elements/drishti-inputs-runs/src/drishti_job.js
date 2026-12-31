@@ -23,13 +23,30 @@ import { Progress } from './drishti_progress.js';
 import { plainText } from './drishti_runs-model.js';
 
 /**
+ * The host's answer to a cancel: nothing or true keeps "Cancel asked"; false (the reader withdrew) or {refused: words} offers Cancel again.
+ * @typedef {(void|boolean|{refused: string})} CancelAnswer
+ */
+
+/**
+ * The settings of a job's run card (docs/element-contracts/drishti-job.md): those of the progress panel, a title and the cancel hook.
+ * @typedef {Object} JobCardOptions
+ * @property {Array<Object>} [rows] the run rows, newest first (as the progress panel takes them)
+ * @property {string} [title='Job'] the card's heading, the name of its group and of its bar
+ * @property {string[]} [steps] the words of steps 1..n (at most 12)
+ * @property {Object<string, string>} [states] the host's words per state, over the defaults
+ * @property {boolean} [cancel=false] offer Cancel while the run is running
+ * @property {number} [every=0] the least milliseconds between paints; 0: one animation frame
+ * @property {{cancel: function(string): (CancelAnswer|Promise<CancelAnswer>)}} [hooks] cancel: the host's cancel of a run by its id; without it the card raises cancel
+ */
+
+/**
  * One job's newest run as a card. Events: cancel {id} (only without a cancel hook); done, failed, cancelled {run} come from the progress
  * inside and bubble.
  */
 export class JobCard extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {Object} options rows, title, steps, states, cancel, every, hooks.cancel (docs/element-contracts/drishti-job.md)
+   * @param {JobCardOptions} options
    */
   constructor(host, options) {
     super(host, options, 'di-job');
@@ -92,3 +109,14 @@ export class JobCard extends InputBase {
    */
   destroy() { this.live = false; this.progress.destroy(); super.destroy(); }
 }
+
+/**
+ * One job's newest run as a titled card: its state, its bar or steps and Cancel, carried to the host's hook.
+ * @element drishti-job
+ * @fires drishti:cancel {{ id: string }} The reader asked to cancel the run and the options name no cancel hook: the host confirms and cancels.
+ * @fires drishti:done {{ run: Object }} The run is done (once per run; from the progress inside, bubbling).
+ * @fires drishti:failed {{ run: Object }} The run has failed (once per run).
+ * @fires drishti:cancelled {{ run: Object }} The run was cancelled, as the server says it.
+ * @prop disabled Reads and sets whether the card is off; the card has no input of its own, only Cancel.
+ * @prop value The run rows last given, newest first; setting them is the live path (setRows).
+ */

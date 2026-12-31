@@ -799,7 +799,57 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 12: Shell (the page chrome)
+## Step 12: Drag layer
+
+Rows picked up by a pointer, a long press or the keyboard (M or Shift+F10 asks where to): a line shows where a row lands, the row waits dimmed until your server answers, a refusal comes back with its words.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=views-drag&tab=examples).
+
+### Reorder a queue
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=views-drag&tab=examples&ex=0).
+
+Drag a row, or focus it and press M: the layer raises reorder; the page answers, here by moving the row after 300 ms.
+
+```js
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-views-drag').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host) {
+    const D = Drishti.elements.views_drag;
+    const table = document.createElement('table');
+    const body = table.appendChild(document.createElement('tbody'));
+    ['Margin call: Northwind', 'Break: EUR swap', 'Confirm: FX forward', 'Limit review: Credit desk'].forEach(function (words, i) {
+      const tr = body.appendChild(document.createElement('tr'));
+      tr.setAttribute('data-dv-key', 'Q-' + (i + 1));
+      tr.appendChild(document.createElement('td')).textContent = words;
+    });
+    host.appendChild(table);
+    let layer = null;
+    layer = new D.DragLayer(host, { emit: function (name, d) {
+      console.log(name, d);
+      if (name === 'reorder') {
+        setTimeout(function () {
+          const row = body.querySelector('[data-dv-key="' + d.key + '"]'), before = d.before ? body.querySelector('[data-dv-key="' + d.before + '"]') : null;
+          body.insertBefore(row, before);
+          layer.answer('queue', d.key);
+          layer.refresh('queue');
+        }, 300);
+      }
+      return true;
+    } });
+    layer.panel('queue', table, D.dragFacts({ id: 'queue', kind: 'table', title: 'Queue', reorder: true }));
+    return { destroy: function () { layer.destroy(); table.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 13: Shell (the page chrome)
 
 A page's chrome drawn from a model your server builds once per request: brand, command line, business date and Live, menus, tools, the person and theme menus, section tabs or rail, notices and footer. Modes: full, bare, embed and print, plus a phone layout.
 
@@ -972,7 +1022,7 @@ Drishti.elements.load('drishti-views-shell').then(() => {
 </script>
 ```
 
-## Step 13: A view from a ViewModel
+## Step 14: A view from a ViewModel
 
 A whole screen a server describes as JSON: the title line, the strip of figures, how fresh it is, the function keys and every panel in its place and state. Frames of the live stream patch it in one animation frame.
 
@@ -1042,7 +1092,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 14: A past view (as of)
+## Step 15: A past view (as of)
 
 A view that follows an as-of control. A past view is marked, its buttons and form submits are disabled when the past is read only, and a trigger that would write is refused. Notices on a panel are one status line.
 
@@ -1092,7 +1142,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 15: Select rows and act on many
+## Step 16: Select rows and act on many
 
 A panel with select: multi gets a checkbox column, a select-all box and a bulk bar that counts the rows selected and lists the bulk actions. Running one sends the selected keys once, after one confirm; your code decides what it does. A past view shows no checkboxes.
 
@@ -1150,7 +1200,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 16: Field parameters (the page parameter bar)
+## Step 17: Field parameters (the page parameter bar)
 
 A page control whose choice names the field or measure a visual draws. One pick asks your bind, the answer writes the chosen field into the chart's and the table's data, and both are drawn again while the rest of the page stays.
 
@@ -1228,7 +1278,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 17: Board
+## Step 18: Board
 
 Cards in columns by status, with lanes, moved by drag or keyboard; a move is raised for your application to decide.
 
@@ -1280,7 +1330,7 @@ Drishti.elements.load(['drishti-views-board', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 18: Message threads
+## Step 19: Message threads
 
 Comments grouped in threads with your own state words. Bodies are shown inert, and J and K walk them.
 
@@ -1340,7 +1390,7 @@ Drishti.elements.load(['drishti-views-threads', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 19: Application shell
+## Step 20: Application shell
 
 The frame of an application: navigation, command line, as-of date, notices and the main region, described by data.
 

@@ -17,15 +17,79 @@
 
 # `<drishti-upload-list>`
 
-Job progress and run card, notice list, bulk Save bar, upload file list
+The file list of an upload (layout U1): a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,210 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example upload-list
+<drishti-upload-list></drishti-upload-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-upload-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { accept: ['.jsonl', '.gz'], multiple: 3, maxBytes: 2147483648, label: 'Position files' },
+    onSend: function (detail, e) {
+      const list = e.target.component;
+      let sent = 0;
+      const tick = setInterval(function () {
+        sent = Math.min(detail.file.size, sent + Math.max(1, Math.ceil(detail.file.size / 5)));
+        list.setProgress(detail.id, sent, detail.file.size);
+        if (sent >= detail.file.size) {
+          clearInterval(tick);
+          list.setReply(detail.id, { handle: 'H-' + detail.id, name: detail.file.name, bytes: detail.file.size, mediaType: 'application/x-ndjson', checks: [{ name: 'columns', ok: true, words: 'Every column is known' }] });
+        }
+      }, 300);
+    },
+    onFiles: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=upload-list&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=upload-list&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#upload-list)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it when a reader sends one or more files that your server checks: a large drop area, then one card per file with its state in words, its own progress bar, the server's checks and Cancel or Remove. It sends no byte itself: your page sends each file on `send` and reports back. A file of the wrong ending, too large, or one too many is refused at once and never sent. `ready` tells you when every file is ready, so a Load button can wait for it.
+
+## Examples
+
+### Every attribute and event
+
+The label as an attribute, the disabled state as a property, and a handler for each event (see the console).
+
+```example upload-list-every-field
+<drishti-upload-list label="Trade file"></drishti-upload-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-upload-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { accept: ['.jsonl'] },
+    disabled: false,
+    onSend: function (detail, e) {
+      const list = e.target.component;
+      let sent = 0;
+      const tick = setInterval(function () {
+        sent = Math.min(detail.file.size, sent + Math.max(1, Math.ceil(detail.file.size / 5)));
+        list.setProgress(detail.id, sent, detail.file.size);
+        if (sent >= detail.file.size) {
+          clearInterval(tick);
+          list.setReply(detail.id, { handle: 'H-' + detail.id, name: detail.file.name, bytes: detail.file.size, mediaType: 'application/x-ndjson', checks: [{ name: 'columns', ok: true, words: 'Every column is known' }] });
+        }
+      }, 300);
+    },
+    onRemove: function (detail) { console.log(detail); },
+    onFiles: function (detail) { console.log(detail); },
+    onRefused: function (detail) { console.log(detail); },
+    onReady: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=upload-list&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=upload-list&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#upload-list-every-field)
 
 ## API
 
@@ -33,17 +97,32 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
+| `disabled` | `boolean` | `false` | once, when it joins the page | nothing can be chosen or removed |
+| `label` | `string` | `'Files'` | once, when it joins the page | the name of the group, shown above the zone |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 
-Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
+Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
-| `options` | `unknown` | read and write |  |
-| `value` | `unknown` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the zone and every button off and on; reads true while they are off. |
+| `options` | `UploadListOptions` | read and write | Every option at once (`UploadListOptions`); setting it draws the element again. |
+| `value` | `Array<{ handle: string; name: string; bytes: number; mediaType: string; checks: Array<{ name: string; ok: boolean; words: string }> }>` | read and write | The accepted replies, in the order of the files (only empty can be set: a handle is the server's to give). |
+
+### Options
+
+The `options` property takes [`UploadListOptions`](../api/drishti-inputs-runs.md#uploadlistoptions--object) of `drishti-inputs-runs`; setting it draws the element again.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `accept` | `string[]` |  | the name endings taken ('.jsonl'); none: any file |
+| `multiple` | `number` | `1` | the most files; with 1 a new file replaces the old |
+| `maxBytes` | `number` |  | the size ceiling said in the zone; a larger file is a refused card, never sent |
+| `label` | `string` | `'Files'` | the name of the group, shown above the zone |
+| `hint` | `string` |  | the zone's line (default: the endings, the ceiling and the most files) |
+| `disabled` | `boolean` | `false` | nothing can be chosen or removed |
 
 ### Events
 
@@ -51,11 +130,11 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:files` |  |  |
-| `drishti:ready` |  |  |
-| `drishti:refused` |  |  |
-| `drishti:remove` |  |  |
-| `drishti:send` |  |  |
+| `drishti:files` | `{ files: Array<{handle: string, name: string, bytes: number, mediaType: string, checks: Array}> }` | The accepted files changed. |
+| `drishti:ready` | `{ ready: boolean }` | Whether there is a file and every card is Ready changed (a Load button follows it). |
+| `drishti:refused` | `{ name: string, reason: string }` | A file was not taken (its ending, its size or one too many): it stays as a refused card. |
+| `drishti:remove` | `{ id: string, handle: string }` | The reader removed a card (handle '' while it was going up: the host stops the send). |
+| `drishti:send` | `{ id: string, file: File }` | A file was taken: the host sends it and reports with setProgress, setReply or setRefused. |
 
 ### Methods
 
@@ -95,6 +174,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The drop area takes focus and Enter opens the file chooser, so dragging is never needed. Each card is named by its file; its state is in words and its bar is a named `progressbar`. A refusal is announced. Remove and Cancel are native buttons, and the focus moves to the next card when one is removed.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

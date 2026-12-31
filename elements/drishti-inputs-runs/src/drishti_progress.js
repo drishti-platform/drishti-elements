@@ -30,12 +30,25 @@ function defaultStates() {
 }
 
 /**
+ * The settings of a progress panel (docs/element-contracts/drishti-progress.md): text, numbers, booleans and lists or maps of text only.
+ * @typedef {Object} ProgressOptions
+ * @property {Array<Object>} [rows] the run rows, newest first: {id, state, step, of, percent, words, started, ended, by, result}
+ * @property {string[]} [steps] the words of steps 1..n (at most 12): the newest run is drawn as steps instead of a bar
+ * @property {Object<string, string>} [states] the host's words per state (queued, running, done, failed, cancelled, or its own), over the defaults
+ * @property {boolean} [cancel=false] offer Cancel on the newest running run (only when the reader may cancel)
+ * @property {number} [last=50] the runs drawn, the newest included (1..50)
+ * @property {string} [label='Progress'] the name of the group
+ * @property {string} [empty='No runs yet'] the words while there is no run
+ * @property {number} [every=0] the least milliseconds between paints; 0: one animation frame
+ */
+
+/**
  * The runs of a job: the newest as a bar or steps, the earlier ones as a list. Events: done {run}, failed {run}, cancelled {run}, cancel {id}.
  */
 export class Progress extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {Object} options rows, steps, states, cancel, last, label, empty, every (docs/element-contracts/drishti-progress.md)
+   * @param {ProgressOptions} options
    */
   constructor(host, options) {
     super(host, options, 'di-runs');
@@ -191,3 +204,14 @@ export class Progress extends InputBase {
    */
   destroy() { this.pacer.cancel(); super.destroy(); }
 }
+
+/**
+ * The runs of one long job: the newest as a bar or as steps, earlier runs as a short list; each end said once per run.
+ * @element drishti-progress
+ * @fires drishti:done {{ run: Object }} A run first seen not ended is now done (once per run; `run` is a copy of the row).
+ * @fires drishti:failed {{ run: Object }} A run first seen not ended has failed (once per run).
+ * @fires drishti:cancelled {{ run: Object }} A run first seen not ended was cancelled, as the server says it (never on the press of Cancel).
+ * @fires drishti:cancel {{ id: string }} The reader asked to cancel the newest running run: the host confirms and runs the cancel.
+ * @prop disabled Reads and sets whether the panel is off; the panel has no input of its own, only Cancel.
+ * @prop value The run rows last given, newest first; setting them is the live path (setRows).
+ */

@@ -17,15 +17,79 @@
 
 # `<drishti-job>`
 
-Job progress and run card, notice list, bulk Save bar, upload file list
+One job's newest run as a titled card: its state, its bar or steps and Cancel, carried to the host's hook.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,210 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example job
+<drishti-job></drishti-job>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-job');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      title: 'Export to the ledger',
+      rows: [
+        {
+          id: 'R-3',
+          state: 'running',
+          step: 2,
+          of: 4,
+          percent: 55,
+          words: 'Pricing 1,240 of 2,250 positions',
+          started: '2026-12-31T09:12:00Z'
+        }
+      ],
+      cancel: true,
+      hooks: {
+        cancel: function (id) { return { refused: 'Run ' + id + ' is past the point where it can stop.' }; }
+      }
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=job&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=job&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#job)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for one job's newest run as a card with a heading: the card of a scheduled job, an export, a load. It is the progress panel with a title and your cancel hook: the hook confirms with the reader and asks the server; the card shows the server's words when the cancel is refused and offers Cancel again.
+
+## Examples
+
+### Every attribute and event
+
+Without a hook the card raises cancel; the run rows are the value property.
+
+```example job-every-field
+<drishti-job></drishti-job>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-job');
+  Drishti.elements.kits.bindElement(el, {
+    options: { title: 'Limit refresh', cancel: true },
+    value: [
+      {
+        id: 'R-3',
+        state: 'running',
+        step: 2,
+        of: 4,
+        percent: 55,
+        words: 'Pricing 1,240 of 2,250 positions',
+        started: '2026-12-31T09:12:00Z'
+      }
+    ],
+    disabled: false,
+    onCancel: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=job&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=job&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#job-every-field)
 
 ## API
 
@@ -41,9 +105,23 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
-| `options` | `unknown` | read and write |  |
-| `value` | `unknown` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads and sets whether the card is off; the card has no input of its own, only Cancel. |
+| `options` | `JobCardOptions` | read and write | Every option at once (`JobCardOptions`); setting it draws the element again. |
+| `value` | `Array<Record<string, unknown>>` | read and write | The run rows last given, newest first; setting them is the live path (setRows). |
+
+### Options
+
+The `options` property takes [`JobCardOptions`](../api/drishti-inputs-runs.md#jobcardoptions--object) of `drishti-inputs-runs`; setting it draws the element again.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `rows` | `Array<Object>` |  | the run rows, newest first (as the progress panel takes them) |
+| `title` | `string` | `'Job'` | the card's heading, the name of its group and of its bar |
+| `steps` | `string[]` |  | the words of steps 1..n (at most 12) |
+| `states` | `Object<string, string>` |  | the host's words per state, over the defaults |
+| `cancel` | `boolean` | `false` | offer Cancel while the run is running |
+| `every` | `number` | `0` | the least milliseconds between paints; 0: one animation frame |
+| `hooks` | `{cancel: function(string): (CancelAnswer\|Promise<CancelAnswer>)}` |  | cancel: the host's cancel of a run by its id; without it the card raises cancel |
 
 ### Events
 
@@ -51,7 +129,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:cancel` |  |  |
+| `drishti:cancel` | `{ id: string }` | The reader asked to cancel the run and the options name no cancel hook: the host confirms and cancels. |
 
 ### Methods
 
@@ -91,6 +169,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The card is a group named by its heading. Its bar, steps and announcements are those of `drishti-progress`. A refusal is shown as an alert. Cancel is a native button, reached by Tab.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

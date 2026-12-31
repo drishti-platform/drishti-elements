@@ -17,15 +17,140 @@
 
 # `<drishti-notice-list>`
 
-Job progress and run card, notice list, bulk Save bar, upload file list
+A reader's notices, each with its title, time, kind, its kind's fields and an unread mark; it opens nothing and marks nothing itself.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,210 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example notice-list
+<drishti-notice-list></drishti-notice-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-notice-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: [
+        {
+          key: 'N-41',
+          title: 'VaR run finished',
+          at: '2026-12-31T09:31:00Z',
+          kind: 'run',
+          unread: true,
+          desk: 'Rates',
+          positions: 2248
+        },
+        {
+          key: 'N-40',
+          title: 'Limit breach: Credit desk',
+          at: '2026-12-31T08:02:00Z',
+          kind: 'breach',
+          unread: true,
+          desk: 'Credit',
+          used: 1.08
+        },
+        {
+          key: 'N-39',
+          title: 'Market data loaded',
+          at: '2026-12-31T07:15:00Z',
+          kind: 'run',
+          unread: false,
+          desk: 'All',
+          positions: 0
+        }
+      ],
+      kinds: {
+        run: {
+          title: 'Run',
+          fields: [
+            { id: 'desk', label: 'Desk', type: 'text' },
+            { id: 'positions', label: 'Positions', type: 'number' }
+          ]
+        },
+        breach: {
+          title: 'Breach',
+          fields: [{ id: 'desk', label: 'Desk', type: 'text' }, { id: 'used', label: 'Limit used', type: 'percent' }]
+        }
+      },
+      label: 'Your notices'
+    },
+    onOpen: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=notice-list&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=notice-list&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#notice-list)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a reader's notices: what finished, what needs a look, what changed. Each notice shows its title, time, kind and the fields its kind declares, with an unread mark. Opening a notice or marking it read raises an event with its key only; your page shows it or tells the server, and the next rows draw the change. The list never moves the reader: no navigation, no scrolling.
+
+## Examples
+
+### Every attribute and event
+
+The label as an attribute, the notices as the value property; Mark read raises mark with the key.
+
+```example notice-list-every-field
+<drishti-notice-list label="Desk notices"></drishti-notice-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-notice-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      kinds: {
+        run: {
+          title: 'Run',
+          fields: [
+            { id: 'desk', label: 'Desk', type: 'text' },
+            { id: 'positions', label: 'Positions', type: 'number' }
+          ]
+        },
+        breach: {
+          title: 'Breach',
+          fields: [{ id: 'desk', label: 'Desk', type: 'text' }, { id: 'used', label: 'Limit used', type: 'percent' }]
+        }
+      }
+    },
+    value: [
+      {
+        key: 'N-41',
+        title: 'VaR run finished',
+        at: '2026-12-31T09:31:00Z',
+        kind: 'run',
+        unread: true,
+        desk: 'Rates',
+        positions: 2248
+      },
+      {
+        key: 'N-40',
+        title: 'Limit breach: Credit desk',
+        at: '2026-12-31T08:02:00Z',
+        kind: 'breach',
+        unread: true,
+        desk: 'Credit',
+        used: 1.08
+      },
+      {
+        key: 'N-39',
+        title: 'Market data loaded',
+        at: '2026-12-31T07:15:00Z',
+        kind: 'run',
+        unread: false,
+        desk: 'All',
+        positions: 0
+      }
+    ],
+    disabled: false,
+    onOpen: function (detail) { console.log(detail); },
+    onMark: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=notice-list&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=notice-list&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#notice-list-every-field)
 
 ## API
 
@@ -33,17 +158,31 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
+| `label` | `string` | `'Notices'` | once, when it joins the page | the name of the list |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 
-Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
+Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
-| `options` | `unknown` | read and write |  |
-| `value` | `unknown` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads and sets whether the list is off. |
+| `options` | `NoticeListOptions` | read and write | Every option at once (`NoticeListOptions`); setting it draws the element again. |
+| `value` | `Array<Record<string, unknown>>` | read and write | The notices last given; setting them is the live path (setRows). |
+
+### Options
+
+The `options` property takes [`NoticeListOptions`](../api/drishti-inputs-runs.md#noticelistoptions--object) of `drishti-inputs-runs`; setting it draws the element again.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `rows` | `Array<Object>` |  | the reader's notices: {key, title, at, kind, unread, and the fields of its kind} |
+| `keyField` | `string` | `'key'` | the field of a row that is its key (the open and mark events carry it) |
+| `kinds` | `Object<string, {title: string, fields: Array<{id: string, label: string, type: string}>}>` |  | the application's kinds, each with its title and the fields drawn |
+| `label` | `string` | `'Notices'` | the name of the list |
+| `empty` | `string` | `'No notices'` | the words while there is no notice |
+| `every` | `number` | `0` | the least milliseconds between paints; 0: one animation frame |
 
 ### Events
 
@@ -51,8 +190,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:mark` |  |  |
-| `drishti:open` |  |  |
+| `drishti:mark` | `{ key: string }` | The reader pressed Mark read on an unread notice: the host marks it and sends the rows again. |
+| `drishti:open` | `{ key: string }` | The reader opened a notice (its title, by a click, Enter or Space): the host shows it. |
 
 ### Methods
 
@@ -92,6 +231,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The list takes one Tab stop; the arrows, Home and End move between notices and Enter or Space opens one. The unread mark is a word for screen readers as well as a dot. A repaint keeps the focus where it was.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

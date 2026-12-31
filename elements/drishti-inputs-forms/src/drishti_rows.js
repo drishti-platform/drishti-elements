@@ -22,6 +22,7 @@ import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Form, defineWidget } from './drishti_index.js';
 import { rowsSchema, rowsProblems, sameRows } from './drishti_rows-model.js';
+export { rowsSchema, rowsProblems, sameRows } from './drishti_rows-model.js';
 
 /**
  * A list of records edited in place. Events: change {rows}.

@@ -17,15 +17,33 @@
 
 # `<drishti-bulk-bar>`
 
-Job progress and run card, notice list, bulk Save bar, upload file list
+The Save bar of changes made in a table or grid and of a selection of its rows: the counts in words, Save, Discard and the actions.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,210 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example bulk-bar-every-field
+<drishti-bulk-bar label="Row changes" max="100"></drishti-bulk-bar>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-bulk-bar');
+  Drishti.elements.kits.bindElement(el, {
+    options: { actions: [{ id: 'close', label: 'Close' }] },
+    disabled: false,
+    onChange: function (detail) { console.log(detail); },
+    onSave: function (detail) { console.log(detail); },
+    onDiscard: function (detail) { console.log(detail); },
+    onAction: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bulk-bar-every-field)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it beside a table or grid where a reader changes many rows, or ticks rows for one action. It counts the changes and the selection in words, sends every change at once with Save, and keeps every change until your server answers: `saved()` forgets them, `failed()` and `setProblems()` keep them and say why. An action is off while nothing is selected or more than `max` rows are.
 
 ## API
 
@@ -33,17 +51,29 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
+| `label` | `string` | `'Changes to many rows'` | once, when it joins the page | the name of the region |
+| `max` | `number` | `500` | once, when it joins the page | the most rows in one send (1..500) |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 
-Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
+Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mask`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
 ### Properties
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
-| `options` | `unknown` | read and write |  |
-| `value` | `unknown` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads and sets whether the bar is off. |
+| `options` | `BulkBarOptions` | read and write | Every option at once (`BulkBarOptions`); setting it draws the element again. |
+| `value` | `Array<{ key: string; values: Record<string, unknown>; version?: unknown }>` | read and write | The pending records, read only in effect: {key, values, version} in the order the rows were first changed. |
+
+### Options
+
+The `options` property takes [`BulkBarOptions`](../api/drishti-inputs-runs.md#bulkbaroptions--object) of `drishti-inputs-runs`; setting it draws the element again.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `max` | `number` | `500` | the most rows in one send (1..500) |
+| `actions` | `Array<{id: string, label: string}>` |  | the actions on the selected rows |
+| `label` | `string` | `'Changes to many rows'` | the name of the region |
 
 ### Events
 
@@ -51,10 +81,10 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:action` |  |  |
-| `drishti:change` |  |  |
-| `drishti:discard` |  |  |
-| `drishti:save` |  |  |
+| `drishti:action` | `{ id: string, keys: string[] }` | The reader pressed an action on the selected rows (off while none or more than max are selected). |
+| `drishti:change` | `{ count: number }` | The number of changed rows is now `count`; the table or grid redraws its not-saved marks. |
+| `drishti:discard` | `{}` | The reader pressed Discard: every change is forgotten. |
+| `drishti:save` | `{ records: Array<{key: string, values: Object, version: *}> }` | The reader pressed Save: once, until the host calls saved, failed or setProblems. |
 
 ### Methods
 
@@ -94,6 +124,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+The bar is a named region; its counts are a status line, so a change is announced. Buttons are native and reached by Tab; an action that cannot be sent is off.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

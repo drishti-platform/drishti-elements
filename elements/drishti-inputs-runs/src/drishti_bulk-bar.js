@@ -24,12 +24,20 @@ import { Pending, bulkProblems, bulkMax } from './drishti_bulk-model.js';
 import { plainText } from './drishti_runs-model.js';
 
 /**
+ * The settings of a bulk bar (docs/element-contracts/drishti-bulk-bar.md).
+ * @typedef {Object} BulkBarOptions
+ * @property {number} [max=500] the most rows in one send (1..500)
+ * @property {Array<{id: string, label: string}>} [actions] the actions on the selected rows
+ * @property {string} [label='Changes to many rows'] the name of the region
+ */
+
+/**
  * Pending changes and a selection of rows, with their buttons. Events: change {count}, save {records}, discard {}, action {id, keys}.
  */
 export class BulkBar extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {Object} options max, actions, label (docs/element-contracts/drishti-bulk-bar.md)
+   * @param {BulkBarOptions} options
    */
   constructor(host, options) {
     super(host, options, 'di-bulk');
@@ -167,3 +175,14 @@ export class BulkBar extends InputBase {
    */
   focus() { const b = this.actions.map((a) => a.el).concat([this.saveEl, this.discardEl]).find((x) => !x.hidden && !x.disabled); if (b) { b.focus(); } }
 }
+
+/**
+ * The Save bar of changes made in a table or grid and of a selection of its rows: the counts in words, Save, Discard and the actions.
+ * @element drishti-bulk-bar
+ * @fires drishti:change {{ count: number }} The number of changed rows is now `count`; the table or grid redraws its not-saved marks.
+ * @fires drishti:save {{ records: Array<{key: string, values: Object, version: *}> }} The reader pressed Save: once, until the host calls saved, failed or setProblems.
+ * @fires drishti:discard {{}} The reader pressed Discard: every change is forgotten.
+ * @fires drishti:action {{ id: string, keys: string[] }} The reader pressed an action on the selected rows (off while none or more than max are selected).
+ * @prop disabled Reads and sets whether the bar is off.
+ * @prop value The pending records, read only in effect: {key, values, version} in the order the rows were first changed.
+ */

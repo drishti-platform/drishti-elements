@@ -641,6 +641,42 @@ Starts drishti-inputs-forms in a page (the bundle calls it when it loads; nothin
 
 Returns `void`.
 
+## drishti_rows-model.js
+
+### `rowsSchema(o, item, list)`
+
+The form schema of a rows field: one property `rows`, an array of objects. Fields a row does not take are left out (the compiler refuses them: RCH-2336); `required: true` on the field is min 1.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | fields, min, max, required, label, itemLabel |
+| `item` | `string` | the default word for one record |
+| `list` | `string` | the default words for the list |
+
+Returns `Object`.
+
+### `rowsProblems(problems, name)`
+
+The server's problems as the form's paths: `&lt;name&gt;[3].amount` is `rows[3].amount`, `&lt;name&gt;` is `rows`; other fields' problems are left out.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `problems` | `Object&lt;string, string&gt;` |  |
+| `[name]` | `string` | the field's id (default 'rows') |
+
+Returns `Object&lt;string, string&gt;`.
+
+### `sameRows(a, b)`
+
+Whether two lists of records hold the same values (an unset value and an absent key are the same).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `Object[]` |  |
+| `b` | `Object[]` |  |
+
+Returns `boolean`.
+
 ## drishti_rows.js
 
 ### class `Rows`

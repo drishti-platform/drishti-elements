@@ -612,7 +612,7 @@
       hover(on) {
         if (this.o.disabled || this.over === on) { return; }
         this.over = on;
-        this.drop.zone.classList.toggle('di-over', on);
+        this.drop.zone.classList.toggle('di-upload-over', on);
         this.title();
       }
       refuse(file, reason) {
