@@ -22,6 +22,14 @@ generators:
     run: python3 tools/docs/elements_coverage.py --check
   - name: earlier-spellings
     run: python3 tools/elements/renamed.py --check
+  - name: sandbox-manifest
+    run: node elements/drishti-sandbox/tools/drishti_sandbox_manifest.mjs --check
+    needs: node
+  - name: sandbox-vocabulary
+    run: node elements/drishti-sandbox/tools/drishti_sandbox_vocabulary.mjs --check
+    needs: node
+  - name: option-schemas
+    run: python3 tools/elements/option_schemas/option_schemas.py --check
 commit:
   - name: guard-sutra-levels
     run: guard sutra-levels
