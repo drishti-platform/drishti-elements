@@ -793,7 +793,7 @@ Grid parity track (branch `grid/parity`): capability parity with the commercial 
 * drishti-graph: the layout worker's request and answer cross as transferred typed arrays (`wireRequest`, `unwireRequest`, `positionsFromWire`; one table of distinct values for ids, labels, types, groups and ends) instead of a structured clone of every node and edge object (5,000 nodes, 11,000 edges: 27 ms of clone on the page's thread, now about 3 ms plus 17 ms to pack). The long task that started with the request is gone; the one left (60-90 ms, spec 50) starts when the answer arrives and is the page's own reindex, fit and draw.
 * tests: the live-flash test finds and reads the flash in one `wait_for_function` (the flash may end between two calls under load); the inputs live-client reconnect test waits on the client's state (a third open or the heartbeat may overtake a strict count on a busy machine), with no 5 s cap.
 
-## 3.5.2 (unreleased)
+## 3.5.2 (2026-12-05, released in 3.6.0)
 
 * views: a table column can wrap (`layout.place[<panel>].wrap`: header labels; `white-space: normal`, 12 em minimum) so a free-text column such as "Why" is not cut; every other table cell carries its full text as a `title`; `.dv-tbl-scroll` shows an edge cue on the side that has more to scroll to (tokens only). Docs: VIEWS.md 6.
 * The renderer's panel help link (`/help/panels#<kind>`, `drishti_about.js` and the panel macro) is in the Drishti console, not in this repository: nothing to change here; the host links `/help/rachana-reference-panels#<kind>`.
