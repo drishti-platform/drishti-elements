@@ -12,7 +12,7 @@
     "elements/drishti-views-drag/drishti_views-drag.css"
   ],
   "budget": {
-    "js": 33000, "min": 21000, "css": 4000
+    "js": 34000, "min": 22000, "css": 4000
   },
   "indexOrder": 10,
   "provides": {

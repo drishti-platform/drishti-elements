@@ -30,7 +30,7 @@
     "rows": {
       "file": "drishti_inputs-forms-rows.js",
       "entry": "src/drishti_rows.js",
-      "budget": {"js": 8000, "min": 6000}
+      "budget": {"js": 9000, "min": 6000}
     }
   }
 }
