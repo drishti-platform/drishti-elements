@@ -144,9 +144,14 @@ def md_escape(s: str) -> str:
     return s.replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def md_code(s: str) -> str:
+    """Text inside inline code: pipes escaped (a table cell), nothing else; an entity in a code span shows as typed, and lands in its anchor."""
+    return s.replace("|", "\\|")
+
+
 def typed_heading(name: str, type_: str | None) -> str:
     """The words of the reference's heading of a type or a constant: the name and, when it has one, its type (so the anchor carries it too)."""
-    return f"`{name}`" + (f" : `{md_escape(type_)}`" if type_ else "")
+    return f"`{name}`" + (f" : `{md_code(type_)}`" if type_ else "")
 
 
 def symbol_anchor(s: dict) -> str:

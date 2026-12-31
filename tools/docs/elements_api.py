@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
 import elements_catalogue  # noqa: E402
 import elements_guides  # noqa: E402
 import elements_pages  # noqa: E402
-from elements_pages import md_escape, typed_heading  # noqa: E402
+from elements_pages import md_code, md_escape, typed_heading  # noqa: E402
 import custom_elements  # noqa: E402
 import manifest as manifest_reader  # noqa: E402
 import migrate  # noqa: E402
@@ -262,10 +262,10 @@ def render_fn(d: dict, out: list[str]) -> None:
         out.append("| Parameter | Type | Meaning |")
         out.append("|---|---|---|")
         for p in d["params"]:
-            out.append(f"| `{p['name']}` | `{md_escape(p['type'])}` | {md_escape(p['desc'])} |")
+            out.append(f"| `{p['name']}` | `{md_code(p['type'])}` | {md_escape(p['desc'])} |")
         out.append("")
     if d["returns"]:
-        out.append(f"Returns `{md_escape(d['returns']['type'])}`" + (f": {md_escape(d['returns']['desc'])}" if d["returns"]["desc"] else "") + ".")
+        out.append(f"Returns `{md_code(d['returns']['type'])}`" + (f": {md_escape(d['returns']['desc'])}" if d["returns"]["desc"] else "") + ".")
         out.append("")
     for e in d["examples"]:
         out.append("```js")
@@ -320,7 +320,7 @@ def lib_page(name: str, spec: dict, syms: list[dict], types: list[dict], written
             rows = t["doc"]["props"] or t["doc"]["params"]
             if rows:
                 out += ["| Name | Type | Meaning |", "|---|---|---|"]
-                out += [f"| `{p['name']}` | `{md_escape(p['type'])}` | {md_escape(p['desc'])} |" for p in rows]
+                out += [f"| `{p['name']}` | `{md_code(p['type'])}` | {md_escape(p['desc'])} |" for p in rows]
                 out.append("")
     return "\n".join(out).rstrip() + "\n"
 
