@@ -15,7 +15,7 @@
  */
 /* The rules of the upload list that need no page (Elements 5.3; Rachana level 1.13, 2.21.4): a server reply kept to the five facts a page
    may read, why a reply is refused, the most files, the name endings of an accept list, a size as words, the size ceiling, the zone's line and a card's state in words. */
-import { tx } from '../../../elements/drishti-kernel/src/drishti_index.js';
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { plainText } from './drishti_runs-model.js';
 
 /**

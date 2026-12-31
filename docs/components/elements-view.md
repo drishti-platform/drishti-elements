@@ -19,7 +19,7 @@
 
 Paint a page from data. A ViewModel (JSON) lists the header and the panels; the element draws them, so a server can describe a screen without shipping code.
 
-library [`drishti-views-core`](../api/drishti-views-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 211,963 bytes · not form-associated · open shadow root
+library [`drishti-views-core`](../api/drishti-views-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 212,788 bytes · not form-associated · open shadow root
 
 ```example risk-dashboard
 <elements-view complete label="Risk dashboard"></elements-view>

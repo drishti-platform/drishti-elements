@@ -2394,7 +2394,7 @@
     const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
     const PART_PREFIX = 'views.part/';
     const HANDLES = new WeakMap();
-    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer', 'card', 'bookmark'];
+    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer', 'card', 'bookmark', 'move', 'reorder', 'drop', 'move-to'];
     const CANCELABLE = { link: true, key: true, route: true };
     let counter = 0;
     function isView(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && typeof v.then !== 'function' && !(typeof Response !== 'undefined' && v instanceof Response); }
@@ -2625,6 +2625,7 @@
         this.layout.fit(this.width || 1280);
         this.layout.mounted();
         this.markPicked();
+        this.dragOn(vm);
         if (vm.historical === true && !this.past.on) { this.past.set(true, { value: vm.asOf, actionsDisabled: true }); } else { this.past.apply(); }
       }
       freshRows(old, vm) {
@@ -2655,6 +2656,7 @@
         if (this.linkState) { this.screen.setLink(this.linkState); }
         vm.panels.forEach((p) => { const f = p && this.frames.get(String(p.id)); if (f) { f.draw(p); } });
         this.markPicked();
+        this.dragOn(vm);
         return true;
       }
       card(o) {
@@ -2673,6 +2675,7 @@
         return this;
       }
       clear() {
+        if (this.drag) { this.drag.destroy(); this.drag = null; }
         this.dropLazy();
         if (this.controls) { this.controls.dispose(); this.controls = null; }
         this.frames.forEach((f) => f.dispose());
@@ -2750,6 +2753,15 @@
         return true;
       }
       open(link) { return this.openLink(link); }
+      dragOn(vm) {
+        if (this.drag) { this.drag.update(vm); return; }
+        if (!/"(reorder|reparent|drag|drop|each)"|"move":\[/.test(JSON.stringify(vm.panels || []))) { return; }
+        this.part('drag').then((P) => {
+          if (this.vm !== vm || this.disposed || this.drag) { return; }
+          this.drag = P.viewDrag({ root: this.root, vm: vm, frames: this.frames, emit: (n, d) => this.emit(n, d), selected: (id) => this.ctx.selected(id), on: (n, f) => this.on(n, f) });
+        }).catch((e) => this.emit('error', { code: 'view.drag', error: e }));
+      }
+      answerMove(panel, key, result) { if (this.drag) { this.drag.answer(panel, key, result); } }
       back() {
         if (!this.history.length) { return false; }
         const vm = this.history.pop();

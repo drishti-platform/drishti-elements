@@ -25,5 +25,12 @@
     "js": 96000, "min": 61000
   },
   "indexOrder": 1,
-  "since": "3.7.0"
+  "since": "3.7.0",
+  "parts": {
+    "rows": {
+      "file": "drishti_inputs-forms-rows.js",
+      "entry": "src/drishti_rows.js",
+      "budget": {"js": 8000, "min": 6000}
+    }
+  }
 }

@@ -21,7 +21,7 @@
    Shift+F10, the menu key, a right click or a long press without moving raise `move-to` {panel, key}, and the host draws "Move to…" from
    the same targets. Escape puts a held item back. The layer changes no data and draws no row: a panel's own painter draws the rows (each
    carrying its key) and calls refresh(id) after each draw, so the marks follow the host's rows. Everything goes in through textContent. */
-import { tx, announce } from '../../../elements/drishti-kernel/src/drishti_index.js';
+import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
 import { reorderBefore, takes, eventDetail, opensMenu, lifts } from './drishti_drag-model.js';
 
 const ITEM = '[data-dv-key]';

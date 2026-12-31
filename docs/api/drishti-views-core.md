@@ -18,7 +18,7 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 211,963 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 212,788 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -466,6 +466,18 @@ Opens a Link the way a click on it does: the cancelable link event, then the hos
 | `link` | `Object` |  |
 
 Returns `boolean`: false when a listener cancelled it.
+
+#### `ViewHandle.answerMove(panel, key, result)`
+
+The host's answer to a move or a reorder the view raised (contract 1.13): without a refusal the item stays at its target until the host draws its data; with {refused: words} it goes back with the server's words on it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `string` |  |
+| `key` | `string` |  |
+| `[result]` | `{refused?: (string\|boolean), words?: string}` |  |
+
+Returns `void`.
 
 #### `ViewHandle.back()`
 

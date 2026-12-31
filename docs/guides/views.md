@@ -30,6 +30,7 @@ Use it to paint a whole screen from a ViewModel that a server wrote: the painter
 | [`drishti-views-spec`](../api/drishti-views-spec.md) | The contract of views: schema, validator and builders (no DOM) |
 | [`drishti-views-board`](../api/drishti-views-board.md) | Board: cards in columns and lanes |
 | [`drishti-views-dense`](../api/drishti-views-dense.md) | Dense screens: tiles, a line or chips |
+| [`drishti-views-drag`](../api/drishti-views-drag.md) | Drag layer of the painted view (move, reorder, drop, Move to…) |
 | [`drishti-views-makers`](../api/drishti-views-makers.md) | Makers: drill and the painters of the dataset and flow kinds |
 | [`drishti-views-overlays`](../api/drishti-views-overlays.md) | Overlays: dialogs, drawers, the form answer, menus |
 | [`drishti-views-pages`](../api/drishti-views-pages.md) | Page kinds: group, prose, image, alert, row actions and the submit bar |

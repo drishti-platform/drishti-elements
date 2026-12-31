@@ -18,9 +18,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakePage } from './drishti_fake-dom.mjs';
-import { JobCard } from '../../staging/drishti-inputs-more/src/drishti_job.js';
-import * as M from '../../staging/drishti-inputs-more/src/drishti_bulk-model.js';
-import { BulkBar } from '../../staging/drishti-inputs-more/src/drishti_bulk-bar.js';
+import { JobCard } from '../../elements/drishti-inputs-runs/src/drishti_job.js';
+import * as M from '../../elements/drishti-inputs-runs/src/drishti_bulk-model.js';
+import { BulkBar } from '../../elements/drishti-inputs-runs/src/drishti_bulk-bar.js';
 
 const listen = (host, names) => { const got = []; names.forEach((n) => host.addEventListener('drishti:' + n, (e) => got.push([n, e.detail]))); return got; };
 const settle = () => new Promise((r) => setImmediate(r));

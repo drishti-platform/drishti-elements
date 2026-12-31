@@ -18,8 +18,9 @@
 
 Dragging as an input gesture on the panels a view already draws (Rachana level 1.13, 2.21.9; ViewModel contract 1.13), drawn "in
 place": the item sits dimmed at its target while the server answers, and a refusal goes back with the server's words on the item. The
-layer changes no data and draws no row. Library: the views family's lazy part `drag` (`staging/drishti-views-drag/` until it is
-registered); `viewDrag(view)` binds it to a painted view, `DragLayer` is the layer itself.
+layer changes no data and draws no row. Library: the views family's lazy part `drag` (library `drishti-views-drag`, loaded by
+need('views.part', 'drag')); `viewDrag(view)` binds it to a painted view, `treeDrag(el)` to a `<drishti-tree>` with `reparent`, `DragLayer`
+is the layer itself. The painted view answers a move with `answerMove(panel, key, result)`, the tree element with `answerMove(key, result)`.
 
 ## What offers what (read from the PanelView)
 
@@ -68,6 +69,6 @@ page scrolls while an item is held at the edge. Text only (`textContent`).
 
 ## Tokens and classes
 
-Classes `dv-drag-*` in `staging/drishti-views-drag/drishti_views-drag.css`. Tokens: `--d-accent`, `--d-accent-tint`, `--d-ok`,
+Classes `dv-drag-*` in `elements/drishti-views-drag/drishti_views-drag.css`. Tokens: `--d-accent`, `--d-accent-tint`, `--d-ok`,
 `--d-ok-tint`, `--d-bad`, `--d-bad-tint`, `--d-surface`, `--d-ink`, `--d-muted`, `--d-shadow`, `--d-radius`, `--d-sp-2`, `--d-sp-4`,
 `--d-sp-6`, `--d-sp-8`, `--d-sp-16`, `--d-fs-12`.

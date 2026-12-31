@@ -20,9 +20,9 @@
    drishti-notice-list.md; the drawn look and axe run in the browser suite once the registration the elements. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as R from '../../staging/drishti-inputs-more/src/drishti_runs-model.js';
-import { Progress } from '../../staging/drishti-inputs-more/src/drishti_progress.js';
-import { NoticeList } from '../../staging/drishti-inputs-more/src/drishti_notice-list.js';
+import * as R from '../../elements/drishti-inputs-runs/src/drishti_runs-model.js';
+import { Progress } from '../../elements/drishti-inputs-runs/src/drishti_progress.js';
+import { NoticeList } from '../../elements/drishti-inputs-runs/src/drishti_notice-list.js';
 
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
 

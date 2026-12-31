@@ -1010,6 +1010,7 @@
   })();
   /* ---- src/drishti_tree-element.js ---- */
   __m["src/drishti_tree-element.js"] = (function () {
+    var need = __lib("drishti-kernel").need;
     var Tree = __m["src/drishti_tree-view.js"].Tree;
     const TREE_ELEMENT = 'drishti-tree';
     function defineTreeElement(registry, win) {
@@ -1020,7 +1021,9 @@
         static get observedAttributes() { return ['mode', 'density']; }
         constructor() { super(); this.tree = null; this._data = null; this._options = {}; }
         connectedCallback() { if (!this.tree && this._data) { this.mount(); } }
-        disconnectedCallback() { if (this.tree) { this.tree.destroy(); this.tree = null; } }
+        disconnectedCallback() { this.undrag(); if (this.tree) { this.tree.destroy(); this.tree = null; } }
+        undrag() { if (this.drag) { this.drag.destroy(); } this.drag = null; }
+        answerMove(key, result) { if (this.drag) { this.drag.answer(key, result); } }
         attributeChangedCallback(name, old, value) {
           if (!this.tree || old === value || !value) { return; }
           if (name === 'mode') { this.tree.setMode(value); }
@@ -1035,7 +1038,11 @@
           const o = Object.assign({}, this._options, { data: this._data });
           if (this.getAttribute('mode')) { o.mode = this.getAttribute('mode'); }
           if (this.getAttribute('density')) { o.density = this.getAttribute('density'); }
+          const g = o.grid || {};
+          if (o.reparent) { o.grid = Object.assign({}, g, { rowData: (r) => Object.assign({}, g.rowData && g.rowData(r), { dvKey: r.__id }) }); }
+          this.undrag();
           this.tree = new Tree(this, o);
+          if (o.reparent) { const t = this.tree; need('views.part', 'drag').then((P) => { if (this.tree === t && !this.drag) { this.drag = P.treeDrag(this); } }).catch(() => {}); }
           this.dispatchEvent(new w.CustomEvent('drishti:ready', { detail: { tree: this.tree }, bubbles: true }));
         }
       }

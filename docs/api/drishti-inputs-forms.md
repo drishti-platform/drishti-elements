@@ -641,6 +641,83 @@ Starts drishti-inputs-forms in a page (the bundle calls it when it loads; nothin
 
 Returns `void`.
 
+## drishti_rows.js
+
+### class `Rows`
+
+A list of records edited in place. Events: change {rows}.
+
+#### `new Rows(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `options` | `Object` | fields, min, max, rows, name, label, itemLabel, readonly, locale (docs/element-contracts/drishti-rows.md) |
+
+#### `Rows.getValue()`
+
+The records, in the reader's order.
+
+Returns `Object[]`.
+
+#### `Rows.setRows(rows)`
+
+Replaces the records (a draft, a server's value); the same records again draw nothing, so the reader's place is kept.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+
+Returns `void`.
+
+#### `Rows.setValue(rows)`
+
+Same as setRows (the element's value property).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+
+Returns `void`.
+
+#### `Rows.setProblems(problems)`
+
+The server's problems by the field's path (`lines[3].amount`, or `lines` for the list), shown at the cells.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `problems` | `Object&lt;string, string&gt;` |  |
+
+Returns `void`.
+
+#### `Rows.validate()`
+
+Checks every cell and the count, showing each problem.
+
+Returns `{ok: boolean, errors: Object&lt;string, string&gt;}`: errors by the field's own paths.
+
+#### `Rows.focus()`
+
+Focuses the first cell or button.
+
+Returns `void`.
+
+#### `Rows.destroy()`
+
+Takes the component out of its element.
+
+Returns `void`.
+
+### `rowsWidget(c)`
+
+The form widget `rows` (level 1.13, 2.21.7): a field that names `widget: 'rows'` (no `items`; its `options` are the Rows options) draws the rows inside the form; defined when this part loads (loadPart('drishti-inputs-forms', 'rows')), so a page loads the part first.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `Object` | the form's widget context |
+
+Returns `{el: HTMLElement, setValue: function(Array): void, focus: function(): void, destroy: function(): void}`.
+
 ## Types of drishti-inputs-forms
 
 ### `LocalColumn` : `Object`

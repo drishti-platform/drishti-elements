@@ -17,8 +17,8 @@
    the steps and the once-per-run events are Progress's) with Cancel carried to the host's hook. The hook confirms and runs the contract's
    cancel; the card draws nothing as cancelled until a row says so, and offers Cancel again with the server's words when the host refuses.
    The element contract is docs/element-contracts/drishti-job.md; registration and export come with the registration. */
-import { tx } from '../../../elements/drishti-kernel/src/drishti_index.js';
-import { InputBase, uid } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
+import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Progress } from './drishti_progress.js';
 import { plainText } from './drishti_runs-model.js';
 

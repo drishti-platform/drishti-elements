@@ -17,7 +17,7 @@
 
 # Features
 
-One page for each of the 68 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
+One page for each of the 69 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
 
 
 ## Charts and maps
@@ -140,6 +140,7 @@ One page for each of the 68 libraries that a page uses through functions and cla
 | Page | What it is |
 |---|---|
 | [`drishti-views-dense`](drishti-views-dense.md) | Dense screens: tiles, a line or chips |
+| [`drishti-views-drag`](drishti-views-drag.md) | Drag layer of the painted view (move, reorder, drop, Move to…) |
 | [`drishti-views-kinds`](drishti-views-kinds.md) | The standard kinds: tables, charts, tabs, data kinds, page kinds |
 | [`drishti-views-makers`](drishti-views-makers.md) | Makers: drill and the painters of the dataset and flow kinds |
 | [`drishti-views-overlays`](drishti-views-overlays.md) | Overlays: dialogs, drawers, the form answer, menus |

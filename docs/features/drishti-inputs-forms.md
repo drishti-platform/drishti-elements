@@ -134,6 +134,8 @@ Every name below is on [the library's reference](../api/drishti-inputs-forms.md)
 | [`upgradeCheckboxes`](../api/drishti-inputs-forms.md#upgradecheckboxesgroup-options) | function | Upgrades a group of checkbox labels to the multi-select in place (once). |
 | [`upgradeFields`](../api/drishti-inputs-forms.md#upgradefieldsroot-options) | function | Upgrades every `&lt;input type="date"&gt;`, `"time"` and `"datetime-local"` under a root (not those marked data-native) and every group marked `[data-multiselect]` with more than `small` checkboxes (fewer stay a compact row of |
 | [`install`](../api/drishti-inputs-forms.md#installroot) | function | Starts drishti-inputs-forms in a page (the bundle calls it when it loads; |
+| [`Rows`](../api/drishti-inputs-forms.md#class-rows) | class | A list of records edited in place. |
+| [`rowsWidget`](../api/drishti-inputs-forms.md#rowswidgetc) | function | The form widget `rows` (level 1.13, 2.21.7): |
 
 ### Types
 

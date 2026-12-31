@@ -17,8 +17,8 @@
 # Element contract: the bulk bar (selection and Save for many rows)
 
 The bar beside a table or grid that holds many pending cell changes, or a selection, until one send. The table or grid draws the cells and
-the ticks. Source of the shape: Rachana level 1.13, 2.21.6 (`form.bulk`, `each:`). Library: `drishti-inputs-more` (class `BulkBar`). The
-tag, the export and the painter use come with the registration. It calls no contract and confirms nothing: the host does both.
+the ticks. Source of the shape: Rachana level 1.13, 2.21.6 (`form.bulk`, `each:`). Library: `drishti-inputs-runs` (class `BulkBar`, tag
+`<drishti-bulk-bar>`). It calls no contract and confirms nothing: the host does both.
 
 ## Options
 
@@ -56,4 +56,4 @@ tag, the export and the painter use come with the registration. It calls no cont
 control is a native button, reached by Tab and pressed by Enter or Space. The bar is hidden when there is nothing pending, selected or to
 say. Text only (`textContent`).
 
-Classes `di-bulk-*` in `staging/drishti-inputs-more/drishti_job-bulk.css`.
+Classes `di-bulk-*` in `elements/drishti-inputs-runs/drishti_inputs-runs.css`.

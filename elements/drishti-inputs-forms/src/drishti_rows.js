@@ -18,9 +18,9 @@
    (one way per job); this file turns the field's description into the form's schema, keeps the list within min and max, and shows the
    server's problems (`lines[3].amount`) at their cells. Row rules are the host's to run; their words arrive as problems. The element
    contract is docs/element-contracts/drishti-rows.md; registration and export come with the registration. */
-import { tx } from '../../../elements/drishti-kernel/src/drishti_index.js';
-import { InputBase } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
-import { Form } from '../../../elements/drishti-inputs-forms/src/drishti_form.js';
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
+import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
+import { Form, defineWidget } from './drishti_index.js';
 import { rowsSchema, rowsProblems, sameRows } from './drishti_rows-model.js';
 
 /**
@@ -110,3 +110,19 @@ export class Rows extends InputBase {
    */
   destroy() { this.form.destroy(); super.destroy(); }
 }
+
+/**
+ * The form widget `rows` (level 1.13, 2.21.7): a field that names `widget: 'rows'` (no `items`; its `options` are the Rows options) draws
+ * the rows inside the form; defined when this part loads (loadPart('drishti-inputs-forms', 'rows')), so a page loads the part first.
+ * @param {Object} c the form's widget context
+ * @returns {{el: HTMLElement, setValue: function(Array): void, focus: function(): void, destroy: function(): void}}
+ */
+export function rowsWidget(c) {
+  const el = c.form.el('div', {});
+  const r = new Rows(el, Object.assign({ label: c.label, readonly: c.readOnly }, c.field.options, { rows: c.value }));
+  r.on('change', (d) => { c.set(d.rows); c.touch(); });
+  return { el: el, setValue: (v) => r.setValue(v), focus: () => r.focus(), destroy: () => r.destroy() };
+}
+
+defineWidget('rows', rowsWidget);
+

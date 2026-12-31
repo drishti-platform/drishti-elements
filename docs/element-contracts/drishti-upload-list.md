@@ -3,8 +3,7 @@
 Files on their way through an upload contract, drawn as layout U1: a large drop area (the words "Drop files here", the look of a
 "Choose files" button, then the accepted endings, the size ceiling and the most files in one line) and one card per file with its name,
 size, state in words, its own progress, the server's check words and Cancel (while it goes up) or Remove. The element holds no address and sends no byte. Source of the shape: Rachana level 1.13, 2.21.4.
-Library: `drishti-inputs-more` (class `UploadList`). The tag, the export and the offer as `el.file-drop` with an `upload` key come with
-the registration; until then the class is used directly.
+Library: `drishti-inputs-runs` (class `UploadList`, tag `<drishti-upload-list>`).
 
 ## Options
 
@@ -60,6 +59,6 @@ politely. State is drawn in words; every text goes in through `textContent`.
 
 ## Tokens and classes
 
-Classes `di-upload-*` in `staging/drishti-inputs-more/drishti_upload-list.css`. Tokens: `--d-accent`, `--d-accent-tint`, `--d-border`, `--d-ok`,
+Classes `di-upload-*` in `elements/drishti-inputs-runs/drishti_inputs-runs.css`. Tokens: `--d-accent`, `--d-accent-tint`, `--d-border`, `--d-ok`,
 `--d-bad`, `--d-muted`, `--d-ink`, `--d-surface`, `--d-sp-2`, `--d-sp-4`, `--d-sp-6`, `--d-sp-8`, `--d-sp-16`, `--d-radius`, `--d-radius-pill`,
 `--d-fs-12`, `--d-fs-14`.

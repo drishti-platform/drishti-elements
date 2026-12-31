@@ -22,8 +22,8 @@
    else of a reply is kept, so a hash never reaches the page). A file of an ending the field does not take, above the size ceiling or
    above the most files is a refused card at once and is never sent. `ready {ready}` says whether every card is Ready (a host keeps its
    Load button off until then). Text only (textContent). The element contract is docs/element-contracts/drishti-upload-list.md. */
-import { tx, announce } from '../../../elements/drishti-kernel/src/drishti_index.js';
-import { InputBase, uid, button, FileDrop, acceptedName } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
+import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { InputBase, uid, button, FileDrop, acceptedName } from '../../drishti-inputs-core/src/drishti_index.js';
 import { replyFacts, refusedWords, maxFiles, endings, sizeText, limitBytes, zoneHint, stateWords } from './drishti_upload-model.js';
 
 /**

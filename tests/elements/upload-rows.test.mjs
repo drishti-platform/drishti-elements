@@ -20,10 +20,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
-import * as U from '../../staging/drishti-inputs-more/src/drishti_upload-model.js';
-import { UploadList } from '../../staging/drishti-inputs-more/src/drishti_upload-list.js';
-import * as M from '../../staging/drishti-inputs-forms/src/drishti_rows-model.js';
-import { Rows } from '../../staging/drishti-inputs-forms/src/drishti_rows.js';
+import * as U from '../../elements/drishti-inputs-runs/src/drishti_upload-model.js';
+import { UploadList } from '../../elements/drishti-inputs-runs/src/drishti_upload-list.js';
+import * as M from '../../elements/drishti-inputs-forms/src/drishti_rows-model.js';
+import { Rows, rowsWidget } from '../../elements/drishti-inputs-forms/src/drishti_rows.js';
+import { Form } from '../../elements/drishti-inputs-forms/src/drishti_index.js';
 
 const listen = (host, names) => { const got = []; names.forEach((n) => host.addEventListener('drishti:' + n, (e) => got.push([n, e.detail]))); return got; };
 const file = (name, size) => ({ name: name, size: size || 100 });
@@ -197,4 +198,14 @@ test('rows: problems at their cells, cleared by a move; validate names the field
   assert.deepEqual(c.getValue(), [{ account: 'fees', amount: 2 }]);
   const big = new Rows(p.host(), { fields: FIELDS, max: 2, rows: [{}, {}, {}] });
   assert.equal(big.getValue().length, 2);
+});
+
+test('rows as a form field: the part defines the widget rows; a field that names it draws the rows and gives the form whole records', () => {
+  const p = fakePage(), host = p.host();
+  const f = new Form(host, { schema: { type: 'object', properties: { lines: { type: 'array', title: 'Lines', widget: 'rows', options: { fields: FIELDS, max: 3 } } } },
+    value: { lines: [{ account: 'cash', amount: 5 }] } });
+  assert.equal(typeof rowsWidget, 'function');
+  assert.equal(host.querySelectorAll('.di-rows').length, 1);
+  assert.deepEqual(f.getValue().lines, [{ account: 'cash', amount: 5 }]);
+  f.destroy();
 });

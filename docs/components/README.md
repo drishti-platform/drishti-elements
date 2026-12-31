@@ -17,7 +17,7 @@
 
 # Components
 
-One page for each of the 45 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
+One page for each of the 50 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
 
 
 ## Charts and maps
@@ -43,6 +43,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | Page | What it is |
 |---|---|
 | [`<drishti-accordion>`](drishti-accordion.md) | Sections under headings that open and close, several at once or one at a time. |
+| [`<drishti-bulk-bar>`](drishti-bulk-bar.md) | Job progress and run card, notice list, bulk Save bar, upload file list |
 | [`<drishti-button-group>`](drishti-button-group.md) | A row of buttons where one, or several actions, can be pressed. |
 | [`<drishti-button>`](drishti-button.md) | A button with a variant, an optional toggle and an action name. |
 | [`<drishti-code-diff>`](drishti-code-diff.md) | Two texts side by side with their differences. |
@@ -55,10 +56,13 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-file-drop>`](drishti-file-drop.md) | A place to drop or pick files, with progress while they upload. |
 | [`<drishti-filter-bar>`](drishti-filter-bar.md) | Filters as chips with a quick search. |
 | [`<drishti-form>`](drishti-form.md) | A form drawn from a schema, with checks, steps and proposals. |
+| [`<drishti-job>`](drishti-job.md) | Job progress and run card, notice list, bulk Save bar, upload file list |
 | [`<drishti-masked>`](drishti-masked.md) | A text field with a fixed shape, such as an account code or a phone number. |
 | [`<drishti-multiselect>`](drishti-multiselect.md) | Several choices from a list, shown as chips. |
 | [`<drishti-nav-list>`](drishti-nav-list.md) | A filterable list of pages or items. |
+| [`<drishti-notice-list>`](drishti-notice-list.md) | Job progress and run card, notice list, bulk Save bar, upload file list |
 | [`<drishti-number>`](drishti-number.md) | A number typed or stepped, kept within its bounds and on its step. |
+| [`<drishti-progress>`](drishti-progress.md) | Job progress and run card, notice list, bulk Save bar, upload file list |
 | [`<drishti-select>`](drishti-select.md) | One choice from a list, with a search box for long lists. |
 | [`<drishti-slider>`](drishti-slider.md) | One value or a range picked on a track. |
 | [`<drishti-split>`](drishti-split.md) | Panes with a divider the reader can drag. |
@@ -67,6 +71,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-tags>`](drishti-tags.md) | Free words kept as a list of tags. |
 | [`<drishti-time>`](drishti-time.md) | A time of day read from what people type. |
 | [`<drishti-tree-picker>`](drishti-tree-picker.md) | Choices from a hierarchy, opened under a button. |
+| [`<drishti-upload-list>`](drishti-upload-list.md) | Job progress and run card, notice list, bulk Save bar, upload file list |
 | [`<drishti-wizard>`](drishti-wizard.md) | Steps taken in order, each checked before the next. |
 
 ## The designer kit

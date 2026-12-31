@@ -21,7 +21,7 @@
    layer. The same part keeps an action that sends a selection (`each:` in a host effect's `with`, level 1.13) off, with the reason in
    words, while its panel's selection is empty or above the action's max, checked again at each selection change and each draw. Nothing
    is bound for a view that offers none of these. */
-import { tx } from '../../../elements/drishti-kernel/src/drishti_index.js';
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { DragLayer } from './drishti_drag-layer.js';
 import { dragFacts } from './drishti_drag-model.js';
 
@@ -151,5 +151,29 @@ export function viewDrag(view) {
     answer(panel, key, result) { layer.answer(panel, key, result); },
     gate: gate,
     destroy() { if (typeof off === 'function') { off(); } watched.forEach((w) => { if (w.observer) { w.observer.disconnect(); } }); watched.clear(); layer.destroy(); },
+  };
+}
+
+/**
+ * Binds the drag layer to a <drishti-tree> element that offers re-parenting (its `reparent` option, level 1.13 2.21.9): a node row dragged
+ * onto another raises drishti:move {panel, key, parent} on the element (parent '' for the top), and the keyboard way drishti:move-to
+ * {panel, key}; the row stays dimmed at its target until the page calls answer(key, result). Rows carry data-dv-key (the element sets it).
+ * @param {Element} el
+ * @returns {{layer: DragLayer, answer: function(string, Object): void, destroy: function(): void}}
+ */
+export function treeDrag(el) {
+  const id = el.id || 'tree', win = el.ownerDocument.defaultView || {};
+  const layer = new DragLayer(el, { emit: (n, d) => el.dispatchEvent(new win.CustomEvent('drishti:' + n, { detail: d, bubbles: true, composed: true })) });
+  layer.panel(id, el, { panel: id, kind: 'tree', title: el.getAttribute('aria-label') || id, move: 'tree', reorder: false, drag: null, accepts: [] });
+  let queued = false;
+  const raf = typeof win.requestAnimationFrame === 'function' ? (fn) => win.requestAnimationFrame(fn) : (fn) => fn();
+  const observer = typeof win.MutationObserver === 'function' ? new win.MutationObserver(() => {
+    if (!queued) { queued = true; raf(() => { queued = false; layer.refresh(id); }); }
+  }) : null;
+  if (observer) { observer.observe(el, { childList: true, subtree: true }); }
+  return {
+    layer: layer,
+    answer(key, result) { layer.answer(id, key, result); },
+    destroy() { if (observer) { observer.disconnect(); } layer.destroy(); },
   };
 }

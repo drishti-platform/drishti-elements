@@ -20,8 +20,8 @@
    already ended when first seen. Paints are capped (Pacer, level 1.5) and draw the newest rows. Text only (textContent), no address, no
    function option. Roles: group, progressbar, list; the end of a run is announced politely. The element contract is
    docs/element-contracts/drishti-progress.md; registration and export come with the registration. */
-import { tx, announce } from '../../../elements/drishti-kernel/src/drishti_index.js';
-import { InputBase, uid, button } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
+import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { InputBase, uid, button } from '../../drishti-inputs-core/src/drishti_index.js';
 import { RUN_STATES, RunWatch, Pacer, normalizeRuns, stepWords, timeText, plainText } from './drishti_runs-model.js';
 
 /** @private the default words of each known state, through the words hook */

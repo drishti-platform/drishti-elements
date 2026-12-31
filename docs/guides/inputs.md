@@ -31,6 +31,7 @@ Use it for anything a person types, picks or approves: buttons, selects, date an
 | [`drishti-inputs-filters`](../api/drishti-inputs-filters.md) | The filter bar, the query builder and the what-if controls |
 | [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded |
 | [`drishti-inputs-more`](../api/drishti-inputs-more.md) | Number input, slider, masked text, tags input, accordion and wizard |
+| [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) | Job progress and run card, notice list, bulk Save bar, upload file list |
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).
 
