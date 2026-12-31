@@ -21,7 +21,7 @@ A reader's notices (the inbox): each with its title, time, kind, typed fields an
 event with the notice's key and nothing else. The element calls no contract and no address, marks nothing read by itself and never
 moves the reader (no navigation, no scroll of the page, no focus taken from outside it). Source of the shape: Rachana level 1.13,
 2.21.5 (the inbox is a live table; the page's list for the event calls the host's mark-read contract). Library: `drishti-inputs-more`
-(class `NoticeList`). Registration, export and painter use come with the registration.
+(class `NoticeList`). The tag, the export and the painter use come with the registration.
 
 ## Data: a notice row
 
