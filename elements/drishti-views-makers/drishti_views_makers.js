@@ -610,7 +610,7 @@
       const options = () => ({ data: { rows: ds.held || rows, idField: d.node, parentField: d.parent || 'parent', labelField: d.label || d.node,
         getPath: d.path ? (r) => pathOf(r[d.path]) : undefined, measures: measures }, mode: d.mode || 'grid', toneField: d.toneBy || undefined, density: ctx.density || 'compact',
       title: panel.title || '', label: panel.title || panel.id, openDepth: d.open === -1 ? -1 : d.open > 0 ? d.open : 1,
-      hooks: keysInPage(panel) ? { rowData: (r) => ({ dvKey: r.__id }) } : undefined });
+      grid: keysInPage(panel) ? { rowData: (r) => ({ dvKey: r.__id }) } : undefined });
       let t = new T.Tree(box, options());
       const redraw = later(ctx, () => { const mode = t.mode; t.destroy(); box.textContent = ''; t = new T.Tree(box, Object.assign(options(), mode ? { mode: mode } : {})); });
       return { get component() { return t; }, change: redraw, destroy() { t.destroy(); } };

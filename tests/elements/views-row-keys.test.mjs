@@ -65,8 +65,8 @@ test('row keys: a tree that reparents marks each node row by its node; one that 
   const ctx = { density: 'compact' };
   await MAKERS.tree.make({ Tree }, {}, { id: 't', kind: 'tree', reparent: true, data: { dataset: 'n', node: 'node', parent: 'parent' } }, ds, ctx);
   await MAKERS.tree.make({ Tree }, {}, { id: 't2', kind: 'tree', data: { dataset: 'n', node: 'node' } }, ds, ctx);
-  assert.deepEqual(made[0].hooks.rowData({ __id: 'NS-1' }), { dvKey: 'NS-1' });
-  assert.equal(made[1].hooks, undefined);
+  assert.deepEqual(made[0].grid.rowData({ __id: 'NS-1' }), { dvKey: 'NS-1' });
+  assert.equal(made[1].grid, undefined);
 });
 
 function table(panel, kind) {
