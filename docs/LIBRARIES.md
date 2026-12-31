@@ -102,7 +102,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 118,601 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
+| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 119,367 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
 | [`drishti-inputs-code`](api/drishti-inputs-code.md) | stable | 3 | 52,751 | The code editor and diff over CodeMirror | `kernel`, `inputs-core` |
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | stable | 3 | 51,914 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 58,131 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
@@ -130,7 +130,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-locale-hi`](api/drishti-locale-hi.md) | preview | 1 | 113,078 | Hindi words for the libraries and the grid (a lazy library) | `kernel` |
+| [`drishti-locale-hi`](api/drishti-locale-hi.md) | preview | 1 | 113,178 | Hindi words for the libraries and the grid (a lazy library) | `kernel` |
 
 ## Maps
 
@@ -168,7 +168,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
 | [`drishti-tree-decomposition`](api/drishti-tree-decomposition.md) | stable | 2 | 11,733 | The decomposition tree | `kernel`, `values` |
-| [`drishti-tree-core`](api/drishti-tree-core.md) | stable | 3 | 95,157 | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen | `kernel`, `values`, `visual`, `inputs-core` |
+| [`drishti-tree-core`](api/drishti-tree-core.md) | stable | 3 | 95,234 | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-tree-spans`](api/drishti-tree-spans.md) | stable | 4 | 39,150 | Spans: a trace, a Gantt chart and a timeline of one shared time axis | `kernel`, `values`, `visual`, `tree-core` |
 | [`drishti-tree-compare`](api/drishti-tree-compare.md) | preview | 5 | 34,113 | Run compare: two aligned span waterfalls with change tones and deltas (a lazy part) | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
 | [`drishti-tree-sequence`](api/drishti-tree-sequence.md) | stable | 5 | 41,424 | Sequence diagrams | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
@@ -198,15 +198,15 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 97,254 bytes | 1 |
-| A grid | `grid-view` | 986,816 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,080,100 bytes | 12 |
-| A chart | `chart-core` | 445,417 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 395,460 bytes | 5 |
-| A network | `graph-core` | 463,631 bytes | 5 |
+| A grid | `grid-view` | 987,582 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,080,866 bytes | 12 |
+| A chart | `chart-core` | 446,183 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 396,303 bytes | 5 |
+| A network | `graph-core` | 464,397 bytes | 5 |
 | A painted view of words and tables | `views-core`, `views-kinds` | 512,965 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 545,479 bytes + ECharts | 7 |
 | In-page events | `events-core` | 253,680 bytes | 3 |
-| The designer | `designer` | 775,803 bytes | 10 |
+| The designer | `designer` | 776,646 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

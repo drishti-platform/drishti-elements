@@ -430,14 +430,14 @@
     function drawPartition(doc, c, shape, size) {
       const P = partition(c.model, { sizeBy: c.sizeBy, focus: c.focus, depth: 4 }), t = c.theme, W = Math.max(200, size.width), H = Math.max(200, size.height);
       const rings = Math.max(1, P.reduce((a, s) => Math.max(a, s.depth), 0) + 1);
-      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'group', 'aria-label': (shape === 'sunburst' ? tx('Sunburst') : tx('Icicle')) + tx(' sized by ') + c.model.measure(c.sizeBy).label });
+      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'tree', 'aria-label': (shape === 'sunburst' ? tx('Sunburst') : tx('Icicle')) + tx(' sized by ') + c.model.measure(c.sizeBy).label });
       const R = Math.min(W, H) / 2 - 10, ring = R / rings, cx = W / 2, cy = H / 2, rowH = H / rings;
       P.forEach((s) => {
         if (s.a1 - s.a0 < 0.0005) { return; }
         const n = c.model.node(s.id), fill = s.depth === 0 && shape === 'sunburst' ? t.surface2 : nodeColour(c, n);
         const label = n.label + ': ' + c.model.measure(c.sizeBy).label + ' ' + c.text(c.sizeBy, s.value) + ' (' + Math.round((s.a1 - s.a0) * 1000) / 10 + '% of ' + c.model.node(P[0].id).label + ')';
         const common = { class: stateClass(c, n, 'dt-slice'), 'data-id': n.id, fill: fill, 'fill-opacity': s.depth === 0 ? (shape === 'sunburst' ? 1 : 0.35) : Math.max(0.5, 0.92 - s.depth * 0.08), stroke: t.surface, 'stroke-width': 1,
-          tabindex: '-1', role: 'img', 'aria-label': label, 'stroke-dasharray': n.moved ? '4 3' : null };
+          tabindex: '-1', role: 'treeitem', 'aria-level': n.depth + 1, 'aria-selected': String(c.selected === n.id), 'aria-label': label, 'stroke-dasharray': n.moved ? '4 3' : null };
         let el, lx, ly, room;
         if (shape === 'sunburst') {
           const r0 = s.depth === 0 ? 0 : s.depth * ring, r1 = (s.depth + 1) * ring - 1;

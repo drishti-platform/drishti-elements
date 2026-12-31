@@ -63,6 +63,13 @@ export interface DrishtiBoardElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** <drishti-bulk-bar> of drishti-inputs-runs. */
+export interface DrishtiBulkBarElement extends HTMLElement {
+  disabled: boolean;
+  options: unknown;
+  value: unknown;
+}
+
 /** The detail of each event of <drishti-button> that its library types. */
 export interface DrishtiButtonEvents {
   'drishti:change': { pressed: boolean };
@@ -282,6 +289,13 @@ export interface DrishtiInspectorElement extends HTMLElement {
   options: InspectorOptions;
 }
 
+/** <drishti-job> of drishti-inputs-runs. */
+export interface DrishtiJobElement extends HTMLElement {
+  disabled: boolean;
+  options: unknown;
+  value: unknown;
+}
+
 /** <drishti-layout-canvas> of drishti-designer. */
 export interface DrishtiLayoutCanvasElement extends HTMLElement {
   options: LayoutCanvasOptions;
@@ -330,6 +344,13 @@ export interface DrishtiNavListElement extends HTMLElement {
   value: NavListOptions['value'];
 }
 
+/** <drishti-notice-list> of drishti-inputs-runs. */
+export interface DrishtiNoticeListElement extends HTMLElement {
+  disabled: boolean;
+  options: unknown;
+  value: unknown;
+}
+
 /** The detail of each event of <drishti-number> that its library types. */
 export interface DrishtiNumberEvents {
   'drishti:change': { value: number | null };
@@ -351,6 +372,13 @@ export interface DrishtiOutlineElement extends HTMLElement {
 /** <drishti-palette> of drishti-designer. */
 export interface DrishtiPaletteElement extends HTMLElement {
   options: Record<string, unknown>;
+}
+
+/** <drishti-progress> of drishti-inputs-runs. */
+export interface DrishtiProgressElement extends HTMLElement {
+  disabled: boolean;
+  options: unknown;
+  value: unknown;
 }
 
 /** The detail of each event of <drishti-select> that its library types. */
@@ -506,7 +534,9 @@ export interface DrishtiTreeEvents {
 export interface DrishtiTreeElement extends HTMLElement {
   data: TreeOptions['data'];
   options: TreeOptions;
+  answerMove(...args: unknown[]): unknown;
   mount(...args: unknown[]): unknown;
+  undrag(...args: unknown[]): unknown;
 }
 
 /** The detail of each event of <drishti-tree-picker> that its library types. */
@@ -534,6 +564,13 @@ export interface DrishtiTurnElement extends HTMLElement {
   options: TurnOptions;
   reducer: TurnOptions['reducer'];
   mount(...args: unknown[]): unknown;
+}
+
+/** <drishti-upload-list> of drishti-inputs-runs. */
+export interface DrishtiUploadListElement extends HTMLElement {
+  disabled: boolean;
+  options: unknown;
+  value: unknown;
 }
 
 /** The detail of each event of <drishti-wizard> that its library types. */
@@ -587,6 +624,7 @@ declare global {
   interface HTMLElementTagNameMap {
     'drishti-accordion': DrishtiAccordionElement;   // the custom element <drishti-accordion>
     'drishti-board': DrishtiBoardElement;   // the custom element <drishti-board>
+    'drishti-bulk-bar': DrishtiBulkBarElement;   // the custom element <drishti-bulk-bar>
     'drishti-button': DrishtiButtonElement;   // the custom element <drishti-button>
     'drishti-button-group': DrishtiButtonGroupElement;   // the custom element <drishti-button-group>
     'drishti-chart': DrishtiChartElement;   // the custom element <drishti-chart>
@@ -605,13 +643,16 @@ declare global {
     'drishti-grid': DrishtiGridElement;   // the custom element <drishti-grid>
     'drishti-inert': DrishtiInertElement;   // the custom element <drishti-inert>
     'drishti-inspector': DrishtiInspectorElement;   // the custom element <drishti-inspector>
+    'drishti-job': DrishtiJobElement;   // the custom element <drishti-job>
     'drishti-layout-canvas': DrishtiLayoutCanvasElement;   // the custom element <drishti-layout-canvas>
     'drishti-masked': DrishtiMaskedElement;   // the custom element <drishti-masked>
     'drishti-multiselect': DrishtiMultiselectElement;   // the custom element <drishti-multiselect>
     'drishti-nav-list': DrishtiNavListElement;   // the custom element <drishti-nav-list>
+    'drishti-notice-list': DrishtiNoticeListElement;   // the custom element <drishti-notice-list>
     'drishti-number': DrishtiNumberElement;   // the custom element <drishti-number>
     'drishti-outline': DrishtiOutlineElement;   // the custom element <drishti-outline>
     'drishti-palette': DrishtiPaletteElement;   // the custom element <drishti-palette>
+    'drishti-progress': DrishtiProgressElement;   // the custom element <drishti-progress>
     'drishti-select': DrishtiSelectElement;   // the custom element <drishti-select>
     'drishti-sequence': DrishtiSequenceElement;   // the custom element <drishti-sequence>
     'drishti-slider': DrishtiSliderElement;   // the custom element <drishti-slider>
@@ -626,6 +667,7 @@ declare global {
     'drishti-tree': DrishtiTreeElement;   // the custom element <drishti-tree>
     'drishti-tree-picker': DrishtiTreePickerElement;   // the custom element <drishti-tree-picker>
     'drishti-turn': DrishtiTurnElement;   // the custom element <drishti-turn>
+    'drishti-upload-list': DrishtiUploadListElement;   // the custom element <drishti-upload-list>
     'drishti-wizard': DrishtiWizardElement;   // the custom element <drishti-wizard>
     'drishti-yaml-pane': DrishtiYamlPaneElement;   // the custom element <drishti-yaml-pane>
     'elements-shell': ElementsShellElement;   // the custom element <elements-shell>

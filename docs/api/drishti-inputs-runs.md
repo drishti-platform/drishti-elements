@@ -78,6 +78,10 @@ Returns `?string[]`.
 
 Remembers each run's state across row updates and says which runs have just ended: an end event once per run, and never for a run that was already ended the first time it was seen (a page opened after the run ended does not react to it).
 
+#### `new RunWatch()`
+
+A watch that has seen no rows yet: the first rows close the runs already ended, without an event.
+
 #### `RunWatch.update(runs)`
 
 Takes the newest rows; answers the runs that ended since the last rows, each with the state that ended it.
@@ -191,11 +195,15 @@ Returns `boolean`: false: a new row past the limit, or no key or field.
 
 #### `Pending.records()`
 
+The changed rows to send, one record per row: its key, the changed values and the version it was read at.
+
 Returns `Array&lt;{key: string, values: Object, version: *}&gt;`.
 
 #### `Pending.clear()`
 
 Forgets every change.
+
+Returns `void`.
 
 #### `Pending.cells()`
 

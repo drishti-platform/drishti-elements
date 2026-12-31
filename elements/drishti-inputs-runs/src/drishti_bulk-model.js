@@ -57,12 +57,18 @@ export class Pending {
     return true;
   }
 
-  /** @returns {Array<{key: string, values: Object, version: *}>} */
+  /**
+   * The changed rows to send, one record per row: its key, the changed values and the version it was read at.
+   * @returns {Array<{key: string, values: Object, version: *}>}
+   */
   records() {
     return Array.from(this.rows, ([key, r]) => Object.assign({ key: key, values: Object.fromEntries(r.values) }, r.version === undefined ? {} : { version: r.version }));
   }
 
-  /** Forgets every change. */
+  /**
+   * Forgets every change.
+   * @returns {void}
+   */
   clear() { this.rows.clear(); }
 
   /**

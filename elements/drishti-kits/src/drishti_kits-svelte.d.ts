@@ -17,7 +17,7 @@
 /* The Svelte kit's types: each component's props (the element's attributes and properties, with its library's own types) and its handlers.
    Svelte is the application's own (a peer): these types read its types. */
 import type { Component, Snippet } from 'svelte';
-import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiAccordionEvents, DrishtiBoardEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMaskedEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiNumberEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSliderEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTagsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, DrishtiWizardEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
+import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiJobElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNoticeListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiAccordionEvents, DrishtiBoardEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMaskedEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiNumberEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSliderEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTagsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, DrishtiWizardEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
 
 export type { KitHandler } from './drishti_kits-elements.js';
 
@@ -104,6 +104,35 @@ export interface DrishtiBoardSvelteProps extends KitSvelteProps {
   onReady?: KitHandler<DrishtiBoardEvents['drishti:ready']>;
 }
 export declare const DrishtiBoard: Component<DrishtiBoardSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-bulk-bar> (drishti-inputs-runs); bind:element gives the element. */
+export interface DrishtiBulkBarSvelteProps extends KitSvelteProps {
+  element?: DrishtiBulkBarElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiBulkBarElement['disabled'];
+  options?: DrishtiBulkBarElement['options'];
+  value?: DrishtiBulkBarElement['value'];
+  onAction?: KitHandler;
+  onChange?: KitHandler;
+  onDiscard?: KitHandler;
+  onSave?: KitHandler;
+}
+export declare const DrishtiBulkBar: Component<DrishtiBulkBarSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-button> (drishti-inputs-core); bind:element gives the element. */
 export interface DrishtiButtonSvelteProps extends KitSvelteProps {
@@ -500,6 +529,32 @@ export interface DrishtiInspectorSvelteProps extends KitSvelteProps {
 }
 export declare const DrishtiInspector: Component<DrishtiInspectorSvelteProps, {}, 'element'>;
 
+/** The props of <drishti-job> (drishti-inputs-runs); bind:element gives the element. */
+export interface DrishtiJobSvelteProps extends KitSvelteProps {
+  element?: DrishtiJobElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiJobElement['disabled'];
+  options?: DrishtiJobElement['options'];
+  value?: DrishtiJobElement['value'];
+  onCancel?: KitHandler;
+}
+export declare const DrishtiJob: Component<DrishtiJobSvelteProps, {}, 'element'>;
+
 /** The props of <drishti-layout-canvas> (drishti-designer); bind:element gives the element. */
 export interface DrishtiLayoutCanvasSvelteProps extends KitSvelteProps {
   element?: DrishtiLayoutCanvasElement | null;
@@ -592,6 +647,33 @@ export interface DrishtiNavListSvelteProps extends KitSvelteProps {
 }
 export declare const DrishtiNavList: Component<DrishtiNavListSvelteProps, {}, 'element'>;
 
+/** The props of <drishti-notice-list> (drishti-inputs-runs); bind:element gives the element. */
+export interface DrishtiNoticeListSvelteProps extends KitSvelteProps {
+  element?: DrishtiNoticeListElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiNoticeListElement['disabled'];
+  options?: DrishtiNoticeListElement['options'];
+  value?: DrishtiNoticeListElement['value'];
+  onMark?: KitHandler;
+  onOpen?: KitHandler;
+}
+export declare const DrishtiNoticeList: Component<DrishtiNoticeListSvelteProps, {}, 'element'>;
+
 /** The props of <drishti-number> (drishti-inputs-more); bind:element gives the element. */
 export interface DrishtiNumberSvelteProps extends KitSvelteProps {
   element?: DrishtiNumberElement | null;
@@ -632,6 +714,32 @@ export interface DrishtiPaletteSvelteProps extends KitSvelteProps {
   options?: DrishtiPaletteElement['options'];
 }
 export declare const DrishtiPalette: Component<DrishtiPaletteSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-progress> (drishti-inputs-runs); bind:element gives the element. */
+export interface DrishtiProgressSvelteProps extends KitSvelteProps {
+  element?: DrishtiProgressElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiProgressElement['disabled'];
+  options?: DrishtiProgressElement['options'];
+  value?: DrishtiProgressElement['value'];
+  onCancel?: KitHandler;
+}
+export declare const DrishtiProgress: Component<DrishtiProgressSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-select> (drishti-inputs-core); bind:element gives the element. */
 export interface DrishtiSelectSvelteProps extends KitSvelteProps {
@@ -919,6 +1027,36 @@ export interface DrishtiTurnSvelteProps extends KitSvelteProps {
   onReady?: KitHandler<DrishtiTurnEvents['drishti:ready']>;
 }
 export declare const DrishtiTurn: Component<DrishtiTurnSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-upload-list> (drishti-inputs-runs); bind:element gives the element. */
+export interface DrishtiUploadListSvelteProps extends KitSvelteProps {
+  element?: DrishtiUploadListElement | null;
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiUploadListElement['disabled'];
+  options?: DrishtiUploadListElement['options'];
+  value?: DrishtiUploadListElement['value'];
+  onFiles?: KitHandler;
+  onReady?: KitHandler;
+  onRefused?: KitHandler;
+  onRemove?: KitHandler;
+  onSend?: KitHandler;
+}
+export declare const DrishtiUploadList: Component<DrishtiUploadListSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-wizard> (drishti-inputs-more); bind:element gives the element. */
 export interface DrishtiWizardSvelteProps extends KitSvelteProps {

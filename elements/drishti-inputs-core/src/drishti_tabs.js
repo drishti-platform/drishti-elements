@@ -41,6 +41,8 @@ import { InputBase, uid } from './drishti_inputs-dom.js';
 
 /**
  * Tabs. Events: change {value, previous}, close {value} (the tab is removed unless the listener's page keeps it by calling addTab again).
+ * A closable tab is closed with Delete on the tab (said to assistive technology as its description) or with a click on its ×, which is a
+ * mark for the pointer and not a control of its own.
  */
 export class Tabs extends InputBase {
   /**
@@ -72,7 +74,11 @@ export class Tabs extends InputBase {
     const btn = this.el('button', { cls: 'di-tab', data: { tab: def.id }, attrs: { type: 'button', role: 'tab', id: tid, 'aria-controls': pid, tabindex: '-1', disabled: def.disabled || null } });
     btn.appendChild(this.el('span', { cls: 'di-tab-label', text: def.label }));
     if (def.badge !== undefined && def.badge !== null && def.badge !== '') { btn.appendChild(this.el('span', { cls: 'di-tab-badge', text: String(def.badge) })); }
-    if (def.closable) { btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { role: 'button', 'aria-label': tx('Close {label}', { label: def.label }), title: tx('Close {label}', { label: def.label }) } })); }
+    if (def.closable) {
+      btn.setAttribute('aria-keyshortcuts', 'Delete');
+      btn.setAttribute('aria-describedby', this.closeHint());
+      btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { 'aria-hidden': 'true', title: tx('Close {label}', { label: def.label }) } }));
+    }
     const panel = this.el('div', { cls: 'di-tabpanel', data: { panel: def.id }, attrs: { role: 'tabpanel', id: pid, 'aria-labelledby': tid, tabindex: '0', hidden: true } });
     btn.addEventListener('click', (e) => {
       if (e.target.closest('.di-tab-x')) { this.close(def.id); return; }
@@ -82,6 +88,15 @@ export class Tabs extends InputBase {
     this.list.appendChild(btn);
     this.body.appendChild(panel);
     this.tabs.push({ def: def, btn: btn, panel: panel, made: false, n: n });
+  }
+
+  /** @private the id of the one sentence every closable tab is described by (kept outside the tablist, which holds tabs only) */
+  closeHint() {
+    if (!this.hint) {
+      this.hint = this.el('span', { text: tx('Press Delete to close'), attrs: { id: this.uid + '-hint', hidden: true } });
+      this.host.appendChild(this.hint);
+    }
+    return this.uid + '-hint';
   }
 
   /** @private the panel's content, made the first time */
@@ -180,8 +195,16 @@ export class Tabs extends InputBase {
     }
   }
 
-  /** @private the x or Delete: tells the page, then removes */
-  close(id) { this.emit('close', { value: id }); this.removeTab(id); }
+  /** @private the x or Delete: tells the page, then removes; focus that was on the tab goes to the one now open, else its neighbour */
+  close(id) {
+    const at = this.tabs.findIndex((t) => t.def.id === id), had = at >= 0 && this.doc.activeElement === this.tabs[at].btn;
+    this.emit('close', { value: id });
+    this.removeTab(id);
+    if (!had) { return; }
+    const rest = this.tabs.slice(at).concat(this.tabs.slice(0, at).reverse());
+    const next = rest.find((t) => t.def.id === this.value) || rest.find((t) => !t.def.disabled);
+    if (next) { next.btn.focus(); }
+  }
 
   /**
    * Changes a tab's badge (a count or word; empty removes it).

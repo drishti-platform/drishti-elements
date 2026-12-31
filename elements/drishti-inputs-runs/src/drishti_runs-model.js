@@ -86,6 +86,7 @@ export function stepWords(steps) {
  * that was already ended the first time it was seen (a page opened after the run ended does not react to it).
  */
 export class RunWatch {
+  /** A watch that has seen no rows yet: the first rows close the runs already ended, without an event. */
   constructor() {
     /** @private id -> true once the run's end is decided (raised or not to be raised) */ this.closed = new Map();
   }
