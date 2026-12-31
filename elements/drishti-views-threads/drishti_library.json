@@ -13,6 +13,9 @@
   "css": [
     "elements/drishti-views-threads/drishti_views-threads.css"
   ],
+  "elements": [
+    "drishti-threads"
+  ],
   "budget": {
     "js": 31000, "min": 20000
   },

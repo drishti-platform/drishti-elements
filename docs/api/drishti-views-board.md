@@ -24,6 +24,7 @@ Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.el
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-views-core`](drishti-views-core.md) |
 | Provides | `views.part`: `board` |
+| Custom elements | `<drishti-board>` |
 
 ## drishti_board.js
 

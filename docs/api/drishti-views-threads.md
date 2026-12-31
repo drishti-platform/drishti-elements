@@ -24,6 +24,7 @@ Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drisht
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-views-core`](drishti-views-core.md) |
 | Provides | `views.part`: `threads` |
+| Custom elements | `<drishti-threads>` |
 
 ## drishti_threads.js
 

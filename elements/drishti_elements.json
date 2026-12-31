@@ -1226,6 +1226,9 @@
       "css": [
         "elements/drishti-views-board/drishti_views-board.css"
       ],
+      "elements": [
+        "drishti-board"
+      ],
       "provides": {
         "views.part": [
           "board"
@@ -1346,6 +1349,9 @@
       ],
       "css": [
         "elements/drishti-views-threads/drishti_views-threads.css"
+      ],
+      "elements": [
+        "drishti-threads"
       ],
       "provides": {
         "views.part": [
