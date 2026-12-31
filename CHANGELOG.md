@@ -49,6 +49,10 @@ kernel theme; the server additions of drishti-math with their vectors.
   library is enough, as for every other element; it was left to the page to call `install`, so a copied example drew an empty box. A page
   that calls `install` needs no change.
 
+### Fixed
+
+- **Reference headings and tables show types as written.** `Array<KitElement>` no longer appears as `Array&lt;KitElement&gt;`, and the links to those headings carry the matching anchors.
+
 ### Option schemas and kind manifests (format 1)
 
 - A button's `action`, `data` and `attrs` (also on each button of a group) and a form field's `hook` are code-only: a page's script sets them, never
