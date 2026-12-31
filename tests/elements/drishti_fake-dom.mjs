@@ -52,6 +52,7 @@ export class FakeEl {
   set textContent(t) { this.childNodes.forEach((n) => { n.parentNode = null; }); this.childNodes = []; if (t !== '' && t !== null && t !== undefined) { this.appendChild(new FakeText(this.ownerDocument, t)); } }
   set innerHTML(v) { throw new Error('innerHTML is a markup sink'); }
   appendChild(n) { if (n.parentNode) { n.parentNode.childNodes = n.parentNode.childNodes.filter((x) => x !== n); } n.parentNode = this; this.childNodes.push(n); return n; }
+  insertBefore(n, ref) { if (!ref) { return this.appendChild(n); } n.remove(); const i = this.childNodes.indexOf(ref); this.childNodes.splice(i, 0, n); n.parentNode = this; return n; }
   append(...ns) { ns.forEach((n) => this.appendChild(typeof n === 'string' ? new FakeText(this.ownerDocument, n) : n)); }
   setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'class') { this.className = String(v); } }
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }

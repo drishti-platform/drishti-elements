@@ -1,7 +1,8 @@
 # Element contract: the upload file list (`el.file-drop` with an upload contract)
 
-Files on their way through an upload contract: the drop zone of `<drishti-file-drop>` and one line per file with its progress, the
-server's check words and Remove. The element holds no address and sends no byte. Source of the shape: Rachana level 1.13, 2.21.4.
+Files on their way through an upload contract, drawn as layout U1: a large drop area (the words "Drop files here", the look of a
+"Choose files" button, then the accepted endings, the size ceiling and the most files in one line) and one card per file with its name,
+size, state in words, its own progress, the server's check words and Cancel (while it goes up) or Remove. The element holds no address and sends no byte. Source of the shape: Rachana level 1.13, 2.21.4.
 Library: `drishti-inputs-more` (class `UploadList`). The tag, the export and the offer as `el.file-drop` with an `upload` key come with
 S16; until then the class is used directly.
 
@@ -11,7 +12,9 @@ S16; until then the class is used directly.
 |---|---|---|---|
 | `accept` | list of text | any | name endings the zone takes (`.jsonl`); media types in the list are the server's to check |
 | `multiple` | integer from 1 | `1` | the most files; with 1 a new file replaces the old |
-| `label`, `hint` | text | "Files", the accepted endings | words of the zone and the group |
+| `maxBytes` | integer above 0 | none | the size ceiling said in the zone's line ("up to 2 GB"); a larger file is a refused card, never sent (the server keeps its own ceiling) |
+| `label` | text | "Files" | the group's name, shown above the zone |
+| `hint` | text | the endings, the ceiling and the most files | the zone's line under its words |
 | `disabled` | boolean | `false` | nothing can be chosen or removed |
 
 No address option and no function option.
@@ -31,18 +34,32 @@ No address option and no function option.
 | Event | Detail | When |
 |---|---|---|
 | `drishti:files` | `{files: [reply]}` | the accepted set changed |
-| `drishti:refused` | `{name, reason}` | a file was not taken (ending, or above `multiple`) |
+| `drishti:refused` | `{name, reason}` | a file was not taken (ending, `maxBytes`, or above `multiple`): it is a refused card |
+| `drishti:ready` | `{ready}` | whether there is a file and every card is Ready changed (a host keeps its Load off until it is true) |
 
 The value (`getValue()`) is the accepted replies in the order of the files. A reply with a failed check or without a handle is refused and
-is never a value. Only `handle`, `name`, `bytes`, `mediaType` and `checks` are kept from a reply. `busy` is true while a file goes up.
+is never a value. Only `handle`, `name`, `bytes`, `mediaType` and `checks` are kept from a reply. `busy` is true while a file goes up;
+`ready` is true when there is a file and every card is Ready.
+
+## States of a card
+
+| State (`data-state`) | Words | Button | Below |
+|---|---|---|---|
+| `sending` | "Uploading 62 %" | Cancel | the progress bar |
+| `done` | "Ready" | Remove | each check's words, marked Passed |
+| `failed` | "Checks failed" | Remove | each check's words, marked Passed or Failed |
+| `refused` | "Refused" | Remove | the words of the refusal (the server's, or "This file type is not accepted. Accepted: …") |
 
 ## Accessibility
 
-The element is a `group` with a name; the zone is a button (Enter or Space chooses). Each bar is a `progressbar` named for its file. Each
-Remove is a native button named "Remove <name>"; after it the focus moves to the next Remove, else to the zone. A finished or refused
-file is announced politely; a file not taken is an `alert`. State is drawn in words; every text goes in through `textContent`.
+The element is a `group` with a name; the zone is a button named "Choose files or drop them here" (Enter or Space chooses; the
+"Choose files" inside it is its look, hidden from a screen reader, so no control is nested in another). Each card is a list item named
+for its file; each bar is a `progressbar` named for its file. Cancel and Remove are native buttons named "Cancel the upload of <name>"
+and "Remove <name>"; after one the focus moves to the next card's button, else to the zone. A ready, failed or refused file is announced
+politely. State is drawn in words; every text goes in through `textContent`.
 
 ## Tokens and classes
 
-Classes `di-upload-*` in `staging/drishti-inputs-more/drishti_upload-list.css`. Tokens: `--d-accent`, `--d-border`, `--d-ok`, `--d-bad`,
-`--d-muted`, `--d-ink`, `--d-sp-2`, `--d-sp-4`, `--d-sp-6`, `--d-sp-8`, `--d-radius-pill`, `--d-fs-12`.
+Classes `di-upload-*` in `staging/drishti-inputs-more/drishti_upload-list.css`. Tokens: `--d-accent`, `--d-accent-tint`, `--d-border`, `--d-ok`,
+`--d-bad`, `--d-muted`, `--d-ink`, `--d-surface`, `--d-sp-2`, `--d-sp-4`, `--d-sp-6`, `--d-sp-8`, `--d-sp-16`, `--d-radius`, `--d-radius-pill`,
+`--d-fs-12`, `--d-fs-14`.

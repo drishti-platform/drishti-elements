@@ -55,7 +55,7 @@ test('upload: a chosen file raises send, progress moves its bar, the accepted re
   assert.equal(got[1][0], 'files');
   assert.equal(got[1][1].files[0].handle, 'h1');
   assert.equal('sha256' in got[1][1].files[0], false);
-  assert.ok(host.textContent.includes('Passed') && host.textContent.includes('type: JSON lines'));
+  assert.ok(host.textContent.includes('Passed') && host.textContent.includes('JSON lines') && host.textContent.includes('Ready'));
   c.setRefused(id, 'late');                                                     // a finished line takes no more reports
   assert.equal(c.getValue().length, 1);
   c.drop.take(file('a.exe'));
@@ -92,6 +92,60 @@ test('upload: several files keep their order, the ones above the most are refuse
   c.setDisabled(true);
   c.add([file('4')]);
   assert.equal(got.length, 3);
+});
+
+test('upload model: the zone line of layout U1 and the state words', () => {
+  assert.equal(U.zoneHint(['.jsonl', '.gz', '.zip'], 2e9, 4), '.jsonl, .gz or .zip \u00b7 up to 2 GB \u00b7 4 files at most');
+  assert.equal(U.zoneHint([], 0, 1), 'one file');
+  assert.equal(U.limitBytes('2000'), 2000); assert.equal(U.limitBytes(-1), 0); assert.equal(U.limitBytes('x'), 0);
+  assert.deepEqual(['sending', 'done', 'failed', 'refused'].map((k) => U.stateWords(k, 62)), ['Uploading 62 %', 'Ready', 'Checks failed', 'Refused']);
+});
+
+test('upload U1: the zone says its words, a refused ending or size is a card never sent, Cancel while sending, ready when every card is', () => {
+  const p = fakePage(), host = p.host();
+  const c = new UploadList(host, { accept: ['.jsonl', '.gz', '.zip', 'text/csv'], multiple: 4, maxBytes: 1000, label: 'Load a file' });
+  const got = listen(host, ['send', 'refused', 'ready', 'remove', 'files']);
+  const title = host.byClass('di-upload-title')[0];
+  assert.equal(title.textContent, 'Drop files here');
+  assert.ok(host.textContent.includes('Choose files'));
+  assert.ok(host.textContent.includes('.jsonl, .gz or .zip \u00b7 up to 1 KB \u00b7 4 files at most'));
+  assert.equal(c.drop.input.getAttribute('accept'), '.jsonl,.gz,.zip');
+  assert.equal(c.drop.zone.getAttribute('role'), 'button');
+  c.drop.zone.dispatchEvent(new FakeEvent('dragenter', { bubbles: true }));
+  assert.equal(title.textContent, 'Release to upload');
+  c.drop.zone.dispatchEvent(new FakeEvent('dragleave', { bubbles: true }));
+  assert.equal(title.textContent, 'Drop files here');
+  c.add([file('positions.jsonl.gz', 500), file('notes.pdf', 90), file('huge.zip', 5000)]);
+  assert.deepEqual(got.map(([n]) => n), ['send', 'refused', 'refused']);
+  assert.equal(title.textContent, 'Drop more files here');
+  const cards = host.byClass('di-upload-file');
+  assert.deepEqual(cards.map((x) => x.dataset.state), ['sending', 'refused', 'refused']);
+  assert.ok(cards[1].textContent.includes('This file type is not accepted. Accepted: .jsonl, .gz, .zip.'));
+  assert.ok(cards[2].textContent.includes('larger than 1 KB'));
+  const id = got[0][1].id;
+  c.setProgress(id, 310);
+  assert.ok(cards[0].textContent.includes('Uploading 62 %'));
+  const cancel = cards[0].byClass('di-upload-remove')[0];
+  assert.equal(cancel.textContent, 'Cancel');
+  assert.equal(cancel.getAttribute('aria-label'), 'Cancel the upload of positions.jsonl.gz');
+  assert.equal(c.ready, false);
+  host.byClass('di-upload-file')[1].byClass('di-upload-remove')[0].click();      // Remove on a refused card: never sent, no handle
+  host.byClass('di-upload-file')[1].byClass('di-upload-remove')[0].click();
+  assert.equal(c.setReply(id, reply('h1', { checks: [{ name: 'cols', ok: true, words: '12 columns as expected' }, { name: 'rows', ok: true, words: '1,204 rows, no empty keys' }] })), true);
+  assert.equal(c.ready, true);
+  const ready = got.filter(([n]) => n === 'ready').map(([, d]) => d.ready);
+  assert.deepEqual(ready, [true]);
+  const card = host.byClass('di-upload-file')[0];
+  assert.ok(card.textContent.includes('Ready') && card.textContent.includes('12 columns as expected') && card.textContent.includes('Remove'));
+  c.add([file('trades.zip', 300)]);
+  assert.equal(c.ready, false);
+  const id2 = got.filter(([n]) => n === 'send').pop()[1].id;
+  c.setReply(id2, reply('h2', { checks: [{ name: 'cols', ok: true, words: 'Columns as expected' }, { name: 'keys', ok: false, words: '3 rows have no trade id (rows 14, 90, 311)' }] }));
+  const failed = host.byClass('di-upload-file')[1];
+  assert.equal(failed.dataset.state, 'failed');
+  assert.ok(failed.textContent.includes('Checks failed') && failed.textContent.includes('Failed') && failed.textContent.includes('3 rows have no trade id'));
+  assert.deepEqual(c.getValue().map((x) => x.handle), ['h1']);
+  assert.deepEqual(got.filter(([n]) => n === 'ready').map(([, d]) => d.ready), [true, false]);
 });
 
 const FIELDS = [{ id: 'account', type: 'enum', options: ['cash', 'fees'], required: true }, { id: 'amount', label: 'Amount', type: 'money', currency: 'USD' },

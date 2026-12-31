@@ -13,56 +13,92 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The file list of an upload (Elements 5.3; Rachana level 1.13, 2.21.4): drishti-inputs' FileDrop zone, then one line per chosen file with
-   its progress, the server's check words and Remove. The element holds no address and sends no byte: a chosen file raises `send {id, file}`
+/* The file list of an upload (Elements 5.3; Rachana level 1.13, 2.21.4), drawn as layout U1: a large drop area ("Drop files here", the
+   look of a "Choose files" button, then the accepted endings, the size ceiling and the most files in one line), and under it one card per
+   file with its name, size, state in words ("Uploading 62 %", "Ready", "Checks failed", "Refused"), its own progress bar, the server's
+   check words and Cancel (while it goes up) or Remove. The element holds no address and sends no byte: a chosen file raises `send {id, file}`
    and the host sends it to the contract's door, reporting back with setProgress, setReply and setRefused. Only a reply the server accepted
    (a handle, every check ok) becomes a value; `files {files}` says the accepted replies (handle, name, bytes, mediaType, checks: nothing
-   else of a reply is kept, so a hash never reaches the page). Remove raises `remove {id, handle}` and drops the line; while a file goes up,
-   that is also how it is cancelled. Text only (textContent). The element contract is docs/element-contracts/drishti-upload-list.md;
-   registration, export and the el.file-drop offer come with S16. */
+   else of a reply is kept, so a hash never reaches the page). A file of an ending the field does not take, above the size ceiling or
+   above the most files is a refused card at once and is never sent. `ready {ready}` says whether every card is Ready (a host keeps its
+   Load button off until then). Text only (textContent). The element contract is docs/element-contracts/drishti-upload-list.md. */
 import { tx, announce } from '../../../elements/drishti-kernel/src/drishti_index.js';
-import { InputBase, uid, button, FileDrop } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
-import { replyFacts, refusedWords, maxFiles, endings, sizeText } from './drishti_upload-model.js';
+import { InputBase, uid, button, FileDrop, acceptedName } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
+import { replyFacts, refusedWords, maxFiles, endings, sizeText, limitBytes, zoneHint, stateWords } from './drishti_upload-model.js';
 
 /**
- * Chosen files on their way to the server. Events: send {id, file}, remove {id, handle}, files {files}, refused {name, reason}.
+ * Chosen files on their way to the server. Events: send {id, file}, remove {id, handle}, files {files}, refused {name, reason}, ready {ready}.
  */
 export class UploadList extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {Object} options accept, multiple, label, hint, disabled (docs/element-contracts/drishti-upload-list.md)
+   * @param {Object} options accept, multiple, maxBytes, label, hint, disabled (docs/element-contracts/drishti-upload-list.md)
    */
   constructor(host, options) {
     super(host, options, 'di-upload');
     const o = this.o;
     this.id = uid('upload');
     this.max = maxFiles(o.multiple);
+    this.limit = limitBytes(o.maxBytes);
+    this.ends = endings(o.accept);
     this.items = [];                                  // {id, file, name, bytes, state: 'sending'|'done'|'refused', percent, reply, words, checks}
     this.seq = 0;
     this.sent = '';                                   // the handles last said by `files`
+    this.wasReady = false;
     host.setAttribute('role', 'group');
     host.setAttribute('aria-label', o.label || tx('Files'));
+    if (o.label) { host.appendChild(this.el('p', { cls: 'di-upload-label', text: o.label, attrs: { 'aria-hidden': 'true' } })); }
     const zone = this.el('div', { cls: 'di-upload-drop' });
     this.list = this.el('ul', { cls: 'di-upload-files', attrs: { 'aria-label': tx('Chosen files') } });
     this.note = this.el('p', { cls: 'di-upload-note', attrs: { role: 'alert' } });
     this.note.hidden = true;
     host.append(zone, this.note, this.list);
-    this.drop = new FileDrop(zone, { label: o.label, hint: o.hint, accept: endings(o.accept), multiple: this.max > 1, disabled: !!o.disabled });
+    // the zone checks nothing itself (every refusal is a card here); the file dialog still offers only the accepted endings
+    this.drop = new FileDrop(zone, { label: tx('Choose files or drop them here'), multiple: this.max > 1, disabled: !!o.disabled });
+    if (this.ends.length) { this.drop.input.setAttribute('accept', this.ends.join(',')); }
     if (this.drop.folderBtn) { this.drop.folderBtn.hidden = true; }                   // an upload contract takes files, not folders
+    this.drop.zone.classList.add('di-upload-zone');
+    this.drop.title.textContent = '';
+    this.drop.title.className = 'di-upload-title';
+    this.chooser = this.el('span', { cls: 'di-btn di-upload-choose', text: tx('Choose files'), attrs: { 'aria-hidden': 'true' } });
+    this.drop.note.textContent = o.hint || zoneHint(this.ends, this.limit, this.max);
+    this.drop.zone.insertBefore(this.chooser, this.drop.note);
+    this.over = false;
+    this.title();
+    const on = (n, fn) => { zone.addEventListener(n, fn); };
+    on('dragenter', () => this.hover(true));
+    on('dragover', () => this.hover(true));
+    on('dragleave', (e) => { if (!e.relatedTarget || !this.drop.zone.contains(e.relatedTarget)) { this.hover(false); } });
+    on('drop', () => this.hover(false));
     ['pick', 'refused'].forEach((n) => zone.addEventListener('drishti:' + n, (e) => e.stopPropagation()));
     this.drop.on('pick', (d) => this.add(d.files ? d.files.map((x) => x.file) : [d.file]));
-    this.drop.on('refused', (d) => this.refuse(d.name, d.reason));
   }
 
-  /** @private a file not taken at all: said once, and as an event */
-  refuse(name, reason) {
-    this.note.textContent = reason;
-    this.note.hidden = false;
-    this.emit('refused', { name: name, reason: reason });
+  /** @private the zone's words: empty, with files, or while files are held over it */
+  title() {
+    this.drop.title.textContent = this.over ? tx('Release to upload') : this.items.length ? tx('Drop more files here') : tx('Drop files here');
+  }
+
+  /** @private files held over the zone */
+  hover(on) {
+    if (this.o.disabled || this.over === on) { return; }
+    this.over = on;
+    this.drop.zone.classList.toggle('di-over', on);
+    this.title();
+  }
+
+  /** @private a file not taken: a refused card (never sent), said once and as an event */
+  refuse(file, reason) {
+    const it = { id: this.id + '-' + (++this.seq), file: null, name: String(file.name), bytes: file.size, state: 'refused', percent: 0, reply: null, words: reason, checks: [] };
+    this.items.push(it);
+    this.draw(it);
+    this.emit('refused', { name: it.name, reason: reason });
+    announce(it.name + ': ' + reason, { document: this.doc });
   }
 
   /**
-   * Takes chosen files (a drop does this). With one file allowed the new one replaces the old; above the most, the rest are refused.
+   * Takes chosen files (a drop does this). With one file allowed the new one replaces the old; a file of another ending, above the size
+   * ceiling or above the most files is a refused card.
    * @param {File[]} files
    * @returns {void}
    */
@@ -70,9 +106,14 @@ export class UploadList extends InputBase {
     if (this.o.disabled) { return; }
     this.note.hidden = true;
     files.forEach((file) => {
+      if (this.ends.length && !acceptedName(file.name, this.ends)) {
+        this.refuse(file, tx('This file type is not accepted. Accepted: {list}.', { list: this.ends.join(', ') }));
+        return;
+      }
+      if (this.limit && file.size > this.limit) { this.refuse(file, tx('This file is larger than {size}.', { size: sizeText(this.limit) })); return; }
       if (this.max === 1) { this.items.slice().forEach((it) => this.remove(it.id)); }
       else if (this.items.filter((it) => it.state !== 'refused').length >= this.max) {
-        this.refuse(file.name, tx('{name} was not taken: at most {max} files', { name: file.name, max: this.max }));
+        this.refuse(file, tx('Not taken: at most {max} files.', { max: this.max }));
         return;
       }
       const it = { id: this.id + '-' + (++this.seq), file: file, name: String(file.name), bytes: file.size, state: 'sending', percent: 0, reply: null, words: '', checks: [] };
@@ -80,38 +121,44 @@ export class UploadList extends InputBase {
       this.draw(it);
       this.emit('send', { id: it.id, file: file });
     });
+    this.title();
+    this.sayReady();
   }
 
   /** @private the line of an id */
   item(id) { return this.items.find((it) => it.id === id); }
 
-  /** @private one file's line, new or drawn again in its place; the focus on its Remove is kept */
+  /** @private one file's card, new or drawn again in its place; the focus on its button is kept */
   draw(it) {
     const had = it.line && this.doc.activeElement === it.removeBtn;
-    const li = this.el('li', { cls: 'di-upload-file', data: { state: it.state } });
-    li.appendChild(this.el('span', { cls: 'di-upload-name', text: it.name }));
-    li.appendChild(this.el('span', { cls: 'di-upload-size', text: sizeText(it.bytes) }));
+    const kind = it.state === 'refused' && it.checks.some((c) => !c.ok) ? 'failed' : it.state;
+    const li = this.el('li', { cls: 'di-upload-file', data: { state: kind }, attrs: { 'aria-label': it.name } });
+    const top = this.el('div', { cls: 'di-upload-top' });
+    top.appendChild(this.el('span', { cls: 'di-upload-name', text: it.name }));
+    top.appendChild(this.el('span', { cls: 'di-upload-size', text: sizeText(it.bytes) }));
+    it.said = this.el('span', { cls: 'di-upload-state', text: stateWords(kind, it.percent) });
+    top.appendChild(it.said);
+    const sending = it.state === 'sending';
+    it.removeBtn = button(this.doc, { label: sending ? tx('Cancel') : tx('Remove'), cls: 'di-upload-remove', disabled: !!this.o.disabled,
+      attrs: { 'aria-label': sending ? tx('Cancel the upload of {name}', { name: it.name }) : tx('Remove {name}', { name: it.name }) },
+      onClick: () => this.remove(it.id, true) });
+    top.appendChild(it.removeBtn);
+    li.appendChild(top);
     it.bar = null;
-    if (it.state === 'sending') {
+    if (sending) {
       it.bar = this.el('div', { cls: 'di-upload-bar', attrs: { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': tx('Upload of {name}', { name: it.name }) } });
       it.fill = this.el('div', { cls: 'di-upload-fill', attrs: { 'aria-hidden': 'true' } });
-      it.said = this.el('span', { cls: 'di-upload-pct' });
       it.bar.appendChild(it.fill);
-      li.append(it.bar, it.said);
+      li.appendChild(it.bar);
       this.fillBar(it);
-    } else {
-      li.appendChild(this.el('span', { cls: 'di-upload-state', text: it.state === 'done' ? tx('Uploaded') : tx('Refused') }));
     }
-    if (it.words) { li.appendChild(this.el('p', { cls: 'di-upload-words', text: it.words })); }
     if (it.checks.length) {
       li.appendChild(this.el('ul', { cls: 'di-upload-checks', attrs: { 'aria-label': tx('Checks of {name}', { name: it.name }) } }, it.checks.map((c) => this.el('li', { data: { ok: String(c.ok) } }, [
         this.el('span', { cls: 'di-upload-verdict', text: c.ok ? tx('Passed') : tx('Failed') }),
-        this.el('span', { text: [c.name, c.words].filter(Boolean).join(': ') }),
+        this.el('span', { text: c.words || c.name }),
       ]))));
     }
-    it.removeBtn = button(this.doc, { label: tx('Remove'), cls: 'di-upload-remove', disabled: !!this.o.disabled, attrs: { 'aria-label': tx('Remove {name}', { name: it.name }) },
-      onClick: () => this.remove(it.id, true) });
-    li.appendChild(it.removeBtn);
+    if (it.words) { li.appendChild(this.el('p', { cls: 'di-upload-words', text: it.words })); }
     if (it.line) { it.line.replaceWith(li); } else { this.list.appendChild(li); }
     it.line = li;
     if (had) { it.removeBtn.focus(); }
@@ -121,7 +168,7 @@ export class UploadList extends InputBase {
   fillBar(it) {
     it.fill.style.setProperty('--di-pct', it.percent + '%');
     it.bar.setAttribute('aria-valuenow', String(it.percent));
-    it.said.textContent = tx('{n} %', { n: it.percent });
+    it.said.textContent = stateWords('sending', it.percent);
   }
 
   /**
@@ -150,18 +197,18 @@ export class UploadList extends InputBase {
     if (!it || it.state !== 'sending') { return false; }
     const facts = replyFacts(reply);
     const why = refusedWords(facts);
-    if (why !== null) { this.setRefused(id, why, facts.checks); return false; }
+    if (why !== null) { this.setRefused(id, facts.checks.some((c) => !c.ok) ? '' : why, facts.checks); return false; }
     it.state = 'done';
     it.reply = facts;
     it.checks = facts.checks;
     this.draw(it);
-    announce(tx('{name} uploaded', { name: it.name }), { document: this.doc });
+    announce(tx('{name} ready', { name: it.name }), { document: this.doc });
     this.say();
     return true;
   }
 
   /**
-   * The server (or the host) refused the file: its words are shown and it is never a value.
+   * The server (or the host) refused the file: its words (or its failed checks) are shown and it is never a value.
    * @param {string} id
    * @param {string} [words]
    * @param {Array<{name: string, ok: boolean, words: string}>} [checks]
@@ -171,16 +218,19 @@ export class UploadList extends InputBase {
     const it = this.item(id);
     if (!it || it.state !== 'sending') { return; }
     it.state = 'refused';
-    it.words = String(words || tx('The file was refused'));
     it.checks = replyFacts({ checks: checks }).checks;
+    const failed = it.checks.filter((c) => !c.ok).map((c) => c.words || c.name).filter(Boolean).join('; ');
+    it.words = String(words || (failed ? '' : tx('The file was refused')));
     this.draw(it);
-    announce(it.name + ': ' + it.words, { document: this.doc });
+    announce(it.name + ': ' + (it.words || failed), { document: this.doc });
+    this.sayReady();
   }
 
   /**
-   * Drops a line and raises remove {id, handle} (handle '' while it was still going up: the host stops the send).
+   * Drops a card and raises remove {id, handle} (handle '' while it was still going up: the host stops the send; nothing for a file that
+   * was never sent).
    * @param {string} id
-   * @param {boolean} [refocus] the reader pressed Remove: the focus moves to the next Remove, else to the zone
+   * @param {boolean} [refocus] the reader pressed Remove or Cancel: the focus moves to the next card's button, else to the zone
    * @returns {void}
    */
   remove(id, refocus) {
@@ -191,15 +241,21 @@ export class UploadList extends InputBase {
     it.line.remove();
     this.emit('remove', { id: id, handle: it.reply ? it.reply.handle : '' });
     this.say();
+    this.title();
     if (refocus) { const next = this.items[Math.min(at, this.items.length - 1)]; (next ? next.removeBtn : this.drop.zone).focus(); }
   }
 
   /** @private raises files {files} when the accepted set changed */
   say() {
     const files = this.getValue(), key = files.map((f) => f.handle).join('\n');
-    if (key === this.sent) { return; }
-    this.sent = key;
-    this.emit('files', { files: files });
+    if (key !== this.sent) { this.sent = key; this.emit('files', { files: files }); }
+    this.sayReady();
+  }
+
+  /** @private raises ready {ready} when it changed */
+  sayReady() {
+    const r = this.ready;
+    if (r !== this.wasReady) { this.wasReady = r; this.emit('ready', { ready: r }); }
   }
 
   /**
@@ -209,19 +265,25 @@ export class UploadList extends InputBase {
   get busy() { return this.items.some((it) => it.state === 'sending'); }
 
   /**
+   * Whether there is a file and every card is Ready (a host's Load stays off until then).
+   * @returns {boolean}
+   */
+  get ready() { return this.items.length > 0 && this.items.every((it) => it.state === 'done'); }
+
+  /**
    * The accepted replies, in the order of the files.
    * @returns {Array<{handle: string, name: string, bytes: number, mediaType: string, checks: Array}>}
    */
   getValue() { return this.items.filter((it) => it.state === 'done').map((it) => Object.assign({}, it.reply, { checks: it.reply.checks.map((c) => Object.assign({}, c)) })); }
 
   /**
-   * Only empty can be set (a handle is the server's to give): drops every line.
+   * Only empty can be set (a handle is the server's to give): drops every card.
    * @returns {void}
    */
   clear() { this.items.slice().forEach((it) => this.remove(it.id)); this.note.hidden = true; }
 
   /**
-   * Turns the zone and every Remove off or on.
+   * Turns the zone and every button off or on.
    * @param {boolean} off
    * @returns {void}
    */

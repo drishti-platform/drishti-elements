@@ -14,7 +14,8 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The rules of the upload list that need no page (Elements 5.3; Rachana level 1.13, 2.21.4): a server reply kept to the five facts a page
-   may read, why a reply is refused, the most files, the name endings of an accept list and a size as words. */
+   may read, why a reply is refused, the most files, the name endings of an accept list, a size as words, the size ceiling, the zone's line and a card's state in words. */
+import { tx } from '../../../elements/drishti-kernel/src/drishti_index.js';
 import { plainText } from './drishti_runs-model.js';
 
 /**
@@ -73,4 +74,40 @@ export function sizeText(bytes) {
   if (!Number.isFinite(n) || n < 0) { return ''; }
   while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
   return (i ? Math.round(n * 10) / 10 : n) + ' ' + units[i];
+}
+
+/**
+ * The size ceiling in bytes: a whole number above 0; anything else is none (0).
+ * @param {*} maxBytes
+ * @returns {number}
+ */
+export function limitBytes(maxBytes) {
+  const n = Math.trunc(Number(maxBytes));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/**
+ * The zone's line under its title (layout U1): ".jsonl, .gz or .zip · up to 2 GB · 4 files at most"; each part only when it applies.
+ * @param {string[]} ends the accepted endings
+ * @param {number} limit the size ceiling in bytes (0: none)
+ * @param {number} max the most files
+ * @returns {string}
+ */
+export function zoneHint(ends, limit, max) {
+  const parts = [];
+  if (ends.length) { parts.push(ends.length === 1 ? ends[0] : tx('{some} or {last}', { some: ends.slice(0, -1).join(', '), last: ends[ends.length - 1] })); }
+  if (limit) { parts.push(tx('up to {size}', { size: sizeText(limit) })); }
+  parts.push(max > 1 ? tx('{n} files at most', { n: max }) : tx('one file'));
+  return parts.join(' \u00b7 ');
+}
+
+/**
+ * A card's state in words: sending (with its percent), done, failed (a check failed) or refused.
+ * @param {('sending'|'done'|'failed'|'refused')} kind
+ * @param {number} [percent]
+ * @returns {string}
+ */
+export function stateWords(kind, percent) {
+  if (kind === 'sending') { return tx('Uploading {n} %', { n: Number(percent) || 0 }); }
+  return kind === 'done' ? tx('Ready') : kind === 'failed' ? tx('Checks failed') : tx('Refused');
 }
