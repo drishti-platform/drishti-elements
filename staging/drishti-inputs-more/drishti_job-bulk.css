@@ -15,7 +15,7 @@
  */
 /* drishti-inputs-more, Elements 5.3: the job's run card (di-job-) and the bulk bar (di-bulk-). Theme tokens only; logical sides only.
    Joined to the library's css list with the registration. */
-.di-job { display: flex; flex-direction: column; gap: var(--d-sp-8); padding: var(--d-sp-8); border: 1px solid var(--d-border); border-radius: 8px; color: var(--d-ink); }
+.di-job { display: flex; flex-direction: column; gap: var(--d-sp-8); padding: var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius); color: var(--d-ink); }
 .di-job-title { margin: 0; font-size: inherit; font-weight: 600; }
 .di-job-note { margin: 0; color: var(--d-bad); }
 .di-job-note:empty { display: none; }

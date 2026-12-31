@@ -17,7 +17,7 @@
    the rows patches, and answers {component, change(c), destroy()}; the frame, the dataset and the failure words are the bundle's datasetKind. */
 import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { formatCount } from '../../drishti-values/src/drishti_index.js';
-import { say, valueText, rowKey, derive, engineAgg } from '../../drishti-views-core/src/drishti_index.js';
+import { say, valueText, rowKey, rowKeyField, keysInPage, derive, engineAgg } from '../../drishti-views-core/src/drishti_index.js';
 import { gridColumns, gridChart, chartSpec } from '../../drishti-views-kinds/src/drishti_index.js';
 import { paintChartPanel } from './drishti_makers-chartpanel.js';
 import { liveChart, lastChoices } from './drishti_makers-livechart.js';
@@ -25,6 +25,16 @@ import { explorer, asksExplorer } from './drishti_makers-explorer.js';
 import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 const SEP = '\u001f';
+
+/**
+ * A row's id and its data-dv-key for a panel (contract 1.13): the field the panel names as its row key, else the dataset's key; the key
+ * goes into the page only for a panel whose rows carry it (keysInPage).
+ * @returns {{id: function(Object, number): string, data: (function(Object): Object|undefined)}}
+ */
+function keyWays(panel, ds) {
+  const f = rowKeyField(panel), id = f ? (r) => (r[f] === null || r[f] === undefined ? '' : String(r[f])) : (r, i) => rowKey(r, ds.key, i);
+  return { id: id, data: keysInPage(panel) ? (r) => ({ dvKey: id(r, -1) }) : undefined };
+}
 
 /** A maker: the library it draws with and its function (lib, box, panel, dataset, ctx). */
 export const maker = (lib, make) => ({ lib, make });
@@ -98,9 +108,9 @@ function pivotOf(d, ds) {
 }
 
 const grid = maker('drishti-grid-view', (G, box, panel, ds, ctx) => ds.source().then((src) => withRowModels(ctx, panel.data && panel.data.rowModel).then(() => src)).then((src) => {
-  const d = panel.data;
+  const d = panel.data, k = keyWays(panel, ds);
   const o = { columns: withBars(G, gridColumns(d, ds), d, () => (Array.isArray(src) ? ds.held || src : [])), layout: 'wells', density: ctx.density || 'compact', rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel),
-    getRowId: (r, i) => rowKey(r, ds.key, i) };
+    getRowId: k.id, getRowData: k.data };
   const chart = gridChart(ctx, panel, o.columns);
   if (chart) { o.chart = chart; }
   if (typeof d.rowModel === 'string' && ROW_MODELS.indexOf(d.rowModel) >= 0 && Array.isArray(src)) { o.rowModel = d.rowModel; }   // rows held in the page; a server source is its own model
@@ -139,7 +149,8 @@ const tree = maker('drishti-tree-core', (T, box, panel, ds, ctx) => ds.rows().th
   });
   const options = () => ({ data: { rows: ds.held || rows, idField: d.node, parentField: d.parent || 'parent', labelField: d.label || d.node,
     getPath: d.path ? (r) => pathOf(r[d.path]) : undefined, measures: measures }, mode: d.mode || 'grid', toneField: d.toneBy || undefined, density: ctx.density || 'compact',
-  title: panel.title || '', label: panel.title || panel.id, openDepth: d.open === -1 ? -1 : d.open > 0 ? d.open : 1 });
+  title: panel.title || '', label: panel.title || panel.id, openDepth: d.open === -1 ? -1 : d.open > 0 ? d.open : 1,
+  hooks: keysInPage(panel) ? { rowData: (r) => ({ dvKey: r.__id }) } : undefined });
   let t = new T.Tree(box, options());
   const redraw = later(ctx, () => { const mode = t.mode; t.destroy(); box.textContent = ''; t = new T.Tree(box, Object.assign(options(), mode ? { mode: mode } : {})); });
   return { get component() { return t; }, change: redraw, destroy() { t.destroy(); } };
@@ -181,7 +192,7 @@ const live = maker('drishti-grid-live', (L, box, panel, ds, ctx) => ctx.library(
   const sort = list(d.sort).map((s) => ({ col: s.field, dir: s.desc ? 'desc' : 'asc' }));
   const query = Object.assign({ limit: size }, sort.length ? { sort: sort } : {}, ref.filter ? { filter: ref.filter } : {});
   const held = new Map();
-  const idOf = (r) => rowKey(r, key, -1);
+  const idOf = (r) => rowKey(r, key, -1), k = keyWays(panel, ds);         // a live row keeps the dataset's key (its patches remove by it)
   const keysOf = () => Array.from(held.values()).map((r) => key.map((k) => r[k]));
   const note = h(ctx.doc, 'p', { cls: 'dv-more dv-live-count', attrs: { 'aria-live': 'polite' } });
   box.parentNode.insertBefore(note, box.nextSibling);
@@ -242,7 +253,7 @@ const live = maker('drishti-grid-live', (L, box, panel, ds, ctx) => ctx.library(
       const cols = withBars(G, gridColumns(d, ds), d, () => Array.from(held.values()));
       const pv = pivotOf(d, ds);                                      // Rachana 1.7 `pivot`: the pivot of the window the panel follows
       g = new G.Grid(box, Object.assign({ columns: edit ? cols.map((c) => edit.column(c)) : cols, layout: 'wells', density: ctx.density || 'compact',
-        rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel), getRowId: (r) => idOf(r), rows: Array.from(held.values()), chart: gridChart(ctx, panel, cols) || undefined }, pv ? { pivot: pv } : {}, edit ? edit.gridOptions() : {}));
+        rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel), getRowId: (r) => idOf(r), getRowData: k.data, rows: Array.from(held.values()), chart: gridChart(ctx, panel, cols) || undefined }, pv ? { pivot: pv } : {}, edit ? edit.gridOptions() : {}));
       if (pv && asksExplorer(panel.kind, d) && !ex) { ex = explorer({ G: g, host: box, panel: panel, ds: ds, ctx: ctx, chartLib: () => ctx.library('drishti-chart-core') }); }
       if (list(d.group).length) { g.model.setRowGroups(list(d.group)); }   // the rows keep the host's order (the query's sort)
       g.refresh();

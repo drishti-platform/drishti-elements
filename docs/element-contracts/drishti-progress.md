@@ -69,7 +69,7 @@ when they are painted, so a capped paint never loses one. `run` is a copy of the
 
 ## Cancel
 
-Offered (a `drishti-inputs` Button, "Cancel") only when `cancel` is true and the newest run is `running`. Pressing it raises `cancel` and
+Offered (a `drishti-inputs-core` Button, "Cancel") only when `cancel` is true and the newest run is `running`. Pressing it raises `cancel` and
 turns the button off with the words "Cancel asked"; the run keeps its state and its look until a row from the server says otherwise.
 
 ## Accessibility (ARIA roles)

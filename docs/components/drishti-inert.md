@@ -19,7 +19,7 @@
 
 Show text you do not trust: a message body, a model answer, an uploaded note.
 
-library [`drishti-views-core`](../api/drishti-views-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 211,474 bytes · not form-associated · light DOM
+library [`drishti-views-core`](../api/drishti-views-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 211,963 bytes · not form-associated · light DOM
 
 ```example inert-message
 <drishti-inert label="Message from a supplier" markup="basic" max="400" role="group"></drishti-inert>

@@ -18,7 +18,7 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 211,474 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 211,963 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1096,6 +1096,26 @@ A row's key: its key fields' values as text, joined by U+001F (docs/CONTRACTS.md
 | `[index]` | `number` |  |
 
 Returns `string`.
+
+### `rowKeyField(panel)`
+
+contract 1.13: the row key field a panel names (rowKey, else data.rowKey; '' for none), written as each row's data-dv-key.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `Object` |  |
+
+Returns `string`.
+
+### `keysInPage(panel)`
+
+Whether a panel's rows carry data-dv-key: a row key named, or a drag, reorder, reparent, move or drop offered.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `Object` |  |
+
+Returns `boolean`.
 
 ### `inferFields(rows)`
 

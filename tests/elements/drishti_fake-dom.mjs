@@ -36,7 +36,7 @@ function matchesOne(el, sel) {
 export class FakeEl {
   constructor(doc, tag) {
     this.ownerDocument = doc; this.tagName = tag.toUpperCase(); this.nodeType = 1; this.childNodes = []; this.parentNode = null; this.attrs = {}; this.listeners = {};
-    this.dataset = {}; const props = {}; this.style = { setProperty: (k, v) => { props[k] = v; }, getPropertyValue: (k) => props[k] || '', props: props, cssText: '' };
+    this.dataset = {}; const props = {}; this.style = { setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; }, getPropertyValue: (k) => props[k] || '', props: props, cssText: '' };
     const self = this;
     this.classList = {
       add: (...c) => { const s = new Set(self.className.split(/\s+/).filter(Boolean)); c.forEach((x) => s.add(x)); self.className = [...s].join(' '); },
