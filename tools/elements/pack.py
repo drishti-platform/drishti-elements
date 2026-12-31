@@ -113,8 +113,8 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
     if minified:
         js.append(f"//# sourceMappingURL={JS_NAME}.map\n")
     files = {JS_NAME: "".join(js).encode("utf-8"), CSS_NAME: (dist.HEADER_CSS + "".join(css_parts)).encode("utf-8")}
-    for c in [c for c in extra if c.endswith(".css") and c.startswith("elements/")]:
-        extra.pop(c)                                             # folded into the sheet above
+    for c in [c for c in extra if c in seen]:
+        extra.pop(c)                                             # folded into the sheet above; an asset's sheet (the sandbox frame's) ships as it is
     files.update(extra)
     if minified:
         files[JS_NAME + ".map"] = (json.dumps({"version": 3, "file": JS_NAME, "sections": sections}, separators=(",", ":")) + "\n").encode("utf-8")

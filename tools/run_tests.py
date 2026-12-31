@@ -56,7 +56,7 @@ def main() -> int:
     a = ap.parse_args()
     k = ["-k", a.k] if a.k else []
     base = [sys.executable, "-m", "pytest", "-q", "-rs", "tests"] + k
-    steps = [([ "node", "tools/node_tests.mjs", "tests/elements"], False),
+    steps = [(["node", "tools/node_tests.mjs", "tests/elements", "elements/*/test"], False),
              (base + ["-n", a.n, "-m", "not budget"], True),
              (base + ["-n", "0", "-m", "budget"], True)]
     failed = [" ".join(c[:3]) for c, skips in steps if run(c, skips)]

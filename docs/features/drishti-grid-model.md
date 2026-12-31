@@ -19,7 +19,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-library [`drishti-grid-model`](../api/drishti-grid-model.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 215,319 bytes
+library [`drishti-grid-model`](../api/drishti-grid-model.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 215,393 bytes
 
 ```example grid-model-totals
 <div id="example" style="height: 320px"></div>
@@ -159,7 +159,7 @@ Every name below is on [the library's reference](../api/drishti-grid-model.md) w
 
 ### Types
 
-[`DisplayRow`](../api/drishti-grid-model.md#displayrow--object), [`ColumnDef`](../api/drishti-grid-model.md#columndef--object), [`CellEdit`](../api/drishti-grid-model.md#celledit--object), [`EditTransaction`](../api/drishti-grid-model.md#edittransaction--object), [`RowChange`](../api/drishti-grid-model.md#rowchange--object), [`DataRule`](../api/drishti-grid-model.md#datarule--field-string-op-eqnegtgeltleinbetweenemptyfilled-value-stringnumberbooleannullarrayltstringnumberbooleannullgtdataruleany-datarulenot-datarule), [`GridOptions`](../api/drishti-grid-model.md#gridoptions--object), [`KeyResult`](../api/drishti-grid-model.md#keyresult--object), [`PivotValue`](../api/drishti-grid-model.md#pivotvalue--object), [`PivotView`](../api/drishti-grid-model.md#pivotview--object), [`CellRange`](../api/drishti-grid-model.md#cellrange--object), [`BlockRequest`](../api/drishti-grid-model.md#blockrequest--object), [`BlockAnswer`](../api/drishti-grid-model.md#blockanswer--object), [`Datasource`](../api/drishti-grid-model.md#datasource--object), [`Level`](../api/drishti-grid-model.md#level--object), [`TreeNode`](../api/drishti-grid-model.md#treenode--object), [`WellValue`](../api/drishti-grid-model.md#wellvalue--object), [`Hierarchy`](../api/drishti-grid-model.md#hierarchy--object)
+[`DisplayRow`](../api/drishti-grid-model.md#displayrow--object), [`ColumnDef`](../api/drishti-grid-model.md#columndef--object), [`CellEdit`](../api/drishti-grid-model.md#celledit--object), [`EditTransaction`](../api/drishti-grid-model.md#edittransaction--object), [`RowChange`](../api/drishti-grid-model.md#rowchange--object), [`DataRule`](../api/drishti-grid-model.md#datarule--field-string-op-eqnegtgeltleinbetweenemptyfilled-value-stringnumberbooleannullarrayltstringnumberbooleannullgtdataruleany-datarulenot-datarule), [`GridCellContext`](../api/drishti-grid-model.md#gridcellcontext--object), [`GridOptions`](../api/drishti-grid-model.md#gridoptions--object), [`KeyResult`](../api/drishti-grid-model.md#keyresult--object), [`PivotValue`](../api/drishti-grid-model.md#pivotvalue--object), [`PivotView`](../api/drishti-grid-model.md#pivotview--object), [`CellRange`](../api/drishti-grid-model.md#cellrange--object), [`BlockRequest`](../api/drishti-grid-model.md#blockrequest--object), [`BlockAnswer`](../api/drishti-grid-model.md#blockanswer--object), [`Datasource`](../api/drishti-grid-model.md#datasource--object), [`Level`](../api/drishti-grid-model.md#level--object), [`TreeNode`](../api/drishti-grid-model.md#treenode--object), [`WellValue`](../api/drishti-grid-model.md#wellvalue--object), [`Hierarchy`](../api/drishti-grid-model.md#hierarchy--object)
 
 ## Related
 

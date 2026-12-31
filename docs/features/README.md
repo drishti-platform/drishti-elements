@@ -17,7 +17,7 @@
 
 # Features
 
-One page for each of the 67 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
+One page for each of the 68 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
 
 
 ## Charts and maps
@@ -62,6 +62,7 @@ One page for each of the 67 libraries that a page uses through functions and cla
 | [`drishti-locale-hi`](drishti-locale-hi.md) | Hindi words for the libraries and the grid (a lazy library) |
 | [`drishti-modules`](drishti-modules.md) | Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state |
 | [`drishti-resize`](drishti-resize.md) | Resize handles for panels and tables |
+| [`drishti-sandbox`](drishti-sandbox.md) | Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files |
 | [`drishti-values`](drishti-values.md) | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value |
 | [`drishti-visual`](drishti-visual.md) | Tone and ramp colours, sparkline, Explain's drawing, the figure tile |
 

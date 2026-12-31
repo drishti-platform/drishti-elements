@@ -16,13 +16,13 @@
 
 # The libraries of Drishti Elements 5.0.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **80 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [Installing and using](topics/installing.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **81 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [Installing and using](topics/installing.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | stable | 0 | 96,634 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | stable | 0 | 96,752 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | stable | 1 | 182,914 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | stable | 1 | 12,078 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | stable | 1 | 19,430 | Resize handles for panels and tables | `kernel` |
@@ -85,7 +85,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-headings`](api/drishti-grid-headings.md) | stable | 1 | 17,455 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-words`](api/drishti-grid-words.md) | stable | 1 | 20,654 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | stable | 2 | 13,307 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 215,319 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 215,393 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | stable | 3 | 40,861 | Side panel, status items, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | stable | 3 | 21,181 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-formula`](api/drishti-grid-formula.md) | stable | 3 | 15,803 | Calculated columns and cell formulas of a grid (a lazy part) | `kernel`, `grid-model` |
@@ -150,6 +150,12 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 |---|---|---|---|---|---|
 | [`drishti-modules`](api/drishti-modules.md) | stable | 1 | 32,385 | Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state | `kernel` |
 
+## Sandbox
+
+| Library | Stability | Layer | Bundle | What it is | Requires |
+|---|---|---|---|---|---|
+| [`drishti-sandbox`](api/drishti-sandbox.md) | preview | 1 | 55,992 | Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files | `kernel` |
+
 ## Tables
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
@@ -189,16 +195,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 96,634 bytes | 1 |
-| A grid | `grid-view` | 985,953 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,079,237 bytes | 12 |
-| A chart | `chart-core` | 444,797 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 394,229 bytes | 5 |
-| A network | `graph-core` | 463,011 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 510,787 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 543,301 bytes + ECharts | 7 |
-| In-page events | `events-core` | 253,060 bytes | 3 |
-| The designer | `designer` | 774,403 bytes | 10 |
+| Nothing but the kernel | `kernel` | 96,752 bytes | 1 |
+| A grid | `grid-view` | 986,145 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,079,429 bytes | 12 |
+| A chart | `chart-core` | 444,915 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 394,347 bytes | 5 |
+| A network | `graph-core` | 463,129 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 510,905 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 543,419 bytes + ECharts | 7 |
+| In-page events | `events-core` | 253,178 bytes | 3 |
+| The designer | `designer` | 774,521 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

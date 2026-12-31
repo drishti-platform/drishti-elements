@@ -6,7 +6,7 @@
  "schemas": {
   "drishti-chart-core/drishti_options.schema.json": "d1ebad549cdbf5f48346ab6edd71e8d5620a3d778aa54c892e211570ee43490e",
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
-  "drishti-grid-view/drishti_options.schema.json": "ed52cf4397d3c5a655db2ec61d42cc3259074b340f6dee309cd8cae44b3e9eb9",
+  "drishti-grid-view/drishti_options.schema.json": "06405bf180ef5ac8d3f32de74f0884c4770cd9808782c375c25367133a51c381",
   "drishti-inputs-code/drishti_options.schema.json": "3f4a86deba602577400b88e5d0187a96e6c0c96dc723fdce2486f1c10ff134d6",
   "drishti-inputs-core/drishti_options.schema.json": "2f9565e85b7a758e73b1791bfa2909309d6e8c3fd6e9e82025f1a6c3b4c0bb0d",
   "drishti-inputs-dates/drishti_options.schema.json": "a21893f12fec8e60fde44cca261c92dec1d82191ec035db4337c3ef0f5a31b50",
@@ -2909,10 +2909,7 @@
       "type": "object",
       "properties": {
        "context": {
-        "type": "object",
-        "additionalProperties": {
-         "$ref": "#/$defs/JsonValue"
-        }
+        "$ref": "#/$defs/GridCellContext"
        },
        "rows": {
         "type": "number"
@@ -2928,10 +2925,7 @@
       "type": "object",
       "properties": {
        "context": {
-        "type": "object",
-        "additionalProperties": {
-         "$ref": "#/$defs/JsonValue"
-        }
+        "$ref": "#/$defs/GridCellContext"
        },
        "result": {
         "$ref": "#/$defs/JsonValue"

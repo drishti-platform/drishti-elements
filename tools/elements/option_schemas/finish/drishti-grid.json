@@ -624,14 +624,6 @@
   }
  },
  "events": {
-  "drill-through": {
-   "context": {
-    "type": "object",
-    "additionalProperties": {
-     "x-jsdoc": "JsonValue"
-    }
-   }
-  },
   "view-saved": {
    "state": {
     "type": "object",
@@ -641,12 +633,6 @@
    }
   },
   "explain-shown": {
-   "context": {
-    "type": "object",
-    "additionalProperties": {
-     "x-jsdoc": "JsonValue"
-    }
-   },
    "result": {
     "x-jsdoc": "JsonValue"
    }
@@ -677,6 +663,47 @@
   "rows-dropped": {
    "from": {
     "x-code": "the grid the rows came from"
+   }
+  }
+ },
+ "defs": {
+  "GridCellContext": {
+   "description": "a cell's context (Explain, the rows behind a cell): every key optional, the object open (a host may add its own keys); the keys named are typed (ruling grid context, S15)",
+   "type": "object",
+   "properties": {
+    "coords": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "path": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "measure": {
+     "x-jsdoc": "JsonValue"
+    },
+    "members": {
+     "x-jsdoc": "JsonValue"
+    },
+    "rowId": {
+     "x-jsdoc": "JsonValue"
+    },
+    "kind": {
+     "x-jsdoc": "JsonValue"
+    },
+    "data": {
+     "x-jsdoc": "JsonValue"
+    },
+    "view": {
+     "x-jsdoc": "JsonValue"
+    }
+   },
+   "additionalProperties": {
+    "x-jsdoc": "JsonValue"
    }
   }
  }

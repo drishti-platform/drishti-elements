@@ -78,6 +78,9 @@ kernel theme; the server additions of drishti-math with their vectors.
   basic markup is drawn as DOM nodes (el.inert's text, el.threads' bodies); el.button's `attrs` and `data` name attributes of the page.
 - **Attributes from options pass the kernel's one check** (`attrAllowed`): el.button's `attrs` (now code-only) and `data`, and a form
   field's `hook`, never set an on* handler, a style, a src or a name outside the allow-list; such a name is left out.
+- **The grid's cell context is typed** (additive): the `context` of `drishti:drill-through` and `drishti:explain-shown` is
+  `GridCellContext`: `coords` (field to member, text), `path` (texts), `measure`, `members`, `rowId`, `kind`, `data` and `view`, none
+  required, any other key still a JSON value. A typo under those keys no longer checks.
 - **A Sutra names no attribute through el.form**: `pathAttr` and `submitHook` are code-only, and a field's `hook`, `optionHook`, `itemHook`
   and `addHook` are code (`x-code`); each name passes `attrAllowed` (`dataAttrOf`: a `data-*` name, else `data-path` or nothing). The
   attribute guard also sees a quoted prefix (`'data-' + x`), a template and a computed key of an `attrs` or `data` map.
@@ -111,6 +114,29 @@ kernel theme; the server additions of drishti-math with their vectors.
 - `concatVectors` joins lists of one size; it is defined in `drishti_vectors.js` (the same export of the library).
 - Smaller code elsewhere in drishti-data-core, behaviour unchanged (shared helpers for page addresses, JSON bodies, capabilities, row views,
   query refusals, the worker's page-thread tables), so both bundle budgets hold unchanged.
+
+### Sandbox (preview)
+
+- **`drishti-sandbox`, a library of the train** (preview, layer 1, requires the kernel): `DrishtiSandbox` (`available`, `mount`) mounts a
+  generated panel's sandboxed frame and checks its messages; `DrishtiNodes` (`strict`, `host`) is the one node builder the page's painter
+  shares with the frame renderer. Its bundle `drishti_sandbox.js` and the page sheet ship like every library; the frame runtime, frame
+  sheet and worker prelude (`frame/`), the contract files (`contract/`) and `drishti_sandbox_manifest.json` ship beside it as assets, so the
+  release carries both `DrishtiSandbox` and `DrishtiNodes`. The bundler takes `import './x.js';` (a classic script run for its effect).
+- One vocabulary pin in three repositories: `contract/drishti_render-vocabulary-1.json` is the byte copy of Rachana's
+  `spec/1/l3-contract/render-vocabulary-1.json` (SHA-256 `7bb7da52…`).
+- The host policy (`HOST`) and the vocabulary are frozen all the way down and both policies are compiled at load; the invoker
+  attributes `command`, `commandfor` and `interestfor` are barred under every policy; a test holds the host policy's key sets exactly.
+- **The node builder and the frame runtime are two files**: `frame/drishti_sandbox_nodes.js` (the helpers, `compile`,
+  `createNodeBuilder`) and `frame/drishti_sandbox_frame.js` (the runtime). The page bundle carries only the builder (bundle 80,202 ->
+  55,992 bytes, minified 52,378 -> 38,485; budgets 84,000 -> 57,000 and min 50,000 -> 39,500); the frame document loads both, the
+  builder first, and its policy names both hashes; the runtime refuses to load without the builder. Still one node builder. The
+  runtime starts only in a frame document (framed, with its configuration and its vocabulary). A pack now ships the frame's own sheet beside the frame (it folded every
+  library sheet, the frame's too); a test holds frame/ and contract/ in the release and in a pack.
+- The Playground's frame carries its own `<meta>` policy (all of the served header but `frame-ancestors`): a host that forgets the
+  header, or `file://`, still gets the wall.
+- The library's own Node tests (`elements/*/test`) run in every gate, in `tools/run_tests.py` and in the Maven build.
+- The gallery's Playground stays a documentation tool: its frame is always `sandbox="allow-scripts"` (also from the file system), no product
+  page mounts it, and SECURITY.md gives the policy a host must send with the frame.
 
 ### Maths (preview)
 

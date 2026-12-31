@@ -112,6 +112,21 @@ def test_the_hand_written_workers_ship_beside_their_bundles(built):
     assert "elements/drishti-graph-core/src/drishti_graph-layout-solve.js" in files and "elements/drishti-data-core/src/drishti_data-compute.js" in files
 
 
+def test_the_sandbox_ships_its_frame_and_its_contract(built, tmp_path):
+    """drishti-sandbox's frame document runtime (frame/) and the vocabulary contract (contract/) it pins by hash ship byte for byte in the
+    release and in a pack, beside the manifest of their hashes: a host serves them as they are or the frame refuses to start."""
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    lib = dist.ELEMENTS / "drishti-sandbox"
+    want = {f.relative_to(dist.ROOT).as_posix(): f for d in ("frame", "contract") for f in (lib / d).rglob("*") if f.is_file()}
+    assert {"elements/drishti-sandbox/frame/drishti_sandbox_nodes.js", "elements/drishti-sandbox/frame/drishti_sandbox_frame.js", "elements/drishti-sandbox/contract/drishti_render-vocabulary-1.json"} <= set(want)
+    for rel, f in want.items():
+        assert files.get(rel) == f.read_bytes(), rel
+    assert files["elements/drishti-sandbox/drishti_sandbox_manifest.json"] == (lib / "drishti_sandbox_manifest.json").read_bytes()
+    assert cli.main(["pack", "--libs", "sandbox", "--out", str(tmp_path), "--no-engines"]) == 0
+    for rel, f in want.items():
+        assert (tmp_path / rel).is_file() and (tmp_path / rel).read_bytes() == f.read_bytes(), rel
+
+
 def test_the_shipped_build_tool_runs_alone_from_the_tree(built):
     import subprocess
     tree = next(p for p in built.iterdir() if p.is_dir())
@@ -404,7 +419,7 @@ def test_the_index_carries_each_librarys_hashes_layer_and_registry(built):
         own = {p: b for p, b in files.items() if p.startswith(f"elements/{lib}/")}
         assert e["files"] == len(own) and e["bytes"] == sum(map(len, own.values())) and e["digest"] == dist.library_digest(files, lib)["digest"], lib
         assert e["layer"] == layers[lib] and all(layers[r] < e["layer"] for r in e["requires"]), lib
-        assert e["stability"] == dist.manifest_reader.raw_libraries(dist.ELEMENTS)[lib]["stability"] in dist.manifest_reader.STABILITY and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-inputs-more": "5.0.0", "drishti-locale-hi": "5.0.0", "drishti-grid-server": "3.8.0", "drishti-chart-map": "4.0.2", "drishti-chart-map-zoom": "4.0.2", "drishti-grid-xlsx": "4.0.2", "drishti-linked": "4.0.0", "drishti-linked-brush": "4.0.0", "drishti-designer-graph": "4.0.0", "drishti-designer-rules": "4.0.0", "drishti-grid-fill": "4.0.0", "drishti-grid-formula": "4.0.0", "drishti-grid-words": "4.0.0", "drishti-tree-compare": "4.0.0", "drishti-events-agui": "4.0.0", "drishti-grid-clipboard": "4.0.0", "drishti-grid-export": "4.0.0", "drishti-linked-chips": "4.0.0", "drishti-linked-live": "4.0.0", "drishti-grid-groups": "4.0.0", "drishti-grid-headings": "4.0.0", "drishti-grid-chrome": "4.0.0", "drishti-grid-tools": "4.0.0", "drishti-grid-charts": "4.0.0", "drishti-grid-detail": "4.0.0", "drishti-kits": "5.0.0", "drishti-math": "5.0.0", "drishti-math-finance": "5.0.0"}.get(lib, "3.7.0")), lib
+        assert e["stability"] == dist.manifest_reader.raw_libraries(dist.ELEMENTS)[lib]["stability"] in dist.manifest_reader.STABILITY and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-inputs-more": "5.0.0", "drishti-locale-hi": "5.0.0", "drishti-grid-server": "3.8.0", "drishti-chart-map": "4.0.2", "drishti-chart-map-zoom": "4.0.2", "drishti-grid-xlsx": "4.0.2", "drishti-linked": "4.0.0", "drishti-linked-brush": "4.0.0", "drishti-designer-graph": "4.0.0", "drishti-designer-rules": "4.0.0", "drishti-grid-fill": "4.0.0", "drishti-grid-formula": "4.0.0", "drishti-grid-words": "4.0.0", "drishti-tree-compare": "4.0.0", "drishti-events-agui": "4.0.0", "drishti-grid-clipboard": "4.0.0", "drishti-grid-export": "4.0.0", "drishti-linked-chips": "4.0.0", "drishti-linked-live": "4.0.0", "drishti-grid-groups": "4.0.0", "drishti-grid-headings": "4.0.0", "drishti-grid-chrome": "4.0.0", "drishti-grid-tools": "4.0.0", "drishti-grid-charts": "4.0.0", "drishti-grid-detail": "4.0.0", "drishti-kits": "5.0.0", "drishti-math": "5.0.0", "drishti-math-finance": "5.0.0", "drishti-sandbox": "5.1.0"}.get(lib, "3.7.0")), lib
         for key in ("uses", "needs", "provides"):
             assert e[key] == (TRAIN.libs[lib].get(key) or ({} if key == "provides" else [])), (lib, key)
     assert man["libraries"]["drishti-tree-grid"]["provides"] == {"tree.layout": ["grid"]}

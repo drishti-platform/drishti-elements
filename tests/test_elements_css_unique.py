@@ -17,7 +17,9 @@ that is no longer shared fails until it is removed. (Elements 3.9.0 let the desi
 the grid's `dg-` classes: the grid's two heading rows lay side by side. The graph's classes are `dgn-` since 4.0.1.)
 
 A class is *defined* when it appears in a selector. The harness and bench pages of a library (drishti_harness.css, drishti_bench.css)
-are not part of a pack and are left out; a style sheet no library lists counts for the library of its folder."""
+are not part of a pack and are left out, and so is the sandbox's frame sheet (elements/drishti-sandbox/frame/: it styles only the sandboxed
+frame's own document, its dr-* classes are the render vocabulary's, contract 1.0, and no page loads it); a style sheet no library lists
+counts for the library of its folder."""
 import collections
 import json
 import re
@@ -30,6 +32,7 @@ from conftest import ROOT
 pytestmark = pytest.mark.static
 
 SHARED = ROOT / "tests" / "css_shared_classes.json"
+FRAME_DOCUMENT = "elements/drishti-sandbox/frame/"   # the sandboxed frame document's own sheet: never in a page
 COMMENT = re.compile(r"/\*.*?\*/", re.S)
 CLASS = re.compile(r"\.(-?[_a-zA-Z][\w-]*)")
 
@@ -54,7 +57,7 @@ def parts_by_class():
     sheets = sorted(set(p.relative_to(ROOT).as_posix() for p in list((ROOT / "css").glob("*.css")) + list((ROOT / "elements").glob("*/**/*.css"))))
     parts = collections.defaultdict(set)
     for sheet in sheets:
-        if sheet.endswith(("drishti_harness.css", "drishti_bench.css")):
+        if sheet.endswith(("drishti_harness.css", "drishti_bench.css")) or sheet.startswith(FRAME_DOCUMENT):
             continue
         libs = owner.get(sheet) or {sheet.split("/")[1] if sheet.startswith("elements/") else sheet}
         for name in defined_classes((ROOT / sheet).read_text(encoding="utf-8")):

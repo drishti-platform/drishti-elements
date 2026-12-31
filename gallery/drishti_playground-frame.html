@@ -18,7 +18,10 @@
   cookies, no storage and no access to the page; served with a content security policy that allows no network at all. It waits for one message
   from its parent: the page to draw, written in place.
 -->
-<html><head><meta charset="utf-8"><title>Playground frame</title></head>
+<html><head><meta charset="utf-8">
+<!-- the frame's own wall, for a host that forgets the header and for file://: the header's policy less frame-ancestors (a meta cannot carry it) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Playground frame</title></head>
 <body><script>
 window.addEventListener('message', function (e) {
   if (e.source !== window.parent || !e.data || e.data.type !== 'drishti-playground-page') { return; }

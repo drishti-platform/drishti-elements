@@ -38,10 +38,10 @@
           <workingDirectory>${project.basedir}</workingDirectory>
         </configuration>
         <executions>
-          <!-- the Node tests: every tests/elements/*.test.mjs through node test -->
+          <!-- the Node tests: every tests/elements/*.test.mjs and a library's own elements/*/test/*.test.mjs through node test -->
           <execution><id>node-tests</id><goals><goal>exec</goal></goals><configuration>
             <executable>${node}</executable>
-            <arguments><argument>tools/node_tests.mjs</argument><argument>tests/elements</argument></arguments>
+            <arguments><argument>tools/node_tests.mjs</argument><argument>tests/elements</argument><argument>elements/*/test</argument></arguments>
           </configuration></execution>
           <!-- the gallery: the repository over HTTP, http://localhost:8765/gallery/ -->
           <execution><id>gallery</id><goals><goal>exec</goal></goals><configuration>

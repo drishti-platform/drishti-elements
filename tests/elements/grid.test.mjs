@@ -508,3 +508,26 @@ test('clientAggregation off (the console policy): no group figure in the browser
   assert.deepEqual(asked, [12]);
   assert.equal(new G.ColumnModel([{ field: 'X', type: 'number', aggregate: 'server' }]).get('X').additive, false);
 });
+
+test('a cell\'s context is the typed GridCellContext: a group row\'s path is text (a number member as the grid shows it), the keys the schema names', () => {
+  const { readFileSync } = require('node:fs');
+  const schema = JSON.parse(readFileSync(new URL('../../elements/drishti-grid-view/drishti_options.schema.json', import.meta.url), 'utf8'));
+  const def = schema.$defs.GridCellContext;
+  const g = G.createGridModel({ columns: [{ field: 'YEAR', type: 'number' }, { field: 'DESK' }, { field: 'PNL', type: 'number' }],
+    rows: [{ id: 'a', YEAR: 2026, DESK: 'FX', PNL: 1 }, { id: 'b', YEAR: 2025, DESK: 'FX', PNL: 2 }], getRowId: (r) => r.id });
+  g.setRowGroups(['YEAR']);
+  const r = Array.from({ length: g.rowCount() }, (_, i) => i).find((i) => g.rowAt(i).kind === 'group');
+  const ctx = g.cellContext(r, 0);
+  assert.equal(ctx.kind, 'group');
+  assert.ok(ctx.path.length === 1 && ctx.path.every((p) => typeof p === 'string'), JSON.stringify(ctx.path));
+  const gr = g.rowAt(r);
+  assert.equal(ctx.path[0], G.memberText((gr.path || gr.keys)[0]));
+  const real = g.rowAt.bind(g);                                            // a tree's path may hold numbers and blanks: still text
+  g.rowAt = (i) => (i === r ? Object.assign({}, real(i), { path: [2026, null] }) : real(i));
+  assert.deepEqual(g.cellContext(r, 0).path, [G.memberText(2026), G.memberText(null)]);
+  g.rowAt = real;
+  for (const k of ['coords', 'path', 'measure', 'members', 'rowId', 'kind', 'data', 'view']) { assert.ok(def.properties[k], 'the schema types ' + k); }
+  assert.deepEqual(def.properties.path.items, { type: 'string' });
+  const leaf = Array.from({ length: g.rowCount() }, (_, i) => i).find((i) => g.rowAt(i).kind !== 'group');
+  if (leaf !== undefined) { const c = g.cellContext(leaf, 0); assert.equal(typeof c.rowId, 'string'); assert.equal(typeof c.data, 'object'); }
+});

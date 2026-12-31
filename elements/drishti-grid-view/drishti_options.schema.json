@@ -1792,6 +1792,45 @@
     }
    ]
   },
+  "GridCellContext": {
+   "description": "a cell's context (Explain, the rows behind a cell): every key optional, the object open (a host may add its own keys); the keys named are typed (ruling grid context, S15)",
+   "type": "object",
+   "properties": {
+    "coords": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "path": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "measure": {
+     "$ref": "#/$defs/JsonValue"
+    },
+    "members": {
+     "$ref": "#/$defs/JsonValue"
+    },
+    "rowId": {
+     "$ref": "#/$defs/JsonValue"
+    },
+    "kind": {
+     "$ref": "#/$defs/JsonValue"
+    },
+    "data": {
+     "$ref": "#/$defs/JsonValue"
+    },
+    "view": {
+     "$ref": "#/$defs/JsonValue"
+    }
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/JsonValue"
+   }
+  },
   "GridCharts": {
    "type": "object",
    "properties": {
