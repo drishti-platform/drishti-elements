@@ -1,0 +1,6 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. Proprietary: see LICENSE.
+# Callers of the breaks in api-breaks.tsv that have been read: symbol, caller, verdict, reason (tab separated).
+form hook names (hook, optionHook, submitHook, pathAttr)	drishti/drishti-console/tests/test_live_grid_browser.py	checked: ok	finds the live grid's own fields by data-live-field-<column>; the names are accepted and lower-cased as in 5.0.0
+form hook names (hook, optionHook, submitHook, pathAttr)	drishti-rupaka/console-plugin/rupaka/static/js/drishti_rupaka-design-v2.js	checked: ok	data-tile-<name>-op and -value, name is warn or bad: a data-* name, accepted
+form hook names (hook, optionHook, submitHook, pathAttr)	drishti-rupaka/console-plugin/rupaka/static/js/drishti_rupaka-format-pane.js	checked: ok	x-hook built from the pane hook and a kebab-case key: accepted
+form hook names (hook, optionHook, submitHook, pathAttr)	drishti-rupaka/console-plugin/rupaka/static/js/drishti_rupaka-theme-designer.js	checked: ok	theme-<key>: letters, digits and hyphens, lower-cased as in 5.0.0
