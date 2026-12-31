@@ -74,6 +74,11 @@ export class FakeEl {
   closest(sel) { for (let n = this; n; n = n.parentNode) { if (n.matches(sel)) { return n; } } return null; }
   querySelectorAll(sel) { return this.all((n) => n.matches(sel)); }
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  get nextSibling() { const p = this.parentNode; if (!p) { return null; } return p.childNodes[p.childNodes.indexOf(this) + 1] || null; }
+  set type(v) { this.attrs.type = String(v); }
+  get type() { return this.attrs.type || ''; }
+  set id(v) { this.attrs.id = String(v); }
+  get id() { return this.attrs.id || ''; }
   get firstElementChild() { return this.children[0] || null; }
 }
 Object.defineProperty(FakeEl.prototype, 'disabled', { get() { return !!this._off; }, set(v) { this._off = !!v; if (v) { this.attrs.disabled = ''; } else { delete this.attrs.disabled; } } });
@@ -90,6 +95,12 @@ export function fakePage() {
   const doc = { defaultView: win, activeElement: null, createElement: (t) => new FakeEl(doc, t), createTextNode: (t) => new FakeText(doc, t) };
   doc.body = new FakeEl(doc, 'body');
   doc.contains = (n) => doc.body.contains(n);
+  doc.listeners = {};                                                    // events on the page bubble from the body to the document
+  doc.addEventListener = (t, fn) => { (doc.listeners[t] = doc.listeners[t] || []).push(fn); };
+  doc.removeEventListener = (t, fn) => { doc.listeners[t] = (doc.listeners[t] || []).filter((f) => f !== fn); };
+  doc.dispatchEvent = (e) => { e.target = e.target || doc; (doc.listeners[e.type] || []).slice().forEach((f) => f(e)); return !e.defaultPrevented; };
+  doc.matches = () => false;
+  doc.body.parentNode = doc;
   win.document = doc;
   const page = {
     win, doc,
