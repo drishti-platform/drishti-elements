@@ -13,7 +13,7 @@
 
   See the LICENSE file in the root of this repository.
 -->
-<!-- Hand-written element contract (Elements 5.3). Read with staging/drishti-inputs-more/src/drishti_notice-list.js and drishti_runs-model.js (they move to elements/drishti-inputs-more/ with the S16 registration). -->
+<!-- Hand-written element contract (Elements 5.3). Read with staging/drishti-inputs-more/src/drishti_notice-list.js and drishti_runs-model.js (they move to elements/drishti-inputs-more/ with the registration). -->
 
 # Element contract: `<drishti-notice-list>`
 
@@ -21,7 +21,7 @@ A reader's notices (the inbox): each with its title, time, kind, typed fields an
 event with the notice's key and nothing else. The element calls no contract and no address, marks nothing read by itself and never
 moves the reader (no navigation, no scroll of the page, no focus taken from outside it). Source of the shape: Rachana level 1.13,
 2.21.5 (the inbox is a live table; the page's list for the event calls the host's mark-read contract). Library: `drishti-inputs-more`
-(class `NoticeList`). Registration, export and painter use come with S16.
+(class `NoticeList`). Registration, export and painter use come with the registration.
 
 ## Data: a notice row
 
@@ -82,6 +82,6 @@ As `<drishti-progress>`: at most one paint per animation frame or per `every` mi
 
 ## Tokens and classes
 
-Classes `di-notice-*` in `staging/drishti-inputs-more/drishti_progress-notices.css` (joined to the library with S16). Tokens: `--d-accent` (unread dot and edge),
+Classes `di-notice-*` in `staging/drishti-inputs-more/drishti_progress-notices.css` (joined to the library at the registration). Tokens: `--d-accent` (unread dot and edge),
 `--d-border`, `--d-muted`, `--d-ink`, `--d-surface-2` (hover), `--d-sp-2`, `--d-sp-4`, `--d-sp-6`, `--d-sp-8`, `--d-radius-pill`,
 `--d-fs-12`. Logical sides only.

@@ -19,7 +19,7 @@
 One job's newest run as a titled card: state, progress and Cancel. It is `drishti-progress` with a title and the host's cancel hook, so
 the run row, the states, the bar and steps, the once-per-run events, the redraw cap and the accessibility are those of
 [drishti-progress](drishti-progress.md) and are not repeated here. Source of the shape: Rachana level 1.13, 2.21.2. Library:
-`drishti-inputs-more` (class `JobCard`). The tag, the export and the painter use come with S16. It starts no job.
+`drishti-inputs-more` (class `JobCard`). The tag, the export and the painter use come with the registration. It starts no job.
 
 ## Options
 

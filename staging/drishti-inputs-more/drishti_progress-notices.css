@@ -15,7 +15,7 @@
  */
 /* drishti-inputs-more, Elements 5.3: <drishti-progress> (di-runs-) and <drishti-notice-list> (di-notice-). Theme tokens only; a state is
    drawn in words and marked by an edge, never by colour alone; logical sides only, so a right-to-left page mirrors. Joined to the library's
-   css list with the registration in S16 (docs/element-contracts/). */
+   css list with the registration (docs/element-contracts/). */
 
 /* progress */
 .di-runs { display: flex; flex-direction: column; gap: var(--d-sp-8); color: var(--d-ink); }

@@ -19,7 +19,7 @@
    moves the reader: no navigation, no page scroll, and the focus is only kept where it was inside the list across a repaint. Keyboard: one
    Tab stop for the list (roving tabindex on the open buttons), then the active notice's Mark read; ArrowUp/ArrowDown, Home, End move
    between notices; Enter and Space press. Paints are capped (Pacer, level 1.5) and draw the newest rows. Text only (textContent), no
-   address, no function option. The element contract is docs/element-contracts/drishti-notice-list.md; registration and export come with S16. */
+   address, no function option. The element contract is docs/element-contracts/drishti-notice-list.md; registration and export come with the registration. */
 import { tx, rovingIndex } from '../../../elements/drishti-kernel/src/drishti_index.js';
 import { InputBase, uid, button } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
 import { Pacer, noticeRow, plainText } from './drishti_runs-model.js';

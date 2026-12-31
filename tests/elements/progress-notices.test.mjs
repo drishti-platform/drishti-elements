@@ -17,7 +17,7 @@
    to their shape, the end events once per run and never for a run ended when first seen, Cancel that only raises an event, the redraw cap
    with the newest rows drawn, notices with typed fields and an unread mark, open and mark carrying the key alone, the keyboard, focus kept
    inside the list only, text only (markup stays text). The contracts are docs/element-contracts/drishti-progress.md and
-   drishti-notice-list.md; the drawn look and axe run in the browser suite once S16 registers the elements. */
+   drishti-notice-list.md; the drawn look and axe run in the browser suite once the registration the elements. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../staging/drishti-inputs-more/src/drishti_runs-model.js';

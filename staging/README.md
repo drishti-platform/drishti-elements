@@ -16,7 +16,7 @@
 
 # Staging: code waiting for its registration
 
-Files here are finished Elements code that is not yet part of a library: the S16 registration moves each folder's files into the library
+Files here are finished Elements code that is not yet part of a library: the registration moves each folder's files into the library
 of the same name under `elements/` (the imports `../../../elements/<lib>/` become `../../<lib>/`), adds the exports, the css entry, the
 tag and the generated pages. Nothing in `elements/` imports from here, so the libraries, their bundles and their generated documents
 are unchanged until then.

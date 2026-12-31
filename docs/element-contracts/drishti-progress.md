@@ -13,14 +13,14 @@
 
   See the LICENSE file in the root of this repository.
 -->
-<!-- Hand-written element contract (Elements 5.3). Read with staging/drishti-inputs-more/src/drishti_progress.js and drishti_runs-model.js (they move to elements/drishti-inputs-more/ with the S16 registration). -->
+<!-- Hand-written element contract (Elements 5.3). Read with staging/drishti-inputs-more/src/drishti_progress.js and drishti_runs-model.js (they move to elements/drishti-inputs-more/ with the registration). -->
 
 # Element contract: `<drishti-progress>`
 
 The runs of one long job: the newest run as a bar or as steps, earlier runs as a short list. It draws what the host gives it and
 nothing else; it starts no job, cancels no run and calls no contract or address. Source of the shape: Rachana level 1.13, 2.21.2
 (the panel kind `progress` over a `job:` entry). Library: `drishti-inputs-more` (class `Progress`). Registration of the tag, the
-bundle export and the painter's use of it come with S16; until then the class is used directly.
+bundle export and the painter's use of it come with the registration; until then the class is used directly.
 
 ## Data: a run row
 
@@ -94,7 +94,7 @@ each paint draws the newest rows it holds (never an older answer after a newer o
 
 ## Tokens and classes
 
-Classes `di-runs-*` (the element itself `di-runs`) in `staging/drishti-inputs-more/drishti_progress-notices.css` (joined to the library with S16). Tokens: `--d-accent` (fill), `--d-border`
+Classes `di-runs-*` (the element itself `di-runs`) in `staging/drishti-inputs-more/drishti_progress-notices.css` (joined to the library at the registration). Tokens: `--d-accent` (fill), `--d-border`
 (track), `--d-ok`, `--d-bad`, `--d-warn` (the edge of done, failed, cancelled), `--d-muted`, `--d-ink`, `--d-sp-4`, `--d-sp-6`,
 `--d-sp-8`, `--d-radius-pill`, `--d-fs-12`, `--d-dur-base`. Logical sides only (right-to-left mirrors); `prefers-reduced-motion`
 stops the indeterminate movement.

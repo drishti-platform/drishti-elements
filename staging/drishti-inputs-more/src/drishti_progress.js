@@ -19,7 +19,7 @@
    as cancelled until a row says so. `done`, `failed`, `cancelled` are decided when rows arrive (RunWatch): once per run, never for a run
    already ended when first seen. Paints are capped (Pacer, level 1.5) and draw the newest rows. Text only (textContent), no address, no
    function option. Roles: group, progressbar, list; the end of a run is announced politely. The element contract is
-   docs/element-contracts/drishti-progress.md; registration and export come with S16. */
+   docs/element-contracts/drishti-progress.md; registration and export come with the registration. */
 import { tx, announce } from '../../../elements/drishti-kernel/src/drishti_index.js';
 import { InputBase, uid, button } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
 import { RUN_STATES, RunWatch, Pacer, normalizeRuns, stepWords, timeText, plainText } from './drishti_runs-model.js';

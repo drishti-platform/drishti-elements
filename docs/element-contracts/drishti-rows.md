@@ -2,7 +2,7 @@
 
 A list of records a reader adds, removes and reorders. It is a live `drishti-form` over one array of objects, so controls, checks,
 keyboard, words and style are the form's. Source of the shape: Rachana level 1.13, 2.21.7 (field type `rows`). Library:
-`drishti-inputs-forms` (class `Rows`). The tag, the export and the painter use come with S16.
+`drishti-inputs-forms` (class `Rows`). The tag, the export and the painter use come with the registration.
 
 ## Options
 

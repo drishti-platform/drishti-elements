@@ -16,7 +16,7 @@
 /* Elements 5.3, the upload file list and the rows editor without a browser (node --test, drishti_fake-dom.mjs): no address and no byte
    sent by the element, only the server's five facts kept, refused files never a value, Remove, the most files, focus; a rows field as a
    live form, min and max, add / remove / move, the server's problems at their cells. The drawn look and axe run in the browser suite
-   once S16 registers the elements. */
+   once the registration the elements. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';

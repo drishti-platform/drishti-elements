@@ -16,7 +16,7 @@
 /* A job's run card (Elements 5.3; Rachana level 1.13, 2.21.2): a titled card over drishti-progress (one way per job: the state, the bar,
    the steps and the once-per-run events are Progress's) with Cancel carried to the host's hook. The hook confirms and runs the contract's
    cancel; the card draws nothing as cancelled until a row says so, and offers Cancel again with the server's words when the host refuses.
-   The element contract is docs/element-contracts/drishti-job.md; registration and export come with S16. */
+   The element contract is docs/element-contracts/drishti-job.md; registration and export come with the registration. */
 import { tx } from '../../../elements/drishti-kernel/src/drishti_index.js';
 import { InputBase, uid } from '../../../elements/drishti-inputs-core/src/drishti_index.js';
 import { Progress } from './drishti_progress.js';

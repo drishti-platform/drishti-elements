@@ -18,7 +18,7 @@
 
 The bar beside a table or grid that holds many pending cell changes, or a selection, until one send. The table or grid draws the cells and
 the ticks. Source of the shape: Rachana level 1.13, 2.21.6 (`form.bulk`, `each:`). Library: `drishti-inputs-more` (class `BulkBar`). The
-tag, the export and the painter use come with S16. It calls no contract and confirms nothing: the host does both.
+tag, the export and the painter use come with the registration. It calls no contract and confirms nothing: the host does both.
 
 ## Options
 
