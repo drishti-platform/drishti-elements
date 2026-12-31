@@ -38,6 +38,8 @@ tag, the export and the painter use come with S16. It calls no contract and conf
 | `failed(words)` | the save did not happen: every change stays |
 | `setProblems(problems)` | the server's words by `records[i].<field>`: every change stays; returns `{cells: [{key, field, words}], general}` for the table to mark |
 | `getValue()` | the pending records `{key, values, version?}`, in the order the rows were first changed |
+| `unsaved()` | the cells not saved yet, `[{key, field}]`: the table or grid draws its "not saved" marks from them after each `drishti:change` |
+| `isUnsaved(key, field?)` | whether that cell (without `field`: any cell of the row) is not saved yet |
 
 ## Events
 

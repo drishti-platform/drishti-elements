@@ -118,3 +118,14 @@ test('bulk bar: an action takes the selected keys and is off when empty or above
   c.setSelection([]);
   assert.equal(host.hidden, true);
 });
+
+test('bulk bar: the cells not saved yet, for the table\'s marks; taken back, saved and discarded', () => {
+  const p = fakePage(), b = new BulkBar(p.host(), { max: 5 });
+  b.change('r1', 'qty', 5, { original: 1 }); b.change('r2', 'px', 9, { original: 8 }); b.change('r1', 'px', 3, { original: 2 });
+  assert.deepEqual(b.unsaved(), [{ key: 'r1', field: 'qty' }, { key: 'r1', field: 'px' }, { key: 'r2', field: 'px' }]);
+  assert.equal(b.isUnsaved('r1'), true); assert.equal(b.isUnsaved('r2', 'qty'), false);
+  b.change('r1', 'qty', 1, { original: 1 });
+  assert.equal(b.isUnsaved('r1', 'qty'), false);
+  b.discard();
+  assert.deepEqual(b.unsaved(), []);
+});

@@ -148,6 +148,20 @@ export class BulkBar extends InputBase {
   getValue() { return this.pending.records(); }
 
   /**
+   * The cells not saved yet ([{key, field}]), for the table or grid to draw its "not saved" marks; they follow every change event.
+   * @returns {Array<{key: string, field: string}>}
+   */
+  unsaved() { return this.pending.cells(); }
+
+  /**
+   * Whether a cell (or, without a field, any cell of the row) is not saved yet.
+   * @param {string} key
+   * @param {string} [field]
+   * @returns {boolean}
+   */
+  isUnsaved(key, field) { return this.pending.has(key, field); }
+
+  /**
    * Moves the focus to the first button that stands.
    * @returns {void}
    */

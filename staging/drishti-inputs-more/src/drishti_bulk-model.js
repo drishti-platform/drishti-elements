@@ -64,6 +64,20 @@ export class Pending {
 
   /** Forgets every change. */
   clear() { this.rows.clear(); }
+
+  /**
+   * The cells not saved yet, for the table or grid to mark: [{key, field}] in the order the rows were first changed.
+   * @returns {Array<{key: string, field: string}>}
+   */
+  cells() { const out = []; this.rows.forEach((r, key) => r.values.forEach((v, field) => out.push({ key: key, field: field }))); return out; }
+
+  /**
+   * Whether a cell (or, without a field, any cell of the row) is not saved yet.
+   * @param {string} key
+   * @param {string} [field]
+   * @returns {boolean}
+   */
+  has(key, field) { const r = this.rows.get(String(key)); return !!r && (field === undefined || r.values.has(field)); }
 }
 
 /**
