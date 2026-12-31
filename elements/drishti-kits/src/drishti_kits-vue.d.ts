@@ -17,7 +17,7 @@
 /* The Vue 3 kit: vueKit(Vue) gives a component per custom element. Vue is the application's own (a peer): these types read its types. */
 import type * as Vue from 'vue';
 import type { DefineComponent } from 'vue';
-import type { DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiJobElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNoticeListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
+import type { DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
 
 /** The props of <drishti-accordion> (drishti-inputs-more). */
 export interface DrishtiAccordionVueProps {
@@ -392,29 +392,6 @@ export interface DrishtiInspectorVueProps {
   options?: DrishtiInspectorElement['options'];
 }
 
-/** The props of <drishti-job> (drishti-inputs-runs). */
-export interface DrishtiJobVueProps {
-  action?: string | number | boolean | null;
-  asOf?: string | number | boolean | null;
-  calendar?: string | number | boolean | null;
-  help?: string | number | boolean | null;
-  label?: string | number | boolean | null;
-  mask?: string | number | boolean | null;
-  max?: string | number | boolean | null;
-  min?: string | number | boolean | null;
-  mode?: string | number | boolean | null;
-  name?: string | number | boolean | null;
-  optionsJson?: string | number | boolean | null;
-  placeholder?: string | number | boolean | null;
-  readonly?: string | number | boolean | null;
-  required?: string | number | boolean | null;
-  step?: string | number | boolean | null;
-  variant?: string | number | boolean | null;
-  disabled?: DrishtiJobElement['disabled'];
-  options?: DrishtiJobElement['options'];
-  value?: DrishtiJobElement['value'];
-}
-
 /** The props of <drishti-layout-canvas> (drishti-designer). */
 export interface DrishtiLayoutCanvasVueProps {
   options?: DrishtiLayoutCanvasElement['options'];
@@ -487,29 +464,6 @@ export interface DrishtiNavListVueProps {
   disabled?: DrishtiNavListElement['disabled'];
   options?: DrishtiNavListElement['options'];
   value?: DrishtiNavListElement['value'];
-}
-
-/** The props of <drishti-notice-list> (drishti-inputs-runs). */
-export interface DrishtiNoticeListVueProps {
-  action?: string | number | boolean | null;
-  asOf?: string | number | boolean | null;
-  calendar?: string | number | boolean | null;
-  help?: string | number | boolean | null;
-  label?: string | number | boolean | null;
-  mask?: string | number | boolean | null;
-  max?: string | number | boolean | null;
-  min?: string | number | boolean | null;
-  mode?: string | number | boolean | null;
-  name?: string | number | boolean | null;
-  optionsJson?: string | number | boolean | null;
-  placeholder?: string | number | boolean | null;
-  readonly?: string | number | boolean | null;
-  required?: string | number | boolean | null;
-  step?: string | number | boolean | null;
-  variant?: string | number | boolean | null;
-  disabled?: DrishtiNoticeListElement['disabled'];
-  options?: DrishtiNoticeListElement['options'];
-  value?: DrishtiNoticeListElement['value'];
 }
 
 /** The props of <drishti-number> (drishti-inputs-more). */
@@ -904,12 +858,10 @@ export interface VueKit {
   readonly DrishtiGrid: DefineComponent<DrishtiGridVueProps>;
   readonly DrishtiInert: DefineComponent<DrishtiInertVueProps>;
   readonly DrishtiInspector: DefineComponent<DrishtiInspectorVueProps>;
-  readonly DrishtiJob: DefineComponent<DrishtiJobVueProps>;
   readonly DrishtiLayoutCanvas: DefineComponent<DrishtiLayoutCanvasVueProps>;
   readonly DrishtiMasked: DefineComponent<DrishtiMaskedVueProps>;
   readonly DrishtiMultiselect: DefineComponent<DrishtiMultiselectVueProps>;
   readonly DrishtiNavList: DefineComponent<DrishtiNavListVueProps>;
-  readonly DrishtiNoticeList: DefineComponent<DrishtiNoticeListVueProps>;
   readonly DrishtiNumber: DefineComponent<DrishtiNumberVueProps>;
   readonly DrishtiOutline: DefineComponent<DrishtiOutlineVueProps>;
   readonly DrishtiPalette: DefineComponent<DrishtiPaletteVueProps>;

@@ -525,7 +525,7 @@
     var list = __lib("drishti-kernel").asList;
     const SEP = '\u001f';
     function keyWays(panel, ds) {
-      const f = rowKeyField(panel), id = f ? (r) => (r[f] === null || r[f] === undefined ? '' : String(r[f])) : (r, i) => rowKey(r, ds.key, i);
+      const f = rowKeyField(panel), id = f ? (r, i) => (r[f] === null || r[f] === undefined ? rowKey(r, ds.key, i) : String(r[f])) : (r, i) => rowKey(r, ds.key, i);
       return { id: id, data: keysInPage(panel) ? (r) => ({ dvKey: id(r, -1) }) : undefined };
     }
     const maker = (lib, make) => ({ lib, make });

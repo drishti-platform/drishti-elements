@@ -37,12 +37,10 @@ export { default as DrishtiGraph } from './drishti_kits-svelte-drishti-graph.sve
 export { default as DrishtiGrid } from './drishti_kits-svelte-drishti-grid.svelte';
 export { default as DrishtiInert } from './drishti_kits-svelte-drishti-inert.svelte';
 export { default as DrishtiInspector } from './drishti_kits-svelte-drishti-inspector.svelte';
-export { default as DrishtiJob } from './drishti_kits-svelte-drishti-job.svelte';
 export { default as DrishtiLayoutCanvas } from './drishti_kits-svelte-drishti-layout-canvas.svelte';
 export { default as DrishtiMasked } from './drishti_kits-svelte-drishti-masked.svelte';
 export { default as DrishtiMultiselect } from './drishti_kits-svelte-drishti-multiselect.svelte';
 export { default as DrishtiNavList } from './drishti_kits-svelte-drishti-nav-list.svelte';
-export { default as DrishtiNoticeList } from './drishti_kits-svelte-drishti-notice-list.svelte';
 export { default as DrishtiNumber } from './drishti_kits-svelte-drishti-number.svelte';
 export { default as DrishtiOutline } from './drishti_kits-svelte-drishti-outline.svelte';
 export { default as DrishtiPalette } from './drishti_kits-svelte-drishti-palette.svelte';

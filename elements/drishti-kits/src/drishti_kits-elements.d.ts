@@ -27,7 +27,7 @@ import type { DateChange, DatePickerOptions, DateRangeChange, DateRangeOptions, 
 import type { FilterBarOptions, FilterBarValue } from '@drishti/elements/inputs-filters';
 import type { ColumnMapOptions, FormOptions } from '@drishti/elements/inputs-forms';
 import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOptions, TagsInputOptions, WizardOptions } from '@drishti/elements/inputs-more';
-import type { BulkBarOptions, JobCardOptions, NoticeListOptions, ProgressOptions, UploadListOptions } from '@drishti/elements/inputs-runs';
+import type { BulkBarOptions, ProgressOptions, UploadListOptions } from '@drishti/elements/inputs-runs';
 import type { CompareOptions } from '@drishti/elements/tree-compare';
 import type { OutlineOptions, TreeOptions } from '@drishti/elements/tree-core';
 import type { SequenceOptions } from '@drishti/elements/tree-sequence';
@@ -298,18 +298,6 @@ export interface DrishtiInspectorElement extends HTMLElement {
   options: InspectorOptions;
 }
 
-/** The detail of each event of <drishti-job> that its library types. */
-export interface DrishtiJobEvents {
-  'drishti:cancel': { id: string };
-}
-
-/** <drishti-job> of drishti-inputs-runs. */
-export interface DrishtiJobElement extends HTMLElement {
-  disabled: boolean;
-  options: JobCardOptions;
-  value: Array<Record<string, unknown>>;
-}
-
 /** <drishti-layout-canvas> of drishti-designer. */
 export interface DrishtiLayoutCanvasElement extends HTMLElement {
   options: LayoutCanvasOptions;
@@ -358,19 +346,6 @@ export interface DrishtiNavListElement extends HTMLElement {
   value: NavListOptions['value'];
 }
 
-/** The detail of each event of <drishti-notice-list> that its library types. */
-export interface DrishtiNoticeListEvents {
-  'drishti:mark': { key: string };
-  'drishti:open': { key: string };
-}
-
-/** <drishti-notice-list> of drishti-inputs-runs. */
-export interface DrishtiNoticeListElement extends HTMLElement {
-  disabled: boolean;
-  options: NoticeListOptions;
-  value: Array<Record<string, unknown>>;
-}
-
 /** The detail of each event of <drishti-number> that its library types. */
 export interface DrishtiNumberEvents {
   'drishti:change': { value: number | null };
@@ -397,6 +372,9 @@ export interface DrishtiPaletteElement extends HTMLElement {
 /** The detail of each event of <drishti-progress> that its library types. */
 export interface DrishtiProgressEvents {
   'drishti:cancel': { id: string };
+  'drishti:cancelled': { run: Object };
+  'drishti:done': { run: Object };
+  'drishti:failed': { run: Object };
 }
 
 /** <drishti-progress> of drishti-inputs-runs. */
@@ -677,12 +655,10 @@ declare global {
     'drishti-grid': DrishtiGridElement;   // the custom element <drishti-grid>
     'drishti-inert': DrishtiInertElement;   // the custom element <drishti-inert>
     'drishti-inspector': DrishtiInspectorElement;   // the custom element <drishti-inspector>
-    'drishti-job': DrishtiJobElement;   // the custom element <drishti-job>
     'drishti-layout-canvas': DrishtiLayoutCanvasElement;   // the custom element <drishti-layout-canvas>
     'drishti-masked': DrishtiMaskedElement;   // the custom element <drishti-masked>
     'drishti-multiselect': DrishtiMultiselectElement;   // the custom element <drishti-multiselect>
     'drishti-nav-list': DrishtiNavListElement;   // the custom element <drishti-nav-list>
-    'drishti-notice-list': DrishtiNoticeListElement;   // the custom element <drishti-notice-list>
     'drishti-number': DrishtiNumberElement;   // the custom element <drishti-number>
     'drishti-outline': DrishtiOutlineElement;   // the custom element <drishti-outline>
     'drishti-palette': DrishtiPaletteElement;   // the custom element <drishti-palette>

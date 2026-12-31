@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The file list of an upload (Elements 5.3; Rachana level 1.13, 2.21.4), drawn as layout U1: a large drop area ("Drop files here", the
+/* The file list of an upload (Elements 5.3; Rachana level 1.13, 2.21.4), drawn as a large drop area ("Drop files here", the
    look of a "Choose files" button, then the accepted endings, the size ceiling and the most files in one line), and under it one card per
    file with its name, size, state in words ("Uploading 62 %", "Ready", "Checks failed", "Refused"), its own progress bar, the server's
    check words and Cancel (while it goes up) or Remove. The element holds no address and sends no byte: a chosen file raises `send {id, file}`
@@ -24,6 +24,7 @@
    Load button off until then). Text only (textContent). The element contract is docs/element-contracts/drishti-upload-list.md. */
 import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, uid, button, FileDrop, acceptedName } from '../../drishti-inputs-core/src/drishti_index.js';
+import { plainText } from './drishti_runs-model.js';
 import { replyFacts, refusedWords, maxFiles, endings, sizeText, limitBytes, zoneHint, stateWords } from './drishti_upload-model.js';
 
 /**
@@ -57,13 +58,12 @@ export class UploadList extends InputBase {
     this.sent = '';                                   // the handles last said by `files`
     this.wasReady = false;
     host.setAttribute('role', 'group');
-    host.setAttribute('aria-label', o.label || tx('Files'));
-    if (o.label) { host.appendChild(this.el('p', { cls: 'di-upload-label', text: o.label, attrs: { 'aria-hidden': 'true' } })); }
+    const label = plainText(o.label);
+    host.setAttribute('aria-label', label || tx('Files'));
+    if (label) { host.appendChild(this.el('p', { cls: 'di-upload-label', text: label, attrs: { 'aria-hidden': 'true' } })); }
     const zone = this.el('div', { cls: 'di-upload-drop' });
     this.list = this.el('ul', { cls: 'di-upload-files', attrs: { 'aria-label': tx('Chosen files') } });
-    this.note = this.el('p', { cls: 'di-upload-note', attrs: { role: 'alert' } });
-    this.note.hidden = true;
-    host.append(zone, this.note, this.list);
+    host.append(zone, this.list);
     // the zone checks nothing itself (every refusal is a card here); the file dialog still offers only the accepted endings
     this.drop = new FileDrop(zone, { label: tx('Choose files or drop them here'), multiple: this.max > 1, disabled: !!o.disabled });
     if (this.ends.length) { this.drop.input.setAttribute('accept', this.ends.join(',')); }
@@ -115,7 +115,6 @@ export class UploadList extends InputBase {
    */
   add(files) {
     if (this.o.disabled) { return; }
-    this.note.hidden = true;
     files.forEach((file) => {
       if (this.ends.length && !acceptedName(file.name, this.ends)) {
         this.refuse(file, tx('This file type is not accepted. Accepted: {list}.', { list: this.ends.join(', ') }));
@@ -191,7 +190,7 @@ export class UploadList extends InputBase {
    */
   setProgress(id, loaded, total) {
     const it = this.item(id);
-    if (!it || it.state !== 'sending') { return; }
+    if (!it || it.state !== 'sending' || !Number.isFinite(Number(loaded))) { return; }   // a report that is not a number is not drawn
     const all = total > 0 ? total : it.bytes;
     it.percent = all > 0 ? Math.max(0, Math.min(100, Math.round(loaded * 100 / all))) : 0;
     this.fillBar(it);
@@ -291,7 +290,7 @@ export class UploadList extends InputBase {
    * Only empty can be set (a handle is the server's to give): drops every card.
    * @returns {void}
    */
-  clear() { this.items.slice().forEach((it) => this.remove(it.id)); this.note.hidden = true; }
+  clear() { this.items.slice().forEach((it) => this.remove(it.id)); }
 
   /**
    * Turns the zone and every button off or on.
@@ -314,7 +313,7 @@ export class UploadList extends InputBase {
 }
 
 /**
- * The file list of an upload (layout U1): a large drop area, then one card per file with its state in words, its progress, the server's
+ * The file list of an upload: a large drop area, then one card per file with its state in words, its progress, the server's
  * checks and Cancel or Remove. The host sends each file and reports back.
  * @element drishti-upload-list
  * @fires drishti:send {{ id: string, file: File }} A file was taken: the host sends it and reports with setProgress, setReply or setRefused.

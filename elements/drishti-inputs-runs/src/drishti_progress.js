@@ -19,7 +19,7 @@
    as cancelled until a row says so. `done`, `failed`, `cancelled` are decided when rows arrive (RunWatch): once per run, never for a run
    already ended when first seen. Paints are capped (Pacer, level 1.5) and draw the newest rows. Text only (textContent), no address, no
    function option. Roles: group, progressbar, list; the end of a run is announced politely. The element contract is
-   docs/element-contracts/drishti-progress.md; registration and export come with the registration. */
+   docs/element-contracts/drishti-progress.md */
 import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, uid, button } from '../../drishti-inputs-core/src/drishti_index.js';
 import { RUN_STATES, RunWatch, Pacer, normalizeRuns, stepWords, timeText, plainText } from './drishti_runs-model.js';
@@ -77,7 +77,8 @@ export class Progress extends InputBase {
     const ended = this.watch.update(this.runs);
     ended.forEach((e) => {
       announce([this.stateWords(e.state), e.run.words].filter(Boolean).join(': '), { document: this.doc });
-      this.emit(e.state, { run: Object.assign({}, e.run) });
+      const d = { run: Object.assign({}, e.run) };            // one literal name per end (RUN_ENDS), so the element's events are declared
+      if (e.state === 'done') { this.emit('done', d); } else if (e.state === 'failed') { this.emit('failed', d); } else { this.emit('cancelled', d); }
     });
   }
 

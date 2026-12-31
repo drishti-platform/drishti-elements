@@ -16,14 +16,14 @@
 
 # drishti-inputs-runs
 
-Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, one job's run as a card, a reader's notices, the Save bar of changes and of a selection, and the file list of an upload
+Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, the Save bar of changes and of a selection, and the file list of an upload
 
-Bundle `elements/drishti-inputs-runs/drishti_inputs_runs.js`, global `Drishti.elements.inputs_runs`, declarations `elements/drishti-inputs-runs/drishti-inputs-runs.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 46,217 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-runs/drishti_inputs_runs.js`, global `Drishti.elements.inputs_runs`, declarations `elements/drishti-inputs-runs/drishti-inputs-runs.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 36,216 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-inputs-core`](drishti-inputs-core.md) |
-| Custom elements | `<drishti-bulk-bar>`, `<drishti-job>`, `<drishti-notice-list>`, `<drishti-progress>`, `<drishti-upload-list>` |
+| Custom elements | `<drishti-bulk-bar>`, `<drishti-progress>`, `<drishti-upload-list>` |
 
 ## drishti_runs-model.js
 
@@ -126,33 +126,6 @@ A time as text in the reader's locale (date and time); a value that is not a tim
 | `[locale]` | `string` |  |
 
 Returns `{iso: string, text: string}`: iso: for &lt;time datetime&gt; (empty when not a time).
-
-### `FIELD_TYPES`
-
-The field types a notice kind may declare; any other is drawn as text.
-
-### `fieldText(v, type, o)`
-
-A notice field's value as text by its declared type.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-| `type` | `string` | one of FIELD_TYPES (any other: text) |
-| `[o]` | `{yes: string, no: string, locale: string}` | the words for a boolean |
-
-Returns `string`.
-
-### `noticeRow(row, o)`
-
-One notice kept to its shape, with the kind's declared fields as label and text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `row` | `Object` | a row of the host's notices table |
-| `o` | `{keyField: string, kinds: Object&lt;string, {title: string, fields: Array&lt;{id: string, label: string, type: string}&gt;}&gt;}` |  |
-
-Returns `{key: string, title: string, at: {iso: string, text: string}, kind: string, kindTitle: string, unread: boolean, fields: Array&lt;{id: string, label: string, text: string}&gt;}`.
 
 ## drishti_bulk-model.js
 
@@ -297,7 +270,7 @@ Returns `number`.
 
 ### `zoneHint(ends, limit, max)`
 
-The zone's line under its title (layout U1): ".jsonl, .gz or .zip · up to 2 GB · 4 files at most"; each part only when it applies.
+The zone's line under its title: ".jsonl, .gz or .zip · up to 2 GB · 4 files at most"; each part only when it applies.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -376,108 +349,6 @@ Returns `void`.
 #### `Progress.destroy()`
 
 Takes the component out of its element and drops a pending paint.
-
-Returns `void`.
-
-## drishti_notice-list.js
-
-### class `NoticeList`
-
-A reader's notices. Events: open {key}, mark {key}.
-
-#### `new NoticeList(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `options` | `NoticeListOptions` |  |
-
-#### `NoticeList.setRows(rows)`
-
-Takes new rows (the live path); the paint follows within the cap.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Array&lt;Object&gt;` | the reader's notices |
-
-Returns `void`.
-
-#### `NoticeList.getValue()`
-
-The rows last given.
-
-Returns `Array&lt;Object&gt;`.
-
-#### `NoticeList.setValue(rows)`
-
-Same as setRows (the element's value property).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Array&lt;Object&gt;` |  |
-
-Returns `void`.
-
-#### `NoticeList.focus()`
-
-Moves the focus to the active notice (the reader's own request; the list never takes the focus by itself).
-
-Returns `void`.
-
-#### `NoticeList.destroy()`
-
-Takes the component out of its element and drops a pending paint.
-
-Returns `void`.
-
-## drishti_job.js
-
-### class `JobCard`
-
-One job's newest run as a card. Events: cancel {id} (only without a cancel hook); done, failed, cancelled {run} come from the progress inside and bubble.
-
-#### `new JobCard(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `options` | `JobCardOptions` |  |
-
-#### `JobCard.setRows(rows)`
-
-Takes new rows (the live path).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Array&lt;Object&gt;` | run rows, newest first |
-
-Returns `void`.
-
-#### `JobCard.getValue()`
-
-The rows last given.
-
-Returns `Array&lt;Object&gt;`.
-
-#### `JobCard.setValue(rows)`
-
-Same as setRows (the element's value property).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Array&lt;Object&gt;` |  |
-
-Returns `void`.
-
-#### `JobCard.focus()`
-
-Moves the focus to Cancel when it is offered.
-
-Returns `void`.
-
-#### `JobCard.destroy()`
-
-Takes the component out of its element; a late hook answer is ignored.
 
 Returns `void`.
 
@@ -698,37 +569,6 @@ The settings of a bulk bar (docs/element-contracts/drishti-bulk-bar.md).
 | `[max=500]` | `number` | the most rows in one send (1..500) |
 | `[actions]` | `Array&lt;{id: string, label: string}&gt;` | the actions on the selected rows |
 | `[label='Changes to many rows']` | `string` | the name of the region |
-
-### `CancelAnswer` : `(void\|boolean\|{refused: string})`
-
-The host's answer to a cancel: nothing or true keeps "Cancel asked"; false (the reader withdrew) or {refused: words} offers Cancel again.
-
-### `JobCardOptions` : `Object`
-
-The settings of a job's run card (docs/element-contracts/drishti-job.md): those of the progress panel, a title and the cancel hook.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[rows]` | `Array&lt;Object&gt;` | the run rows, newest first (as the progress panel takes them) |
-| `[title='Job']` | `string` | the card's heading, the name of its group and of its bar |
-| `[steps]` | `string[]` | the words of steps 1..n (at most 12) |
-| `[states]` | `Object&lt;string, string&gt;` | the host's words per state, over the defaults |
-| `[cancel=false]` | `boolean` | offer Cancel while the run is running |
-| `[every=0]` | `number` | the least milliseconds between paints; 0: one animation frame |
-| `[hooks]` | `{cancel: function(string): (CancelAnswer\|Promise&lt;CancelAnswer&gt;)}` | cancel: the host's cancel of a run by its id; without it the card raises cancel |
-
-### `NoticeListOptions` : `Object`
-
-The settings of a notice list (docs/element-contracts/drishti-notice-list.md): text, numbers and maps of text only.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[rows]` | `Array&lt;Object&gt;` | the reader's notices: {key, title, at, kind, unread, and the fields of its kind} |
-| `[keyField='key']` | `string` | the field of a row that is its key (the open and mark events carry it) |
-| `[kinds]` | `Object&lt;string, {title: string, fields: Array&lt;{id: string, label: string, type: string}&gt;}&gt;` | the application's kinds, each with its title and the fields drawn |
-| `[label='Notices']` | `string` | the name of the list |
-| `[empty='No notices']` | `string` | the words while there is no notice |
-| `[every=0]` | `number` | the least milliseconds between paints; 0: one animation frame |
 
 ### `ProgressOptions` : `Object`
 

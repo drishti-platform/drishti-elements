@@ -19,6 +19,27 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 5.3.0 (unreleased)
 
+- **New library drishti-inputs-runs** (preview): `<drishti-progress>` draws the runs of a long job from the rows a server sends (the newest
+  as a bar or as named steps, earlier runs as a list); `drishti:done`, `drishti:failed` and `drishti:cancelled` are raised once per run, never
+  for a run already ended when first seen; Cancel only raises `drishti:cancel`. `<drishti-bulk-bar>` counts the changes made in a table or grid
+  and its selected rows, raises `drishti:save` once and keeps every change until the host calls `saved()`, `failed()` or `setProblems()`;
+  actions on the selection (`drishti:action`) are off while it is empty or above `max`. `<drishti-upload-list>` is a large drop area and one
+  card per file with its state in words, its own progress and the server's checks; it sends no byte (`drishti:send`, then `setProgress`,
+  `setReply`, `setRefused`), refuses a wrong ending, size or count before anything is sent, and says `drishti:ready`.
+- **New lazy library drishti-views-drag** (preview, `views.part` `drag`): the drag layer of a painted view. A table, grid or ladder with
+  `reorder: true`, a tree with `reparent: true`, a board with an `on.move` list and panels with `drag` / `drop` raise the view events `move`,
+  `reorder`, `drop` and `move-to` (M, Shift+F10, the menu key, a right click or a long press); the item waits dimmed at its target until the
+  host calls `answerMove(panel, key)`, and a refusal (`{refused: words}`) goes back with the words and Dismiss. An action that sends a
+  selection (`each:` with `max`) is off, with the reason in words, while the selection is empty or above `max`.
+- **Row keys in the page** (drishti-views-core, drishti-views-kinds, drishti-views-makers): a panel that names its row key, or offers a drag,
+  reorder, reparent, move or drop, draws each row with `data-dv-key`; `rowKeyField` and `keysInPage` say which. A grid that names its row key
+  selects by it. Older views draw as before.
+- **A rows field for forms** (drishti-inputs-forms, the lazy part `rows`): line items as a live form over one list of records, with min and
+  max, add, remove and move, and the server's problems at their cells. A form reaches it as the field type `rows` once the part is loaded.
+- **The tree reparents by drag** (drishti-tree-core): with `reparent`, a node dragged under another raises `drishti:move` (or `drishti:move-to`
+  from the keyboard) and waits for `answerMove`; a selection raises `drishti:selection-changed {ids, path}`.
+- **Hindi for every new label** (drishti-locale-hi).
+- **The kernel's table of libraries** writes a library's own style sheets relative to its folder; the table the code reads is unchanged.
 - **A closable tab's × is no longer a button inside the tab** (drishti-inputs-core): Delete on the tab closes it and is said as the tab's
   description; the × stays for the pointer. Focus goes to the tab that opens instead.
 - **Sunburst and icicle slices are tree items** (drishti-tree-core), with their level and selection, so assistive technology can tell what is

@@ -15,8 +15,8 @@
  */
 /* Elements 5.3, the upload file list and the rows editor without a browser (node --test, drishti_fake-dom.mjs): no address and no byte
    sent by the element, only the server's five facts kept, refused files never a value, Remove, the most files, focus; a rows field as a
-   live form, min and max, add / remove / move, the server's problems at their cells. The drawn look and axe run in the browser suite
-   once the registration the elements. */
+   live form, min and max, add / remove / move, the server's problems at their cells. The drawn look and axe run in the browser
+   suite. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
@@ -95,14 +95,14 @@ test('upload: several files keep their order, the ones above the most are refuse
   assert.equal(got.length, 3);
 });
 
-test('upload model: the zone line of layout U1 and the state words', () => {
+test('upload model: the zone line and the state words', () => {
   assert.equal(U.zoneHint(['.jsonl', '.gz', '.zip'], 2e9, 4), '.jsonl, .gz or .zip \u00b7 up to 2 GB \u00b7 4 files at most');
   assert.equal(U.zoneHint([], 0, 1), 'one file');
   assert.equal(U.limitBytes('2000'), 2000); assert.equal(U.limitBytes(-1), 0); assert.equal(U.limitBytes('x'), 0);
   assert.deepEqual(['sending', 'done', 'failed', 'refused'].map((k) => U.stateWords(k, 62)), ['Uploading 62 %', 'Ready', 'Checks failed', 'Refused']);
 });
 
-test('upload U1: the zone says its words, a refused ending or size is a card never sent, Cancel while sending, ready when every card is', () => {
+test('upload list: the zone says its words, a refused ending or size is a card never sent, Cancel while sending, ready when every card is', () => {
   const p = fakePage(), host = p.host();
   const c = new UploadList(host, { accept: ['.jsonl', '.gz', '.zip', 'text/csv'], multiple: 4, maxBytes: 1000, label: 'Load a file' });
   const got = listen(host, ['send', 'refused', 'ready', 'remove', 'files']);

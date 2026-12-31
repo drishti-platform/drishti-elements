@@ -17,9 +17,9 @@
 
 # `<drishti-upload-list>`
 
-The file list of an upload (layout U1): a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back.
+The file list of an upload: a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 36,216 bytes · not form-associated · light DOM
 
 ```example upload-list
 <drishti-upload-list></drishti-upload-list>
@@ -170,7 +170,6 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-sp-6` | `6px` |  |
 | `--d-sp-8` | `8px` |  |
 | `--d-surface` | `#16213a` | --panel |
-| `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
@@ -192,7 +191,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 
 ## Related
 
-- In the same library: [`<drishti-bulk-bar>`](drishti-bulk-bar.md), [`<drishti-job>`](drishti-job.md), [`<drishti-notice-list>`](drishti-notice-list.md), [`<drishti-progress>`](drishti-progress.md).
+- In the same library: [`<drishti-bulk-bar>`](drishti-bulk-bar.md), [`<drishti-progress>`](drishti-progress.md).
 - [The library's reference](../api/drishti-inputs-runs.md): every public name, its types and words.
 - [The family guide](../guides/inputs.md) and [its tutorial](../tutorials/inputs.md).
 - [The web components' contract](../WEB_COMPONENTS.md): attributes, properties, events and forms for every element.

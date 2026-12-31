@@ -59,8 +59,7 @@ OPTIONS = {
     "drishti-yaml-pane": "YamlPaneOptions", "elements-shell": "PageShellOptions", "elements-view": "PaintOptions",
     "drishti-accordion": "AccordionOptions", "drishti-masked": "MaskedInputOptions", "drishti-number": "NumberInputOptions",   # drishti-inputs-more
     "drishti-slider": "SliderOptions", "drishti-tags": "TagsInputOptions", "drishti-wizard": "WizardOptions",
-    "drishti-progress": "ProgressOptions", "drishti-job": "JobCardOptions", "drishti-notice-list": "NoticeListOptions",   # drishti-inputs-runs
-    "drishti-bulk-bar": "BulkBarOptions", "drishti-upload-list": "UploadListOptions",
+    "drishti-progress": "ProgressOptions", "drishti-bulk-bar": "BulkBarOptions", "drishti-upload-list": "UploadListOptions",   # drishti-inputs-runs
 }
 #: a property typed otherwise: a typedef of the element's library (a bare name) or a TypeScript type of plain words
 PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("drishti-graph", "data"): "GraphData",   # keys: custom element tags
@@ -68,8 +67,7 @@ PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("
                   ("drishti-button", "value"): "boolean", ("drishti-code-diff", "value"): "string", ("drishti-code-diff", "options"): "Record<string, unknown>",   # keys: custom element tags
                   ("drishti-file-drop", "value"): "null", ("drishti-filter-bar", "value"): "FilterBarValue", ("drishti-split", "value"): "number[]",   # keys: custom element tags
                   ("drishti-palette", "options"): "Record<string, unknown>", ("elements-view", "viewModel"): "Record<string, unknown>",   # keys: custom element tags
-                  ("drishti-progress", "value"): "Array<Record<string, unknown>>", ("drishti-job", "value"): "Array<Record<string, unknown>>",   # keys: custom element tags
-                  ("drishti-notice-list", "value"): "Array<Record<string, unknown>>",   # keys: custom element tags
+                  ("drishti-progress", "value"): "Array<Record<string, unknown>>",   # keys: custom element tags
                   ("drishti-bulk-bar", "value"): "Array<{ key: string; values: Record<string, unknown>; version?: unknown }>",   # keys: custom element tags
                   ("drishti-upload-list", "value"): "Array<{ handle: string; name: string; bytes: number; mediaType: string; checks: Array<{ name: string; ok: boolean; words: string }> }>"}   # keys: custom element tags
 #: the properties left unknown, each because its library has no typedef for it (none today)

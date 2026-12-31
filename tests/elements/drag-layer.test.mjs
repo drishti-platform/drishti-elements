@@ -237,6 +237,46 @@ test('drag layer: across panels a target says in words whether it takes the type
   assert.equal(t.got.length, 1);
 });
 
+test('drag layer: a drop is settled by the answer: taken, its copy loses Saving until the target is drawn; refused, the copy goes and the item says why', async () => {
+  const t = page();
+  const drop = (k) => { t.press(t.row(k)); t.moveOver(t.row('T0977')); t.release(); };
+  drop('r3');
+  assert.deepEqual(t.layer.pending, [{ panel: 'queue', key: 'r3', state: 'pending', words: '' }]);
+  assert.equal(t.row('r3').classList.contains('dv-drag-pending'), false);               // the item never left its panel
+  t.layer.answer('ns', 'r3');                                                             // answered by the target the drop named
+  const copy = t.ns.querySelectorAll('.dv-drag-copy')[0];
+  assert.ok(copy && !copy.classList.contains('dv-drag-pending') && !copy.textContent.includes('Saving'));
+  t.layer.refresh('ns');                                                                  // the host drew the target: the copy and the move go
+  assert.equal(t.ns.querySelectorAll('.dv-drag-copy').length, 0);
+  assert.deepEqual(t.layer.pending, []);
+  drop('r2');
+  t.layer.refresh('ns');                                                                  // a draw before the answer keeps the pending copy
+  assert.equal(t.ns.querySelectorAll('.dv-drag-copy.dv-drag-pending').length, 1);
+  t.layer.answer('queue', 'r2', { refused: 'This trade is already in another netting set.' });   // answered by the item's own panel
+  assert.equal(t.ns.querySelectorAll('.dv-drag-copy').length, 0);
+  const r = t.row('r2');
+  assert.equal(r.classList.contains('dv-drag-refused'), true);
+  assert.ok(r.textContent.includes('This trade is already in another netting set. Back where it was.'));
+  await new Promise((res) => setTimeout(res, 40));
+  const live = t.p.doc.body.querySelectorAll('[data-drishti-live="assertive"]')[0];
+  assert.ok(live && live.textContent.includes('Not moved: This trade is already in another netting set.'));
+  t.layer.refresh('queue');                                                               // the refusal keeps its words across a draw
+  assert.equal(t.row('r2').classList.contains('dv-drag-refused'), true);
+  r.querySelectorAll('.dv-drag-dismiss')[0].click();
+  assert.deepEqual(t.layer.pending, []);
+});
+
+test('drag layer: the hint is added to a row\'s own description, never put in its place', () => {
+  const t = page();
+  t.row('r1').setAttribute('aria-describedby', 'own-words');
+  t.layer.refresh('queue');
+  const by = t.row('r1').getAttribute('aria-describedby').split(' ');
+  assert.equal(by[0], 'own-words');
+  assert.equal(by.length, 2);
+  t.layer.refresh('queue');
+  assert.equal(t.row('r1').getAttribute('aria-describedby').split(' ').length, 2);
+});
+
 test('drag layer: Escape puts a held item back; a cancelled event draws nothing', () => {
   const t = page();
   t.press(t.row('r4'));

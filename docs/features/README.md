@@ -17,7 +17,7 @@
 
 # Features
 
-One page for each of the 70 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
+One page for each of the 69 libraries that a page uses through functions and classes rather than an element of its own: what it is for, its examples with their code, and its public names.
 
 
 ## Charts and maps
@@ -79,7 +79,6 @@ One page for each of the 70 libraries that a page uses through functions and cla
 | [`drishti-inputs-approval`](drishti-inputs-approval.md) | The approval panel |
 | [`drishti-inputs-filters`](drishti-inputs-filters.md) | The filter bar, the query builder and the what-if controls |
 | [`drishti-inputs-forms`](drishti-inputs-forms.md) | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded |
-| [`drishti-inputs-runs`](drishti-inputs-runs.md) | Job progress and run card, notice list, bulk Save bar, upload file list |
 
 ## Linked and live pages
 

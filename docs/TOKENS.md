@@ -231,7 +231,7 @@ Every page's look comes from **256 tokens** (CSS custom properties) that `css/dr
 | `--d-space-xs` | `var(--d-sp-4)` |  |  |
 | `--d-statement-focus` | `#2f6fde` | a statement preview's focus ring |  |
 | `--d-surface` | `#16213a` | --panel | [`drishti-chart-core`](api/drishti-chart-core.md), [`drishti-designer`](api/drishti-designer.md), [`drishti-designer-graph`](api/drishti-designer-graph.md), [`drishti-designer-rules`](api/drishti-designer-rules.md), [`drishti-events-agui`](api/drishti-events-agui.md), [`drishti-events-inspector`](api/drishti-events-inspector.md) and 32 more |
-| `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg | [`drishti-chart-core`](api/drishti-chart-core.md), [`drishti-designer`](api/drishti-designer.md), [`drishti-designer-graph`](api/drishti-designer-graph.md), [`drishti-designer-rules`](api/drishti-designer-rules.md), [`drishti-events-agui`](api/drishti-events-agui.md), [`drishti-graph-core`](api/drishti-graph-core.md) and 24 more |
+| `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg | [`drishti-chart-core`](api/drishti-chart-core.md), [`drishti-designer`](api/drishti-designer.md), [`drishti-designer-graph`](api/drishti-designer-graph.md), [`drishti-designer-rules`](api/drishti-designer-rules.md), [`drishti-events-agui`](api/drishti-events-agui.md), [`drishti-graph-core`](api/drishti-graph-core.md) and 23 more |
 | `--d-swatch-blue-ground` | `#f0f5fa` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-swatch-blue-mark` | `#0079c1` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-swatch-contrast-ground` | `#000000` |  | [`drishti-views-shell`](api/drishti-views-shell.md) |

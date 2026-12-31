@@ -96,14 +96,16 @@ export function viewDrag(view) {
   let gates = gated;
   const raf = typeof win.requestAnimationFrame === 'function' ? (fn) => win.requestAnimationFrame(fn) : (fn) => fn();
   const gate = () => gates.forEach((g) => {
-    const fr = view.frames.get(g.panel), b = fr && fr.element ? fr.element.querySelector('[data-action="' + g.id + '"]') : null;
+    // the id is compared as data, never written into a selector
+    const fr = view.frames.get(g.panel);
+    const b = fr && fr.element ? Array.from(fr.element.querySelectorAll('[data-action]')).find((x) => x.getAttribute('data-action') === g.id) : null;
     if (!b) { return; }
     if (!b.hasAttribute('data-dv-each')) { b.setAttribute('data-dv-each', b.disabled ? 'off' : 'on'); }
     let note = b.nextSibling && b.nextSibling.classList && b.nextSibling.classList.contains('dv-each-why') ? b.nextSibling : null;
     if (!note) {
       note = view.root.ownerDocument.createElement('span');
       note.className = 'dv-why dv-each-why';
-      note.id = 'dv-each-' + g.panel + '-' + g.id;
+      note.id = 'dv-each-' + Math.random().toString(36).slice(2, 9);
       b.parentNode.insertBefore(note, b.nextSibling);
       b.setAttribute('aria-describedby', note.id);
     }

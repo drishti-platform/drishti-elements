@@ -87,7 +87,7 @@ export function limitBytes(maxBytes) {
 }
 
 /**
- * The zone's line under its title (layout U1): ".jsonl, .gz or .zip · up to 2 GB · 4 files at most"; each part only when it applies.
+ * The zone's line under its title: ".jsonl, .gz or .zip · up to 2 GB · 4 files at most"; each part only when it applies.
  * @param {string[]} ends the accepted endings
  * @param {number} limit the size ceiling in bytes (0: none)
  * @param {number} max the most files

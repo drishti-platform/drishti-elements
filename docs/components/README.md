@@ -17,7 +17,7 @@
 
 # Components
 
-One page for each of the 50 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
+One page for each of the 48 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
 
 
 ## Charts and maps
@@ -56,11 +56,9 @@ One page for each of the 50 custom elements: a live example with its code in fiv
 | [`<drishti-file-drop>`](drishti-file-drop.md) | A place to drop or pick files, with progress while they upload. |
 | [`<drishti-filter-bar>`](drishti-filter-bar.md) | Filters as chips with a quick search. |
 | [`<drishti-form>`](drishti-form.md) | A form drawn from a schema, with checks, steps and proposals. |
-| [`<drishti-job>`](drishti-job.md) | One job's newest run as a titled card: its state, its bar or steps and Cancel, carried to the host's hook. |
 | [`<drishti-masked>`](drishti-masked.md) | A text field with a fixed shape, such as an account code or a phone number. |
 | [`<drishti-multiselect>`](drishti-multiselect.md) | Several choices from a list, shown as chips. |
 | [`<drishti-nav-list>`](drishti-nav-list.md) | A filterable list of pages or items. |
-| [`<drishti-notice-list>`](drishti-notice-list.md) | A reader's notices, each with its title, time, kind, its kind's fields and an unread mark; it opens nothing and marks nothing itself. |
 | [`<drishti-number>`](drishti-number.md) | A number typed or stepped, kept within its bounds and on its step. |
 | [`<drishti-progress>`](drishti-progress.md) | The runs of one long job: the newest as a bar or as steps, earlier runs as a short list; each end said once per run. |
 | [`<drishti-select>`](drishti-select.md) | One choice from a list, with a search box for long lists. |
@@ -71,7 +69,7 @@ One page for each of the 50 custom elements: a live example with its code in fiv
 | [`<drishti-tags>`](drishti-tags.md) | Free words kept as a list of tags. |
 | [`<drishti-time>`](drishti-time.md) | A time of day read from what people type. |
 | [`<drishti-tree-picker>`](drishti-tree-picker.md) | Choices from a hierarchy, opened under a button. |
-| [`<drishti-upload-list>`](drishti-upload-list.md) | The file list of an upload (layout U1): a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back. |
+| [`<drishti-upload-list>`](drishti-upload-list.md) | The file list of an upload: a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back. |
 | [`<drishti-wizard>`](drishti-wizard.md) | Steps taken in order, each checked before the next. |
 
 ## The designer kit

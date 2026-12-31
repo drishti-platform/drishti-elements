@@ -13,8 +13,8 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-inputs-runs, Elements 5.3: the run progress and the notice list (di-runs-, di-notice-), the job card and the bulk bar (di-job-,
-   di-bulk-), the upload file list in layout U1 (di-upload-). Theme tokens only; logical sides only; a state is said in words. */
+/* drishti-inputs-runs, Elements 5.3: the run progress (di-runs-), the bulk bar (di-bulk-) and the upload file list, a large drop area and
+   one card per file (di-upload-). Theme tokens only; logical sides only; a state is said in words. */
 
 /* progress */
 .di-runs { display: flex; flex-direction: column; gap: var(--d-sp-8); color: var(--d-ink); }
@@ -47,29 +47,8 @@
 .di-runs-run[data-state="failed"] { border-inline-start-color: var(--d-bad); }
 .di-runs-run[data-state="cancelled"] { border-inline-start-color: var(--d-warn); }
 .di-runs-cancel { align-self: flex-start; }
-.di-runs-empty, .di-notice-empty { margin: 0; color: var(--d-muted); }
+.di-runs-empty { margin: 0; color: var(--d-muted); }
 
-/* notice list */
-.di-notices { display: block; color: var(--d-ink); }
-.di-notice-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.di-notice { display: grid; grid-template-columns: 1fr auto; gap: var(--d-sp-2) var(--d-sp-8); padding-block: var(--d-sp-6); padding-inline: var(--d-sp-8);
-  border-block-end: 1px solid var(--d-border); border-inline-start: 3px solid transparent; }
-.di-notice-unread { border-inline-start-color: var(--d-accent); }
-.di-notice:hover { background: var(--d-surface-2); }
-.di-notice-open { display: inline-flex; align-items: center; gap: var(--d-sp-6); justify-self: start; text-align: start; }
-.di-notice-unread .di-notice-title { font-weight: 600; }
-.di-notice-dot { inline-size: 8px; block-size: 8px; border-radius: var(--d-radius-pill); background: var(--d-accent); flex: none; }
-.di-notice-meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: var(--d-sp-4) var(--d-sp-8); color: var(--d-muted); font-size: var(--d-fs-12); }
-.di-notice-mark { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-.di-notice-fields { display: flex; flex-wrap: wrap; gap: var(--d-sp-2) var(--d-sp-8); margin: 0; inline-size: 100%; }
-.di-notice-field { display: flex; gap: var(--d-sp-4); }
-.di-notice-field dt { color: var(--d-muted); }
-.di-notice-field dt::after { content: ":"; }
-.di-notice-field dd { margin: 0; color: var(--d-ink); font-variant-numeric: tabular-nums; }
-.di-job { display: flex; flex-direction: column; gap: var(--d-sp-8); padding: var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius); color: var(--d-ink); }
-.di-job-title { margin: 0; font-size: inherit; font-weight: 600; }
-.di-job-note { margin: 0; color: var(--d-bad); }
-.di-job-note:empty { display: none; }
 .di-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-8); padding: var(--d-sp-6) var(--d-sp-8); border-block-start: 1px solid var(--d-border); color: var(--d-ink); }
 .di-bulk[hidden] { display: none; }
 .di-bulk-status { margin: 0; font-variant-numeric: tabular-nums; }
@@ -78,7 +57,6 @@
 .di-bulk-buttons { display: flex; flex-wrap: wrap; gap: var(--d-sp-6); margin-inline-start: auto; }
 .di-upload { display: flex; flex-direction: column; gap: var(--d-sp-8); color: var(--d-ink); }
 .di-upload-label { margin: 0; font-weight: 600; }
-.di-upload-note { margin: 0; color: var(--d-bad); }
 .di-upload .di-upload-drop .di-upload-zone { display: flex; flex-direction: column; align-items: center; gap: var(--d-sp-6); padding: var(--d-sp-16) var(--d-sp-8); min-block-size: 8rem; justify-content: center; }
 .di-upload .di-upload-drop .di-upload-zone.di-upload-over { border-style: solid; border-color: var(--d-accent); background: var(--d-accent-tint); }
 .di-upload-title { color: var(--d-ink); font-size: var(--d-fs-14); }

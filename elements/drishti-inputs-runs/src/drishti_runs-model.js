@@ -13,11 +13,10 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The rules of <drishti-progress> and <drishti-notice-list> that need no page (Elements 5.3; Rachana level 1.13, 2.21.2 and 2.21.5):
-   run rows kept to their shape, the once-per-run watch that decides done / failed / cancelled when rows arrive (never for a run already
-   ended when first seen), the redraw pacer of level 1.5 (one paint per animation frame or per `every` ms, the newest rows drawn), the
-   typed text of a notice's fields and a time as text. Every value becomes text here; nothing is ever read as markup, an address or code.
-   Contracts: docs/element-contracts/drishti-progress.md and drishti-notice-list.md. */
+/* The rules of <drishti-progress> that need no page (Elements 5.3; Rachana level 1.13, 2.21.2): run rows kept to their shape, the
+   once-per-run watch that decides done / failed / cancelled when rows arrive (never for a run already ended when first seen), the redraw
+   pacer of level 1.5 (one paint per animation frame or per `every` ms, the newest rows drawn) and a time as text. Every value becomes text
+   here; nothing is ever read as markup, an address or code. Contract: docs/element-contracts/drishti-progress.md. */
 
 /** The states a painter knows; any other word is drawn as its own text (an open set). */
 export const RUN_STATES = Object.freeze(['queued', 'running', 'done', 'failed', 'cancelled']);
@@ -172,50 +171,4 @@ export function timeText(v, locale) {
   let text;
   try { text = new Intl.DateTimeFormat(locale || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(raw); } catch (e) { text = raw.toISOString(); }
   return { iso: raw.toISOString(), text: text };
-}
-
-/** The field types a notice kind may declare; any other is drawn as text. */
-export const FIELD_TYPES = Object.freeze(['text', 'number', 'integer', 'date', 'datetime', 'boolean']);
-
-/**
- * A notice field's value as text by its declared type.
- * @param {*} v
- * @param {string} type one of FIELD_TYPES (any other: text)
- * @param {{yes: string, no: string, locale: string}} [o] the words for a boolean
- * @returns {string}
- */
-export function fieldText(v, type, o) {
-  o = o || {};
-  if (v === null || v === undefined || v === '') { return ''; }
-  if (type === 'boolean') { return v === true || v === 'true' ? (o.yes || 'Yes') : v === false || v === 'false' ? (o.no || 'No') : plainText(v); }
-  if (type === 'number' || type === 'integer') {
-    const n = typeof v === 'number' ? v : Number(plainText(v));
-    if (!Number.isFinite(n) || plainText(v) === '') { return plainText(v); }
-    try { return new Intl.NumberFormat(o.locale || undefined, type === 'integer' ? { maximumFractionDigits: 0 } : { maximumFractionDigits: 10 }).format(n); } catch (e) { return String(n); }
-  }
-  if (type === 'date' || type === 'datetime') {
-    if (type === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { return v; }    // a calendar date stays as written (no time zone)
-    return timeText(v, o.locale).text;
-  }
-  return plainText(v);
-}
-
-/**
- * One notice kept to its shape, with the kind's declared fields as label and text.
- * @param {Object} row a row of the host's notices table
- * @param {{keyField: string, kinds: Object<string, {title: string, fields: Array<{id: string, label: string, type: string}>}>}} o
- * @returns {{key: string, title: string, at: {iso: string, text: string}, kind: string, kindTitle: string, unread: boolean, fields: Array<{id: string, label: string, text: string}>}}
- */
-export function noticeRow(row, o) {
-  row = row && typeof row === 'object' ? row : {};
-  o = o || {};
-  const kinds = o.kinds && typeof o.kinds === 'object' ? o.kinds : {};
-  const kind = plainText(row.kind), spec = Object.prototype.hasOwnProperty.call(kinds, kind) && kinds[kind] && typeof kinds[kind] === 'object' ? kinds[kind] : null;
-  const values = row.fields && typeof row.fields === 'object' ? row.fields : row;
-  const fields = (spec && Array.isArray(spec.fields) ? spec.fields : []).filter((f) => f && plainText(f.id) && f.id !== 'title' && f.id !== 'at')
-    .map((f) => ({ id: plainText(f.id), label: plainText(f.label) || plainText(f.id), text: fieldText(Object.prototype.hasOwnProperty.call(values, f.id) ? values[f.id] : undefined, plainText(f.type), o) }));
-  return {
-    key: plainText(row[o.keyField || 'key']), title: plainText(row.title), at: timeText(row.at, o.locale), kind: kind,
-    kindTitle: spec && plainText(spec.title) ? plainText(spec.title) : kind, unread: row.unread === true, fields: fields,
-  };
 }

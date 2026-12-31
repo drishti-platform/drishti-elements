@@ -151,17 +151,27 @@
         const list = this.items(p), up = lifts(p.facts);
         let tab = null;
         list.forEach((it) => {
-          if (up) { it.setAttribute('aria-describedby', this.hint.id); it.setAttribute('aria-keyshortcuts', 'M Shift+F10'); it.classList.add('dv-drag-item'); }
+          if (up) {
+            const by = (it.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            if (!by.includes(this.hint.id)) { by.push(this.hint.id); it.setAttribute('aria-describedby', by.join(' ')); }
+            it.setAttribute('aria-keyshortcuts', 'M Shift+F10'); it.classList.add('dv-drag-item');
+          }
           if (up && p.adapter.roving) { if (it.getAttribute('tabindex') === '0') { tab = tab || it; } it.setAttribute('tabindex', '-1'); }
         });
         if (up && p.adapter.roving && list.length) { (tab || list[0]).setAttribute('tabindex', '0'); }
         p.el.querySelectorAll('.dv-drag-copy').forEach((c) => c.remove());
-        this.moves.forEach((m) => {
+        this.moves.forEach((m, id) => {
           if (m.panel !== p.id && m.target !== p.id) { return; }
+          if (m.drop) {
+            if (m.target === p.id) { m.copy = m.state === 'pending' ? this.dropCopy(m.drop, m.label) : null; if (m.state === 'done') { this.moves.delete(id); } }
+            const at = m.panel === p.id ? list.find((x) => this.keyOf(p, x) === m.key) : null;
+            if (at) { if (m.state === 'refused') { this.mark(m, at); } else { m.item = at; } }
+            return;
+          }
           m.copy = null;
           const it = list.find((x) => this.keyOf(p, x) === m.key);
           if (m.panel === p.id && it) { this.mark(m, it); }
-          if (m.state === 'done' && m.panel === p.id) { this.moves.delete(m.panel + '\u0000' + m.key); }
+          if (m.state === 'done' && m.panel === p.id) { this.moves.delete(id); }
         });
       }
       mark(m, it) {
@@ -341,10 +351,10 @@
         const place = name === 'drop' ? (this.panels.get(detail.panel) || {}).facts : null;
         if (this.o.emit(name, detail) === false) { return false; }
         announce(tx('Moving {item} to {place}.', { item: label, place: this.placeWords(name, detail, place) }), { document: this.doc });
-        if (name === 'drop') { this.dropCopy(detail, label); return true; }
         const id = it.p.id + '\u0000' + it.key;
         const m = { panel: it.p.id, key: it.key, label: label, state: 'pending', words: '', item: it.el, copy: null };
         this.moves.set(id, m);
+        if (name === 'drop') { m.drop = detail; m.target = detail.panel; m.copy = this.dropCopy(detail, label); return true; }
         if (it.el) { this.inPlace(m, it, at); }
         return true;
       }
@@ -370,10 +380,11 @@
       }
       dropCopy(d, label) {
         const t = this.panels.get(d.panel);
-        if (!t) { return; }
+        if (!t) { return null; }
         const last = this.items(t).pop();
         const copy = this.copyOf(last || null, label);
         if (last) { last.parentNode.insertBefore(copy, last.nextSibling || null); } else { t.el.appendChild(copy); }
+        return copy;
       }
       copyOf(el, label) {
         const tag = el ? el.tagName.toLowerCase() : 'div';
@@ -391,7 +402,8 @@
         return c;
       }
       answer(panel, key, result) {
-        const id = String(panel) + '\u0000' + String(key), m = this.moves.get(id);
+        const id = String(panel) + '\u0000' + String(key);
+        const m = this.moves.get(id) || [...this.moves.values()].find((x) => x.drop && x.target === String(panel) && x.key === String(key));
         if (!m) { return; }
         const r = result || {};
         if (r.refused) {
@@ -469,14 +481,15 @@
       let gates = gated;
       const raf = typeof win.requestAnimationFrame === 'function' ? (fn) => win.requestAnimationFrame(fn) : (fn) => fn();
       const gate = () => gates.forEach((g) => {
-        const fr = view.frames.get(g.panel), b = fr && fr.element ? fr.element.querySelector('[data-action="' + g.id + '"]') : null;
+        const fr = view.frames.get(g.panel);
+        const b = fr && fr.element ? Array.from(fr.element.querySelectorAll('[data-action]')).find((x) => x.getAttribute('data-action') === g.id) : null;
         if (!b) { return; }
         if (!b.hasAttribute('data-dv-each')) { b.setAttribute('data-dv-each', b.disabled ? 'off' : 'on'); }
         let note = b.nextSibling && b.nextSibling.classList && b.nextSibling.classList.contains('dv-each-why') ? b.nextSibling : null;
         if (!note) {
           note = view.root.ownerDocument.createElement('span');
           note.className = 'dv-why dv-each-why';
-          note.id = 'dv-each-' + g.panel + '-' + g.id;
+          note.id = 'dv-each-' + Math.random().toString(36).slice(2, 9);
           b.parentNode.insertBefore(note, b.nextSibling);
           b.setAttribute('aria-describedby', note.id);
         }

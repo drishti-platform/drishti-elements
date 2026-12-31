@@ -132,17 +132,29 @@ export class DragLayer {
     const list = this.items(p), up = lifts(p.facts);
     let tab = null;
     list.forEach((it) => {
-      if (up) { it.setAttribute('aria-describedby', this.hint.id); it.setAttribute('aria-keyshortcuts', 'M Shift+F10'); it.classList.add('dv-drag-item'); }
+      if (up) {
+        // the row's own description stays
+        const by = (it.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (!by.includes(this.hint.id)) { by.push(this.hint.id); it.setAttribute('aria-describedby', by.join(' ')); }
+        it.setAttribute('aria-keyshortcuts', 'M Shift+F10'); it.classList.add('dv-drag-item');
+      }
       if (up && p.adapter.roving) { if (it.getAttribute('tabindex') === '0') { tab = tab || it; } it.setAttribute('tabindex', '-1'); }
     });
     if (up && p.adapter.roving && list.length) { (tab || list[0]).setAttribute('tabindex', '0'); }
     p.el.querySelectorAll('.dv-drag-copy').forEach((c) => c.remove());
-    this.moves.forEach((m) => {
+    this.moves.forEach((m, id) => {
       if (m.panel !== p.id && m.target !== p.id) { return; }
+      // a drop: its copy lives in the target, its item stays in its own panel
+      if (m.drop) {
+        if (m.target === p.id) { m.copy = m.state === 'pending' ? this.dropCopy(m.drop, m.label) : null; if (m.state === 'done') { this.moves.delete(id); } }
+        const at = m.panel === p.id ? list.find((x) => this.keyOf(p, x) === m.key) : null;
+        if (at) { if (m.state === 'refused') { this.mark(m, at); } else { m.item = at; } }
+        return;
+      }
       m.copy = null;
       const it = list.find((x) => this.keyOf(p, x) === m.key);
       if (m.panel === p.id && it) { this.mark(m, it); }
-      if (m.state === 'done' && m.panel === p.id) { this.moves.delete(m.panel + '\u0000' + m.key); }
+      if (m.state === 'done' && m.panel === p.id) { this.moves.delete(id); }
     });
   }
 
@@ -369,10 +381,10 @@ export class DragLayer {
     const place = name === 'drop' ? (this.panels.get(detail.panel) || {}).facts : null;
     if (this.o.emit(name, detail) === false) { return false; }
     announce(tx('Moving {item} to {place}.', { item: label, place: this.placeWords(name, detail, place) }), { document: this.doc });
-    if (name === 'drop') { this.dropCopy(detail, label); return true; }
     const id = it.p.id + '\u0000' + it.key;
     const m = { panel: it.p.id, key: it.key, label: label, state: 'pending', words: '', item: it.el, copy: null };
     this.moves.set(id, m);
+    if (name === 'drop') { m.drop = detail; m.target = detail.panel; m.copy = this.dropCopy(detail, label); return true; }
     if (it.el) { this.inPlace(m, it, at); }
     return true;
   }
@@ -401,13 +413,14 @@ export class DragLayer {
     it.el.hidden = true;
   }
 
-  /** @private a drop: a dimmed copy in the target panel until the host draws it */
+  /** @private a drop: a dimmed copy in the target panel until the host draws it (null when the target is not here) */
   dropCopy(d, label) {
     const t = this.panels.get(d.panel);
-    if (!t) { return; }
+    if (!t) { return null; }
     const last = this.items(t).pop();
     const copy = this.copyOf(last || null, label);
     if (last) { last.parentNode.insertBefore(copy, last.nextSibling || null); } else { t.el.appendChild(copy); }
+    return copy;
   }
 
   /** @private an element of the item's tag with its words, dimmed and "Saving…" */
@@ -429,14 +442,16 @@ export class DragLayer {
 
   /**
    * The host's answer to a move or a reorder. Without a refusal the item stays at its target until the host draws its data (refresh);
-   * with one it goes back where it was and carries the server's words and Dismiss.
+   * with one it goes back where it was and carries the server's words and Dismiss. A drop is answered by its item's panel or by the target
+   * panel the drop named; a refused drop's copy leaves the target and the item, which never left, carries the words.
    * @param {string} panel
    * @param {string} key
    * @param {{refused?: (string|boolean), words?: string}} [result] refused: the server's words (or true with words)
    * @returns {void}
    */
   answer(panel, key, result) {
-    const id = String(panel) + '\u0000' + String(key), m = this.moves.get(id);
+    const id = String(panel) + '\u0000' + String(key);
+    const m = this.moves.get(id) || [...this.moves.values()].find((x) => x.drop && x.target === String(panel) && x.key === String(key));
     if (!m) { return; }
     const r = result || {};
     if (r.refused) {

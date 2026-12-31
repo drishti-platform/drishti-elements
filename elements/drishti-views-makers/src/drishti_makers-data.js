@@ -27,12 +27,12 @@ import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 const SEP = '\u001f';
 
 /**
- * A row's id and its data-dv-key for a panel (contract 1.13): the field the panel names as its row key, else the dataset's key; the key
- * goes into the page only for a panel whose rows carry it (keysInPage).
+ * A row's id and its data-dv-key for a panel (contract 1.13): the field the panel names as its row key (a row without it: the dataset's
+ * key), else the dataset's key; the key goes into the page only for a panel whose rows carry it (keysInPage).
  * @returns {{id: function(Object, number): string, data: (function(Object): Object|undefined)}}
  */
 function keyWays(panel, ds) {
-  const f = rowKeyField(panel), id = f ? (r) => (r[f] === null || r[f] === undefined ? '' : String(r[f])) : (r, i) => rowKey(r, ds.key, i);
+  const f = rowKeyField(panel), id = f ? (r, i) => (r[f] === null || r[f] === undefined ? rowKey(r, ds.key, i) : String(r[f])) : (r, i) => rowKey(r, ds.key, i);
   return { id: id, data: keysInPage(panel) ? (r) => ({ dvKey: id(r, -1) }) : undefined };
 }
 

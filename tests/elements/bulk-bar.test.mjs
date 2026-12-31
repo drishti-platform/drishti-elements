@@ -13,57 +13,15 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Elements 5.3, the job's run card and the bulk bar without a browser (node --test, drishti_fake-dom.mjs): the cancel hook's answers,
-   nothing drawn as cancelled or saved before the host says so, the row limit, the server's problems on their cells, the selection. */
+/* Elements 5.3, the bulk bar without a browser (node --test, drishti_fake-dom.mjs): nothing drawn as saved before the host says so, the
+   row limit, the server's problems on their cells, the selection. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakePage } from './drishti_fake-dom.mjs';
-import { JobCard } from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 import * as M from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 import { BulkBar } from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 
 const listen = (host, names) => { const got = []; names.forEach((n) => host.addEventListener('drishti:' + n, (e) => got.push([n, e.detail]))); return got; };
-const settle = () => new Promise((r) => setImmediate(r));
-const running = [{ id: 'r1', state: 'running', percent: 40 }];
-const cancelOf = (host) => host.byClass('di-runs-cancel')[0];
-
-test('job card: the hook takes Cancel; nothing is cancelled until a row says so', async () => {
-  const p = fakePage(), host = p.host(), asked = [];
-  const c = new JobCard(host, { rows: running, title: 'Load', cancel: true, hooks: { cancel: (id) => { asked.push(id); } } });
-  const got = listen(host, ['cancel', 'cancelled']);
-  assert.equal(host.getAttribute('role'), 'group');
-  cancelOf(host).click();
-  await settle();
-  assert.deepEqual(asked, ['r1']);
-  assert.equal(got.length, 0);                                        // the card answers for Cancel: no event escapes
-  assert.equal(cancelOf(host).disabled, true);
-  c.setRows([{ id: 'r1', state: 'cancelled' }]);
-  p.frame();
-  assert.deepEqual(got.map(([n]) => n), ['cancelled']);
-  assert.equal(cancelOf(host), undefined);
-  c.destroy();
-});
-
-test('job card: a withdrawn or refused cancel is offered again, with the words', async () => {
-  for (const [answer, words] of [[() => false, ''], [() => ({ refused: 'Too late' }), 'Too late'], [() => Promise.reject(new Error('No right')), 'No right'],
-    [() => { throw new Error('Broken'); }, 'Broken']]) {
-    const p = fakePage(), host = p.host();
-    const c = new JobCard(host, { rows: running, cancel: true, hooks: { cancel: answer } });
-    cancelOf(host).click();
-    await settle();
-    assert.equal(cancelOf(host).disabled, false);
-    assert.equal(host.byClass('di-job-note')[0].textContent, words);
-    c.destroy();
-  }
-});
-
-test('job card: without a hook the host gets cancel {id}', () => {
-  const p = fakePage(), host = p.host();
-  new JobCard(host, { rows: running, cancel: true });
-  const got = listen(host, ['cancel']);
-  cancelOf(host).click();
-  assert.deepEqual(got, [['cancel', { id: 'r1' }]]);
-});
 
 test('bulk model: rows gathered, a value back to its original is no change, the limit, problems by record', () => {
   const m = new M.Pending(2);

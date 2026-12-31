@@ -595,6 +595,13 @@ def gen_manifest(m: dict) -> str:
         for k, v in LIBRARY_DEFAULTS(name).items():
             if row.get(k) == v:
                 del row[k]
+        # a library's own style sheets are written relative to its folder ('./<file>'); expand puts 'elements/<library>/' back (parts too)
+        own = "elements/" + name + "/"
+        rel = lambda cs: ["." + c[len(own) - 1:] if c.startswith(own) else c for c in cs]   # noqa: E731
+        if row.get("css"):
+            row["css"] = rel(row["css"])
+        for part in (row.get("parts") or {}).values():
+            part["css"] = rel(part["css"])
         libs[name] = row
     rows = ",\n".join(f"    {json.dumps(n)}: {json.dumps(v, ensure_ascii=False)}" for n, v in libs.items())
     body = '{\n  "elements": ' + json.dumps(m["elements"]) + ',\n  "libraries": {\n' + rows + "\n  }\n}"
@@ -605,11 +612,14 @@ def gen_manifest(m: dict) -> str:
             " *  A library's parts (files beside its bundle, loaded by loadPart) are named with their file and style sheets.\n"
             " *  @type {{elements: string, libraries: Object<string, {bundle: string, entry: string, global: string, requires: string[], css: string[], scripts: string[], module: string, parts: Object<string, {file: string, css: string[]}>}>}} */\n"
             f"export const MANIFEST = Object.freeze(expand({body}));\n\n"
-            "/* A row names only what differs from the defaults of its name (bundle, entry, global, no requirements, sheets or scripts, module core). */\n"
+            "/* A row names only what differs from the defaults of its name (bundle, entry, global, no requirements, sheets or scripts, module core); a\n"
+            "   sheet of the library's own folder is written './<file>'. */\n"
             "function expand(t) {\n"
             "  Object.keys(t.libraries).forEach((n) => {\n"
-            "    const g = n.slice(8).replace(/-/g, '_');\n"
-            "    t.libraries[n] = Object.assign({ bundle: n + '/drishti_' + g + '.js', entry: n + '/src/drishti_index.js', global: g, requires: [], css: [], scripts: [], module: 'core' }, t.libraries[n]);\n"
+            "    const g = n.slice(8).replace(/-/g, '_'), own = (cs) => cs.map((c) => (c[0] === '.' ? 'elements/' + n + c.slice(1) : c));\n"
+            "    const l = t.libraries[n] = Object.assign({ bundle: n + '/drishti_' + g + '.js', entry: n + '/src/drishti_index.js', global: g, requires: [], css: [], scripts: [], module: 'core' }, t.libraries[n]);\n"
+            "    l.css = own(l.css);\n"
+            "    Object.keys(l.parts || {}).forEach((k) => { l.parts[k].css = own(l.parts[k].css || []); });\n"
             "  });\n"
             "  return t;\n"
             "}\n")

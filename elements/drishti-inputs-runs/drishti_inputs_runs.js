@@ -156,36 +156,7 @@
       try { text = new Intl.DateTimeFormat(locale || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(raw); } catch (e) { text = raw.toISOString(); }
       return { iso: raw.toISOString(), text: text };
     }
-    const FIELD_TYPES = Object.freeze(['text', 'number', 'integer', 'date', 'datetime', 'boolean']);
-    function fieldText(v, type, o) {
-      o = o || {};
-      if (v === null || v === undefined || v === '') { return ''; }
-      if (type === 'boolean') { return v === true || v === 'true' ? (o.yes || 'Yes') : v === false || v === 'false' ? (o.no || 'No') : plainText(v); }
-      if (type === 'number' || type === 'integer') {
-        const n = typeof v === 'number' ? v : Number(plainText(v));
-        if (!Number.isFinite(n) || plainText(v) === '') { return plainText(v); }
-        try { return new Intl.NumberFormat(o.locale || undefined, type === 'integer' ? { maximumFractionDigits: 0 } : { maximumFractionDigits: 10 }).format(n); } catch (e) { return String(n); }
-      }
-      if (type === 'date' || type === 'datetime') {
-        if (type === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { return v; }    // a calendar date stays as written (no time zone)
-        return timeText(v, o.locale).text;
-      }
-      return plainText(v);
-    }
-    function noticeRow(row, o) {
-      row = row && typeof row === 'object' ? row : {};
-      o = o || {};
-      const kinds = o.kinds && typeof o.kinds === 'object' ? o.kinds : {};
-      const kind = plainText(row.kind), spec = Object.prototype.hasOwnProperty.call(kinds, kind) && kinds[kind] && typeof kinds[kind] === 'object' ? kinds[kind] : null;
-      const values = row.fields && typeof row.fields === 'object' ? row.fields : row;
-      const fields = (spec && Array.isArray(spec.fields) ? spec.fields : []).filter((f) => f && plainText(f.id) && f.id !== 'title' && f.id !== 'at')
-        .map((f) => ({ id: plainText(f.id), label: plainText(f.label) || plainText(f.id), text: fieldText(Object.prototype.hasOwnProperty.call(values, f.id) ? values[f.id] : undefined, plainText(f.type), o) }));
-      return {
-        key: plainText(row[o.keyField || 'key']), title: plainText(row.title), at: timeText(row.at, o.locale), kind: kind,
-        kindTitle: spec && plainText(spec.title) ? plainText(spec.title) : kind, unread: row.unread === true, fields: fields,
-      };
-    }
-    return { RUN_STATES, RUN_ENDS, MAX_STEPS, MAX_RUNS, plainText, normalizeRun, normalizeRuns, stepWords, RunWatch, Pacer, timeText, FIELD_TYPES, fieldText, noticeRow };
+    return { RUN_STATES, RUN_ENDS, MAX_STEPS, MAX_RUNS, plainText, normalizeRun, normalizeRuns, stepWords, RunWatch, Pacer, timeText };
   })();
   /* ---- src/drishti_bulk-bar.js ---- */
   __m["src/drishti_bulk-bar.js"] = (function () {
@@ -298,7 +269,8 @@
         const ended = this.watch.update(this.runs);
         ended.forEach((e) => {
           announce([this.stateWords(e.state), e.run.words].filter(Boolean).join(': '), { document: this.doc });
-          this.emit(e.state, { run: Object.assign({}, e.run) });
+          const d = { run: Object.assign({}, e.run) };            // one literal name per end (RUN_ENDS), so the element's events are declared
+          if (e.state === 'done') { this.emit('done', d); } else if (e.state === 'failed') { this.emit('failed', d); } else { this.emit('cancelled', d); }
         });
       }
       stepOf(run) {
@@ -378,141 +350,6 @@
     }
     return { Progress };
   })();
-  /* ---- src/drishti_notice-list.js ---- */
-  __m["src/drishti_notice-list.js"] = (function () {
-    var __i = __lib("drishti-kernel"), tx = __i.tx, rovingIndex = __i.rovingIndex;
-    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid, button = __i.button;
-    var __i = __m["src/drishti_runs-model.js"], Pacer = __i.Pacer, noticeRow = __i.noticeRow, plainText = __i.plainText;
-    class NoticeList extends InputBase {
-      constructor(host, options) {
-        super(host, options, 'di-notices');
-        this.id = uid('notices');
-        this.active = 0;                                          // the notice that holds the list's Tab stop
-        this.items = [];                                          // [{key, open, mark}] as drawn
-        this.pacer = new Pacer(this.win, this.o.every, () => this.paint());
-        this.paint();
-      }
-      notices() {
-        const o = { keyField: plainText(this.o.keyField) || 'key', kinds: this.o.kinds, yes: tx('Yes'), no: tx('No') };
-        return (Array.isArray(this.o.rows) ? this.o.rows : []).map((r) => noticeRow(r, o));
-      }
-      focused() {
-        const a = this.doc.activeElement;
-        for (const it of this.items) {
-          if (a && a === it.open) { return { key: it.key, which: 'open' }; }
-          if (a && a === it.mark) { return { key: it.key, which: 'mark' }; }
-        }
-        return null;
-      }
-      paint() {
-        const host = this.host, had = this.focused(), keyOfActive = this.items[this.active] ? this.items[this.active].key : null;
-        host.textContent = '';
-        this.items = [];
-        const rows = this.notices();
-        if (!rows.length) { host.appendChild(this.el('p', { cls: 'di-notice-empty', text: plainText(this.o.empty) || tx('No notices') })); return; }
-        const list = this.el('ul', { cls: 'di-notice-list', attrs: { 'aria-label': plainText(this.o.label) || tx('Notices'), id: this.id } });
-        rows.forEach((n, i) => list.appendChild(this.drawRow(n, i)));
-        host.appendChild(list);
-        const keep = had ? had.key : keyOfActive, at = keep === null ? -1 : this.items.findIndex((it) => it.key === keep);
-        this.active = at >= 0 ? at : Math.min(this.active, this.items.length - 1);
-        this.applyTabStops();
-        if (had && at >= 0) { const it = this.items[at]; (had.which === 'mark' && it.mark ? it.mark : it.open).focus(); }   // inside the list only
-      }
-      drawRow(n, i) {
-        const did = this.id + '-d' + i;
-        const li = this.el('li', { cls: 'di-notice' + (n.unread ? ' di-notice-unread' : ''), data: { unread: n.unread ? 'true' : 'false' } });
-        const open = button(this.doc, { label: '', variant: 'bare', cls: 'di-notice-open', attrs: { 'aria-describedby': did },
-          onClick: () => { this.active = i; this.emit('open', { key: n.key }); } });
-        if (n.unread) {
-          open.appendChild(this.el('span', { cls: 'di-notice-dot', attrs: { 'aria-hidden': 'true' } }));
-          open.appendChild(this.el('span', { cls: 'drishti-visually-hidden', text: tx('Unread') + ': ' }));
-        }
-        open.appendChild(this.el('span', { cls: 'di-notice-title', text: n.title || tx('(no title)') }));
-        const meta = this.el('div', { cls: 'di-notice-meta', attrs: { id: did } }, [
-          n.kindTitle ? this.el('span', { cls: 'di-notice-kind', text: n.kindTitle }) : null,
-          n.at.text ? this.el('time', { cls: 'di-notice-at', text: n.at.text, attrs: { datetime: n.at.iso || null } }) : null,
-        ]);
-        if (n.fields.length) {
-          const dl = this.el('dl', { cls: 'di-notice-fields' });
-          n.fields.forEach((f) => dl.appendChild(this.el('div', { cls: 'di-notice-field' }, [
-            this.el('dt', { text: f.label }), this.el('dd', { text: f.text }),
-          ])));
-          meta.appendChild(dl);
-        }
-        let mark = null;
-        if (n.unread) {
-          mark = button(this.doc, { label: tx('Mark read'), cls: 'di-notice-mark', attrs: { 'aria-label': tx('Mark read: {title}', { title: n.title || tx('(no title)') }) },
-            onClick: () => { this.active = i; this.emit('mark', { key: n.key }); } });
-        }
-        [open, mark].forEach((b) => { if (b) { b.addEventListener('keydown', (e) => this.onKey(e, i)); } });
-        this.items.push({ key: n.key, open: open, mark: mark });
-        li.append(open, meta);
-        if (mark) { li.appendChild(mark); }
-        return li;
-      }
-      applyTabStops() {
-        this.items.forEach((it, i) => {
-          it.open.setAttribute('tabindex', i === this.active ? '0' : '-1');
-          if (it.mark) { it.mark.setAttribute('tabindex', i === this.active ? '0' : '-1'); }
-        });
-      }
-      onKey(e, i) {
-        const n = rovingIndex(i, this.items.length, e.key, { orientation: 'vertical' });
-        if (n === null) { return; }
-        e.preventDefault();
-        this.active = n;
-        this.applyTabStops();
-        this.items[n].open.focus();
-      }
-      setRows(rows) { this.o.rows = rows; this.pacer.request(); }
-      getValue() { return Array.isArray(this.o.rows) ? this.o.rows : []; }
-      setValue(rows) { this.setRows(rows); }
-      focus() { const it = this.items[this.active]; if (it) { it.open.focus(); } }
-      destroy() { this.pacer.cancel(); super.destroy(); }
-    }
-    return { NoticeList };
-  })();
-  /* ---- src/drishti_job.js ---- */
-  __m["src/drishti_job.js"] = (function () {
-    var tx = __lib("drishti-kernel").tx;
-    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
-    var Progress = __m["src/drishti_progress.js"].Progress;
-    var plainText = __m["src/drishti_runs-model.js"].plainText;
-    class JobCard extends InputBase {
-      constructor(host, options) {
-        super(host, options, 'di-job');
-        const o = this.o, title = plainText(o.title) || tx('Job'), hid = uid('job') + '-title';
-        this.live = true;
-        host.setAttribute('role', 'group');
-        host.setAttribute('aria-labelledby', hid);
-        host.appendChild(this.el('h3', { cls: 'di-job-title', text: title, attrs: { id: hid } }));
-        const inner = this.el('div', {});
-        this.note = this.el('p', { cls: 'di-job-note', attrs: { role: 'alert' } });
-        host.append(inner, this.note);
-        inner.addEventListener('drishti:cancel', (e) => e.stopPropagation());        // the card answers for Cancel
-        this.progress = new Progress(inner, Object.assign({}, o, { label: title, last: 1 }));
-        this.progress.on('cancel', (d) => this.ask(d.id));
-      }
-      ask(id) {
-        const hook = this.o.hooks && this.o.hooks.cancel;
-        this.note.textContent = '';
-        if (typeof hook !== 'function') { this.emit('cancel', { id: id }); return; }
-        const answer = (words) => { if (!this.live) { return; } this.progress.cancelRefused(id); this.note.textContent = words; };
-        const failed = (e) => answer(plainText(e && e.message) || tx('The run could not be cancelled'));
-        let res;
-        try { res = hook(id); } catch (e) { failed(e); return; }
-        Promise.resolve(res).then((r) => {
-          if (r === false) { answer(''); } else if (r && r.refused) { answer(plainText(r.refused) || tx('The run could not be cancelled')); }
-        }, failed);
-      }
-      setRows(rows) { this.progress.setRows(rows); }
-      getValue() { return this.progress.getValue(); }
-      setValue(rows) { this.setRows(rows); }
-      focus() { this.progress.focus(); }
-      destroy() { this.live = false; this.progress.destroy(); super.destroy(); }
-    }
-    return { JobCard };
-  })();
   /* ---- src/drishti_upload-model.js ---- */
   __m["src/drishti_upload-model.js"] = (function () {
     var tx = __lib("drishti-kernel").tx;
@@ -566,6 +403,7 @@
   __m["src/drishti_upload-list.js"] = (function () {
     var __i = __lib("drishti-kernel"), tx = __i.tx, announce = __i.announce;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid, button = __i.button, FileDrop = __i.FileDrop, acceptedName = __i.acceptedName;
+    var plainText = __m["src/drishti_runs-model.js"].plainText;
     var __i = __m["src/drishti_upload-model.js"], replyFacts = __i.replyFacts, refusedWords = __i.refusedWords, maxFiles = __i.maxFiles, endings = __i.endings, sizeText = __i.sizeText, limitBytes = __i.limitBytes, zoneHint = __i.zoneHint, stateWords = __i.stateWords;
     class UploadList extends InputBase {
       constructor(host, options) {
@@ -580,13 +418,12 @@
         this.sent = '';                                   // the handles last said by `files`
         this.wasReady = false;
         host.setAttribute('role', 'group');
-        host.setAttribute('aria-label', o.label || tx('Files'));
-        if (o.label) { host.appendChild(this.el('p', { cls: 'di-upload-label', text: o.label, attrs: { 'aria-hidden': 'true' } })); }
+        const label = plainText(o.label);
+        host.setAttribute('aria-label', label || tx('Files'));
+        if (label) { host.appendChild(this.el('p', { cls: 'di-upload-label', text: label, attrs: { 'aria-hidden': 'true' } })); }
         const zone = this.el('div', { cls: 'di-upload-drop' });
         this.list = this.el('ul', { cls: 'di-upload-files', attrs: { 'aria-label': tx('Chosen files') } });
-        this.note = this.el('p', { cls: 'di-upload-note', attrs: { role: 'alert' } });
-        this.note.hidden = true;
-        host.append(zone, this.note, this.list);
+        host.append(zone, this.list);
         this.drop = new FileDrop(zone, { label: tx('Choose files or drop them here'), multiple: this.max > 1, disabled: !!o.disabled });
         if (this.ends.length) { this.drop.input.setAttribute('accept', this.ends.join(',')); }
         if (this.drop.folderBtn) { this.drop.folderBtn.hidden = true; }                   // an upload contract takes files, not folders
@@ -624,7 +461,6 @@
       }
       add(files) {
         if (this.o.disabled) { return; }
-        this.note.hidden = true;
         files.forEach((file) => {
           if (this.ends.length && !acceptedName(file.name, this.ends)) {
             this.refuse(file, tx('This file type is not accepted. Accepted: {list}.', { list: this.ends.join(', ') }));
@@ -686,7 +522,7 @@
       }
       setProgress(id, loaded, total) {
         const it = this.item(id);
-        if (!it || it.state !== 'sending') { return; }
+        if (!it || it.state !== 'sending' || !Number.isFinite(Number(loaded))) { return; }   // a report that is not a number is not drawn
         const all = total > 0 ? total : it.bytes;
         it.percent = all > 0 ? Math.max(0, Math.min(100, Math.round(loaded * 100 / all))) : 0;
         this.fillBar(it);
@@ -739,7 +575,7 @@
       get busy() { return this.items.some((it) => it.state === 'sending'); }
       get ready() { return this.items.length > 0 && this.items.every((it) => it.state === 'done'); }
       getValue() { return this.items.filter((it) => it.state === 'done').map((it) => Object.assign({}, it.reply, { checks: it.reply.checks.map((c) => Object.assign({}, c)) })); }
-      clear() { this.items.slice().forEach((it) => this.remove(it.id)); this.note.hidden = true; }
+      clear() { this.items.slice().forEach((it) => this.remove(it.id)); }
       setDisabled(off) { this.o.disabled = !!off; this.drop.setDisabled(!!off); this.items.forEach((it) => this.draw(it)); }
       focus() { this.drop.zone.focus(); }
       destroy() { this.drop.destroy(); super.destroy(); }
@@ -750,14 +586,11 @@
   __m["src/drishti_index.js"] = (function () {
     var __i = __lib("drishti-inputs-core"), registerInputElements = __i.registerInputElements, installInputElements = __i.installInputElements;
     var Progress = __m["src/drishti_progress.js"].Progress;
-    var NoticeList = __m["src/drishti_notice-list.js"].NoticeList;
-    var JobCard = __m["src/drishti_job.js"].JobCard;
     var BulkBar = __m["src/drishti_bulk-bar.js"].BulkBar;
     var UploadList = __m["src/drishti_upload-list.js"].UploadList;
-    const OWN = registerInputElements({ 'drishti-progress': Progress, 'drishti-notice-list': NoticeList, 'drishti-job': JobCard, 'drishti-bulk-bar': BulkBar,
-      'drishti-upload-list': UploadList });
+    const OWN = registerInputElements({ 'drishti-progress': Progress, 'drishti-bulk-bar': BulkBar, 'drishti-upload-list': UploadList });
     function install(root) { installInputElements(root, OWN); }
-    return { install, "RUN_STATES": __m["src/drishti_runs-model.js"].RUN_STATES, "RUN_ENDS": __m["src/drishti_runs-model.js"].RUN_ENDS, "MAX_STEPS": __m["src/drishti_runs-model.js"].MAX_STEPS, "MAX_RUNS": __m["src/drishti_runs-model.js"].MAX_RUNS, "plainText": __m["src/drishti_runs-model.js"].plainText, "normalizeRun": __m["src/drishti_runs-model.js"].normalizeRun, "normalizeRuns": __m["src/drishti_runs-model.js"].normalizeRuns, "stepWords": __m["src/drishti_runs-model.js"].stepWords, "RunWatch": __m["src/drishti_runs-model.js"].RunWatch, "Pacer": __m["src/drishti_runs-model.js"].Pacer, "timeText": __m["src/drishti_runs-model.js"].timeText, "FIELD_TYPES": __m["src/drishti_runs-model.js"].FIELD_TYPES, "fieldText": __m["src/drishti_runs-model.js"].fieldText, "noticeRow": __m["src/drishti_runs-model.js"].noticeRow, "BULK_MAX": __m["src/drishti_bulk-model.js"].BULK_MAX, "bulkMax": __m["src/drishti_bulk-model.js"].bulkMax, "Pending": __m["src/drishti_bulk-model.js"].Pending, "bulkProblems": __m["src/drishti_bulk-model.js"].bulkProblems, "replyFacts": __m["src/drishti_upload-model.js"].replyFacts, "refusedWords": __m["src/drishti_upload-model.js"].refusedWords, "maxFiles": __m["src/drishti_upload-model.js"].maxFiles, "endings": __m["src/drishti_upload-model.js"].endings, "sizeText": __m["src/drishti_upload-model.js"].sizeText, "limitBytes": __m["src/drishti_upload-model.js"].limitBytes, "zoneHint": __m["src/drishti_upload-model.js"].zoneHint, "stateWords": __m["src/drishti_upload-model.js"].stateWords, "Progress": __m["src/drishti_progress.js"].Progress, "NoticeList": __m["src/drishti_notice-list.js"].NoticeList, "JobCard": __m["src/drishti_job.js"].JobCard, "BulkBar": __m["src/drishti_bulk-bar.js"].BulkBar, "UploadList": __m["src/drishti_upload-list.js"].UploadList };
+    return { install, "RUN_STATES": __m["src/drishti_runs-model.js"].RUN_STATES, "RUN_ENDS": __m["src/drishti_runs-model.js"].RUN_ENDS, "MAX_STEPS": __m["src/drishti_runs-model.js"].MAX_STEPS, "MAX_RUNS": __m["src/drishti_runs-model.js"].MAX_RUNS, "plainText": __m["src/drishti_runs-model.js"].plainText, "normalizeRun": __m["src/drishti_runs-model.js"].normalizeRun, "normalizeRuns": __m["src/drishti_runs-model.js"].normalizeRuns, "stepWords": __m["src/drishti_runs-model.js"].stepWords, "RunWatch": __m["src/drishti_runs-model.js"].RunWatch, "Pacer": __m["src/drishti_runs-model.js"].Pacer, "timeText": __m["src/drishti_runs-model.js"].timeText, "BULK_MAX": __m["src/drishti_bulk-model.js"].BULK_MAX, "bulkMax": __m["src/drishti_bulk-model.js"].bulkMax, "Pending": __m["src/drishti_bulk-model.js"].Pending, "bulkProblems": __m["src/drishti_bulk-model.js"].bulkProblems, "replyFacts": __m["src/drishti_upload-model.js"].replyFacts, "refusedWords": __m["src/drishti_upload-model.js"].refusedWords, "maxFiles": __m["src/drishti_upload-model.js"].maxFiles, "endings": __m["src/drishti_upload-model.js"].endings, "sizeText": __m["src/drishti_upload-model.js"].sizeText, "limitBytes": __m["src/drishti_upload-model.js"].limitBytes, "zoneHint": __m["src/drishti_upload-model.js"].zoneHint, "stateWords": __m["src/drishti_upload-model.js"].stateWords, "Progress": __m["src/drishti_progress.js"].Progress, "BulkBar": __m["src/drishti_bulk-bar.js"].BulkBar, "UploadList": __m["src/drishti_upload-list.js"].UploadList };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-runs", version: "5.1.0" }, __m["src/drishti_index.js"]));
 });

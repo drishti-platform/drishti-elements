@@ -2247,222 +2247,16 @@ Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
       }
     ],
     disabled: false,
+    onDone: function (detail) { console.log(detail); },
+    onFailed: function (detail) { console.log(detail); },
+    onCancelled: function (detail) { console.log(detail); },
     onCancel: function (detail) { console.log(detail); }
   });
 });
 </script>
 ```
 
-## Step 28: Job run card
-
-One job's newest run as a card with a heading: its state, its bar and Cancel carried to your hook, which confirms and asks the server; a refusal is shown in the server's words.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=job&tab=examples).
-
-### A refused cancel
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=job&tab=examples&ex=0).
-
-The hook stands in for your server: it refuses, and the card offers Cancel again with the words.
-
-```js
-<drishti-job></drishti-job>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
-  const el = document.querySelector('drishti-job');
-  Drishti.elements.kits.bindElement(el, {
-    options: {
-      title: 'Export to the ledger',
-      rows: [
-        {
-          id: 'R-3',
-          state: 'running',
-          step: 2,
-          of: 4,
-          percent: 55,
-          words: 'Pricing 1,240 of 2,250 positions',
-          started: '2026-12-31T09:12:00Z'
-        }
-      ],
-      cancel: true,
-      hooks: {
-        cancel: function (id) { return { refused: 'Run ' + id + ' is past the point where it can stop.' }; }
-      }
-    }
-  });
-});
-</script>
-```
-
-### Every attribute and event
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=job&tab=examples&ex=1).
-
-Without a hook the card raises cancel; the run rows are the value property.
-
-```js
-<drishti-job></drishti-job>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
-  const el = document.querySelector('drishti-job');
-  Drishti.elements.kits.bindElement(el, {
-    options: { title: 'Limit refresh', cancel: true },
-    value: [
-      {
-        id: 'R-3',
-        state: 'running',
-        step: 2,
-        of: 4,
-        percent: 55,
-        words: 'Pricing 1,240 of 2,250 positions',
-        started: '2026-12-31T09:12:00Z'
-      }
-    ],
-    disabled: false,
-    onCancel: function (detail) { console.log(detail); }
-  });
-});
-</script>
-```
-
-## Step 29: Notice list
-
-A reader's notices with their time, kind, typed fields and an unread mark; opening one or marking it read raises its key, and your rows draw the change.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=notice-list&tab=examples).
-
-### Runs and breaches
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=notice-list&tab=examples&ex=0).
-
-Each kind names the fields it shows; the arrows move between notices and Enter opens one.
-
-```js
-<drishti-notice-list></drishti-notice-list>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
-  const el = document.querySelector('drishti-notice-list');
-  Drishti.elements.kits.bindElement(el, {
-    options: {
-      rows: [
-        {
-          key: 'N-41',
-          title: 'VaR run finished',
-          at: '2026-12-31T09:31:00Z',
-          kind: 'run',
-          unread: true,
-          desk: 'Rates',
-          positions: 2248
-        },
-        {
-          key: 'N-40',
-          title: 'Limit breach: Credit desk',
-          at: '2026-12-31T08:02:00Z',
-          kind: 'breach',
-          unread: true,
-          desk: 'Credit',
-          used: 1.08
-        },
-        {
-          key: 'N-39',
-          title: 'Market data loaded',
-          at: '2026-12-31T07:15:00Z',
-          kind: 'run',
-          unread: false,
-          desk: 'All',
-          positions: 0
-        }
-      ],
-      kinds: {
-        run: {
-          title: 'Run',
-          fields: [
-            { id: 'desk', label: 'Desk', type: 'text' },
-            { id: 'positions', label: 'Positions', type: 'number' }
-          ]
-        },
-        breach: {
-          title: 'Breach',
-          fields: [{ id: 'desk', label: 'Desk', type: 'text' }, { id: 'used', label: 'Limit used', type: 'percent' }]
-        }
-      },
-      label: 'Your notices'
-    },
-    onOpen: function (detail) { console.log(detail); }
-  });
-});
-</script>
-```
-
-### Every attribute and event
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=notice-list&tab=examples&ex=1).
-
-The label as an attribute, the notices as the value property; Mark read raises mark with the key.
-
-```js
-<drishti-notice-list label="Desk notices"></drishti-notice-list>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
-  const el = document.querySelector('drishti-notice-list');
-  Drishti.elements.kits.bindElement(el, {
-    options: {
-      kinds: {
-        run: {
-          title: 'Run',
-          fields: [
-            { id: 'desk', label: 'Desk', type: 'text' },
-            { id: 'positions', label: 'Positions', type: 'number' }
-          ]
-        },
-        breach: {
-          title: 'Breach',
-          fields: [{ id: 'desk', label: 'Desk', type: 'text' }, { id: 'used', label: 'Limit used', type: 'percent' }]
-        }
-      }
-    },
-    value: [
-      {
-        key: 'N-41',
-        title: 'VaR run finished',
-        at: '2026-12-31T09:31:00Z',
-        kind: 'run',
-        unread: true,
-        desk: 'Rates',
-        positions: 2248
-      },
-      {
-        key: 'N-40',
-        title: 'Limit breach: Credit desk',
-        at: '2026-12-31T08:02:00Z',
-        kind: 'breach',
-        unread: true,
-        desk: 'Credit',
-        used: 1.08
-      },
-      {
-        key: 'N-39',
-        title: 'Market data loaded',
-        at: '2026-12-31T07:15:00Z',
-        kind: 'run',
-        unread: false,
-        desk: 'All',
-        positions: 0
-      }
-    ],
-    disabled: false,
-    onOpen: function (detail) { console.log(detail); },
-    onMark: function (detail) { console.log(detail); }
-  });
-});
-</script>
-```
-
-## Step 30: Bulk Save bar
+## Step 28: Bulk Save bar
 
 The changes made in a table or grid and its ticked rows, counted in words; Save sends every change at once and keeps them until your server answers; actions on the selection.
 
@@ -2472,21 +2266,21 @@ The changes made in a table or grid and its ticked rows, counted in words; Save 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=examples&ex=0).
 
-The page reports each cell change and the ticked rows; Save raises save once with the records.
+The page reports each cell change and the ticked rows; Save raises save once with the records, and the stand-in server takes them.
 
 ```js
-<div id="example" style="height: 160px"></div>
+<drishti-bulk-bar></drishti-bulk-bar>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
-Drishti.elements.load('drishti-inputs-runs').then(() => {
-  const host = document.getElementById('example');
-  const options = { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' };
-  const bar = new Drishti.elements.inputs_runs.BulkBar(host, { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' });
-  bar.change('L-7', 'limit', 6000000, { original: 5000000, version: 3 });
-  bar.change('L-9', 'limit', 2500000, { original: 2000000, version: 8 });
-  bar.setSelection(['L-7', 'L-9', 'L-12']);
-  bar.on('save', function (d) { console.log('save', d.records); setTimeout(function () { bar.saved(); }, 400); });
-  const made = bar;
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-bulk-bar');
+  Drishti.elements.kits.bindElement(el, {
+    options: { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' },
+    onSave: function (detail, e) { console.log('save', detail.records); setTimeout(function () { e.target.component.saved(); }, 400); }
+  });
+  el.component.change('L-7', 'limit', 6000000, { original: 5000000, version: 3 });
+  el.component.change('L-9', 'limit', 2500000, { original: 2000000, version: 8 });
+  el.component.setSelection(['L-7', 'L-9', 'L-12']);
 });
 </script>
 ```
@@ -2515,7 +2309,7 @@ Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 31: Upload file list
+## Step 29: Upload file list
 
 Files on their way to your server: a large drop area, then a card per file with its state in words, its own bar, the server's checks and Cancel or Remove; a wrong file is refused before it is sent.
 
@@ -2589,7 +2383,7 @@ Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 32: What-if controls
+## Step 30: What-if controls
 
 A slider, a stepper or a range for an assumption: your server is asked once the value rests, an answer to an older value is dropped, and a failure shows a Retry.
 
@@ -2667,7 +2461,7 @@ Drishti.elements.load('drishti-inputs-filters').then(() => {
 </script>
 ```
 
-## Step 33: Query builder
+## Step 31: Query builder
 
 Conditions as chips joined by AND: pick a field, an operator and a value (Enter adds), remove with x or Backspace. The same query is text that can be typed or pasted.
 

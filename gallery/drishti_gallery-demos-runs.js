@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The demos of drishti-inputs-runs (job progress and run card, notice list, bulk Save bar, upload file list) and of drishti-views-drag (the
+/* The demos of drishti-inputs-runs (job progress, bulk Save bar, upload file list) and of drishti-views-drag (the
    drag layer over rows the page draws). Each element draws what the page gives it and sends nothing: the handlers here stand in for your
    server and say what happened in the console. */
 (function (root) {
@@ -38,41 +38,7 @@
         element: { tag: 'drishti-progress', props: { options: { rows: [runs[0]], steps: ['Load trades', 'Price', 'Aggregate', 'Publish'], label: 'Steps of the run' } } } },
       { id: 'progress-every-field', title: 'Every attribute and event', words: 'The label as an attribute, the rows as the value property and a handler for each event (see the console).', height: 260,
         element: { tag: 'drishti-progress', attrs: { label: 'Month-end load' }, props: { options: { cancel: true }, value: runs, disabled: false },
-          on: { cancel: log } } }
-    ]
-  });
-
-  demos.push({
-    id: 'job', library: 'drishti-inputs-runs', title: 'Job run card', about: 'drishti_job.js', keys: ['drishti_job.js'], types: ['JobCardOptions', 'CancelAnswer'],
-    summary: 'One job\'s newest run as a card with a heading: its state, its bar and Cancel carried to your hook, which confirms and asks the server; a refusal is shown in the server\'s words.',
-    domEvents: ['cancel', 'done', 'failed', 'cancelled'],
-    examples: [
-      { id: 'job', title: 'A refused cancel', words: 'The hook stands in for your server: it refuses, and the card offers Cancel again with the words.', height: 200,
-        element: { tag: 'drishti-job', props: { options: { title: 'Export to the ledger', rows: [runs[0]], cancel: true,
-          hooks: { cancel: function (id) { return { refused: 'Run ' + id + ' is past the point where it can stop.' }; } } } } } },
-      { id: 'job-every-field', title: 'Every attribute and event', words: 'Without a hook the card raises cancel; the run rows are the value property.', height: 200,
-        element: { tag: 'drishti-job', props: { options: { title: 'Limit refresh', cancel: true }, value: [runs[0]], disabled: false },
-          on: { cancel: log } } }
-    ]
-  });
-
-  const notices = [
-    { key: 'N-41', title: 'VaR run finished', at: '2026-12-31T09:31:00Z', kind: 'run', unread: true, desk: 'Rates', positions: 2248 },
-    { key: 'N-40', title: 'Limit breach: Credit desk', at: '2026-12-31T08:02:00Z', kind: 'breach', unread: true, desk: 'Credit', used: 1.08 },
-    { key: 'N-39', title: 'Market data loaded', at: '2026-12-31T07:15:00Z', kind: 'run', unread: false, desk: 'All', positions: 0 }];
-  const kinds = { run: { title: 'Run', fields: [{ id: 'desk', label: 'Desk', type: 'text' }, { id: 'positions', label: 'Positions', type: 'number' }] },
-    breach: { title: 'Breach', fields: [{ id: 'desk', label: 'Desk', type: 'text' }, { id: 'used', label: 'Limit used', type: 'percent' }] } };
-
-  demos.push({
-    id: 'notice-list', library: 'drishti-inputs-runs', title: 'Notice list', about: 'drishti_notice-list.js', keys: ['drishti_notice-list.js'], types: ['NoticeListOptions'],
-    summary: 'A reader\'s notices with their time, kind, typed fields and an unread mark; opening one or marking it read raises its key, and your rows draw the change.',
-    domEvents: ['open', 'mark'],
-    examples: [
-      { id: 'notice-list', title: 'Runs and breaches', words: 'Each kind names the fields it shows; the arrows move between notices and Enter opens one.', height: 300,
-        element: { tag: 'drishti-notice-list', props: { options: { rows: notices, kinds: kinds, label: 'Your notices' } }, on: { open: log } } },
-      { id: 'notice-list-every-field', title: 'Every attribute and event', words: 'The label as an attribute, the notices as the value property; Mark read raises mark with the key.', height: 300,
-        element: { tag: 'drishti-notice-list', attrs: { label: 'Desk notices' }, props: { options: { kinds: kinds }, value: notices, disabled: false },
-          on: { open: log, mark: log } } }
+          on: { done: log, failed: log, cancelled: log, cancel: log } } }
     ]
   });
 
@@ -81,15 +47,13 @@
     summary: 'The changes made in a table or grid and its ticked rows, counted in words; Save sends every change at once and keeps them until your server answers; actions on the selection.',
     domEvents: ['change', 'save', 'discard', 'action'],
     examples: [
-      { id: 'bulk-bar', title: 'Two changed limits and a selection', words: 'The page reports each cell change and the ticked rows; Save raises save once with the records.', component: 'drishti-inputs-runs#BulkBar', height: 160,
-        options: { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' },
-        create: function (host) {
-          const bar = new Drishti.elements.inputs_runs.BulkBar(host, { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' });
-          bar.change('L-7', 'limit', 6000000, { original: 5000000, version: 3 });
-          bar.change('L-9', 'limit', 2500000, { original: 2000000, version: 8 });
-          bar.setSelection(['L-7', 'L-9', 'L-12']);
-          bar.on('save', function (d) { console.log('save', d.records); setTimeout(function () { bar.saved(); }, 400); });
-          return bar;
+      { id: 'bulk-bar', title: 'Two changed limits and a selection', words: 'The page reports each cell change and the ticked rows; Save raises save once with the records, and the stand-in server takes them.', height: 160,
+        element: { tag: 'drishti-bulk-bar', props: { options: { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' } },
+          on: { save: function (detail, e) { console.log('save', detail.records); setTimeout(function () { e.target.component.saved(); }, 400); } } },
+        after: function (el) {
+          el.component.change('L-7', 'limit', 6000000, { original: 5000000, version: 3 });
+          el.component.change('L-9', 'limit', 2500000, { original: 2000000, version: 8 });
+          el.component.setSelection(['L-7', 'L-9', 'L-12']);
         } },
       { id: 'bulk-bar-every-field', title: 'Every attribute and event', words: 'The label and max as attributes and a handler for each event (see the console).', height: 120,
         element: { tag: 'drishti-bulk-bar', attrs: { label: 'Row changes', max: 100 }, props: { options: { actions: [{ id: 'close', label: 'Close' }] }, disabled: false },

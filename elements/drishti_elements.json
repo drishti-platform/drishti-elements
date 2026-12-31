@@ -273,8 +273,8 @@
       ]
     },
     "drishti-inputs-runs": {
-      "title": "Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, one job's run as a card, a reader's notices, the Save bar of changes and of a selection, and the file list of an upload",
-      "summary": "Job progress and run card, notice list, bulk Save bar, upload file list",
+      "title": "Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, the Save bar of changes and of a selection, and the file list of an upload",
+      "summary": "Job progress, bulk Save bar, upload file list",
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-kernel",
@@ -285,8 +285,6 @@
       ],
       "elements": [
         "drishti-bulk-bar",
-        "drishti-job",
-        "drishti-notice-list",
         "drishti-progress",
         "drishti-upload-list"
       ]

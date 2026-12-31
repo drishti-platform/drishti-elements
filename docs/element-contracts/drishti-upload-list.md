@@ -15,7 +15,7 @@
 -->
 # Element contract: the upload file list (`el.file-drop` with an upload contract)
 
-Files on their way through an upload contract, drawn as layout U1: a large drop area (the words "Drop files here", the look of a
+Files on their way through an upload contract, drawn as a large drop area (the words "Drop files here", the look of a
 "Choose files" button, then the accepted endings, the size ceiling and the most files in one line) and one card per file with its name,
 size, state in words, its own progress, the server's check words and Cancel (while it goes up) or Remove. The element holds no address and sends no byte. Source of the shape: Rachana level 1.13, 2.21.4.
 Library: `drishti-inputs-runs` (class `UploadList`, tag `<drishti-upload-list>`).

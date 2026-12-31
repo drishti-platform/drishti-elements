@@ -304,17 +304,6 @@ export class DrishtiInspector extends KitDirective {
   static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiInspector, isStandalone: true, selector: "drishti-inspector", inputs: { options: "options", handlers: "handlers" }, outputs: {  }, exportAs: ["drishtiInspector"], usesOnChanges: true, ngImport: i0 }); }
 }
 
-/** <drishti-job> of drishti-inputs-runs as an Angular standalone directive (exportAs drishtiJob). */
-export class DrishtiJob extends KitDirective {
-  constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-job', ['action', 'asOf', 'calendar', 'help', 'label', 'mask', 'max', 'min', 'mode', 'name', 'optionsJson', 'placeholder', 'readonly', 'required', 'step', 'variant', 'disabled', 'options', 'value'], { drishtiCancel: 'drishti:cancel' });
-    /** @type {*} the output of drishti:cancel */
-    this.drishtiCancel = new i0.EventEmitter();
-  }
-  static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiJob, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiJob, isStandalone: true, selector: "drishti-job", inputs: { action: "action", asOf: "asOf", calendar: "calendar", help: "help", label: "label", mask: "mask", max: "max", min: "min", mode: "mode", name: "name", optionsJson: "optionsJson", placeholder: "placeholder", readonly: "readonly", required: "required", step: "step", variant: "variant", disabled: "disabled", options: "options", value: "value", handlers: "handlers" }, outputs: { drishtiCancel: "drishtiCancel" }, exportAs: ["drishtiJob"], usesOnChanges: true, ngImport: i0 }); }
-}
-
 /** <drishti-layout-canvas> of drishti-designer as an Angular standalone directive (exportAs drishtiLayoutCanvas). */
 export class DrishtiLayoutCanvas extends KitDirective {
   constructor() {
@@ -371,19 +360,6 @@ export class DrishtiNavList extends KitDirective {
   static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiNavList, isStandalone: true, selector: "drishti-nav-list", inputs: { action: "action", asOf: "asOf", calendar: "calendar", help: "help", label: "label", mask: "mask", max: "max", min: "min", mode: "mode", name: "name", optionsJson: "optionsJson", placeholder: "placeholder", readonly: "readonly", required: "required", step: "step", variant: "variant", disabled: "disabled", options: "options", value: "value", handlers: "handlers" }, outputs: { drishtiChange: "drishtiChange", drishtiExpand: "drishtiExpand", drishtiSearch: "drishtiSearch" }, exportAs: ["drishtiNavList"], usesOnChanges: true, ngImport: i0 }); }
 }
 
-/** <drishti-notice-list> of drishti-inputs-runs as an Angular standalone directive (exportAs drishtiNoticeList). */
-export class DrishtiNoticeList extends KitDirective {
-  constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-notice-list', ['action', 'asOf', 'calendar', 'help', 'label', 'mask', 'max', 'min', 'mode', 'name', 'optionsJson', 'placeholder', 'readonly', 'required', 'step', 'variant', 'disabled', 'options', 'value'], { drishtiMark: 'drishti:mark', drishtiOpen: 'drishti:open' });
-    /** @type {*} the output of drishti:mark */
-    this.drishtiMark = new i0.EventEmitter();
-    /** @type {*} the output of drishti:open */
-    this.drishtiOpen = new i0.EventEmitter();
-  }
-  static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiNoticeList, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiNoticeList, isStandalone: true, selector: "drishti-notice-list", inputs: { action: "action", asOf: "asOf", calendar: "calendar", help: "help", label: "label", mask: "mask", max: "max", min: "min", mode: "mode", name: "name", optionsJson: "optionsJson", placeholder: "placeholder", readonly: "readonly", required: "required", step: "step", variant: "variant", disabled: "disabled", options: "options", value: "value", handlers: "handlers" }, outputs: { drishtiMark: "drishtiMark", drishtiOpen: "drishtiOpen" }, exportAs: ["drishtiNoticeList"], usesOnChanges: true, ngImport: i0 }); }
-}
-
 /** <drishti-number> of drishti-inputs-more as an Angular standalone directive (exportAs drishtiNumber). */
 export class DrishtiNumber extends KitDirective {
   constructor() {
@@ -418,12 +394,18 @@ export class DrishtiPalette extends KitDirective {
 /** <drishti-progress> of drishti-inputs-runs as an Angular standalone directive (exportAs drishtiProgress). */
 export class DrishtiProgress extends KitDirective {
   constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-progress', ['action', 'asOf', 'calendar', 'help', 'label', 'mask', 'max', 'min', 'mode', 'name', 'optionsJson', 'placeholder', 'readonly', 'required', 'step', 'variant', 'disabled', 'options', 'value'], { drishtiCancel: 'drishti:cancel' });
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-progress', ['action', 'asOf', 'calendar', 'help', 'label', 'mask', 'max', 'min', 'mode', 'name', 'optionsJson', 'placeholder', 'readonly', 'required', 'step', 'variant', 'disabled', 'options', 'value'], { drishtiCancel: 'drishti:cancel', drishtiCancelled: 'drishti:cancelled', drishtiDone: 'drishti:done', drishtiFailed: 'drishti:failed' });
     /** @type {*} the output of drishti:cancel */
     this.drishtiCancel = new i0.EventEmitter();
+    /** @type {*} the output of drishti:cancelled */
+    this.drishtiCancelled = new i0.EventEmitter();
+    /** @type {*} the output of drishti:done */
+    this.drishtiDone = new i0.EventEmitter();
+    /** @type {*} the output of drishti:failed */
+    this.drishtiFailed = new i0.EventEmitter();
   }
   static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiProgress, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiProgress, isStandalone: true, selector: "drishti-progress", inputs: { action: "action", asOf: "asOf", calendar: "calendar", help: "help", label: "label", mask: "mask", max: "max", min: "min", mode: "mode", name: "name", optionsJson: "optionsJson", placeholder: "placeholder", readonly: "readonly", required: "required", step: "step", variant: "variant", disabled: "disabled", options: "options", value: "value", handlers: "handlers" }, outputs: { drishtiCancel: "drishtiCancel" }, exportAs: ["drishtiProgress"], usesOnChanges: true, ngImport: i0 }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiProgress, isStandalone: true, selector: "drishti-progress", inputs: { action: "action", asOf: "asOf", calendar: "calendar", help: "help", label: "label", mask: "mask", max: "max", min: "min", mode: "mode", name: "name", optionsJson: "optionsJson", placeholder: "placeholder", readonly: "readonly", required: "required", step: "step", variant: "variant", disabled: "disabled", options: "options", value: "value", handlers: "handlers" }, outputs: { drishtiCancel: "drishtiCancel", drishtiCancelled: "drishtiCancelled", drishtiDone: "drishtiDone", drishtiFailed: "drishtiFailed" }, exportAs: ["drishtiProgress"], usesOnChanges: true, ngImport: i0 }); }
 }
 
 /** <drishti-select> of drishti-inputs-core as an Angular standalone directive (exportAs drishtiSelect). */
@@ -670,4 +652,4 @@ export class ElementsView extends KitDirective {
 }
 
 /** Every typed directive, for a standalone component's imports: imports: [DRISHTI_ELEMENTS]. */
-export const DRISHTI_ELEMENTS = Object.freeze([DrishtiAccordion, DrishtiBoard, DrishtiBulkBar, DrishtiButton, DrishtiButtonGroup, DrishtiChart, DrishtiCode, DrishtiCodeDiff, DrishtiColumnMap, DrishtiCombobox, DrishtiDate, DrishtiDateRange, DrishtiDatetime, DrishtiDesignerShell, DrishtiFileDrop, DrishtiFilterBar, DrishtiForm, DrishtiGraph, DrishtiGrid, DrishtiInert, DrishtiInspector, DrishtiJob, DrishtiLayoutCanvas, DrishtiMasked, DrishtiMultiselect, DrishtiNavList, DrishtiNoticeList, DrishtiNumber, DrishtiOutline, DrishtiPalette, DrishtiProgress, DrishtiSelect, DrishtiSequence, DrishtiSlider, DrishtiSpans, DrishtiSpansCompare, DrishtiSplit, DrishtiSwitch, DrishtiTabs, DrishtiTags, DrishtiThreads, DrishtiTime, DrishtiTree, DrishtiTreePicker, DrishtiTurn, DrishtiUploadList, DrishtiWizard, DrishtiYamlPane, ElementsShell, ElementsView]);
+export const DRISHTI_ELEMENTS = Object.freeze([DrishtiAccordion, DrishtiBoard, DrishtiBulkBar, DrishtiButton, DrishtiButtonGroup, DrishtiChart, DrishtiCode, DrishtiCodeDiff, DrishtiColumnMap, DrishtiCombobox, DrishtiDate, DrishtiDateRange, DrishtiDatetime, DrishtiDesignerShell, DrishtiFileDrop, DrishtiFilterBar, DrishtiForm, DrishtiGraph, DrishtiGrid, DrishtiInert, DrishtiInspector, DrishtiLayoutCanvas, DrishtiMasked, DrishtiMultiselect, DrishtiNavList, DrishtiNumber, DrishtiOutline, DrishtiPalette, DrishtiProgress, DrishtiSelect, DrishtiSequence, DrishtiSlider, DrishtiSpans, DrishtiSpansCompare, DrishtiSplit, DrishtiSwitch, DrishtiTabs, DrishtiTags, DrishtiThreads, DrishtiTime, DrishtiTree, DrishtiTreePicker, DrishtiTurn, DrishtiUploadList, DrishtiWizard, DrishtiYamlPane, ElementsShell, ElementsView]);

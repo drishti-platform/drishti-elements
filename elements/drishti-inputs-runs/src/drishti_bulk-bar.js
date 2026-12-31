@@ -17,7 +17,7 @@
    this bar holds what is pending or selected and says so ("7 rows changed", "3 rows selected"). Save raises `save {records}` once and
    waits: nothing is forgotten or drawn as saved until the host says saved(); setProblems() and failed() keep every change. Selected rows
    go to the host's actions by key; an action is off while the selection is empty or above the limit. Text only, no address. The element
-   contract is docs/element-contracts/drishti-bulk-bar.md; registration and export come with the registration. */
+   contract is docs/element-contracts/drishti-bulk-bar.md */
 import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, button } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Pending, bulkProblems, bulkMax } from './drishti_bulk-model.js';

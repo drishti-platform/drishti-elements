@@ -19,7 +19,36 @@
 
 The Save bar of changes made in a table or grid and of a selection of its rows: the counts in words, Save, Discard and the actions.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 36,216 bytes · not form-associated · light DOM
+
+```example bulk-bar
+<drishti-bulk-bar></drishti-bulk-bar>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-bulk-bar');
+  Drishti.elements.kits.bindElement(el, {
+    options: { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' },
+    onSave: function (detail, e) { console.log('save', detail.records); setTimeout(function () { e.target.component.saved(); }, 400); }
+  });
+  el.component.change('L-7', 'limit', 6000000, { original: 5000000, version: 3 });
+  el.component.change('L-9', 'limit', 2500000, { original: 2000000, version: 8 });
+  el.component.setSelection(['L-7', 'L-9', 'L-12']);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bulk-bar)
+
+## When to use
+
+Use it beside a table or grid where a reader changes many rows, or ticks rows for one action. It counts the changes and the selection in words, sends every change at once with Save, and keeps every change until your server answers: `saved()` forgets them, `failed()` and `setProblems()` keep them and say why. An action is off while nothing is selected or more than `max` rows are.
+
+## Examples
+
+### Every attribute and event
+
+The label and max as attributes and a handler for each event (see the console).
 
 ```example bulk-bar-every-field
 <drishti-bulk-bar label="Row changes" max="100"></drishti-bulk-bar>
@@ -40,10 +69,6 @@ Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
 ```
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bulk-bar-every-field)
-
-## When to use
-
-Use it beside a table or grid where a reader changes many rows, or ticks rows for one action. It counts the changes and the selection in words, sends every change at once with Save, and keeps every change until your server answers: `saved()` forgets them, `failed()` and `setProblems()` keep them and say why. An action is off while nothing is selected or more than `max` rows are.
 
 ## API
 
@@ -120,7 +145,6 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-sp-6` | `6px` |  |
 | `--d-sp-8` | `8px` |  |
 | `--d-surface` | `#16213a` | --panel |
-| `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
@@ -142,7 +166,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 
 ## Related
 
-- In the same library: [`<drishti-job>`](drishti-job.md), [`<drishti-notice-list>`](drishti-notice-list.md), [`<drishti-progress>`](drishti-progress.md), [`<drishti-upload-list>`](drishti-upload-list.md).
+- In the same library: [`<drishti-progress>`](drishti-progress.md), [`<drishti-upload-list>`](drishti-upload-list.md).
 - [The library's reference](../api/drishti-inputs-runs.md): every public name, its types and words.
 - [The family guide](../guides/inputs.md) and [its tutorial](../tutorials/inputs.md).
 - [The web components' contract](../WEB_COMPONENTS.md): attributes, properties, events and forms for every element.

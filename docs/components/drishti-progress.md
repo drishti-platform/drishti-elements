@@ -19,7 +19,7 @@
 
 The runs of one long job: the newest as a bar or as steps, earlier runs as a short list; each end said once per run.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 46,217 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 36,216 bytes · not form-associated · light DOM
 
 ```example progress
 <drishti-progress></drishti-progress>
@@ -146,6 +146,9 @@ Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
       }
     ],
     disabled: false,
+    onDone: function (detail) { console.log(detail); },
+    onFailed: function (detail) { console.log(detail); },
+    onCancelled: function (detail) { console.log(detail); },
     onCancel: function (detail) { console.log(detail); }
   });
 });
@@ -195,6 +198,9 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:cancel` | `{ id: string }` | The reader asked to cancel the newest running run: the host confirms and runs the cancel. |
+| `drishti:cancelled` | `{ run: Object }` | A run first seen not ended was cancelled, as the server says it (never on the press of Cancel). |
+| `drishti:done` | `{ run: Object }` | A run first seen not ended is now done (once per run; `run` is a copy of the row). |
+| `drishti:failed` | `{ run: Object }` | A run first seen not ended has failed (once per run). |
 
 ### Methods
 
@@ -230,7 +236,6 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-sp-6` | `6px` |  |
 | `--d-sp-8` | `8px` |  |
 | `--d-surface` | `#16213a` | --panel |
-| `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
@@ -252,7 +257,7 @@ The kits ([KITS.md](../KITS.md)) give the element as a component of each framewo
 
 ## Related
 
-- In the same library: [`<drishti-bulk-bar>`](drishti-bulk-bar.md), [`<drishti-job>`](drishti-job.md), [`<drishti-notice-list>`](drishti-notice-list.md), [`<drishti-upload-list>`](drishti-upload-list.md).
+- In the same library: [`<drishti-bulk-bar>`](drishti-bulk-bar.md), [`<drishti-upload-list>`](drishti-upload-list.md).
 - [The library's reference](../api/drishti-inputs-runs.md): every public name, its types and words.
 - [The family guide](../guides/inputs.md) and [its tutorial](../tutorials/inputs.md).
 - [The web components' contract](../WEB_COMPONENTS.md): attributes, properties, events and forms for every element.
