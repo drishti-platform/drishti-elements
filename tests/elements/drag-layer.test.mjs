@@ -280,3 +280,36 @@ test('drag layer: destroy takes its listeners and its hint away', () => {
   t.key(t.row('r1'), 'm');
   assert.deepEqual(t.got, []);
 });
+
+test('drag view: the panels a ViewModel offers, nested ones too; a view that offers none binds nothing', async () => {
+  const { dragPanels, viewDrag } = await import('../../staging/drishti-views-drag/src/drishti_drag-view.js');
+  const vm = { panels: [{ id: 'g', kind: 'group', panels: [{ id: 'q', kind: 'table', reorder: true }] }, { id: 'c', kind: 'chart' }, { id: 'b', kind: 'board', on: { move: [{ do: 'host' }] } }] };
+  assert.deepEqual(dragPanels(vm).map((x) => x.facts.panel), ['q', 'b']);
+  const p = fakePage(), root = p.host();
+  assert.equal(viewDrag({ root, vm: { panels: [{ id: 'c', kind: 'chart' }] }, frames: new Map(), emit: () => true }), null);
+});
+
+test('drag view: events leave through the view\'s emit; the board reads its cards; answer and a new ViewModel reach the layer', async () => {
+  const { viewDrag } = await import('../../staging/drishti-views-drag/src/drishti_drag-view.js');
+  const p = fakePage(), root = p.host(), d = p.doc;
+  const mk = (tag, attrs) => { const e = d.createElement(tag); Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+  const q = mk('section'), b = mk('section'), cell = mk('div', { 'data-column': 'done', 'data-lane': 'null' });
+  const r1 = mk('div', { 'data-dv-key': 'r1' }), r2 = mk('div', { 'data-dv-key': 'r2' }), card = mk('div', { 'data-id': 'T1' });
+  r1.textContent = 'one'; r2.textContent = 'two'; card.textContent = 'T1';
+  q.append(r1, r2); b.append(cell, card); root.append(q, b);
+  const frames = new Map([['q', { element: q }], ['b', { element: b }]]), got = [];
+  const vm = { panels: [{ id: 'q', kind: 'table', reorder: true }, { id: 'b', kind: 'board', on: { move: [{ do: 'host' }] } }] };
+  const v = viewDrag({ root, vm, frames, emit: (n, det) => { got.push([n, det]); return true; } });
+  const key = (t, k) => { const e = new FakeEvent('keydown', { key: k, bubbles: true }); e.target = t; t.dispatchEvent(e); };
+  key(card, 'm');
+  assert.deepEqual(got, [['move-to', { panel: 'b', key: 'T1' }]]);
+  assert.equal(card.getAttribute('tabindex'), null);                                 // the board keeps its own focus order
+  v.layer.gesture('q', 'reorder', { key: 'r2', before: 'r1' });
+  assert.deepEqual(got[1], ['reorder', { panel: 'q', key: 'r2', before: 'r1' }]);
+  v.answer('q', 'r2', { refused: 'Frozen after the cut-off.' });
+  assert.ok(r2.textContent.includes('Frozen after the cut-off.'));
+  v.update({ panels: [{ id: 'q', kind: 'table' }] });                                // q offers nothing now, b is gone
+  key(r1, 'm');
+  assert.equal(got.length, 2);
+  v.destroy();
+});
