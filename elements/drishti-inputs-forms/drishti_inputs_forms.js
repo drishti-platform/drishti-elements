@@ -436,8 +436,8 @@
       if (/^on/i.test(name)) {
         throw new TypeError('drishti-form: the attribute name "' + name.slice(0, 40) + '" starts with "on" (an event handler) and is refused: name a data-* attribute');
       }
-      const n = name.indexOf('data-') === 0 ? name : 'data-' + name;
-      return /^data-[a-z0-9-]+$/.test(n) && attrAllowed(n) ? n : null;
+      const l = name.toLowerCase(), n = l.indexOf('data-') === 0 ? l : 'data-' + l;   // as 5.0.0: HTML attribute names are case-blind (the browser lower-cases them), so PRICE, TRADE_STATUS or a.b keep working
+      return /^data-[a-z0-9_.:-]+$/.test(n) && attrAllowed(n) ? n : null;
     }
     function checkNames(options) {
       JSON.stringify(options.schema, (k, v) => ((k === 'hook' || k === 'optionHook') && dataAttrOf(v), v));   // every field at any depth

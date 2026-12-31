@@ -22,7 +22,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | stable | 0 | 96,821 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | stable | 0 | 96,824 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | stable | 1 | 182,914 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | stable | 1 | 12,078 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | stable | 1 | 19,430 | Resize handles for panels and tables | `kernel` |
@@ -107,7 +107,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | stable | 3 | 51,914 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 58,131 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-filters`](api/drishti-inputs-filters.md) | stable | 4 | 28,141 | The filter bar, the query builder and the what-if controls | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-more` |
-| [`drishti-inputs-forms`](api/drishti-inputs-forms.md) | stable | 4 | 94,851 | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-code` |
+| [`drishti-inputs-forms`](api/drishti-inputs-forms.md) | stable | 4 | 94,995 | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-code` |
 | [`drishti-inputs-approval`](api/drishti-inputs-approval.md) | stable | 5 | 25,838 | The approval panel | `kernel`, `keys`, `values`, `inputs-core`, `inputs-code`, `inputs-forms` |
 
 ## Kits
@@ -195,16 +195,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 96,821 bytes | 1 |
-| A grid | `grid-view` | 986,214 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,079,498 bytes | 12 |
-| A chart | `chart-core` | 444,984 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 394,416 bytes | 5 |
-| A network | `graph-core` | 463,198 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 510,974 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 543,488 bytes + ECharts | 7 |
-| In-page events | `events-core` | 253,247 bytes | 3 |
-| The designer | `designer` | 774,590 bytes | 10 |
+| Nothing but the kernel | `kernel` | 96,824 bytes | 1 |
+| A grid | `grid-view` | 986,361 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,079,645 bytes | 12 |
+| A chart | `chart-core` | 444,987 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 394,419 bytes | 5 |
+| A network | `graph-core` | 463,201 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 510,977 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 543,491 bytes + ECharts | 7 |
+| In-page events | `events-core` | 253,250 bytes | 3 |
+| The designer | `designer` | 774,737 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

@@ -203,7 +203,7 @@
     function attrAllowed(name) {
       const n = String(name).toLowerCase();
       if (n.startsWith('on') || n === 'style' || n === 'srcdoc' || n === 'src' || n === 'formaction' || n === 'xlink:href') { return false; }
-      return SAFE_ATTRS.has(n) || /^data-[a-z0-9-]+$/.test(n) || /^aria-[a-z]+$/.test(n);
+      return SAFE_ATTRS.has(n) || /^data-[a-z0-9_.:-]+$/.test(n) || /^aria-[a-z]+$/.test(n);
     }
     function safeUrl(u) {
       if (u === null || u === undefined) { return null; }

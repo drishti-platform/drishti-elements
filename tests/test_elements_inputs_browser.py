@@ -257,6 +257,30 @@ def test_the_single_choice_select_by_keyboard_type_ahead_search_and_aria(browser
     run(browsers, body)
 
 
+def test_a_live_records_edit_form_carries_each_fields_hook_on_its_control(browsers):
+    """The live grid's record panel draws its edit form from the server's fields (editSchema): each control carries
+    data-live-field-<id> (the name a host's page and its tests find it by), the reason data-live-reason; a field id in capitals or with
+    an underscore (a column name: the drishti console sends the write columns' names, live-field-TRADE_ID) gives the same
+    lower-case name the browser made of it in 5.0.0."""
+    async def body(pg):
+        made = await pg.evaluate("""() => {
+          const E = window.Drishti.elements, G = E.grid_live, I = Object.assign({}, E.inputs_core, E.inputs_forms);
+          const spec = { key: 'TRADE_ID', reason: 'optional', fields: [
+            { id: 'TRADE_ID', label: 'Trade', type: 'string', bind: 'TRADE_ID', options: [] },
+            { id: 'price', label: 'Price', type: 'number', bind: 'PRICE', min: 0, options: [] },
+            { id: 'QUANTITY', label: 'Quantity', type: 'number', bind: 'QUANTITY', min: 0, options: [] },
+            { id: 'TRADE_STATUS', label: 'Status', type: 'enum', bind: 'TRADE_STATUS', options: [{ value: 'NEW' }, { value: 'AMENDED' }] }] };
+          const s = G.editSchema(spec, { TRADE_ID: 'T-5', PRICE: 1.05, QUANTITY: 10, TRADE_STATUS: 'NEW' });
+          const host = document.createElement('div'); host.id = 'hx-live-form'; document.body.appendChild(host);
+          new I.Form(host, { schema: s.schema, value: s.value });
+          return ['trade_id', 'price', 'quantity', 'trade_status'].map((n) => host.querySelectorAll('[data-live-field-' + n + ']').length)
+            .concat([host.querySelectorAll('[data-live-reason]').length]); }""")
+        assert made == [1, 1, 1, 1, 1], made
+        await pg.locator("#hx-live-form [data-live-field-price]").first.fill("1.5")
+        assert await pg.locator("#hx-live-form [data-live-field-price]").first.input_value() == "1.5"
+    run(browsers, body)
+
+
 def test_a_form_from_a_schema_with_conditions_arrays_the_servers_check_and_four_eyes(browsers):
     async def body(pg):
         f = "#hx-form"

@@ -38,6 +38,8 @@ kernel theme; the server additions of drishti-math with their vectors.
   `optionHook` that starts with "on" in any case (`onclick`, `once`, `ON`) throws a TypeError naming it, checked before the form draws;
   it was turned into an inert `data-on…` attribute. `upgradeForms` reports such a form on the console, leaves it undrawn and draws the
   page's other forms.
+  Every other name is taken as 5.0.0 took it: capitals, an underscore, a dot or a colon (`live-field-TRADE_ID`, a column name) give
+  the lower-case `data-*` name the browser makes of it.
 - **`simpleReturns` and `logReturns` are `relativeChanges` and `logChanges`** (drishti-math, preview): the same results for any positive
   series; the argument is `values` and the error reads "a change needs positive finite values".
 - **A one-theme sheet carries only its own theme's blocks** (`themes/drishti-theme-<id>.css`, a pack's `--theme`): the contrast theme's

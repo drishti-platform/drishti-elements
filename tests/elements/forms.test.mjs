@@ -114,7 +114,12 @@ test('a hook or path attribute a form is given is a data-* name or nothing: a na
   assert.equal(dataAttrOf('data-onclick'), 'data-onclick');
   assert.equal(dataAttrOf('x" y'), null);
   assert.equal(dataAttrOf('data-x" onmouseover="y'), null);
-  assert.equal(dataAttrOf('DATA-X'), null);
+  assert.equal(dataAttrOf('DATA-X'), 'data-x', 'HTML attribute names are case-blind: the browser lowercases them too');
+  assert.equal(dataAttrOf('live-field-PRICE'), 'data-live-field-price', 'a live grid hook named from a column name');
+  assert.equal(dataAttrOf('live-field-TRADE_STATUS'), 'data-live-field-trade_status', 'an underscore in a column name');
+  assert.equal(dataAttrOf('live-field-TRADE_ID'), 'data-live-field-trade_id', 'a 5.0.0-style name (the drishti console sends column names): accepted as 5.0.0 did');
+  assert.equal(dataAttrOf('col-LEG.RATE'), 'data-col-leg.rate', 'a dot, as 5.0.0 took it');
+  assert.equal(dataAttrOf('ns:key'), 'data-ns:key', 'a colon, as 5.0.0 took it');
   assert.equal(dataAttrOf(undefined), null);
   assert.equal(dataAttrOf('data-path'), 'data-path');
   assert.equal(dataAttrOf('data-row-id'), 'data-row-id');
