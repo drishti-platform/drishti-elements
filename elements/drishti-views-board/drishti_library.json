@@ -13,7 +13,6 @@
   "css": [
     "elements/drishti-views-board/drishti_views-board.css"
   ],
-  "autoInstall": false,
   "budget": {
     "js": 28000, "min": 19000
   },

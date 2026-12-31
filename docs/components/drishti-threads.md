@@ -19,7 +19,7 @@
 
 Messages grouped in threads, with authors, times and your own state words. Bodies are always drawn inert.
 
-library [`drishti-views-threads`](../api/drishti-views-threads.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 29,346 bytes · not form-associated · light DOM
+library [`drishti-views-threads`](../api/drishti-views-threads.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 29,388 bytes · not form-associated · light DOM
 
 ```example threads-case
 <drishti-threads density="compact"></drishti-threads>
