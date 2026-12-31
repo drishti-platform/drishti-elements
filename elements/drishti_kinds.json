@@ -11,7 +11,7 @@
   "drishti-inputs-core/drishti_options.schema.json": "2f9565e85b7a758e73b1791bfa2909309d6e8c3fd6e9e82025f1a6c3b4c0bb0d",
   "drishti-inputs-dates/drishti_options.schema.json": "a21893f12fec8e60fde44cca261c92dec1d82191ec035db4337c3ef0f5a31b50",
   "drishti-inputs-filters/drishti_options.schema.json": "ca121af2f5310e2b38c0fcb7eb91ca767f0f04f148792bc1862a34409d981ca7",
-  "drishti-inputs-forms/drishti_options.schema.json": "a28b66261562094f94cb01a126f70eaecaf2fc5e9ab92913760b35921af55cc3",
+  "drishti-inputs-forms/drishti_options.schema.json": "f911bb0bc5dec1dde2b4801e1449ede390bb1f810877ea9cea36572b95a68279",
   "drishti-inputs-more/drishti_options.schema.json": "c871e19bb00ae82c6642b82c758869d07b078e7f692cf812e73b22e46a916a81",
   "drishti-tree-core/drishti_options.schema.json": "33b75335dbb693d249c18d99cf3ae4f7f293625472f69ccf8c03bbe92158e299",
   "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
@@ -1805,7 +1805,7 @@
     "pathAttr": {
      "class": "code-only",
      "type": "code",
-     "doc": "the data attribute each field's block carries its path in (a page whose own controls use data-path names another); only a data-* name the kernel's attrAllowed accepts, else data-path"
+     "doc": "the data attribute each field's block carries its path in (a page whose own controls use data-path names another); a data-* name (dataAttrOf), else data-path"
     },
     "actions": {
      "class": "expression",

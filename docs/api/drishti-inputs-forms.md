@@ -18,7 +18,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 94,995 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 95,020 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -564,7 +564,7 @@ Returns `void`.
 
 ### `dataAttrOf(name)`
 
-The data attribute a hook name gives ("lookup-go" and "data-lookup-go" are data-lookup-go), through the kernel's attrAllowed; null when refused. pathAttr, optionHook and submitHook (code-only options) name their attribute only through it. A name that starts with "on" (any case) reads as an event handler: it is refused with an error, never turned into a data attribute.
+The data attribute a hook name gives ("lookup-go" and "data-lookup-go" are data-lookup-go), lower-cased as the browser does (capitals, _ . and : are taken, as in 5.0.0); null when refused. pathAttr, optionHook and submitHook (code-only options) name their attribute only through it. A name that starts with "on" (any case) reads as an event handler: it is refused with an error, never turned into a data attribute.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -711,7 +711,7 @@ A custom widget: draws a field's control. Returns its element and, as it can, se
 | `[locale]` | `string` | how numbers are read and shown |
 | `[live=false]` | `boolean` | no Save or Reset: each change is the host's at once (a designer's inspector, a property pane) |
 | `[embedded=false]` | `boolean` | no &lt;form&gt; element of its own (the fields sit inside a page's server form, which submits the fields that have a name); implies live |
-| `[pathAttr='data-path']` | `string` | the data attribute each field's block carries its path in (a page whose own controls use data-path names another); only a data-* name the kernel's attrAllowed accepts, else data-path |
+| `[pathAttr='data-path']` | `string` | the data attribute each field's block carries its path in (a page whose own controls use data-path names another); a data-* name (dataAttrOf), else data-path |
 | `[actions=true]` | `boolean` | the Save and Reset buttons (false: none, the page has its own) |
 | `[steps]` | `Array&lt;{id: string, title: string, description: string}&gt;` | the form in steps: a field's step names one; Back and Next, Next checks the step's fields; the last step submits |
 | `[widgets]` | `Object&lt;string, import('./drishti_form-fields.js').WidgetFactory&gt;` | custom widgets by name (a field's widget) |

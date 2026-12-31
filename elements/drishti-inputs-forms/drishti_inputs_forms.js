@@ -437,7 +437,7 @@
         throw new TypeError('drishti-form: the attribute name "' + name.slice(0, 40) + '" starts with "on" (an event handler) and is refused: name a data-* attribute');
       }
       const l = name.toLowerCase(), n = l.indexOf('data-') === 0 ? l : 'data-' + l;   // as 5.0.0: HTML attribute names are case-blind (the browser lower-cases them), so PRICE, TRADE_STATUS or a.b keep working
-      return /^data-[a-z0-9_.:-]+$/.test(n) && attrAllowed(n) ? n : null;
+      return /^data-[a-z0-9_.:-]+$/.test(n) ? n : null;   // a data-* name of these characters is inert by construction (the kernel's attrAllowed is stricter)
     }
     function checkNames(options) {
       JSON.stringify(options.schema, (k, v) => ((k === 'hook' || k === 'optionHook') && dataAttrOf(v), v));   // every field at any depth
@@ -445,8 +445,8 @@
     }
     function applyHook(el, hook) {
       if (!el || !hook) { return; }
-      if (typeof hook === 'string') { const n = dataAttrOf(hook); if (n && attrAllowed(n)) { el.setAttribute(n, ''); } return; }
-      Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else if (attrAllowed(k)) { el.setAttribute(k, hook[k] === true ? '' : String(hook[k])); } });
+      if (typeof hook === 'string') { const n = dataAttrOf(hook); if (n) { el.setAttribute(n, ''); } return; }
+      Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else { const a = /^data-/i.test(k) ? dataAttrOf(k) : (attrAllowed(k) ? k : null); if (a) { el.setAttribute(a, hook[k] === true ? '' : String(hook[k])); } } });
     }
     function drawField(form, f) {
       const fs = f.field, id = form.id + '-' + f.path.replace(/[^\w]/g, '_'), ro = form.state !== 'editing' || !!fs.readOnly;
@@ -508,7 +508,7 @@
           const chosen = (Array.isArray(v) ? v : []).map(String);
           opts().forEach((o, i) => {
             const c = named(form.el('input', { attrs: { type: 'checkbox', id: id + '-' + i, value: String(o.value), disabled: ro || null } }));
-            const oh = dataAttrOf(fs.optionHook); if (oh && attrAllowed(oh)) { c.setAttribute(oh, String(o.value)); }
+            const oh = dataAttrOf(fs.optionHook); if (oh) { c.setAttribute(oh, String(o.value)); }
             c.checked = chosen.indexOf(String(o.value)) >= 0;
             c.addEventListener('change', () => { set(Array.from(control.querySelectorAll('input:checked')).map((x) => opts().find((y) => String(y.value) === x.value).value)); touch(); });
             control.appendChild(form.el('label', { cls: 'di-check-label', attrs: { for: id + '-' + i } }, [c, ' ' + o.label]));
@@ -523,7 +523,7 @@
             control = form.el('div', { cls: 'di-radios', attrs: { role: 'radiogroup', 'aria-labelledby': id + '-label', 'aria-describedby': described } });
             list.forEach((o, i) => {
               const r = form.el('input', { attrs: { type: 'radio', name: fs.name || id, id: id + '-' + i, value: String(o.value), disabled: ro || null } });
-              const oh = dataAttrOf(fs.optionHook); if (oh && attrAllowed(oh)) { r.setAttribute(oh, String(o.value)); }
+              const oh = dataAttrOf(fs.optionHook); if (oh) { r.setAttribute(oh, String(o.value)); }
               r.checked = v === o.value;
               r.addEventListener('change', () => { if (r.checked) { set(o.value); touch(); } });
               control.appendChild(form.el('label', { cls: 'di-radio', attrs: { for: id + '-' + i } }, [r, ' ' + o.label]));
@@ -683,7 +683,7 @@
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
-    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx, attrAllowed = __i.attrAllowed;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var isMasked = __lib("drishti-values").isMasked;
     var __i = __m["src/drishti_schema.js"], fieldsOf = __i.fieldsOf, defaults = __i.defaults, getPath = __i.getPath, setPath = __i.setPath, conditionHolds = __i.conditionHolds, conditionProblems = __i.conditionProblems, validate = __i.validate, visibleValue = __i.visibleValue, changes = __i.changes, currencyOf = __i.currencyOf, offeredValues = __i.offeredValues;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
@@ -708,7 +708,7 @@
         this.id = uid('form');
         this.at = 0;
         if (this.o.embedded) { this.o.live = true; }
-        this.pathAttr = dataAttrOf(this.o.pathAttr) || 'data-path';   // a data-* name through the kernel's attrAllowed, never another attribute
+        this.pathAttr = dataAttrOf(this.o.pathAttr) || 'data-path';   // a data-* name (dataAttrOf), never another attribute
         this.form = this.el(this.o.embedded ? 'div' : 'form', { cls: 'di-form-el' + (this.o.layout === 'columns' ? ' di-columns' : this.o.layout === 'inline' ? ' di-inline' : '') + (this.o.live ? ' di-live' : ''),
           attrs: { novalidate: this.o.embedded ? null : true, role: this.o.embedded ? 'group' : null, 'aria-label': this.o.label || this.schema.title || tx('Form') } });
         if (!this.o.embedded) { this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submit(); }); }
@@ -757,7 +757,7 @@
           });
         } else {
           this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? tx('Submit for approval') : (this.o.submitLabel || tx('Save')), attrs: { type: 'submit' }, data: { act: 'submit' } });
-          const sh = dataAttrOf(this.o.submitHook); if (sh && attrAllowed(sh)) { this.submitBtn.setAttribute(sh, ''); }
+          const sh = dataAttrOf(this.o.submitHook); if (sh) { this.submitBtn.setAttribute(sh, ''); }
           bar.appendChild(this.submitBtn);
         }
         if (this.o.cancelLabel) {
