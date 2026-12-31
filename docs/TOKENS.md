@@ -102,7 +102,7 @@ Every page's look comes from **256 tokens** (CSS custom properties) that `css/dr
 | `--d-frtb-amber` | `#e8a33a` |  |  |
 | `--d-frtb-bad` | `#ffa8a8` |  |  |
 | `--d-frtb-hl` | `rgba(127, 178, 255, .10)` |  |  |
-| `--d-frtb-line` | `#fff` | FRTB-SA: drawn in the Terminal colours in every theme |  |
+| `--d-frtb-line` | `#ffffff` | FRTB-SA: drawn in the Terminal colours in every theme |  |
 | `--d-frtb-link` | `#7fb2ff` |  |  |
 | `--d-frtb-muted` | `#f0f0f0` |  |  |
 | `--d-frtb-panel` | `#0a0a0a` |  |  |
@@ -162,12 +162,12 @@ Every page's look comes from **256 tokens** (CSS custom properties) that `css/dr
 | `--d-ok-tint` | `color-mix(in srgb, var(--d-ok) 14%, transparent)` | a status chip's ground: it follows the theme's own colours |  |
 | `--d-on-accent` | `#14100a` | a label on an accent fill (buttons) | [`drishti-grid-view`](api/drishti-grid-view.md), [`drishti-inputs-dates`](api/drishti-inputs-dates.md), [`drishti-kernel`](api/drishti-kernel.md), [`drishti-sandbox`](api/drishti-sandbox.md), [`drishti-views-core`](api/drishti-views-core.md), [`drishti-views-makers`](api/drishti-views-makers.md) and 2 more |
 | `--d-on-band` | `#ffffff` | text and icons on the navigation band (crimson, crimson dark, blue, green) |  |
-| `--d-on-color` | `#000` | a white label on a coloured fill: icon tiles, avatars, count badges, danger buttons | [`drishti-views-shell`](api/drishti-views-shell.md) |
+| `--d-on-color` | `#000000` | a white label on a coloured fill: icon tiles, avatars, count badges, danger buttons | [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-on-fill` | `var(--d-on-accent)` |  | [`drishti-designer`](api/drishti-designer.md), [`drishti-designer-graph`](api/drishti-designer-graph.md), [`drishti-inputs-core`](api/drishti-inputs-core.md), [`drishti-inputs-more`](api/drishti-inputs-more.md), [`drishti-views-shell`](api/drishti-views-shell.md) |
 | `--d-on-trading-green` | `#06210f` | the trading landing's button label and limit heat map |  |
 | `--d-paper` | `#ffffff` | paper: the statement sheet, a formula picture, print |  |
 | `--d-pos` | `#7fb2ff` | up-tick green | [`drishti-chart-core`](api/drishti-chart-core.md), [`drishti-grid-view`](api/drishti-grid-view.md), [`drishti-inputs-code`](api/drishti-inputs-code.md), [`drishti-views-core`](api/drishti-views-core.md) |
-| `--d-print-edge` | `#555` |  |  |
+| `--d-print-edge` | `#555555` |  |  |
 | `--d-print-ink` | `#111111` |  |  |
 | `--d-radius` | `10px` | mock-up: panels and cards 8px | [`drishti-chart-core`](api/drishti-chart-core.md), [`drishti-designer`](api/drishti-designer.md), [`drishti-designer-graph`](api/drishti-designer-graph.md), [`drishti-designer-rules`](api/drishti-designer-rules.md), [`drishti-events-agui`](api/drishti-events-agui.md), [`drishti-events-inspector`](api/drishti-events-inspector.md) and 10 more |
 | `--d-radius-1` | `1px` |  | [`drishti-graph-core`](api/drishti-graph-core.md), [`drishti-views-core`](api/drishti-views-core.md), [`drishti-views-shell`](api/drishti-views-shell.md) |
@@ -747,10 +747,10 @@ Every page's look comes from **256 tokens** (CSS custom properties) that `css/dr
 | `--d-accent-tint` | `rgba(255,212,0,.14)` |
 | `--d-bad` | `#ffa8a8` |
 | `--d-bad-tint` | `rgba(255,112,112,.22)` |
-| `--d-band-button-ink` | `#000` |
-| `--d-bg` | `#000` |
-| `--d-bg-2` | `#000` |
-| `--d-border` | `#fff` |
+| `--d-band-button-ink` | `#000000` |
+| `--d-bg` | `#000000` |
+| `--d-bg-2` | `#000000` |
+| `--d-border` | `#ffffff` |
 | `--d-calc-edge` | `#8c8c8c` |
 | `--d-cap-teal` | `#33ffe0` |
 | `--d-cap-violet` | `#e0b3ff` |
@@ -760,7 +760,7 @@ Every page's look comes from **256 tokens** (CSS custom properties) that `css/dr
 | `--d-fill-strong` | `#ffe14d` |
 | `--d-form-problem` | `#ffa8a8` |
 | `--d-frtb-bad` | `#ffa8a8` |
-| `--d-frtb-line` | `#fff` |
+| `--d-frtb-line` | `#ffffff` |
 | `--d-frtb-muted` | `#f0f0f0` |
 | `--d-frtb-panel` | `#0a0a0a` |
 | `--d-glow` | `#ffd400` |
@@ -769,36 +769,36 @@ Every page's look comes from **256 tokens** (CSS custom properties) that `css/dr
 | `--d-grad-from` | `#ffd400` |
 | `--d-grad-to` | `#ffd400` |
 | `--d-highlight` | `rgba(255,255,255,.08)` |
-| `--d-ink` | `#fff` |
-| `--d-link` | `#6cf` |
+| `--d-ink` | `#ffffff` |
+| `--d-link` | `#66ccff` |
 | `--d-market-violet` | `#d0b3ff` |
 | `--d-muted` | `#f0f0f0` |
-| `--d-nav` | `#000` |
-| `--d-nav-from` | `#000` |
-| `--d-nav-to` | `#000` |
-| `--d-nav-via` | `#000` |
+| `--d-nav` | `#000000` |
+| `--d-nav-from` | `#000000` |
+| `--d-nav-to` | `#000000` |
+| `--d-nav-via` | `#000000` |
 | `--d-neg` | `#ffae5c` |
-| `--d-ok` | `#3f3` |
+| `--d-ok` | `#33ff33` |
 | `--d-ok-tint` | `rgba(51,255,51,.22)` |
-| `--d-on-accent` | `#000` |
-| `--d-on-color` | `#000` |
-| `--d-on-fill` | `#000` |
-| `--d-pos` | `#6cf` |
-| `--d-print-edge` | `#555` |
+| `--d-on-accent` | `#000000` |
+| `--d-on-color` | `#000000` |
+| `--d-on-fill` | `#000000` |
+| `--d-pos` | `#66ccff` |
+| `--d-print-edge` | `#555555` |
 | `--d-radius` | `8px` |
 | `--d-radius-control` | `6px` |
 | `--d-series-1` | `#ffd400` |
-| `--d-series-2` | `#6cf` |
-| `--d-series-3` | `#3f3` |
+| `--d-series-2` | `#66ccff` |
+| `--d-series-3` | `#33ff33` |
 | `--d-series-4` | `#ff9e3d` |
-| `--d-series-5` | `#f6f` |
-| `--d-series-6` | `#fff` |
+| `--d-series-5` | `#ff66ff` |
+| `--d-series-6` | `#ffffff` |
 | `--d-series-7` | `#ff7070` |
 | `--d-series-8` | `#33ffe0` |
 | `--d-shadow` | `none` |
-| `--d-surface` | `#000` |
+| `--d-surface` | `#000000` |
 | `--d-surface-2` | `#0a0a0a` |
-| `--d-trading-green` | `#3f3` |
+| `--d-trading-green` | `#33ff33` |
 | `--d-warn` | `#ffd400` |
 | `--d-warn-tint` | `rgba(255,212,0,.22)` |
 | `--d-world-teal` | `#33ffe0` |

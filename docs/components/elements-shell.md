@@ -154,7 +154,7 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-nav` | `rgba(14, 22, 40, .86)` | the top bar: a panel with a hairline under it (not a coloured band) |
 | `--d-ok` | `#5fd39a` | DEV: mock-up --ok #1a7f4b is 4.31:1 on --d-bg-2 |
 | `--d-on-accent` | `#14100a` | a label on an accent fill (buttons) |
-| `--d-on-color` | `#000` | a white label on a coloured fill: icon tiles, avatars, count badges, danger buttons |
+| `--d-on-color` | `#000000` | a white label on a coloured fill: icon tiles, avatars, count badges, danger buttons |
 | `--d-on-fill` | `var(--d-on-accent)` |  |
 | `--d-radius` | `10px` | mock-up: panels and cards 8px |
 | `--d-radius-1` | `1px` |  |
