@@ -18,7 +18,10 @@
    data-column; any other kind's rows by data-dv-key, which its painter writes from the row key), and marked again each time the panel's
    body is drawn (a MutationObserver, once per frame). The layer's events go out through the view's own emit, so a page hears
    `elements-view:move`, `elements-view:reorder`, `elements-view:drop` and `elements-view:move-to`, and the view's answerMove reaches the
-   layer. Nothing is bound for a view whose panels offer none of them. */
+   layer. The same part keeps an action that sends a selection (`each:` in a host effect's `with`, level 1.13) off, with the reason in
+   words, while its panel's selection is empty or above the action's max, checked again at each selection change and each draw. Nothing
+   is bound for a view that offers none of these. */
+import { tx } from '../../../elements/drishti-kernel/src/drishti_index.js';
 import { DragLayer } from './drishti_drag-layer.js';
 import { dragFacts } from './drishti_drag-model.js';
 
@@ -44,43 +47,109 @@ export function dragPanels(vm) {
 }
 
 /**
- * Binds the drag layer to a view handle: {root, vm, frames: Map<id, {element}>, emit(name, detail)}. Answers null when no panel offers a
- * drag, else {layer, update(vm), answer(panel, key, result), destroy()}.
- * @param {{root: Element, vm: Object, frames: Map<string, {element: Element}>, emit: function(string, Object): boolean}} view
- * @returns {?{layer: DragLayer, update: function(Object): void, answer: function(string, string, Object): void, destroy: function(): void}}
+ * The actions of a ViewModel that send a selection: [{panel, id, each, max}] (panel: the panel the action is on; each: the panel whose
+ * selected rows it sends; max: the input's max, at most 500).
+ * @param {Object} vm
+ * @returns {Array<{panel: string, id: string, each: string, max: number}>}
+ */
+export function eachActions(vm) {
+  const out = [];
+  const walk = (v) => {
+    if (!v || typeof v !== 'object') { return; }
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (typeof v.kind === 'string' && Array.isArray(v.actions)) {
+      v.actions.forEach((a) => {
+        const hit = a && Array.isArray(a.effects) ? a.effects.map((e) => (e && e.with && typeof e.with === 'object' ? Object.values(e.with) : []))
+          .reduce((x, y) => x.concat(y), []).find((w) => w && typeof w === 'object' && typeof w.each === 'string' && w.each) : null;
+        if (hit) { out.push({ panel: String(v.id), id: String(a.id), each: hit.each, max: Number.isInteger(hit.max) && hit.max >= 1 ? Math.min(hit.max, 500) : 500 }); }
+      });
+    }
+    ['panels', 'children', 'sections'].forEach((k) => { if (Array.isArray(v[k])) { walk(v[k]); } });
+  };
+  walk(vm && vm.panels);
+  return out;
+}
+
+/**
+ * Why an action that sends a selection cannot run now, in words, or '' when it can.
+ * @param {number} n the rows selected
+ * @param {number} max
+ * @returns {string}
+ */
+export function eachWhy(n, max) {
+  return n < 1 ? tx('Select one or more rows first') : n > max ? tx('At most {max} rows at a time: {n} are selected', { max: max, n: n }) : '';
+}
+
+/**
+ * Binds the drag layer and the selection gate to a view handle: {root, vm, frames: Map<id, {element}>, emit(name, detail), selected(id),
+ * on(name, fn)}. Answers null when no panel offers a drag and no action sends a selection, else {layer, update(vm), answer(panel, key,
+ * result), gate(), destroy()}.
+ * @param {{root: Element, vm: Object, frames: Map<string, {element: Element}>, emit: function(string, Object): boolean, selected: function(string): Array, on: function(string, function): function}} view
+ * @returns {?{layer: DragLayer, update: function(Object): void, answer: function(string, string, Object): void, gate: function(): void, destroy: function(): void}}
  */
 export function viewDrag(view) {
-  if (!dragPanels(view.vm).length) { return null; }
+  const drags = dragPanels(view.vm), gated = eachActions(view.vm);
+  if (!drags.length && !gated.length) { return null; }
   const layer = new DragLayer(view.root, { emit: (n, d) => view.emit(n, d) });
   const win = view.root.ownerDocument.defaultView || {};
   const watched = new Map();             // id -> {el, observer}
+  let gates = gated;
   const raf = typeof win.requestAnimationFrame === 'function' ? (fn) => win.requestAnimationFrame(fn) : (fn) => fn();
+  const gate = () => gates.forEach((g) => {
+    const fr = view.frames.get(g.panel), b = fr && fr.element ? fr.element.querySelector('[data-action="' + g.id + '"]') : null;
+    if (!b) { return; }
+    if (!b.hasAttribute('data-dv-each')) { b.setAttribute('data-dv-each', b.disabled ? 'off' : 'on'); }
+    let note = b.nextSibling && b.nextSibling.classList && b.nextSibling.classList.contains('dv-each-why') ? b.nextSibling : null;
+    if (!note) {
+      note = view.root.ownerDocument.createElement('span');
+      note.className = 'dv-why dv-each-why';
+      note.id = 'dv-each-' + g.panel + '-' + g.id;
+      b.parentNode.insertBefore(note, b.nextSibling);
+      b.setAttribute('aria-describedby', note.id);
+    }
+    const why = eachWhy(typeof view.selected === 'function' ? view.selected(g.each).length : 0, g.max);
+    b.disabled = !!why || b.getAttribute('data-dv-each') === 'off';
+    note.textContent = why;
+    note.hidden = !why;
+    if (why) { b.setAttribute('title', why); } else { b.removeAttribute('title'); }
+  });
+  const watch = (id, refresh) => {
+    const fr = view.frames.get(id);
+    if (!fr || !fr.element) { return false; }
+    const had = watched.get(id);
+    if (had && had.el === fr.element) { return true; }
+    if (had && had.observer) { had.observer.disconnect(); }
+    let queued = false;
+    const observer = typeof win.MutationObserver === 'function' ? new win.MutationObserver(() => {
+      if (queued) { return; }
+      queued = true;
+      raf(() => { queued = false; refresh(); });
+    }) : null;
+    if (observer) { observer.observe(fr.element, { childList: true, subtree: true }); }
+    watched.set(id, { el: fr.element, observer: observer });
+    return true;
+  };
   const bind = (vm) => {
     const seen = new Set();
+    gates = eachActions(vm);
     dragPanels(vm).forEach(({ facts }) => {
       const fr = view.frames.get(facts.panel);
       if (!fr || !fr.element) { return; }
       seen.add(facts.panel);
       layer.panel(facts.panel, fr.element, facts, facts.kind === 'board' ? BOARD_ADAPTER : undefined);
-      const had = watched.get(facts.panel);
-      if (had && had.el === fr.element) { return; }
-      if (had && had.observer) { had.observer.disconnect(); }
-      let queued = false;
-      const observer = typeof win.MutationObserver === 'function' ? new win.MutationObserver(() => {
-        if (queued) { return; }
-        queued = true;
-        raf(() => { queued = false; layer.refresh(facts.panel); });
-      }) : null;
-      if (observer) { observer.observe(fr.element, { childList: true, subtree: true }); }
-      watched.set(facts.panel, { el: fr.element, observer: observer });
+      watch(facts.panel, () => { layer.refresh(facts.panel); gate(); });
     });
+    gates.forEach((g) => { if (watch(g.panel, gate)) { seen.add(g.panel); } });
     watched.forEach((w, id) => { if (!seen.has(id)) { if (w.observer) { w.observer.disconnect(); } watched.delete(id); layer.forget(id); } });
+    gate();
   };
+  const off = typeof view.on === 'function' ? view.on('select', gate) : null;
   bind(view.vm);
   return {
     layer: layer,
     update(vm) { bind(vm); },
     answer(panel, key, result) { layer.answer(panel, key, result); },
-    destroy() { watched.forEach((w) => { if (w.observer) { w.observer.disconnect(); } }); watched.clear(); layer.destroy(); },
+    gate: gate,
+    destroy() { if (typeof off === 'function') { off(); } watched.forEach((w) => { if (w.observer) { w.observer.disconnect(); } }); watched.clear(); layer.destroy(); },
   };
 }

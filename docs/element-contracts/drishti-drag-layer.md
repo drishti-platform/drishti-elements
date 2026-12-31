@@ -45,6 +45,13 @@ empty optional field is left out of a detail. The events are raised through the 
 | `DragLayer.gesture(panel, name, gesture)` | raises a gesture as a drag would, with the same pending look (a host's "Move to…" choice) |
 | `DragLayer.pending` | the moves not settled: `[{panel, key, state, words}]` |
 
+## Actions that send a selection
+
+The same part keeps an action whose host effect sends a selection (`each:` in its `with`, level 1.13, with an optional `max`, at most
+500) off while the panel named by `each` has no row selected ("Select one or more rows first") or more than `max` ("At most 2 rows at a
+time: 3 are selected"). The words stand beside the button (its description and title) and it is checked again at each selection change
+and each draw of the panel. A button the host turned off stays off. The host still checks the selection when the action runs.
+
 ## Rows
 
 A board's cards are found by `data-id` and its cells by `data-column` and `data-lane` (drishti-views-board draws them). Every other

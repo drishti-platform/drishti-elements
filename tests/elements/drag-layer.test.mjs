@@ -313,3 +313,42 @@ test('drag view: events leave through the view\'s emit; the board reads its card
   assert.equal(got.length, 2);
   v.destroy();
 });
+
+test('selection gate: an action that sends a selection is off with words while nothing or too much is selected, on in between', async () => {
+  const { eachActions, eachWhy, viewDrag } = await import('../../staging/drishti-views-drag/src/drishti_drag-view.js');
+  const act = { id: 'confirm', label: 'Confirm', effects: [{ do: 'host', action: 'trades.confirm', with: { trades: { each: 'blotter', record: { id: '@.ID' }, max: 2 } } }] };
+  const vm = { panels: [{ id: 'blotter', kind: 'table', select: 'multi', actions: [act, { id: 'other', label: 'Other', effects: [{ do: 'notify', text: 'x' }] }] }] };
+  assert.deepEqual(eachActions(vm), [{ panel: 'blotter', id: 'confirm', each: 'blotter', max: 2 }]);
+  assert.equal(eachWhy(0, 2), 'Select one or more rows first');
+  assert.equal(eachWhy(3, 2), 'At most 2 rows at a time: 3 are selected');
+  assert.equal(eachWhy(2, 2), '');
+  const p = fakePage(), root = p.host(), d = p.doc;
+  const frame = d.createElement('section'), bar = d.createElement('div'), b = d.createElement('button'), other = d.createElement('button');
+  b.setAttribute('data-action', 'confirm'); other.setAttribute('data-action', 'other');
+  bar.append(b, other); frame.appendChild(bar); root.appendChild(frame);
+  let picks = [], heard = null;
+  const v = viewDrag({ root, vm, frames: new Map([['blotter', { element: frame }]]), emit: () => true, selected: () => picks, on: (n, fn) => { heard = fn; return () => { heard = null; }; } });
+  assert.equal(b.disabled, true);
+  const note = b.nextSibling;
+  assert.equal(note.textContent, 'Select one or more rows first');
+  assert.equal(b.getAttribute('aria-describedby'), note.id);
+  assert.equal(other.disabled, false);
+  picks = ['T1', 'T2']; heard();
+  assert.equal(b.disabled, false); assert.equal(note.hidden, true);
+  picks = ['T1', 'T2', 'T3']; heard();
+  assert.equal(b.disabled, true); assert.equal(note.textContent, 'At most 2 rows at a time: 3 are selected');
+  assert.equal(bar.querySelectorAll('.dv-each-why').length, 1);
+  v.destroy();
+  assert.equal(heard, null);
+});
+
+test('selection gate: a button the host turned off stays off when the selection fits', async () => {
+  const { viewDrag } = await import('../../staging/drishti-views-drag/src/drishti_drag-view.js');
+  const vm = { panels: [{ id: 'q', kind: 'grid', actions: [{ id: 'go', effects: [{ do: 'host', with: { rows: { each: 'q', record: {} } } }] }] }] };
+  const p = fakePage(), root = p.host(), d = p.doc, frame = d.createElement('section'), b = d.createElement('button');
+  b.setAttribute('data-action', 'go'); b.disabled = true; frame.appendChild(b); root.appendChild(frame);
+  const v = viewDrag({ root, vm, frames: new Map([['q', { element: frame }]]), emit: () => true, selected: () => ['a'], on: () => null });
+  assert.equal(b.disabled, true);
+  assert.equal(b.nextSibling.hidden, true);
+  v.destroy();
+});
