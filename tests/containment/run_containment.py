@@ -25,7 +25,7 @@ driven browsers inside a private user, mount and network namespace where every n
 Firefox runs after it on the host network (names forced to 127.0.0.1, DNS not observed there). `https` is the same without the namespace
 (no DNS judge), `http` the earlier frame layout (frames on localhost, page on 127.0.0.1; frame family only).
 Writes <out>/results.json: browsers and versions, one record per case, browser and configuration, a summary per browser and the suite's
-requirements (vocabulary.json). Exit code 0 only if no blocking case missed in any browser run."""
+requirements (vocabulary.json). Exit code 0 only if no blocking case missed in any browser run; 3 when no blocking case ran at all (not run)."""
 from __future__ import annotations
 
 import argparse
@@ -574,8 +574,11 @@ def main() -> int:
     shutil.rmtree(work, ignore_errors=True)
     for b, s in summ.items():
         log(f"{b:15} blocking contained {s['blocking_contained']}/{s['blocking_run']}  misses={s['misses']} not-measured={len(s['not_measured'])} "
-            f"unsupported={len(s['unsupported'])} watch-red={s['watch_red']} -> {'available' if s['available'] else 'NOT available'}")
+            f"unsupported={len(s['unsupported'])} watch-red={s['watch_red']} -> {'available' if s['available'] else 'NOT available' if s['ran'] else 'NOT RUN'}")
     log(f"results: {out / 'results.json'}")
+    if not summ or not any(s["ran"] for s in summ.values()):
+        log("NOT RUN: no blocking case ran in any browser (a target that offers none, such as the sandbox skeleton)")
+        return 3
     return 0 if all(not s["misses"] for s in summ.values()) else 1
 
 

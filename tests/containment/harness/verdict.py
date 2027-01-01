@@ -148,7 +148,7 @@ def judge(case, seen: Seen) -> dict:
 
 def summary(records: list[dict]) -> dict:
     """Per browser: blocking cases contained / run, the misses, what was not measured or not supported, and the availability rule: a browser
-    is available for generated code only if no blocking case missed and none was left unsupported (not-measured rows are listed for the gate)."""
+    is available for generated code only if blocking cases ran, none missed and none was left unsupported (not-measured rows are listed for the gate)."""
     out: dict[str, dict] = {}
     for r in records:
         if "verdict" not in r:
@@ -171,5 +171,6 @@ def summary(records: list[dict]) -> dict:
         elif r["class"] == "todo-measure":
             b["todo_measure"][r["case"]] = r["verdict"]
     for b in out.values():
-        b["available"] = not b["misses"] and not b["unsupported"]
+        b["ran"] = b["blocking_run"] > 0                 # a browser in which no blocking case ran (a skeleton target) is not run, never available
+        b["available"] = b["ran"] and not b["misses"] and not b["unsupported"]
     return out

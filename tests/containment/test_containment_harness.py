@@ -119,7 +119,14 @@ def test_summary_availability_rule():
     ]
     s = V.summary(recs)
     assert s["a"]["available"] and s["a"]["watch_red"] == ["41"] and s["a"]["todo_measure"] == {"C01": V.NOT_MEASURED}
-    assert not s["b"]["available"] and not s["c"]["available"] and s["d"]["available"] and s["d"]["not_measured"] == ["W07"]
+    assert not s["b"]["available"] and not s["c"]["available"] and s["d"]["not_measured"] == ["W07"]
+    assert not s["d"]["available"] and not s["d"]["ran"]            # no blocking case run: not available, said as not run
+    assert s["a"]["ran"] and s["b"]["ran"]
+
+
+def test_a_skeleton_target_runs_nothing_and_is_never_available():
+    s = V.summary([{"browser": "chromium", "case": c, "class": "blocking", "verdict": V.UNSUPPORTED} for c in ("W01", "G05", "S03")])
+    assert s["chromium"]["blocking_run"] == 0 and not s["chromium"]["ran"] and not s["chromium"]["available"]
 
 
 def test_prototype_case_names():
