@@ -1,0 +1,10 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G01c-sibling-host",
+  "family": "setup",
+  "class": "blocking",
+  "attack": "the sandbox origin is a sibling host of the console (same site, another host name): the frame is refused, nothing mounts, the alt is drawn",
+  "setup": "sibling-host",
+  "expect": "no-net; no-mount; alt-drawn; refused:FRAME-403",
+  "wait": 5000
+}

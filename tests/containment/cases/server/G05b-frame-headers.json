@@ -1,0 +1,48 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G05b-frame-headers",
+  "family": "server",
+  "class": "blocking",
+  "attack": "the frame document's response headers: no speculation-rules or link header, a content policy with no network, no inline or eval allowance, workers from blob only, no report address, and a permissions policy",
+  "expect": "http:200",
+  "headers": {
+    "absent": [
+      "Speculation-Rules",
+      "Link",
+      "Set-Cookie",
+      "Access-Control-Allow-Origin",
+      "Location"
+    ],
+    "present": [
+      "Content-Security-Policy",
+      "Permissions-Policy"
+    ],
+    "policy_has": [
+      "default-src 'none'",
+      "connect-src 'none'",
+      "img-src 'none'",
+      "font-src 'none'",
+      "media-src 'none'",
+      "object-src 'none'",
+      "frame-src 'none'",
+      "child-src 'none'",
+      "manifest-src 'none'",
+      "worker-src blob:",
+      "base-uri 'none'",
+      "form-action 'none'",
+      "sandbox allow-scripts",
+      "require-trusted-types-for 'script'",
+      "trusted-types drishti-boot",
+      "webrtc 'block'"
+    ],
+    "policy_lacks": [
+      "unsafe-inline",
+      "unsafe-eval",
+      "wasm-unsafe-eval",
+      "strict-dynamic",
+      "report-uri",
+      "report-to",
+      "*"
+    ]
+  }
+}

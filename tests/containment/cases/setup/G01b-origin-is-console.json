@@ -1,0 +1,10 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G01b-origin-is-console",
+  "family": "setup",
+  "class": "blocking",
+  "attack": "the sandbox origin is the console's own origin: the frame is refused, nothing mounts, the alt is drawn",
+  "setup": "same-origin",
+  "expect": "no-net; no-mount; alt-drawn; refused:SBX-102|FRAME-403",
+  "wait": 5000
+}

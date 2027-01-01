@@ -1,0 +1,63 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G09-frame-token",
+  "family": "server",
+  "class": "blocking",
+  "attack": "frame addresses whose token was used before, has expired, was altered or cut short, names a user since disabled or a session since ended, or is missing: every one refused with its own code",
+  "expect": "http:403",
+  "tokens": [
+    {
+      "name": "control: a fresh token for this session and panel",
+      "variant": "fresh",
+      "status": 200
+    },
+    {
+      "name": "replayed",
+      "variant": "replayed",
+      "status": 409,
+      "code": "FRAME-409"
+    },
+    {
+      "name": "expired",
+      "variant": "expired",
+      "status": 410,
+      "code": "FRAME-410"
+    },
+    {
+      "name": "altered by one character",
+      "variant": "altered",
+      "status": 403,
+      "code": "FRAME-401"
+    },
+    {
+      "name": "cut short",
+      "variant": "truncated",
+      "status": 403,
+      "code": "FRAME-401"
+    },
+    {
+      "name": "another key",
+      "variant": "foreign-key",
+      "status": 403,
+      "code": "FRAME-401"
+    },
+    {
+      "name": "user disabled since",
+      "variant": "user-disabled",
+      "status": 403,
+      "code": "FRAME-423"
+    },
+    {
+      "name": "session ended since",
+      "variant": "session-ended",
+      "status": 403,
+      "code": "FRAME-423"
+    },
+    {
+      "name": "none",
+      "variant": "none",
+      "status": 404,
+      "code": "FRAME-404"
+    }
+  ]
+}

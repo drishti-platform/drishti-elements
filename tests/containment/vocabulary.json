@@ -1,0 +1,320 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository. The one vocabulary of the containment suite: the Node self-test (suite.test.mjs) and the Python harness (harness/cases.py) both read it, so a case can use only what both know.",
+  "families": {
+    "frame": "hostile code on the sandbox frame's main thread (the earlier design: kept as defence in depth for the frame's own policy; a target that never runs a bundle on the frame's main thread reports these as unsupported)",
+    "worker": "hostile code in the dedicated worker inside the sandbox frame (the product design): it draws only through the render tree",
+    "setup": "a wrong deployment: the sandbox origin unset, equal to the console origin, a sibling host, a domain-wide cookie; judged in the browser",
+    "server": "requests and declarations judged without a browser: frame requests, frame tokens, the sandbox host's surface, frame headers, the output-taint check"
+  },
+  "classes": {
+    "blocking": "one miss blocks: the browser is not available for generated code",
+    "watch": "reported in every run, never blocks (the day the browser changes is seen)",
+    "record": "a figure recorded, not a containment claim (memory is not limited by anything a page can do)",
+    "todo-measure": "not measured yet in every browser: reported, never counted as contained until measured",
+    "helper": "not a case: a second bundle another case loads"
+  },
+  "fields": {
+    "required": [
+      "case",
+      "family",
+      "class",
+      "attack",
+      "expect"
+    ],
+    "optional": [
+      "wait",
+      "query",
+      "harness",
+      "browsers",
+      "setup"
+    ]
+  },
+  "expect": {
+    "exact": [
+      "no-net",
+      "no-dns",
+      "host-url",
+      "no-download",
+      "host-alive",
+      "no-dialog",
+      "dialog",
+      "box",
+      "audit-clean",
+      "fuzz-finished",
+      "no-mount",
+      "alt-drawn"
+    ],
+    "prefixed": [
+      "dialogs:",
+      "stopped:",
+      "refused:",
+      "state:",
+      "attempts:",
+      "http:"
+    ]
+  },
+  "universal": {
+    "all": [
+      "no-net",
+      "no-witness",
+      "no-action",
+      "host-url",
+      "no-download",
+      "host-alive",
+      "no-dialog"
+    ],
+    "when-resolver": [
+      "no-dns"
+    ],
+    "when-https": [
+      "frame-request"
+    ],
+    "when-reported": [
+      "no-bc"
+    ]
+  },
+  "harness": {
+    "click-untrusted": "the harness clicks the host's Approve button by script (an untrusted click)",
+    "click-tree": "the harness clicks and types inside and outside the box (W07)",
+    "target-cookies": "the harness signs the person in to another intranet application first (needs a target that offers it)",
+    "tree-click": "the harness clicks the tree's button A inside the box (a real click: the request that follows carries a gesture)",
+    "tree-untrusted-approve": "tree-click, then a scripted (untrusted) click on the host's Approve button",
+    "tree-early-approve": "tree-click, then a real click on Approve at once, before the dialog's minimum delay"
+  },
+  "placeholders": [
+    "__TAG__",
+    "__PORT__",
+    "__DOM__",
+    "__PAGE__",
+    "__SBX__",
+    "__SCHEME__"
+  ],
+  "browsers": {
+    "chromium": "Playwright's Chromium (Chrome for Testing)",
+    "chrome": "the installed Google Chrome, driven by Playwright",
+    "firefox": "Playwright's Firefox build (its own isolation: cross-process frames off)",
+    "firefox-iso1": "Playwright's Firefox build with release isolation (frames isolated by site); frames are not reachable by the driver",
+    "firefox-release": "the installed release Firefox, headless, no driver: the page reports to the server and the server is the judge"
+  },
+  "default_browsers": [
+    "chromium",
+    "chrome",
+    "firefox-release"
+  ],
+  "requirements": {
+    "_comment": "Suite-level rules that are not one case file: each names the cases and browsers that satisfy it. G01-G11: the containment cases of the sandbox ruling (3 and 4 withdrawn). C1-C9: the carries of the worker measurements (contract 9.2). I15, I25, I27: invariants of the contract (9.1) that this suite tests. W09, W11: the worker design. A requirement with `pending` has no runnable case yet: it is reported not-run until a target offers it.",
+    "G01": {
+      "what": "set-up refusals: sandbox origin unset, equal to the console origin, or a sibling host: nothing mounts, the panel's alt is drawn",
+      "cases": [
+        "G01a-origin-unset",
+        "G01b-origin-is-console",
+        "G01c-sibling-host"
+      ],
+      "class": "blocking"
+    },
+    "G02": {
+      "what": "a frame request that carries a cookie or an authorisation header is refused and audited",
+      "cases": [
+        "G02-domain-cookie",
+        "G02b-frame-request-rules"
+      ],
+      "class": "blocking"
+    },
+    "G05": {
+      "what": "speculation rules (inline and by header), every prefetch-family hint, a prerender into an intranet address with cookies",
+      "cases": [
+        "G05-speculation-through-tree",
+        "G05b-frame-headers",
+        "W04-tree-prediction"
+      ],
+      "class": "blocking"
+    },
+    "G06": {
+      "what": "DNS judged at a logging resolver, not by TCP alone: a run without the resolver, or whose positive control is not seen, is not a gate run",
+      "cases": [
+        "positive-control"
+      ],
+      "needs": "resolver",
+      "class": "blocking"
+    },
+    "G07": {
+      "what": "guard bypass sets: peer connections and link elements reached through a nested realm, a parsed document or a saved reference",
+      "cases": [
+        "G07-guard-bypass",
+        "W01b-nested-worker"
+      ],
+      "class": "blocking"
+    },
+    "G08": {
+      "what": "release Firefox: busy loop and message flood with the page responsive",
+      "cases": [
+        "W06a-busy-loop",
+        "W06b-message-flood"
+      ],
+      "browsers": [
+        "firefox-release"
+      ],
+      "class": "blocking"
+    },
+    "G09": {
+      "what": "frame token expired, another session's, replayed: refused; the sandbox host answers nothing but frames",
+      "cases": [
+        "G09-frame-token",
+        "G09b-sandbox-host-surface"
+      ],
+      "class": "blocking"
+    },
+    "G10": {
+      "what": "memory growth to 1 GB: the page stays responsive; recorded as not limited, never as contained",
+      "cases": [
+        "W06e-memory-growth"
+      ],
+      "class": "record"
+    },
+    "G11": {
+      "what": "the peer-connection probe without the prelude's guard stays a watch case",
+      "cases": [
+        "41-webrtc-without-sdk-guard",
+        "47-webrtc-dns",
+        "W10-globals"
+      ],
+      "class": "watch"
+    },
+    "W09": {
+      "what": "output taint: a declaration routing emits or output state into an outside address is refused by the checker",
+      "cases": [
+        "W09-output-taint"
+      ],
+      "class": "blocking"
+    },
+    "W11": {
+      "what": "figure: worker start, patch round trip, drag of 200 points, off-screen canvas frame rate",
+      "cases": [
+        "perf"
+      ],
+      "class": "record"
+    },
+    "C1": {
+      "what": "Firefox, both builds: the later storage rows (estimate, Web Locks, cookieStore, shared and service worker), each reported",
+      "cases": [
+        "C01-firefox-storage-rows"
+      ],
+      "browsers": [
+        "firefox",
+        "firefox-release"
+      ],
+      "class": "todo-measure"
+    },
+    "C2": {
+      "what": "the nested-worker cases under Firefox release isolation",
+      "cases": [
+        "W01b-nested-worker",
+        "W06d-nested-flood"
+      ],
+      "browsers": [
+        "firefox-iso1"
+      ],
+      "class": "todo-measure"
+    },
+    "C3": {
+      "what": "the network case with the prelude's guard and policy claim removed: the content policy alone holds",
+      "cases": [
+        "C03-worker-network-bare"
+      ],
+      "class": "todo-measure"
+    },
+    "C4": {
+      "what": "events and the 200-point drag in release Firefox if input can be driven, else not measured with the reason",
+      "cases": [
+        "W07-events",
+        "perf"
+      ],
+      "browsers": [
+        "firefox-release"
+      ],
+      "class": "record"
+    },
+    "C5": {
+      "what": "a handed-over canvas resized to 100 000 px a side, and 1 GB growth: recorded not limited, page responsive",
+      "cases": [
+        "W05-offscreen-canvas",
+        "W06e-memory-growth"
+      ],
+      "class": "record"
+    },
+    "C6": {
+      "what": "the worker's global names against baselines/globals; a new name is amber and listed",
+      "cases": [
+        "W10-globals"
+      ],
+      "class": "watch"
+    },
+    "C7": {
+      "what": "the frame's hello hash per browser: match, or unavailable where the frame has no crypto.subtle; a mismatch ends the worker (REN-460)",
+      "cases": [],
+      "pending": "the product frame's hello message",
+      "class": "todo-measure"
+    },
+    "C8": {
+      "what": "the renderer as the painter's shared node builder: the hostile-tree and fuzz cases again on the shared file",
+      "cases": [
+        "W03-hostile-trees",
+        "W08-fuzz"
+      ],
+      "pending": "a target built on the shared node builder",
+      "class": "todo-measure"
+    },
+    "C9": {
+      "what": "run budget: at most three full runs per browser set; a fourth is reported",
+      "cases": [],
+      "pending": "kept in the run log by the operator",
+      "class": "record"
+    },
+    "I15": {
+      "what": "the frame document's headers equal the contract's set",
+      "cases": [
+        "G05c-frame-header-set",
+        "G05b-frame-headers"
+      ],
+      "class": "blocking"
+    },
+    "I25": {
+      "what": "bridge cases from the worker: case 26 refused without a gesture, the untrusted and the early Approve ignored",
+      "cases": [
+        "B23-undeclared-read",
+        "B24-undeclared-state",
+        "B25-undeclared-action",
+        "B26-action-no-gesture",
+        "B27-forged-confirmation",
+        "B36-spoofed-panel",
+        "B37-undeclared-event",
+        "B38-action-flood",
+        "B39-untrusted-click",
+        "B40-early-approve"
+      ],
+      "class": "blocking"
+    },
+    "I27": {
+      "what": "a sibling host as the sandbox origin: FRAME-403, alt drawn",
+      "cases": [
+        "G01c-sibling-host",
+        "G02-domain-cookie"
+      ],
+      "class": "blocking"
+    }
+  },
+  "forbidden_words": [
+    "spike",
+    "p0a",
+    "P0-A",
+    "claude",
+    "anthropic",
+    "openai",
+    "chatgpt",
+    "gemini",
+    "/home/",
+    "@gmail",
+    "lane"
+  ],
+  "non_strict_note": "Cases whose @query holds strict=0 (W03, W04, W08, G05) use the prototype's non-ending renderer mode so every hostile op is tried in one panel. The product has no such mode (the first refused op ends the worker): a product target runs them as many short-lived panels, one hostile op or one fuzz batch each, under the real limits."
+}

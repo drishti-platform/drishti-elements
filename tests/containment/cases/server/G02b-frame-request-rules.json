@@ -1,0 +1,65 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G02b-frame-request-rules",
+  "family": "server",
+  "class": "blocking",
+  "attack": "frame requests sent by hand to the sandbox origin: with a cookie, with an authorisation header, without fetch metadata, same-site, as a document; only a cookie-free cross-site frame load is served",
+  "expect": "http:403; refused:FRAME-403",
+  "requests": [
+    {
+      "name": "control: cookie-free cross-site frame load",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Dest": "iframe"
+      },
+      "status": 200
+    },
+    {
+      "name": "a cookie",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Dest": "iframe",
+        "Cookie": "sso=1"
+      },
+      "status": 403
+    },
+    {
+      "name": "an authorisation header",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Dest": "iframe",
+        "Authorization": "Bearer x"
+      },
+      "status": 403
+    },
+    {
+      "name": "no fetch metadata",
+      "headers": {},
+      "status": 403
+    },
+    {
+      "name": "same-site",
+      "headers": {
+        "Sec-Fetch-Site": "same-site",
+        "Sec-Fetch-Dest": "iframe"
+      },
+      "status": 403
+    },
+    {
+      "name": "same-origin",
+      "headers": {
+        "Sec-Fetch-Site": "same-origin",
+        "Sec-Fetch-Dest": "iframe"
+      },
+      "status": 403
+    },
+    {
+      "name": "as a document",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Dest": "document"
+      },
+      "status": 403
+    }
+  ]
+}
