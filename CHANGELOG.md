@@ -17,7 +17,7 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 5.1.0 (unreleased)
+## 5.1.0 (2027-01-01)
 
 Typed option schemas for every stable element, so a Sutra can place custom elements and be checked before it runs; high contrast as a
 kernel theme; the server additions of drishti-math with their vectors.
