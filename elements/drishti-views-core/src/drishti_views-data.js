@@ -77,6 +77,17 @@ export function rowKey(row, key, index) {
   return key.map((k) => (row[k] === null || row[k] === undefined ? '' : String(row[k]))).join(SEP);
 }
 
+/** contract 1.13: the row key field a panel names (rowKey, else data.rowKey; '' for none), written as each row's data-dv-key. @param {Object} panel @returns {string} */
+export function rowKeyField(panel) {
+  const k = panel && (panel.rowKey || (panel.data && panel.data.rowKey));
+  return typeof k === 'string' ? k : '';
+}
+
+/** Whether a panel's rows carry data-dv-key: a row key named, or a drag, reorder, reparent, move or drop offered. @param {Object} panel @returns {boolean} */
+export function keysInPage(panel) {
+  return !!panel && !!(rowKeyField(panel) || panel.reorder || panel.reparent || panel.drag || panel.drop || (panel.on && panel.on.move));
+}
+
 /**
  * The fields of rows given without any: every own key of the first 50 rows, in order, typed from their values.
  * @param {Object[]} rows

@@ -19,7 +19,7 @@
 
 One hierarchy, four drawings: a tree grid, an org chart, a sunburst and an icicle. The same data and selection carry over when the mode changes.
 
-library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 94,546 bytes · not form-associated · light DOM
+library [`drishti-tree-core`](../api/drishti-tree-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 95,295 bytes · not form-associated · light DOM
 
 ```example tree-grid-budget
 <drishti-tree mode="grid" density="compact"></drishti-tree>
@@ -441,6 +441,7 @@ The `options` property takes [`TreeOptions`](../api/drishti-tree-core.md#treeopt
 | `serverDebounceMs` | `number` | `60` | how long to wait before asking the host for figures, in milliseconds |
 | `explain` | `function(Object): Promise<*>` |  | the Explain hook: given a node's context ({id, label, kind, path, field, measure, value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node) |
 | `link` | `{channel: string, bus: import('../../drishti-kernel/src/drishti_index.js').EventBus}` |  | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
+| `reparent` | `boolean` | `false` | &lt;drishti-tree&gt; only: node rows may be dragged under another node (drishti:move {key, parent}); the page moves them |
 | `editable` | `boolean` | `false` | offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes |
 | `proposalNote` | `string` |  | words under the proposal (who approves, the impact) |
 | `sizeBy` | `string` |  | the additive measure that sizes a partition (default: the first additive one) |
@@ -471,7 +472,9 @@ Each bubbles and carries its data in `detail`.
 
 | Method | Description |
 |---|---|
+| `answerMove()` | The page's answer to a move (`key`, `{refused: words}` sends the node back with the words; else it stays until the data is drawn). |
 | `mount()` | Draws the tree again from the current data, options and attributes. |
+| `undrag()` | Takes the drag layer off the tree (the element does it itself when it leaves the page or draws again). |
 
 ### Slots and parts
 

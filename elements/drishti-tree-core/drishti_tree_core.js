@@ -430,14 +430,14 @@
     function drawPartition(doc, c, shape, size) {
       const P = partition(c.model, { sizeBy: c.sizeBy, focus: c.focus, depth: 4 }), t = c.theme, W = Math.max(200, size.width), H = Math.max(200, size.height);
       const rings = Math.max(1, P.reduce((a, s) => Math.max(a, s.depth), 0) + 1);
-      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'group', 'aria-label': (shape === 'sunburst' ? tx('Sunburst') : tx('Icicle')) + tx(' sized by ') + c.model.measure(c.sizeBy).label });
+      const layer = svg(doc, 'g', { class: 'dt-layer', role: 'tree', 'aria-label': (shape === 'sunburst' ? tx('Sunburst') : tx('Icicle')) + tx(' sized by ') + c.model.measure(c.sizeBy).label });
       const R = Math.min(W, H) / 2 - 10, ring = R / rings, cx = W / 2, cy = H / 2, rowH = H / rings;
       P.forEach((s) => {
         if (s.a1 - s.a0 < 0.0005) { return; }
         const n = c.model.node(s.id), fill = s.depth === 0 && shape === 'sunburst' ? t.surface2 : nodeColour(c, n);
         const label = n.label + ': ' + c.model.measure(c.sizeBy).label + ' ' + c.text(c.sizeBy, s.value) + ' (' + Math.round((s.a1 - s.a0) * 1000) / 10 + '% of ' + c.model.node(P[0].id).label + ')';
         const common = { class: stateClass(c, n, 'dt-slice'), 'data-id': n.id, fill: fill, 'fill-opacity': s.depth === 0 ? (shape === 'sunburst' ? 1 : 0.35) : Math.max(0.5, 0.92 - s.depth * 0.08), stroke: t.surface, 'stroke-width': 1,
-          tabindex: '-1', role: 'img', 'aria-label': label, 'stroke-dasharray': n.moved ? '4 3' : null };
+          tabindex: '-1', role: 'treeitem', 'aria-level': n.depth + 1, 'aria-selected': String(c.selected === n.id), 'aria-label': label, 'stroke-dasharray': n.moved ? '4 3' : null };
         let el, lx, ly, room;
         if (shape === 'sunburst') {
           const r0 = s.depth === 0 ? 0 : s.depth * ring, r1 = (s.depth + 1) * ring - 1;
@@ -1010,6 +1010,7 @@
   })();
   /* ---- src/drishti_tree-element.js ---- */
   __m["src/drishti_tree-element.js"] = (function () {
+    var need = __lib("drishti-kernel").need;
     var Tree = __m["src/drishti_tree-view.js"].Tree;
     const TREE_ELEMENT = 'drishti-tree';
     function defineTreeElement(registry, win) {
@@ -1020,7 +1021,9 @@
         static get observedAttributes() { return ['mode', 'density']; }
         constructor() { super(); this.tree = null; this._data = null; this._options = {}; }
         connectedCallback() { if (!this.tree && this._data) { this.mount(); } }
-        disconnectedCallback() { if (this.tree) { this.tree.destroy(); this.tree = null; } }
+        disconnectedCallback() { this.undrag(); if (this.tree) { this.tree.destroy(); this.tree = null; } }
+        undrag() { if (this.drag) { this.drag.destroy(); } this.drag = null; }
+        answerMove(key, result) { if (this.drag) { this.drag.answer(key, result); } }
         attributeChangedCallback(name, old, value) {
           if (!this.tree || old === value || !value) { return; }
           if (name === 'mode') { this.tree.setMode(value); }
@@ -1035,7 +1038,11 @@
           const o = Object.assign({}, this._options, { data: this._data });
           if (this.getAttribute('mode')) { o.mode = this.getAttribute('mode'); }
           if (this.getAttribute('density')) { o.density = this.getAttribute('density'); }
+          const g = o.grid || {};
+          if (o.reparent) { o.grid = Object.assign({}, g, { rowData: (r) => Object.assign({}, g.rowData && g.rowData(r), { dvKey: r.__id }) }); }
+          this.undrag();
           this.tree = new Tree(this, o);
+          if (o.reparent) { const t = this.tree; need('views.part', 'drag').then((P) => { if (this.tree === t && !this.drag) { this.drag = P.treeDrag(this); } }).catch(() => {}); }   // silent: no drag part, no drag; the tree works as before
           this.dispatchEvent(new w.CustomEvent('drishti:ready', { detail: { tree: this.tree }, bubbles: true }));
         }
       }

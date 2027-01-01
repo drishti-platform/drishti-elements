@@ -243,7 +243,13 @@
       "elements": [
         "drishti-column-map",
         "drishti-form"
-      ]
+      ],
+      "parts": {
+        "rows": {
+          "file": "drishti_inputs-forms-rows.js",
+          "entry": "src/drishti_rows.js"
+        }
+      }
     },
     "drishti-inputs-more": {
       "title": "More controls: a number input with a stepper, a slider of one value or a range, a masked text input, a tags input (the four form-associated), an accordion and a wizard",
@@ -264,6 +270,23 @@
         "drishti-slider",
         "drishti-tags",
         "drishti-wizard"
+      ]
+    },
+    "drishti-inputs-runs": {
+      "title": "Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, the Save bar of changes and of a selection, and the file list of an upload",
+      "summary": "Job progress, bulk Save bar, upload file list",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel",
+        "drishti-inputs-core"
+      ],
+      "css": [
+        "elements/drishti-inputs-runs/drishti_inputs-runs.css"
+      ],
+      "elements": [
+        "drishti-bulk-bar",
+        "drishti-progress",
+        "drishti-upload-list"
       ]
     },
     "drishti-math": {
@@ -437,7 +460,8 @@
         "drishti-inputs-core"
       ],
       "needs": [
-        "tree.layout"
+        "tree.layout",
+        "views.part"
       ],
       "css": [
         "elements/drishti-tree-core/drishti_tree-core.css",
@@ -1246,6 +1270,23 @@
       "provides": {
         "views.part": [
           "dense"
+        ]
+      }
+    },
+    "drishti-views-drag": {
+      "title": "Drag and drop on a painted view, drawn in place: move, reorder, reparent and drop with typed targets, the keyboard and menu way, and the item dimmed at its target until the host answers",
+      "summary": "Drag layer of the painted view (move, reorder, drop, Move to…)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel",
+        "drishti-views-core"
+      ],
+      "css": [
+        "elements/drishti-views-drag/drishti_views-drag.css"
+      ],
+      "provides": {
+        "views.part": [
+          "drag"
         ]
       }
     },

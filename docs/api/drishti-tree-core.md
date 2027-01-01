@@ -18,12 +18,12 @@
 
 The tree: hierarchies as an org chart, a sunburst and an icicle (the indented tree with measures is drawn by drishti-tree-grid); expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA
 
-Bundle `elements/drishti-tree-core/drishti_tree_core.js`, global `Drishti.elements.tree_core`, declarations `elements/drishti-tree-core/drishti-tree-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 94,546 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-tree-core/drishti_tree_core.js`, global `Drishti.elements.tree_core`, declarations `elements/drishti-tree-core/drishti-tree-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 95,295 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-inputs-core`](drishti-inputs-core.md) |
-| Asks the registry for (needs) | `tree.layout` |
+| Asks the registry for (needs) | `tree.layout`, `views.part` |
 | Custom elements | `<drishti-tree>` |
 
 ## drishti_tree-model.js
@@ -1267,6 +1267,7 @@ The options of a tree.
 | `[serverDebounceMs=60]` | `number` | how long to wait before asking the host for figures, in milliseconds |
 | `[explain]` | `function(Object): Promise<*>` | the Explain hook: given a node's context ({id, label, kind, path, field, measure, value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node) |
 | `[link]` | `{channel: string, bus: import('../../drishti-kernel/src/drishti_index.js').EventBus}` | share the selection on drishti-core's bus (a grid, a chart, a graph on the channel) |
+| `[reparent=false]` | `boolean` | &lt;drishti-tree&gt; only: node rows may be dragged under another node (drishti:move {key, parent}); the page moves them |
 | `[editable=false]` | `boolean` | offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes |
 | `[proposalNote]` | `string` | words under the proposal (who approves, the impact) |
 | `[sizeBy]` | `string` | the additive measure that sizes a partition (default: the first additive one) |

@@ -18,6 +18,7 @@
    Svelte: a peer, never shipped). Svelte 4 binds a tag with elementAction of @drishti/elements/kits. */
 export { default as DrishtiAccordion } from './drishti_kits-svelte-drishti-accordion.svelte';
 export { default as DrishtiBoard } from './drishti_kits-svelte-drishti-board.svelte';
+export { default as DrishtiBulkBar } from './drishti_kits-svelte-drishti-bulk-bar.svelte';
 export { default as DrishtiButton } from './drishti_kits-svelte-drishti-button.svelte';
 export { default as DrishtiButtonGroup } from './drishti_kits-svelte-drishti-button-group.svelte';
 export { default as DrishtiChart } from './drishti_kits-svelte-drishti-chart.svelte';
@@ -43,6 +44,7 @@ export { default as DrishtiNavList } from './drishti_kits-svelte-drishti-nav-lis
 export { default as DrishtiNumber } from './drishti_kits-svelte-drishti-number.svelte';
 export { default as DrishtiOutline } from './drishti_kits-svelte-drishti-outline.svelte';
 export { default as DrishtiPalette } from './drishti_kits-svelte-drishti-palette.svelte';
+export { default as DrishtiProgress } from './drishti_kits-svelte-drishti-progress.svelte';
 export { default as DrishtiSelect } from './drishti_kits-svelte-drishti-select.svelte';
 export { default as DrishtiSequence } from './drishti_kits-svelte-drishti-sequence.svelte';
 export { default as DrishtiSlider } from './drishti_kits-svelte-drishti-slider.svelte';
@@ -57,6 +59,7 @@ export { default as DrishtiTime } from './drishti_kits-svelte-drishti-time.svelt
 export { default as DrishtiTree } from './drishti_kits-svelte-drishti-tree.svelte';
 export { default as DrishtiTreePicker } from './drishti_kits-svelte-drishti-tree-picker.svelte';
 export { default as DrishtiTurn } from './drishti_kits-svelte-drishti-turn.svelte';
+export { default as DrishtiUploadList } from './drishti_kits-svelte-drishti-upload-list.svelte';
 export { default as DrishtiWizard } from './drishti_kits-svelte-drishti-wizard.svelte';
 export { default as DrishtiYamlPane } from './drishti_kits-svelte-drishti-yaml-pane.svelte';
 export { default as ElementsShell } from './drishti_kits-svelte-elements-shell.svelte';

@@ -28,7 +28,7 @@ import { defineKind } from '../../drishti-views-core/src/drishti_index.js';
 import { drawCell, say } from '../../drishti-views-core/src/drishti_index.js';
 import { marksOf, hasEffects, clickable } from '../../drishti-views-core/src/drishti_index.js';
 import { drawnCell, drawsOf } from '../../drishti-views-core/src/drishti_index.js';
-import { PRESENTS, tbtn } from '../../drishti-views-core/src/drishti_index.js';
+import { PRESENTS, tbtn, keysInPage } from '../../drishti-views-core/src/drishti_index.js';
 import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** Rows drawn at first, and added by each "Show more". */
@@ -272,9 +272,10 @@ class TableView {
   row(r, depth, cls, tag, tree, key) {
     const doc = this.ctx.doc, cells = list(r.cells);
     const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r), evr = typeof r.ev === 'string' && r.ev, dr = Number.isInteger(r.drill) ? r.drill : -1;   // drill: a row the drill view opens (its place)
+    const dk = keysInPage(this.panel) ? (typeof r.key === 'string' ? r.key : r.path) : null;          // contract 1.13: the row's key in the page (data-dv-key)
     const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined || dr >= 0 ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
       attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || evr || mark !== undefined || dr >= 0 || (this.multi && key !== undefined) ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
-      data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, evr ? { ev: r.ev } : {}, typeof r.path === 'string' && r.path ? { path: r.path } : {}, mark !== undefined ? { mark: String(mark) } : {}, dr >= 0 ? { drow: String(dr) } : {}),
+      data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, evr ? { ev: r.ev } : {}, typeof r.path === 'string' && r.path ? { path: r.path } : {}, mark !== undefined ? { mark: String(mark) } : {}, dr >= 0 ? { drow: String(dr) } : {}, typeof dk === 'string' && dk ? { dvKey: dk } : {}),
       style: { '--dv-depth': String(depth) } });
     const n = Math.max(cells.length, this.columns.length);
     if (this.multi) {                                               // the first column: a core-styled checkbox with a 44 px hit area

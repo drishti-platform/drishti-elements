@@ -19,7 +19,7 @@
 
 Hindi: the words of every fixed label the libraries and the grid say; a lazy library a page loads when it wants Hindi
 
-library [`drishti-locale-hi`](../api/drishti-locale-hi.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 113,078 bytes
+library [`drishti-locale-hi`](../api/drishti-locale-hi.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 115,371 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 

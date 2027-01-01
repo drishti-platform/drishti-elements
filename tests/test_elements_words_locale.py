@@ -35,9 +35,18 @@ def sources():
             yield lib, f, re.sub(r"(?m)^\s*(/\*[\s\S]*?\*/|//.*$)", "", f.read_text(encoding="utf-8"))
 
 
+# the Hindi of the "ui:" labels is written once by its English text in the UI table (the library adds the "ui:" when it loads)
+UI_TABLE = re.compile(r"(?ms)^const UI = \{\n(.*?)^\};")
+UI_KEY = re.compile(r"(?m)^  '((?:[^'\\\n]|\\.)*)': '")
+
+
 def keys(name: str, prefix: str) -> set:
     text = (ROOT / "elements" / "drishti-locale-hi" / "src" / name).read_text(encoding="utf-8")
-    return {m.group(2) for m in KEY.finditer(text) if m.group(1) == prefix}
+    found = {m.group(2) for m in KEY.finditer(text) if m.group(1) == prefix}
+    if prefix == "ui":
+        table = UI_TABLE.search(text)
+        found |= {m.group(1) for m in UI_KEY.finditer(table.group(1))} if table else set()
+    return found
 
 
 def test_no_library_outside_the_grid_writes_a_label_past_the_words_hook():

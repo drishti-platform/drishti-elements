@@ -20,6 +20,7 @@
 
      <drishti-tree mode="grid" density="compact"></drishti-tree>
      <script>document.querySelector('drishti-tree').data = { rows, measures: [{ field: 'count' }] };</script> */
+import { need } from '../../drishti-kernel/src/drishti_index.js';
 import { Tree } from './drishti_tree-view.js';
 
 /** The element's tag name. */
@@ -42,7 +43,11 @@ export function defineTreeElement(registry, win) {
 
     connectedCallback() { if (!this.tree && this._data) { this.mount(); } }
 
-    disconnectedCallback() { if (this.tree) { this.tree.destroy(); this.tree = null; } }
+    disconnectedCallback() { this.undrag(); if (this.tree) { this.tree.destroy(); this.tree = null; } }
+
+    undrag() { if (this.drag) { this.drag.destroy(); } this.drag = null; }
+
+    answerMove(key, result) { if (this.drag) { this.drag.answer(key, result); } }
 
     attributeChangedCallback(name, old, value) {
       if (!this.tree || old === value || !value) { return; }
@@ -63,7 +68,11 @@ export function defineTreeElement(registry, win) {
       const o = Object.assign({}, this._options, { data: this._data });
       if (this.getAttribute('mode')) { o.mode = this.getAttribute('mode'); }
       if (this.getAttribute('density')) { o.density = this.getAttribute('density'); }
+      const g = o.grid || {};
+      if (o.reparent) { o.grid = Object.assign({}, g, { rowData: (r) => Object.assign({}, g.rowData && g.rowData(r), { dvKey: r.__id }) }); }
+      this.undrag();
       this.tree = new Tree(this, o);
+      if (o.reparent) { const t = this.tree; need('views.part', 'drag').then((P) => { if (this.tree === t && !this.drag) { this.drag = P.treeDrag(this); } }).catch(() => {}); }   // silent: no drag part, no drag; the tree works as before
       this.dispatchEvent(new w.CustomEvent('drishti:ready', { detail: { tree: this.tree }, bubbles: true }));
     }
   }
@@ -75,9 +84,14 @@ export function defineTreeElement(registry, win) {
  * A hierarchy as a tree grid, org chart, sunburst or icicle, with measures.
  * @element drishti-tree
  * @fires drishti:ready {{ tree: import('./drishti_tree-view.js').Tree }} After the element has drawn; `detail.tree` is the plain JavaScript Tree.
+ * @fires drishti:selection-changed {{ ids: string[], path: string[] }} The reader selected a node (`ids`, empty when cleared) and its path from the top.
+ * @fires drishti:move {{ panel: string, key: string, parent: string, before?: string }} With `reparent`: a node was dragged under another (`parent`, '' for the top); it stays dimmed there until the page calls answerMove.
+ * @fires drishti:move-to {{ panel: string, key: string }} With `reparent`: the reader asked to move a node by the keyboard; the page offers the places.
  * @attr mode `grid`, `org`, `sunburst` or `icicle`; a change switches the view.
  * @attr density `comfortable`, `compact` or `terminal`.
  * @prop data The hierarchy and its measures (`HierarchySource`). Setting it draws the tree.
  * @prop options The tree options (`TreeOptions`); setting them draws the tree again.
  * @method mount Draws the tree again from the current data, options and attributes.
+ * @method answerMove The page's answer to a move (`key`, `{refused: words}` sends the node back with the words; else it stays until the data is drawn).
+ * @method undrag Takes the drag layer off the tree (the element does it itself when it leaves the page or draws again).
  */
