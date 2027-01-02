@@ -612,6 +612,14 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 
+## Large graphs
+
+The layout runs in a worker, and from about 8,000 nodes and edges the first frame is drawn over several tasks, aiming at no task over 50 ms. What that costs, and where it stops:
+
+- Above 5,000 edges the edges are stroked in slices of 5,000, so where they overlap they look darker.
+- At 20,000 edges a pan takes about 70 ms a frame.
+- With the worker off (`layoutWorker: false`, or a page that cannot start one) the layout of a large graph runs in one piece on the page.
+
 ## Events from inside the graph
 
 The element sends `drishti:<event>` for what happens in it, among them `node-clicked`, `node-double-clicked`, `selection-changed`, `focus-changed`, `path-found`, `path-cleared`, `layout-changed`, `expanded`, `group-changed`, `filter-changed`, `exported` and `error`.
