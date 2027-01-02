@@ -179,7 +179,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
 | [`drishti-views-spec`](api/drishti-views-spec.md) | stable | 0 | 61,172 | The contract of views: schema, validator and builders (no DOM) | nothing |
-| [`drishti-views-core`](api/drishti-views-core.md) | stable | 3 | 214,528 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
+| [`drishti-views-core`](api/drishti-views-core.md) | stable | 3 | 214,558 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
 | [`drishti-views-board`](api/drishti-views-board.md) | stable | 4 | 27,319 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | stable | 4 | 7,559 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
 | [`drishti-views-drag`](api/drishti-views-drag.md) | preview | 4 | 33,046 | Drag layer of the painted view (move, reorder, drop, Move to…) | `kernel`, `views-core` |
@@ -203,8 +203,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A chart | `chart-core` | 446,690 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 396,871 bytes | 5 |
 | A network | `graph-core` | 467,145 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 513,712 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,226 bytes + ECharts | 7 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 513,742 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,256 bytes + ECharts | 7 |
 | In-page events | `events-core` | 252,687 bytes | 3 |
 | The designer | `designer` | 777,214 bytes | 10 |
 

@@ -56,7 +56,7 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {*} [view] a pivot cell: the pivot's view
  */
 
-/* the id of a row from the fields of its rowKey, joined as a view joins them */
+/* the id of a row from the fields of its rowKey, joined as a view joins them: rowKey() in drishti-views-core's drishti_views-data.js */
 const idByKey = (key) => (row) => key.map((k) => (row[k] === null || row[k] === undefined ? '' : String(row[k]))).join('\u001f');
 
 /**
