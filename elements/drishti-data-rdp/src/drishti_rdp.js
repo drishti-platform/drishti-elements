@@ -193,6 +193,7 @@ const ARROW = ARROW_MEDIA;
 
 /**
  * A ULID, the id of a change (time, then 80 random bits): sending a change again with its id answers the first answer.
+ * A host that builds its own change bodies takes their ids from here.
  * @param {number} [now] the time in ms (default: now)
  * @returns {string}
  */

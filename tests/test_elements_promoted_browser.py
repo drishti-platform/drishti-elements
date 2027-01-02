@@ -17,7 +17,8 @@ from test_elements_gallery_browser import audited, frames, run as gallery
 pytestmark = pytest.mark.spread
 
 #: the libraries that run the gate: those made stable from preview (each also a row of STABLE_GATE in test_elements_policy.py) and those on the way
-LIBS = ["drishti-data-rdp", "drishti-events-agui", "drishti-inputs-runs", "drishti-tree-compare"]
+LIBS = ["drishti-data-rdp", "drishti-events-agui", "drishti-inputs-runs",
+        "drishti-linked", "drishti-linked-brush", "drishti-linked-chips", "drishti-linked-live", "drishti-tree-compare"]
 
 DEMOS = "(lib) => window.__gallery.demos.filter((d) => d.library === lib).map((d) => ({ id: d.id, n: (d.examples || [1]).length }))"
 #: how far the page scrolls sideways, and the direction the stage is laid out in

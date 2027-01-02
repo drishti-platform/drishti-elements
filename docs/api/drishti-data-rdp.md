@@ -111,7 +111,7 @@ Returns `boolean`.
 
 ### `ulid(now)`
 
-A ULID, the id of a change (time, then 80 random bits): sending a change again with its id answers the first answer.
+A ULID, the id of a change (time, then 80 random bits): sending a change again with its id answers the first answer. A host that builds its own change bodies takes their ids from here.
 
 | Parameter | Type | Meaning |
 |---|---|---|
