@@ -19,7 +19,7 @@
     "js": 30000,
     "min": 14000
   },
-  "since": "5.4.0",
+  "since": "2027.1.0",
   "parts": {
     "element": {
       "file": "drishti_python-element.js",
