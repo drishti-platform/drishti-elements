@@ -18,7 +18,7 @@
 
 Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker
 
-Bundle `elements/drishti-math/drishti_math.js`, global `Drishti.elements.math`, declarations `elements/drishti-math/drishti-math.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.0.0, bundle 88,437 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-math/drishti_math.js`, global `Drishti.elements.math`, declarations `elements/drishti-math/drishti-math.d.ts`; layer 1, stability [stable](../POLICY.md#stability-tiers), since 5.0.0, bundle 88,437 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

@@ -19,9 +19,7 @@
 
 The mock server of drishti-events and MockTabs (several Events in one page joined as if they were tabs), for tests and demos with no server
 
-library [`drishti-events-mock`](../api/drishti-events-mock.md) · stability [preview](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 22,731 bytes
-
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+library [`drishti-events-mock`](../api/drishti-events-mock.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 22,731 bytes
 
 ```example events-feed-grid
 <div id="example" style="height: 520px"></div>

@@ -19,9 +19,15 @@
    shared schema and mixed values, the outline's moves, the palette's search and the shell's status words. The drawn components are
    tested in a browser against the harness (test_elements_designer_browser.py). */
 import test from 'node:test';
+import { paletteGroups, searchPalette } from '../../elements/drishti-designer/src/drishti_palette.js';
+import { yamlScalar } from '../../elements/drishti-designer/src/drishti_yaml-write.js';
+import { statusWords } from '../../elements/drishti-designer/src/drishti_shell.js';
+import { distributeRects } from '../../elements/drishti-designer/src/drishti_layout-rules.js';
+import { keyHelp } from '../../elements/drishti-designer/src/drishti_keymap.js';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as K from '../../elements/drishti-designer/src/drishti_index.js';
+import * as KPublic from '../../elements/drishti-designer/src/drishti_index.js';
+const K = { ...KPublic, paletteGroups, searchPalette, yamlScalar, statusWords, distributeRects, keyHelp };
 
 const require = createRequire(import.meta.url);
 

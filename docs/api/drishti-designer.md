@@ -18,7 +18,7 @@
 
 The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)
 
-Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability [preview](../POLICY.md#stability-tiers), since before 3.7.0, bundle 168,580 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability [preview](../POLICY.md#stability-tiers), since before 3.7.0, bundle 167,255 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -433,17 +433,6 @@ Rectangles lined up on one edge of their box (center: the same middle column; mi
 
 Returns `Rect[]`: new rectangles, in the same order.
 
-### `distributeRects(rects, axis)`
-
-Rectangles spread evenly along an axis between the first and the last (three or more): equal gaps, whole grid units.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rects` | `Rect[]` |  |
-| `axis` | `('x'\|'y')` |  |
-
-Returns `Rect[]`: new rectangles, in the same order.
-
 ## drishti_layout-model.js
 
 ### class `LayoutModel`
@@ -783,16 +772,6 @@ The function that reads a key press as a designer action (undefined: not a desig
 
 Returns `function(KeyboardEvent): (DesignerAction\|undefined)`.
 
-### `keyHelp(scheme)`
-
-The keys as a list for a help card: [{keys, does}].
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[scheme='move']` | `('move'\|'select')` |  |
-
-Returns `Array<{keys: string, does: string}>`.
-
 ## drishti_pointer.js
 
 ### class `DragHub`
@@ -859,42 +838,6 @@ A list whose rows a person re-orders by dragging (a card list, a device's order)
 | `o` | `{row: string, canDrag: function(Element): boolean, canDrop: function(Element): boolean, onMove: function(number, number): void, dragClass: string, overClass: string}` | row: the rows' selector; dragClass and overClass: the moving row's and the target's classes |
 
 Returns `function(): void`: stops it.
-
-## drishti_layout-flow.js
-
-### `flowHit(canvas, x, y)`
-
-The flow target under a point, or null outside every area.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `canvas` | `import('./drishti_layout-canvas.js').LayoutCanvas` |  |
-| `x` | `number` |  |
-| `y` | `number` |  |
-
-Returns `?FlowTarget`.
-
-### `showFlowDrop(canvas, t, payload)`
-
-Shows where a drop lands: a line between items, a box over an empty area, or the item marked when the payload would go onto it.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `canvas` | `import('./drishti_layout-canvas.js').LayoutCanvas` |  |
-| `t` | `?FlowTarget` |  |
-| `payload` | `Object` | ({item} when an item of the canvas moves) |
-
-Returns `void`.
-
-### `clearFlowDrop(canvas)`
-
-Takes the drop's mark away.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `canvas` | `import('./drishti_layout-canvas.js').LayoutCanvas` |  |
-
-Returns `void`.
 
 ## drishti_layout-canvas.js
 
@@ -1005,37 +948,6 @@ A number held between two bounds.
 Returns `number`.
 
 ## drishti_palette.js
-
-### `searchPalette(entries, query)`
-
-Entries matching a search: every word of the query in the label, the detail, the category or the keywords.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `entries` | `PaletteEntry[]` |  |
-| `query` | `string` |  |
-
-Returns `PaletteEntry[]`.
-
-### `paletteGroups(entries)`
-
-The entries in their categories, in the order the categories first appear.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `entries` | `PaletteEntry[]` |  |
-
-Returns `Array<{category: string, entries: PaletteEntry[]}>`.
-
-### `entryAttrs(attrs)`
-
-The host's data attributes of an entry: data-* names only, values as text (anything else is left out).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `attrs` | `Object<string, *>` |  |
-
-Returns `Object<string, string>`.
 
 ### class `Palette`
 
@@ -1390,84 +1302,7 @@ Takes the outline down.
 
 Returns `void`.
 
-## drishti_yaml-read.js
-
-### `yamlUnquote(s)`
-
-A scalar without its quotes.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `s` | `string` |  |
-
-Returns `string`.
-
-### `parseYamlTree(text)`
-
-The tree of a YAML text (never throws).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `Object`: the root map node; root.tabs: the lines indented with tabs.
-
-### `yamlGet(m, key)`
-
-A map node's value node by key.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` |  |
-| `key` | `string` |  |
-
-Returns `(Object\|null\|undefined)`.
-
-### `yamlPlain(n)`
-
-Plain JavaScript values of a node.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `n` | `Object` |  |
-
-Returns `*`.
-
-### `yamlChain(root, path, line)`
-
-The nodes along a path ('[]' picks the list item at or before the line), outermost first.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `Object` |  |
-| `path` | `string[]` |  |
-| `line` | `number` |  |
-
-Returns `Object[]`.
-
-### `yamlContext(lines, line, ch)`
-
-Where the cursor is.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `lines` | `string[]` |  |
-| `line` | `number` | 0-based |
-| `ch` | `number` |  |
-
-Returns `Object} {path, mode, key, prefix, from, flow, quoted, comment, scalar`.
-
 ## drishti_yaml-write.js
-
-### `yamlScalar(v)`
-
-A scalar as YAML.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string`.
 
 ### `dumpYaml(value, o)`
 
@@ -1697,19 +1532,6 @@ A key's meaning in words.
 
 Returns `string`.
 
-### `yamlPlace(schema, text, line, ch)`
-
-Where the cursor is, with its schema: the YAML context, the parsed tree, the chain of nodes, the map it is in and its kind.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `YamlSchema` |  |
-| `text` | `string` |  |
-| `line` | `number` | 0-based |
-| `ch` | `number` |  |
-
-Returns `Object`.
-
 ### `yamlCompletions(schema, text, line, ch, o)`
 
 What completes the cursor's place, as drishti-inputs' completion entries (each with from and to: the columns it replaces).
@@ -1856,16 +1678,6 @@ The layouts of the shell (A the docked studio, B side by side, C the terminal).
 ### `SHELL_FKEYS`
 
 The terminal layout's function keys.
-
-### `statusWords(s)`
-
-What the status pill says: a draft, proposed, approved or shipped, its versions, unsaved.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `s` | `{status: string, version: number, origin: string, dirty: boolean, text: string, versions: string}` | text (and versions): the host's own words in place of the made ones |
-
-Returns `{word: string, versions: string, tone: string}`.
 
 ### class `DesignerShell`
 
@@ -2199,35 +2011,9 @@ Returns `void`.
 
 ## drishti_pane-layout.js
 
-### `PANE_IDS`
-
-The panes, in reading order.
-
 ### `PANE_ARRANGEMENTS`
 
 The arrangements: each pane's place and share of the width (fr) when the window is wide. Places: column, tab, dock, bar.
-
-### `PANE_DEFAULT`
-
-The default arrangement.
-
-### `PANE_BREAKPOINTS`
-
-The window widths (px) at which the places change: below phone every pane is stacked; below tablet fields and properties are drawers.
-
-### `PANE_PHONE_ORDER`
-
-The stacked order on a phone: the words, the page, then what describes them.
-
-### `paneSize(width)`
-
-The size class of a window width.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `width` | `number` | px |
-
-Returns `string`: 'phone', 'tablet' or 'wide'.
 
 ### `layoutFor(arrangement, width, open)`
 

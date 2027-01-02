@@ -19,7 +19,7 @@
 
 A property sheet for the selected items, made from a schema you give.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,255 bytes · not form-associated · light DOM
 
 ```example designer-inspector
 <drishti-inspector></drishti-inspector>

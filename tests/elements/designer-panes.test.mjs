@@ -16,8 +16,10 @@
 /* The pane layout model of the studio canvas (node --test): one pane set in A, B and C; widths; the drawer rule; the phone stack; the
    pane-cycling key. */
 import test from 'node:test';
+import { PANE_DEFAULT, PANE_IDS, paneSize } from '../../elements/drishti-designer/src/drishti_pane-layout.js';
 import assert from 'node:assert/strict';
-import * as K from '../../elements/drishti-designer/src/drishti_index.js';
+import * as KPublic from '../../elements/drishti-designer/src/drishti_index.js';
+const K = { ...KPublic, PANE_IDS, PANE_DEFAULT, paneSize };
 
 const ids = (l, f) => l.panes.filter(f || (() => true)).map((p) => p.id);
 

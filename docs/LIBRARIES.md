@@ -54,9 +54,9 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-designer-rules`](api/drishti-designer-rules.md) | preview | 1 | 33,588 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
-| [`drishti-designer`](api/drishti-designer.md) | preview | 5 | 168,580 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
-| [`drishti-designer-graph`](api/drishti-designer-graph.md) | preview | 6 | 56,480 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
+| [`drishti-designer-rules`](api/drishti-designer-rules.md) | preview | 1 | 33,350 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
+| [`drishti-designer`](api/drishti-designer.md) | preview | 5 | 167,255 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
+| [`drishti-designer-graph`](api/drishti-designer-graph.md) | preview | 6 | 56,048 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 
 ## Events
 
@@ -66,7 +66,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-events-agui`](api/drishti-events-agui.md) | preview | 3 | 42,510 | AG-UI codec, turn reducer and turn view (a lazy part) | `kernel`, `events-core` |
 | [`drishti-events-inspector`](api/drishti-events-inspector.md) | stable | 3 | 18,012 | The events inspector on drishti-grid (loaded on demand) | `kernel`, `visual`, `events-core` |
 | [`drishti-events-link`](api/drishti-events-link.md) | stable | 3 | 107,217 | Events with a server: connection, outbox, sequence, transports, status, the shared hub | `kernel`, `values`, `events-core` |
-| [`drishti-events-mock`](api/drishti-events-mock.md) | preview | 4 | 22,731 | The events mock server and MockTabs (loaded on demand) | `kernel`, `events-core`, `events-link` |
+| [`drishti-events-mock`](api/drishti-events-mock.md) | stable | 4 | 22,731 | The events mock server and MockTabs (loaded on demand) | `kernel`, `events-core`, `events-link` |
 
 ## Graph
 
@@ -130,7 +130,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-locale-hi`](api/drishti-locale-hi.md) | preview | 1 | 115,371 | Hindi words for the libraries and the grid (a lazy library) | `kernel` |
+| [`drishti-locale-hi`](api/drishti-locale-hi.md) | stable | 1 | 115,371 | Hindi words for the libraries and the grid (a lazy library) | `kernel` |
 
 ## Maps
 
@@ -142,8 +142,8 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-math`](api/drishti-math.md) | preview | 1 | 88,437 | Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner and the preview marker | `kernel` |
-| [`drishti-math-finance`](api/drishti-math-finance.md) | preview | 2 | 10,388 | Preview VaR and expected shortfall, parametric forms and the year fraction, as the server defines them | `math` |
+| [`drishti-math`](api/drishti-math.md) | stable | 1 | 88,437 | Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner and the preview marker | `kernel` |
+| [`drishti-math-finance`](api/drishti-math-finance.md) | stable | 2 | 10,388 | Preview VaR and expected shortfall, parametric forms and the year fraction, as the server defines them | `math` |
 
 ## Modules
 
@@ -155,7 +155,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-sandbox`](api/drishti-sandbox.md) | preview | 1 | 55,992 | Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files | `kernel` |
+| [`drishti-sandbox`](api/drishti-sandbox.md) | preview | 1 | 55,854 | Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files | `kernel` |
 
 ## Tables
 
@@ -206,7 +206,7 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A painted view of words and tables | `views-core`, `views-kinds` | 514,040 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,554 bytes + ECharts | 7 |
 | In-page events | `events-core` | 252,985 bytes | 3 |
-| The designer | `designer` | 777,512 bytes | 10 |
+| The designer | `designer` | 776,187 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

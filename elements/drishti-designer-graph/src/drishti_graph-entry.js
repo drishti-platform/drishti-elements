@@ -17,5 +17,5 @@
    node and edge document, on the designer's own CommandStack, Selection and DragHub, with a key for every pointer action, validation markers keyed by id,
    outline sync, a minimap, auto layout by drishti-graph's layouts, and path-addressed operations a host patches the YAML text with (applyOps over the
    yaml-write primitives). Loaded only by a page that draws a graph. */
-export { NODE_W, NODE_HEAD, PORT_ROW, NODE_FOOT, GRID_PX, nodeSize, portPoint, splitEnd, applyOps, GraphDoc } from './drishti_graph-doc.js';
+export { applyOps, GraphDoc } from './drishti_graph-doc.js';
 export { GRAPH_KEYS, GraphCanvas } from './drishti_graph-canvas.js';

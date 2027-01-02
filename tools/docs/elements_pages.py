@@ -309,8 +309,13 @@ def feature_page(lib: str, syms: list[dict], types: list[dict], mine: list[dict]
     lead = (n or {}).get("lead") or spec.get("title") or spec.get("summary", "")
     out = header(ctx["hdr"], f"the page of {lib}") + [f"# {lib}", "", md(lead) if "\n" not in lead else lead, "",
                                                       chips(lib, spec, ctx["written"].get(lib, {}), ctx["size"](lib), None), ""]
-    if (ctx["written"].get(lib, {}).get("stability") == "preview") or lib.startswith("drishti-math"):
-        out += ["> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.", ""]
+    notes = []
+    if ctx["written"].get(lib, {}).get("stability") == "preview":
+        notes.append("Preview: this library may change in a minor release.")
+    if lib.startswith("drishti-math"):
+        notes.append("Figures computed in a browser are previews; the server's figures are the reference.")
+    if notes:
+        out += ["> " + " ".join(notes), ""]
     if mine:
         out += example_block(mine[0], root=ctx["root"])
     when = section(n, "When to use")

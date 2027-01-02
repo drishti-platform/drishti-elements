@@ -19,7 +19,7 @@
 
 The surface where a person arranges items: a column grid, or areas that flow.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,255 bytes · not form-associated · light DOM
 
 ```example designer-canvas
 <drishti-layout-canvas></drishti-layout-canvas>

@@ -21,7 +21,7 @@ The live and frame part of a linked page: the live-delta adapter of an entry fed
 
 library [`drishti-linked-live`](../api/drishti-linked-live.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 20,086 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ```example linked-live-rows
 <div id="example" style="height: 320px"></div>

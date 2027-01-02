@@ -15,8 +15,10 @@
  */
 // The patch primitives of yaml-write: only the touched lines change, in the document's own line ending, BOM and last line.
 import test from 'node:test';
+import { yamlScalar } from '../../elements/drishti-designer/src/drishti_yaml-write.js';
 import assert from 'node:assert/strict';
-import * as K from '../../elements/drishti-designer/src/drishti_index.js';
+import * as KPublic from '../../elements/drishti-designer/src/drishti_index.js';
+const K = { ...KPublic, yamlScalar };
 
 const DOC = ['# a page', 'title: T', 'pages:', '  - id: one   # first', '    panels:', '      - { id: a, kind: metric }', '      - id: b', '        kind: table', '        wells:', '          columns: [x, y]',
   '      # a note', '      - id: c', '        kind: chart', '  - id: two', '    panels: []', 'tail: 1'];

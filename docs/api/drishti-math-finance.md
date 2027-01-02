@@ -18,7 +18,7 @@
 
 Risk maths in the browser for previews: historical value at risk and expected shortfall of a P&L vector under the server's rank rules, the tail rank, the parametric forms (normal portfolio and its components, Student t, Cornish-Fisher) and the year fraction; the same names and definitions as the server's risk maths, checked against shared test vectors; every figure is a preview
 
-Bundle `elements/drishti-math-finance/drishti_math_finance.js`, global `Drishti.elements.math_finance`, declarations `elements/drishti-math-finance/drishti-math-finance.d.ts`; layer 2, stability [preview](../POLICY.md#stability-tiers), since 5.0.0, bundle 10,388 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-math-finance/drishti_math_finance.js`, global `Drishti.elements.math_finance`, declarations `elements/drishti-math-finance/drishti-math-finance.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 5.0.0, bundle 10,388 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

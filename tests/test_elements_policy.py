@@ -74,7 +74,7 @@ STABLE_GATE = {
     },
 }
 #: the libraries made stable from preview, and the one test of each kind that the gate over their gallery pages gives each of them
-PROMOTED = ("drishti-data-rdp", "drishti-tree-compare")
+PROMOTED = ("drishti-data-rdp", "drishti-events-mock", "drishti-locale-hi", "drishti-math", "drishti-math-finance", "drishti-tree-compare")
 STABLE_GATE.update({lib: {kind: f"tests/test_elements_promoted_browser.py::{name}" for kind, name in (
     ("browser", "test_every_example_runs"), ("axe", "test_passes_axe"), ("rtl", "test_mirrors_right_to_left"), ("phone", "test_fits_a_phone"))}
     for lib in PROMOTED})

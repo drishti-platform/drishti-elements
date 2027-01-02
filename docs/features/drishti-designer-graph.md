@@ -19,9 +19,9 @@
 
 The graph canvas of a designer: nodes with typed ports and directed edges over a node and edge document, on the designer's own command stack, selection and drag hub (connect by drag or by keyboard, delete and reconnect edges, multi-select and align, auto layout by the graph layouts, validation markers keyed by id, outline sync, a minimap), and path-addressed operations a host patches the YAML text with (loaded only by a page that draws a graph)
 
-library [`drishti-designer-graph`](../api/drishti-designer-graph.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 56,480 bytes
+library [`drishti-designer-graph`](../api/drishti-designer-graph.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 56,048 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ```example designer-formation
 <div id="example" style="height: 480px"></div>
@@ -67,14 +67,6 @@ Every name below is on [the library's reference](../api/drishti-designer-graph.m
 
 | Name | Kind | What it is |
 |---|---|---|
-| [`NODE_W`](../api/drishti-designer-graph.md#node_w) | constant | The width the canvas draws a node with (pixels). |
-| [`NODE_HEAD`](../api/drishti-designer-graph.md#node_head) | constant | The height of a node's head (pixels). |
-| [`PORT_ROW`](../api/drishti-designer-graph.md#port_row) | constant | The height of one port row (pixels). |
-| [`NODE_FOOT`](../api/drishti-designer-graph.md#node_foot) | constant | The space under a node's last port row (pixels). |
-| [`GRID_PX`](../api/drishti-designer-graph.md#grid_px) | constant | The step of keyboard moves and the first place of an arranged graph (pixels). |
-| [`nodeSize`](../api/drishti-designer-graph.md#nodesizenode-kinds) | function | The size of a node of a kind. |
-| [`portPoint`](../api/drishti-designer-graph.md#portpointnode-portid-kinds) | function | Where a port of a node is (the middle of its edge: |
-| [`splitEnd`](../api/drishti-designer-graph.md#splitendend) | function | An end of an edge, "node.port", as its two parts (the port is after the last dot). |
 | [`applyOps`](../api/drishti-designer-graph.md#applyopstext-ops-write) | function | Operations applied to the text of a YAML document with the patch primitives of drishti-designer (pass the module: |
 | [`GraphDoc`](../api/drishti-designer-graph.md#class-graphdoc) | class | The document. |
 | [`GRAPH_KEYS`](../api/drishti-designer-graph.md#graph_keys) | constant | The keys of the graph canvas (the designer's scheme with the graph's own on top; |

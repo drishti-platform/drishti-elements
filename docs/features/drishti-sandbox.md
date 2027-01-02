@@ -19,9 +19,9 @@
 
 Generated code in a sandboxed frame (contract 1.0): the page side that mounts a panel's frame and checks its messages (DrishtiSandbox), the one node builder the page's painter shares with the frame renderer (DrishtiNodes), and the frame runtime, frame sheet, worker prelude, vocabulary and schemas the server serves inside the frame document, pinned by the manifest's hashes
 
-library [`drishti-sandbox`](../api/drishti-sandbox.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 55,992 bytes
+library [`drishti-sandbox`](../api/drishti-sandbox.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.1.0 · bundle 55,854 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ```example sandbox-nodes-host
 <div id="example" style="height: 260px"></div>
@@ -100,9 +100,7 @@ Every name below is on [the library's reference](../api/drishti-sandbox.md) with
 | Name | Kind | What it is |
 |---|---|---|
 | [`DrishtiSandbox`](../api/drishti-sandbox.md#drishtisandbox) | constant | The host API of contract 1.0 (frozen). |
-| [`messageSize`](../api/drishti-sandbox.md#messagesizev-limit) | function | The size of a message as the contract measures it (section 5, H rule 2), stopping as soon as it passes the limit. |
 | [`typed`](../api/drishti-sandbox.md#typedkind-v-isstate) | function | Whether `v` is a value of the declared type (section 5: |
-| [`checkFrameMessage`](../api/drishti-sandbox.md#checkframemessagem) | function | A frame message checked against frameToHost (messages-1); |
 | [`DrishtiNodes`](../api/drishti-sandbox.md#drishtinodes) | constant | The one node builder, page side. |
 | [`HOST`](../api/drishti-sandbox.md#host) | constant | The host widening of the render vocabulary: |
 

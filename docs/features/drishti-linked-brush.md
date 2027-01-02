@@ -21,7 +21,7 @@ The brush of a linked panel: a range dragged on a line or area, a rectangle on a
 
 library [`drishti-linked-brush`](../api/drishti-linked-brush.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 31,809 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ## When to use
 

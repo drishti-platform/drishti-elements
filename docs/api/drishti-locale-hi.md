@@ -18,7 +18,7 @@
 
 Hindi: the words of every fixed label the libraries and the grid say; a lazy library a page loads when it wants Hindi
 
-Bundle `elements/drishti-locale-hi/drishti_locale_hi.js`, global `Drishti.elements.locale_hi`, declarations `elements/drishti-locale-hi/drishti-locale-hi.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.0.0, bundle 115,371 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-locale-hi/drishti_locale_hi.js`, global `Drishti.elements.locale_hi`, declarations `elements/drishti-locale-hi/drishti-locale-hi.d.ts`; layer 1, stability [stable](../POLICY.md#stability-tiers), since 5.0.0, bundle 115,371 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

@@ -18,66 +18,13 @@
 
 The graph canvas of a designer: nodes with typed ports and directed edges over a node and edge document, on the designer's own command stack, selection and drag hub (connect by drag or by keyboard, delete and reconnect edges, multi-select and align, auto layout by the graph layouts, validation markers keyed by id, outline sync, a minimap), and path-addressed operations a host patches the YAML text with (loaded only by a page that draws a graph)
 
-Bundle `elements/drishti-designer-graph/drishti_designer_graph.js`, global `Drishti.elements.designer_graph`, declarations `elements/drishti-designer-graph/drishti-designer-graph.d.ts`; layer 6, stability [preview](../POLICY.md#stability-tiers), since 4.0.0, bundle 56,480 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-designer-graph/drishti_designer_graph.js`, global `Drishti.elements.designer_graph`, declarations `elements/drishti-designer-graph/drishti-designer-graph.d.ts`; layer 6, stability [preview](../POLICY.md#stability-tiers), since 4.0.0, bundle 56,048 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-designer`](drishti-designer.md), [`drishti-graph-core`](drishti-graph-core.md) |
 
 ## drishti_graph-doc.js
-
-### `NODE_W`
-
-The width the canvas draws a node with (pixels).
-
-### `NODE_HEAD`
-
-The height of a node's head (pixels).
-
-### `PORT_ROW`
-
-The height of one port row (pixels).
-
-### `NODE_FOOT`
-
-The space under a node's last port row (pixels).
-
-### `GRID_PX`
-
-The step of keyboard moves and the first place of an arranged graph (pixels).
-
-### `nodeSize(node, kinds)`
-
-The size of a node of a kind.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `node` | `Object` |  |
-| `kinds` | `Object<string, NodeKind>` |  |
-
-Returns `{w: number, h: number}`.
-
-### `portPoint(node, portId, kinds)`
-
-Where a port of a node is (the middle of its edge: left for an in port, right for an out port).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `node` | `Object` |  |
-| `portId` | `string` |  |
-| `kinds` | `Object<string, NodeKind>` |  |
-
-Returns `?{x: number, y: number, dir: string}`.
-
-### `splitEnd(end)`
-
-An end of an edge, "node.port", as its two parts (the port is after the last dot).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `end` | `string` |  |
-
-Returns `{node: string, port: string}`.
 
 ### `applyOps(text, ops, write)`
 

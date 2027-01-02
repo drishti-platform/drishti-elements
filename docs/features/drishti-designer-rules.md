@@ -19,9 +19,9 @@
 
 The rules editor of a designer's Format pane: the conditional formatting a format schema holds under x-control rules and conditional, as a card per rule (a rule on a measure, a colour scale, icons, a colour per value) with Add a rule, move, remove, a preview and the words of what is wrong, and the 2.1 short form as rows; the value in and out is the JSON the key already holds (loaded only by a Format pane that draws such a key)
 
-library [`drishti-designer-rules`](../api/drishti-designer-rules.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 33,588 bytes
+library [`drishti-designer-rules`](../api/drishti-designer-rules.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 33,350 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ```example rules-editor
 <div id="example" style="height: 520px"></div>
@@ -61,15 +61,11 @@ Every name below is on [the library's reference](../api/drishti-designer-rules.m
 | [`KIND_WORDS`](../api/drishti-designer-rules.md#kind_words--readonlyarraystring) | constant | The words of each kind, in the order of KINDS. |
 | [`ICON_SETS`](../api/drishti-designer-rules.md#icon_sets--readonlyarraystring) | constant | The icon sets a rule of kind icons may name. |
 | [`ICON_GLYPHS`](../api/drishti-designer-rules.md#icon_glyphs--readonlyobjectstring-string) | constant | The glyphs of an icon set, low, middle, high (what a preview shows; |
-| [`kindWord`](../api/drishti-designer-rules.md#kindwordkind) | function | The words of a rule kind. |
-| [`contrastInk`](../api/drishti-designer-rules.md#contrastinkfill) | function | The text colour that reads on a fill: |
 | [`defaultRule`](../api/drishti-designer-rules.md#defaultrulekind-env) | function | A new rule of a kind, as the old designer made it: |
 | [`defaultRow`](../api/drishti-designer-rules.md#defaultrowenv) | function | A new row of the short form. |
-| [`changeKind`](../api/drishti-designer-rules.md#changekindrule-kind-env) | function | A rule changed to another kind: |
 | [`tidy`](../api/drishti-designer-rules.md#tidyrule) | function | A rule without the keys that say nothing (undefined or an empty text), so the YAML carries only what the rule says. |
 | [`tidyAll`](../api/drishti-designer-rules.md#tidyalllist) | function | A list of rules, each tidied; |
 | [`ruleProblem`](../api/drishti-designer-rules.md#ruleproblemr) | function | What is wrong with a rule, in words, or ''. |
-| [`rowProblem`](../api/drishti-designer-rules.md#rowproblemr) | function | What is wrong with one row of the short form, in words, or ''. |
 | [`listProblem`](../api/drishti-designer-rules.md#listproblemlist) | function | What is wrong with the whole list (the first problem, with its rule's number), or ''. |
 | [`describe`](../api/drishti-designer-rules.md#describer) | function | A rule in a few words, for the card's heading and a screen reader ("MTM: |
 | [`move`](../api/drishti-designer-rules.md#movelist-from-to) | function | The list moved: |

@@ -21,7 +21,7 @@ The chip strip of a linked page (one fixed row, undo and redo, per-panel effects
 
 library [`drishti-linked-chips`](../api/drishti-linked-chips.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 22,573 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ## When to use
 

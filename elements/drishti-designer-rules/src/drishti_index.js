@@ -19,9 +19,10 @@
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { RulesEditor } from './drishti_rules-editor.js';
 import * as model from './drishti_rules-model.js';
-
 export { RulesEditor } from './drishti_rules-editor.js';
-export { OPS, OP_WORDS, KINDS, KIND_WORDS, ICON_SETS, ICON_GLYPHS, kindWord, contrastInk, defaultRule, defaultRow, changeKind, tidy, tidyAll, ruleProblem, rowProblem, listProblem, describe, move } from './drishti_rules-model.js';
+export {
+  OPS, OP_WORDS, KINDS, KIND_WORDS, ICON_SETS, ICON_GLYPHS, defaultRule, defaultRow, tidy, tidyAll, ruleProblem, listProblem, describe, move
+} from './drishti_rules-model.js';
 
 /**
  * Draws the editor into a host.

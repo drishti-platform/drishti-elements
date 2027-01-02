@@ -16,9 +16,11 @@
 // The rules editor's data side (drishti-designer-rules): a new rule of each kind, a change of kind, what a rule keeps, what is wrong with one, the moves; and the
 // Format pane's field for x-control rules and conditional (the editor's widget, a list in and out, no JSON text), over a family shaped like Rachana's.
 import test from 'node:test';
+import { changeKind, contrastInk, kindWord, rowProblem } from '../../elements/drishti-designer-rules/src/drishti_rules-model.js';
 import assert from 'node:assert/strict';
-import * as R from '../../elements/drishti-designer-rules/src/drishti_index.js';
+import * as RPublic from '../../elements/drishti-designer-rules/src/drishti_index.js';
 import * as K from '../../elements/drishti-designer/src/drishti_index.js';
+const R = { ...RPublic, contrastInk, kindWord, changeKind, rowProblem };
 
 const ENV = { measures: ['MTM', 'Notional'], fields: ['DESK', 'CCY'], bad: '#b3261e', good: '#1b873f' };
 

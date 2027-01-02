@@ -19,7 +19,7 @@
 
 The frame of a designer: breadcrumbs, actions, rail, document tabs, editor, preview and dock.
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes · not form-associated · light DOM
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,255 bytes · not form-associated · light DOM
 
 ```example designer-shell-frame
 <drishti-designer-shell></drishti-designer-shell>

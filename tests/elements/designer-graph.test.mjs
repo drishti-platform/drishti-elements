@@ -17,10 +17,14 @@
    designer's own CommandStack, the operations told to the host (and their inverses on undo and redo) replayed onto a copy of the document, align and
    auto layout through the shared rules, markers keyed by id, the outline. The drawn canvas is tested in a browser (test_elements_designer_graph_browser.py). */
 import test from 'node:test';
+import { parseYamlTree } from '../../elements/drishti-designer/src/drishti_yaml-read.js';
+import { NODE_FOOT, NODE_HEAD, NODE_W, PORT_ROW, nodeSize, portPoint, splitEnd } from '../../elements/drishti-designer-graph/src/drishti_graph-doc.js';
 import assert from 'node:assert/strict';
-import * as K from '../../elements/drishti-designer/src/drishti_index.js';
+import * as KPublic from '../../elements/drishti-designer/src/drishti_index.js';
 import { CommandStack } from '../../elements/drishti-designer/src/drishti_index.js';
-import * as G from '../../elements/drishti-designer-graph/src/drishti_graph-entry.js';
+import * as GPublic from '../../elements/drishti-designer-graph/src/drishti_graph-entry.js';
+const K = { ...KPublic, parseYamlTree };
+const G = { ...GPublic, NODE_W, NODE_HEAD, PORT_ROW, NODE_FOOT, nodeSize, portPoint, splitEnd };
 
 const KINDS = {
   role: { label: 'Role', ports: [{ id: 'in', dir: 'in', type: 'message', label: 'In' }, { id: 'out', dir: 'out', type: 'message', label: 'Out' }, { id: 'log', dir: 'out', type: 'log', label: 'Log' }] },

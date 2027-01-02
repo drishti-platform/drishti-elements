@@ -19,9 +19,9 @@
 
 The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)
 
-library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 168,580 bytes
+library [`drishti-designer`](../api/drishti-designer.md) · stability [preview](../POLICY.md#stability-tiers) · bundle 167,255 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ```example flow-columns
 <div id="example" style="height: 420px"></div>
@@ -99,22 +99,14 @@ Every name below is on [the library's reference](../api/drishti-designer.md) wit
 | [`bounds`](../api/drishti-designer.md#boundsrects) | function | The box around rectangles. |
 | [`ALIGN_EDGES`](../api/drishti-designer.md#align_edges) | constant | The edges align() takes. |
 | [`alignRects`](../api/drishti-designer.md#alignrectsrects-edge) | function | Rectangles lined up on one edge of their box (center: |
-| [`distributeRects`](../api/drishti-designer.md#distributerectsrects-axis) | function | Rectangles spread evenly along an axis between the first and the last (three or more): |
 | [`LayoutModel`](../api/drishti-designer.md#class-layoutmodel) | class | The layout model. |
 | [`KEY_SCHEMES`](../api/drishti-designer.md#key_schemes) | constant | The schemes of the arrows. |
 | [`designerBindings`](../api/drishti-designer.md#designerbindingsscheme-extra) | function | The bindings of a scheme with the host's own on top (a binding set to null is removed). |
 | [`designerKeys`](../api/drishti-designer.md#designerkeysscheme-extra-o) | function | The function that reads a key press as a designer action (undefined: |
-| [`keyHelp`](../api/drishti-designer.md#keyhelpscheme) | function | The keys as a list for a help card: |
 | [`DragHub`](../api/drishti-designer.md#class-draghub) | class | The drags of one page: |
 | [`sortableList`](../api/drishti-designer.md#sortablelistlist-o) | function | A list whose rows a person re-orders by dragging (a card list, a device's order): |
-| [`flowHit`](../api/drishti-designer.md#flowhitcanvas-x-y) | function | The flow target under a point, or null outside every area. |
-| [`showFlowDrop`](../api/drishti-designer.md#showflowdropcanvas-t-payload) | function | Shows where a drop lands: |
-| [`clearFlowDrop`](../api/drishti-designer.md#clearflowdropcanvas) | function | Takes the drop's mark away. |
 | [`LayoutCanvas`](../api/drishti-designer.md#class-layoutcanvas) | class | The canvas. |
 | [`clamp`](../api/drishti-designer.md#clampv-lo-hi) | function | A number held between two bounds. |
-| [`searchPalette`](../api/drishti-designer.md#searchpaletteentries-query) | function | Entries matching a search: |
-| [`paletteGroups`](../api/drishti-designer.md#palettegroupsentries) | function | The entries in their categories, in the order the categories first appear. |
-| [`entryAttrs`](../api/drishti-designer.md#entryattrsattrs) | function | The host's data attributes of an entry: |
 | [`Palette`](../api/drishti-designer.md#class-palette) | class | The palette. |
 | [`commonValues`](../api/drishti-designer.md#commonvaluesobjs) | function | The values several objects share: |
 | [`sharedSchema`](../api/drishti-designer.md#sharedschemaschemas) | function | The fields of a schema that every schema in a list has, with the same type (the schema of a mixed selection). |
@@ -127,13 +119,6 @@ Every name below is on [the library's reference](../api/drishti-designer.md) wit
 | [`isWithin`](../api/drishti-designer.md#iswithinnodes-id-of) | function | Whether `id` is `of` or inside it. |
 | [`moveNode`](../api/drishti-designer.md#movenodenodes-id-target-where) | function | A nested node moved before or after another, or inside it (as its last child): |
 | [`Outline`](../api/drishti-designer.md#class-outline) | class | The outline: |
-| [`yamlUnquote`](../api/drishti-designer.md#yamlunquotes) | function | A scalar without its quotes. |
-| [`parseYamlTree`](../api/drishti-designer.md#parseyamltreetext) | function | The tree of a YAML text (never throws). |
-| [`yamlGet`](../api/drishti-designer.md#yamlgetm-key) | function | A map node's value node by key. |
-| [`yamlPlain`](../api/drishti-designer.md#yamlplainn) | function | Plain JavaScript values of a node. |
-| [`yamlChain`](../api/drishti-designer.md#yamlchainroot-path-line) | function | The nodes along a path ('[]' picks the list item at or before the line), outermost first. |
-| [`yamlContext`](../api/drishti-designer.md#yamlcontextlines-line-ch) | function | Where the cursor is. |
-| [`yamlScalar`](../api/drishti-designer.md#yamlscalarv) | function | A scalar as YAML. |
 | [`dumpYaml`](../api/drishti-designer.md#dumpyamlvalue-o) | function | Plain values as block YAML. |
 | [`yamlRanges`](../api/drishti-designer.md#yamlrangestext) | function | The lines (0-based, first and last) each path of a YAML text spans, from its tree: |
 | [`pathAtLine`](../api/drishti-designer.md#pathatlineranges-line-only) | function | The deepest path whose lines hold a line (the item a click in the YAML belongs to), or ''. |
@@ -147,7 +132,6 @@ Every name below is on [the library's reference](../api/drishti-designer.md) wit
 | [`RACHANA_FUNCTION_ARGS`](../api/drishti-designer.md#rachana_function_args) | constant | The argument names of Rachana's expression functions (their signatures in completion). |
 | [`RACHANA_FUNCTION_HELP`](../api/drishti-designer.md#rachana_function_help) | constant | What each of Rachana's expression functions gives, in words. |
 | [`YamlSchema`](../api/drishti-designer.md#class-yamlschema) | class | A JSON Schema read for the completion helper: |
-| [`yamlPlace`](../api/drishti-designer.md#yamlplaceschema-text-line-ch) | function | Where the cursor is, with its schema: |
 | [`yamlCompletions`](../api/drishti-designer.md#yamlcompletionsschema-text-line-ch-o) | function | What completes the cursor's place, as drishti-inputs' completion entries (each with from and to: |
 | [`yamlCheck`](../api/drishti-designer.md#yamlcheckschema-text-validkinds) | function | The light check: |
 | [`yamlHelp`](../api/drishti-designer.md#yamlhelpschema-text-line-ch) | function | The help of the key (or function) under the cursor: |
@@ -157,14 +141,8 @@ Every name below is on [the library's reference](../api/drishti-designer.md) wit
 | [`SHELL_MODES`](../api/drishti-designer.md#shell_modes) | constant | The modes of the middle pane. |
 | [`SHELL_LAYOUTS`](../api/drishti-designer.md#shell_layouts) | constant | The layouts of the shell (A the docked studio, B side by side, C the terminal). |
 | [`SHELL_FKEYS`](../api/drishti-designer.md#shell_fkeys) | constant | The terminal layout's function keys. |
-| [`statusWords`](../api/drishti-designer.md#statuswordss) | function | What the status pill says: |
 | [`DesignerShell`](../api/drishti-designer.md#class-designershell) | class | The shell. |
-| [`PANE_IDS`](../api/drishti-designer.md#pane_ids) | constant | The panes, in reading order. |
 | [`PANE_ARRANGEMENTS`](../api/drishti-designer.md#pane_arrangements) | constant | The arrangements: |
-| [`PANE_DEFAULT`](../api/drishti-designer.md#pane_default) | constant | The default arrangement. |
-| [`PANE_BREAKPOINTS`](../api/drishti-designer.md#pane_breakpoints) | constant | The window widths (px) at which the places change: |
-| [`PANE_PHONE_ORDER`](../api/drishti-designer.md#pane_phone_order) | constant | The stacked order on a phone: |
-| [`paneSize`](../api/drishti-designer.md#panesizewidth) | function | The size class of a window width. |
 | [`layoutFor`](../api/drishti-designer.md#layoutforarrangement-width-open) | function | What to draw: |
 | [`nextPane`](../api/drishti-designer.md#nextpanelayout-current-dir) | function | The pane the cycling key goes to: |
 | [`DESIGNER_ELEMENTS`](../api/drishti-designer.md#designer_elements) | constant | Every element of drishti-designer and the class it draws. |

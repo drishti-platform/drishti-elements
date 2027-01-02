@@ -15,10 +15,10 @@
  */
 /* The quick search, read one way in every library: lower-cased words, a "quoted phrase" as one word, every word found (shared vectors). */
 import test from 'node:test';
+import { searchPalette } from '../../elements/drishti-designer/src/drishti_palette.js';
 import assert from 'node:assert/strict';
 import { searchWords, hasWords, rowFilter } from '../../elements/drishti-values/src/drishti_index.js';
 import { searchOptions } from '../../elements/drishti-inputs-core/src/drishti_index.js';
-import { searchPalette } from '../../elements/drishti-designer/src/drishti_index.js';
 
 const VECTORS = [
   ['', []], ['   ', []], [null, []], ['Desk FX', ['desk', 'fx']], ['  a   b ', ['a', 'b']],

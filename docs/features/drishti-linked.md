@@ -21,7 +21,7 @@ Linked and live: one columnar frame per page (views over shared columns), typed 
 
 library [`drishti-linked`](../api/drishti-linked.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 69,337 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ```example linked-marks
 <div id="example" style="height: 760px"></div>

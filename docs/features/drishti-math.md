@@ -19,9 +19,9 @@
 
 Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker
 
-library [`drishti-math`](../api/drishti-math.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 88,437 bytes
+library [`drishti-math`](../api/drishti-math.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 88,437 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Figures computed in a browser are previews; the server's figures are the reference.
 
 ```example math-moments
 <div id="example" style="height: 320px"></div>

@@ -761,7 +761,7 @@
   /* ---- src/drishti_graph-entry.js ---- */
   __m["src/drishti_graph-entry.js"] = (function () {
 
-    return { "NODE_W": __m["src/drishti_graph-doc.js"].NODE_W, "NODE_HEAD": __m["src/drishti_graph-doc.js"].NODE_HEAD, "PORT_ROW": __m["src/drishti_graph-doc.js"].PORT_ROW, "NODE_FOOT": __m["src/drishti_graph-doc.js"].NODE_FOOT, "GRID_PX": __m["src/drishti_graph-doc.js"].GRID_PX, "nodeSize": __m["src/drishti_graph-doc.js"].nodeSize, "portPoint": __m["src/drishti_graph-doc.js"].portPoint, "splitEnd": __m["src/drishti_graph-doc.js"].splitEnd, "applyOps": __m["src/drishti_graph-doc.js"].applyOps, "GraphDoc": __m["src/drishti_graph-doc.js"].GraphDoc, "GRAPH_KEYS": __m["src/drishti_graph-canvas.js"].GRAPH_KEYS, "GraphCanvas": __m["src/drishti_graph-canvas.js"].GraphCanvas };
+    return { "applyOps": __m["src/drishti_graph-doc.js"].applyOps, "GraphDoc": __m["src/drishti_graph-doc.js"].GraphDoc, "GRAPH_KEYS": __m["src/drishti_graph-canvas.js"].GRAPH_KEYS, "GraphCanvas": __m["src/drishti_graph-canvas.js"].GraphCanvas };
   })();
   return Object.freeze(Object.assign({ library: "drishti-designer-graph", version: "5.3.0" }, __m["src/drishti_graph-entry.js"]));
 });

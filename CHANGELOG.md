@@ -19,12 +19,18 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **Preview, interface trimmed:** helpers that only the libraries themselves use are no longer exported.
+  `drishti-sandbox`: `messageSize`, `checkFrameMessage`.
+  `drishti-designer-rules`: `contrastInk`, `kindWord`, `changeKind`, `rowProblem`.
+  `drishti-designer-graph`: `NODE_W`, `NODE_HEAD`, `PORT_ROW`, `NODE_FOOT`, `GRID_PX`, `nodeSize`, `portPoint`, `splitEnd`.
+  `drishti-designer`: `flowHit`, `showFlowDrop`, `clearFlowDrop`, `paletteGroups`, `searchPalette`, `entryAttrs`, `yamlUnquote`, `parseYamlTree`, `yamlGet`, `yamlPlain`, `yamlChain`, `yamlContext`, `yamlScalar`, `yamlPlace`, `statusWords`, `PANE_IDS`, `PANE_DEFAULT`, `PANE_BREAKPOINTS`, `PANE_PHONE_ORDER`, `paneSize`, `distributeRects`, `keyHelp`.
 - **Preview, interface trimmed** (drishti-linked, drishti-linked-brush): helpers that only the libraries themselves use are no longer exported:
   `bitsOf`, `andTrees`, `pruneTree`, `slotKey`, `entryOf`, `clockWordOf`, `keysContext`, `PAGE_GROUP`, `DEFAULT_BRUSH`, `sameVersion`,
   `officialRefusal`, `qualityOf`, `withMarks`, `markWords`, `pillsOf`, `qualityWords`, `partialNote`, `ageText`, `PILL_ORDER`, `ROW_LISTING`,
   `MAX_PILLS`, and `CANVAS_KINDS` of the brush. A keys context is the plain object `{ kind: 'keys', ids }`.
-- **Stable** (was preview): `drishti-data-rdp` and `drishti-tree-compare`. Their interfaces did not change since 5.1.0; every gallery example of
-  theirs runs, and their components pass axe, mirror right to left and fit a phone.
+- **Stable** (was preview): `drishti-data-rdp`, `drishti-tree-compare`, `drishti-events-mock`, `drishti-locale-hi` (words added since 5.1.0,
+  none changed), `drishti-math` and `drishti-math-finance` (what they compute in a browser is still a preview of the server's figures). Their
+  exports did not change since 5.1.0; every gallery example of theirs runs, and their pages pass axe, mirror right to left and fit a phone.
 - **Rows with no id are really edited** (drishti-grid-model, drishti-grid-columnar): an edit, paste, undo or refusal on a row with no `id` and
   no `rowKey` said `applied` and changed nothing (5.3.0 and earlier). It now changes the row at its place; after rows are removed or
   replaced, a change made before then is refused in words. Removing such a row by its id now works in the columnar model too, and editing a

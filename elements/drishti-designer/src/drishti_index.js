@@ -21,25 +21,24 @@
    History, Impact, Propose for review). Depends on drishti-core, drishti-inputs and drishti-tree (the outline). */
 export { CommandStack, SnapshotHistory } from './drishti_commands.js';
 export { Selection } from './drishti_selection.js';
-export { GRID, MAX_H, DEFAULT_MIN_SPAN, clampSpan, clampHeight, hideRefused, sizeText, rowsFromPixels, snap, clampRect, overlaps, settle, bounds,
-  ALIGN_EDGES, alignRects, distributeRects } from './drishti_layout-rules.js';
+export {
+  GRID, MAX_H, DEFAULT_MIN_SPAN, clampSpan, clampHeight, hideRefused, sizeText, rowsFromPixels, snap, clampRect, overlaps, settle, bounds, ALIGN_EDGES, alignRects
+} from './drishti_layout-rules.js';
 export { LayoutModel } from './drishti_layout-model.js';
-export { KEY_SCHEMES, designerBindings, designerKeys, keyHelp } from './drishti_keymap.js';
+export { KEY_SCHEMES, designerBindings, designerKeys } from './drishti_keymap.js';
 export { DragHub, sortableList } from './drishti_pointer.js';
-export { flowHit, showFlowDrop, clearFlowDrop } from './drishti_layout-flow.js';
 export { LayoutCanvas } from './drishti_layout-canvas.js';
 export { clamp } from '../../drishti-kernel/src/drishti_index.js';
-export { searchPalette, paletteGroups, entryAttrs, Palette } from './drishti_palette.js';
+export { Palette } from './drishti_palette.js';
 export { commonValues, sharedSchema, Inspector } from './drishti_inspector.js';
 export { formatSections, formatValues, formatChange } from './drishti_format-schema.js';
 // the one outline is drishti-tree's TreeOutline
 export { flattenTree, findNode, isWithin, moveNode, TreeOutline as Outline } from '../../drishti-tree-core/src/drishti_index.js';
-export { yamlUnquote, parseYamlTree, yamlGet, yamlPlain, yamlChain, yamlContext } from './drishti_yaml-read.js';
-export { yamlScalar, dumpYaml, yamlRanges, pathAtLine, setKey, setKeyText, removeKey, insertItem, insertItemText, removeItem, moveItem } from './drishti_yaml-write.js';
-export { RACHANA_FUNCTION_ARGS, RACHANA_FUNCTION_HELP, YamlSchema, yamlPlace, yamlCompletions, yamlCheck, yamlHelp } from './drishti_yaml-assist.js';
+export { dumpYaml, yamlRanges, pathAtLine, setKey, setKeyText, removeKey, insertItem, insertItemText, removeItem, moveItem } from './drishti_yaml-write.js';
+export { RACHANA_FUNCTION_ARGS, RACHANA_FUNCTION_HELP, YamlSchema, yamlCompletions, yamlCheck, yamlHelp } from './drishti_yaml-assist.js';
 export { readYaml, YamlPane } from './drishti_yaml-pane.js';
-export { SHELL_ACTIONS, SHELL_MODES, SHELL_LAYOUTS, SHELL_FKEYS, statusWords, DesignerShell } from './drishti_shell.js';
-export { PANE_IDS, PANE_ARRANGEMENTS, PANE_DEFAULT, PANE_BREAKPOINTS, PANE_PHONE_ORDER, paneSize, layoutFor, nextPane } from './drishti_pane-layout.js';
+export { SHELL_ACTIONS, SHELL_MODES, SHELL_LAYOUTS, SHELL_FKEYS, DesignerShell } from './drishti_shell.js';
+export { PANE_ARRANGEMENTS, layoutFor, nextPane } from './drishti_pane-layout.js';
 export { DESIGNER_ELEMENTS, defineDesignerElements } from './drishti_designer-element.js';
 import { defineDesignerElements } from './drishti_designer-element.js';
 import { parseYamlTree, yamlGet, yamlPlain, yamlChain, yamlContext, yamlUnquote } from './drishti_yaml-read.js';

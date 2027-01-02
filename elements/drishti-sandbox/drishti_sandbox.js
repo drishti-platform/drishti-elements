@@ -748,7 +748,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "DrishtiSandbox": __m["src/drishti_sandbox_host.js"].DrishtiSandbox, "messageSize": __m["src/drishti_sandbox_host.js"].messageSize, "typed": __m["src/drishti_sandbox_host.js"].typed, "checkFrameMessage": __m["src/drishti_sandbox_host.js"].checkFrameMessage, "DrishtiNodes": __m["src/drishti_nodes.js"].DrishtiNodes, "HOST": __m["src/drishti_nodes.js"].HOST };
+    return { "DrishtiSandbox": __m["src/drishti_sandbox_host.js"].DrishtiSandbox, "typed": __m["src/drishti_sandbox_host.js"].typed, "DrishtiNodes": __m["src/drishti_nodes.js"].DrishtiNodes, "HOST": __m["src/drishti_nodes.js"].HOST };
   })();
   return Object.freeze(Object.assign({ library: "drishti-sandbox", version: "5.3.0" }, __m["src/drishti_index.js"]));
 });

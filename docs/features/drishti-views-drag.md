@@ -21,7 +21,7 @@ Drag and drop on a painted view, drawn in place: move, reorder, reparent and dro
 
 library [`drishti-views-drag`](../api/drishti-views-drag.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 33,046 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Preview: this library may change in a minor release.
 
 ```example views-drag-reorder
 <div id="example" style="height: 260px"></div>

@@ -19,9 +19,9 @@
 
 Risk maths in the browser for previews: historical value at risk and expected shortfall of a P&L vector under the server's rank rules, the tail rank, the parametric forms (normal portfolio and its components, Student t, Cornish-Fisher) and the year fraction; the same names and definitions as the server's risk maths, checked against shared test vectors; every figure is a preview
 
-library [`drishti-math-finance`](../api/drishti-math-finance.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 10,388 bytes
+library [`drishti-math-finance`](../api/drishti-math-finance.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 10,388 bytes
 
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+> Figures computed in a browser are previews; the server's figures are the reference.
 
 ```example what-if-books
 <div id="example" style="height: 640px"></div>
