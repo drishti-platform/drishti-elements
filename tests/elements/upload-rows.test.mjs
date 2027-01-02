@@ -285,6 +285,7 @@ test('file drop: nothing seeded in the raw server answer is readable by a Sutra,
     assert.equal(got.length, many ? 3 : 1);
     for (const [name, detail] of got) {
       assert.match(JSON.stringify(detail), new RegExp(seed), 'the seed is in the event for a page script');
+      assert.doesNotMatch(JSON.stringify([detail.reply, detail.replies]), new RegExp(seed), name + ': the typed reply as it is sent');
       const seen = JSON.stringify(readable(manifest.eventDetail[name].detail, detail));
       assert.doesNotMatch(seen, new RegExp(seed), name);
       assert.match(seen, /"handle":"h1"/, name);
