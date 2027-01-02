@@ -24,9 +24,7 @@ every licence file of what it unpacked under ``licenses/``. Run it again and it 
 
 Profiles: ``maths`` = numpy + scipy (the runner's, about 30 MB), ``calc`` = Calc's (about 53 MB). A folder that already holds a profile
 including the wanted one (a console with Calc installed) is left as it is. Standard library only: hosts without Drishti run it as it is.
-The pin (VERSION, SHA256, URL) equals the one of Drishti's Calc installer (tools/calcruntime.py); a Drishti guard checks it."""
-# TEMPORARY DUPLICATE (accepted until Elements 5.2, design PY-0 section 4): this file repeats the download, verification and closure logic of
-# Drishti's tools/calcruntime.py. In 5.2 calcruntime.py calls this installer and the copy there ends.
+This is the one installer: Drishti's Calc installer (tools/calcruntime.py) installs profile ``calc`` through it."""
 from __future__ import annotations
 
 import argparse

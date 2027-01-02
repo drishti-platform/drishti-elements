@@ -13,8 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
 /* The shared Pyodide start (drishti_python-start.js) against a stand-in module: what Pyodide is told for drishti-python's worker and for
-   Calc's, the same-origin refusal, the file: case under Node and the hiding of js. It also holds the start to the worker's own start-up
-   until the worker imports it. The real runtime: python-vectors.test.mjs. */
+   Calc's, the same-origin refusal, the file: case under Node and the hiding of js. It also holds the worker to this one start. The real runtime: python-vectors.test.mjs. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -61,7 +60,8 @@ test('js and pyodide_js are unregistered; a runtime that has neither is no error
   assert.doesNotThrow(() => hideJsModules({ unregisterJsModule: () => { throw new Error('none'); } }));
 });
 
-test('until the worker imports the start module, its own start-up names the same files', () => {
+test('the runner worker starts through this module and has no start of its own', () => {
   const src = readFileSync(new URL('../../elements/drishti-python/drishti_python-worker.js', import.meta.url), 'utf8');
-  assert.match(src, /indexURL: at, packageBaseUrl: at, lockFileURL: at \+ 'pyodide-lock\.json', stdLibURL: at \+ 'python_stdlib\.zip', cdnUrl: at,/);
+  assert.match(src, /py = await startPyodide\(runtime, \{ here: self\.location\.href \}\);/);
+  assert.doesNotMatch(src, /loadPyodide|indexURL|unregisterJsModule/);
 });

@@ -27,9 +27,8 @@
    The response that serves this file carries the host's worker policy: script-src 'self' 'wasm-unsafe-eval' (and connect-src naming only the
    host's static files and the runtime). That exception is on this file's response alone; no page ever has it. Started by PythonRunner
    (src/drishti_python-runner.js). */
-// TEMPORARY DUPLICATE (accepted until Elements 5.2, design PY-0 section 4): the runtime start-up below repeats Drishti Calc's worker
-// (drishti-console/web/static/js/drishti_calc-worker.js, init). In 5.2 both share one start-up module.
 import { checkValue, freezeValue } from './src/drishti_python-shapes.js';
+import { startPyodide, sameOrigin, hideJsModules } from './drishti_python-start.js';
 
 const KEYS = ['args', 'id', 'name'];
 const PRELUDE = [
@@ -73,24 +72,10 @@ const fns = new Map();
 
 function post(msg, transfer) { self.postMessage(msg, transfer || []); }
 
-/** @private an address the host set must be a path on this origin (never another site, never a data: or blob: URL) */
-function sameOrigin(path) {
-  const u = new URL(String(path), self.location.href);
-  if (u.origin !== self.location.origin) { throw new Error('refused: ' + path + ' is not on this origin'); }
-  return u.href;
-}
-
 async function boot(runtime, id) {
-  const base = sameOrigin(runtime);
   post({ id, progress: 'Preparing Python…' });
-  const { loadPyodide } = await import(base + 'pyodide.mjs');
-  const at = base.indexOf('file:') === 0 ? decodeURIComponent(new URL(base).pathname) : base;   // file: only under Node (the vector tests): Pyodide reads paths there
-  py = await loadPyodide({
-    indexURL: at, packageBaseUrl: at, lockFileURL: at + 'pyodide-lock.json', stdLibURL: at + 'python_stdlib.zip', cdnUrl: at,
-    stdout: () => {}, stderr: () => {}
-  });
-  // js and pyodide_js leave Pyodide's own module table (its finder's jsproxies on sys.meta_path), not only sys.modules (S15 review 6.5)
-  ['js', 'pyodide_js'].forEach((n) => { try { py.unregisterJsModule(n); } catch (e) { /* not registered in this runtime */ } });
+  py = await startPyodide(runtime, { here: self.location.href });
+  hideJsModules(py);     // declared functions only: js and pyodide_js leave Pyodide's own module table, not only sys.modules (PRELUDE)
   py.runPython(PRELUDE);
 }
 
@@ -117,7 +102,7 @@ function failure(err, file) {
 async function fnOf(name) {
   if (fns.has(name)) { return fns.get(name); }
   const f = table[name];
-  const res = await fetch(sameOrigin(f.url), { credentials: 'same-origin' });
+  const res = await fetch(sameOrigin(f.url, self.location.href), { credentials: 'same-origin' });
   if (!res.ok) { throw new Error('the function file of ' + name + ' answered ' + res.status); }
   const src = await res.text();
   const wanted = (f.packages || []).filter((p) => !(py.loadedPackages || {})[p]);

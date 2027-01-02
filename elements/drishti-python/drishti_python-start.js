@@ -12,9 +12,8 @@
  * copyright holder.
  *
  * See the LICENSE file in the root of this repository.
-/* The one start of the Pyodide runtime in a worker, for drishti-python's worker and Drishti Calc's (design PY-0 section 4: the 5.2 end of the
-   two start-ups). A worker-side module beside the worker: a worker imports it, never the page bundle. It only loads the interpreter; what a worker
-   does with it afterwards (Calc's bridge and cell output; drishti-python's prelude) stays with that worker. Everything is read from one
+/* The one start of the Pyodide runtime in a worker, for drishti-python's worker and Drishti Calc's. A worker-side module beside
+   the worker: a worker imports it, never the page bundle. It only loads the interpreter; what a worker does with it afterwards (Calc's bridge and cell output; drishti-python's prelude) stays with that worker. Everything is read from one
    folder on the worker's own origin, so Pyodide has no reason to look anywhere else. */
 
 /**
@@ -53,7 +52,7 @@ export async function startPyodide(runtime, o) {
 
 /**
  * Takes Pyodide's `js` and `pyodide_js` modules out of its own module table (its finder's proxies, not only sys.modules), for a worker that
- * runs declared functions only (S15 review 6.5). A worker whose Python is meant to reach JavaScript (Calc) does not call it.
+ * runs declared functions only. A worker whose Python is meant to reach JavaScript (Calc) does not call it.
  * @param {Object} py the interpreter
  * @returns {void}
  */

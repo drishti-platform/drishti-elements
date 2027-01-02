@@ -69,7 +69,6 @@ def test_drishti_python_is_on_request_only():
     assert lib["stability"] == "preview" and lib["requires"] == ["drishti-kernel"] and "indexOrder" not in lib
     worker = (LIB / "drishti_python-worker.js").read_text(encoding="utf-8")
     runner = (LIB / "src" / "drishti_python-runner.js").read_text(encoding="utf-8")
-    assert "Elements 5.2" in worker and "TEMPORARY DUPLICATE" in worker, "the worker's start-up duplicate of Calc's is marked for 5.2"
     assert "serviceWorker" not in worker + runner, "no service worker (design PY-0, P5)"
     assert "micropip" not in worker and "loadPackagesFromImports" not in worker, "the worker installs nothing a function did not declare"
 
@@ -166,4 +165,11 @@ def test_the_installer_pin_and_profiles():
     assert re.fullmatch(r"[0-9a-f]{64}", R.SHA256) and R.URL.endswith(f"/{R.VERSION}/pyodide-{R.VERSION}.tar.bz2")
     assert R.URL.startswith("https://github.com/pyodide/pyodide/releases/download/")
     assert R.DEST.relative_to(ROOT).parts[0] == "target", "installed into the git-ignored build folder, never committed"
-    assert "TEMPORARY DUPLICATE" in (ROOT / "tools" / "elements" / "python_runtime.py").read_text(encoding="utf-8")
+
+
+def test_the_runner_worker_starts_pyodide_through_the_one_shared_start():
+    worker = (LIB / "drishti_python-worker.js").read_text(encoding="utf-8")
+    assert re.search(r"^import \{[^}]*\bstartPyodide\b[^}]*\bhideJsModules\b[^}]*\} from './drishti_python-start\.js';$", worker, re.M) or \
+        re.search(r"^import \{[^}]*\bhideJsModules\b[^}]*\bstartPyodide\b[^}]*\} from './drishti_python-start\.js';$", worker, re.M)
+    for own in ("loadPyodide", "unregisterJsModule", "function sameOrigin"):
+        assert own not in worker, f"the worker keeps its own {own}"

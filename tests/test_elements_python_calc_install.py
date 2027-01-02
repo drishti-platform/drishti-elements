@@ -11,8 +11,8 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""The one Pyodide installer against what Drishti's Calc needs of it (PY-2, Elements 5.2): tools/calcruntime.py will call
-tools/elements/python_runtime.py with profile ``calc``. A folder Calc's installer already filled must be taken as installed (no new
+"""The one Pyodide installer against what Drishti's Calc needs of it (Drishti's tools/calcruntime.py calls
+tools/elements/python_runtime.py with profile ``calc``). A folder Calc's installer already filled must be taken as installed (no new
 download), and the profile must hold Calc's packages. The unpacking itself: test_elements_python.py, on a made-up archive."""
 import importlib.util
 from pathlib import Path

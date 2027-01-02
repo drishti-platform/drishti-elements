@@ -274,10 +274,10 @@ test('one runner per page through the kernel registry; the library is a preview,
   assert.equal(P.PYTHON_WORKER, 'elements/drishti-python/drishti_python-worker.js');
 });
 
-test('the worker unregisters js and pyodide_js from Pyodide before the prelude, and answers nothing more after a fatal error (S15 review 6.5, 6.7)', () => {
+test('the worker unregisters js and pyodide_js from Pyodide before the prelude, and answers nothing more after a fatal error', () => {
   const src = readFileSync(new URL('../../elements/drishti-python/drishti_python-worker.js', import.meta.url), 'utf8');
   const boot = src.slice(src.indexOf('async function boot('), src.indexOf('py.runPython(PRELUDE)'));
-  assert.match(boot, /\['js', 'pyodide_js'\]\.forEach\(\(n\) => \{ try \{ py\.unregisterJsModule\(n\); \}/);
+  assert.match(boot, /hideJsModules\(py\);/);          // what it unregisters: python-start.test.mjs
   assert.match(src, /if \(fatal\) \{ post\(\{ id, ok: false, error: fatal \}\); return; \}/);
   assert.match(src, /out\.fatal = true;/);
 });
