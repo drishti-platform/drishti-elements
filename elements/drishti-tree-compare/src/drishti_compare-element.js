@@ -83,7 +83,7 @@ export function defineCompareElement(registry, win) {
 /**
  * Two runs of spans side by side, with what was added, removed, slower or faster.
  * @element drishti-spans-compare
- * @fires drishti:ready {{ compare: object }} After the element has drawn; `detail.compare` is the plain JavaScript SpansCompare.
+ * @fires drishti:ready {{ compare: import('./drishti_compare-view.js').SpansCompare }} After the element has drawn; `detail.compare` is the plain JavaScript SpansCompare.
  * @attr density `comfortable`, `compact` or `terminal`.
  * @attr changes-only When present, only the rows that changed are shown.
  * @prop a The spans of run A.

@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **Stable** (was preview): `drishti-data-rdp` and `drishti-tree-compare`. Their interfaces did not change since 5.1.0; every gallery example of
+  theirs runs, and their components pass axe, mirror right to left and fit a phone.
 - **Rows with no id are really edited** (drishti-grid-model, drishti-grid-columnar): an edit, paste, undo or refusal on a row with no `id` and
   no `rowKey` said `applied` and changed nothing (5.3.0 and earlier). It now changes the row at its place; after rows are removed or
   replaced, a change made before then is refused in words. Removing such a row by its id now works in the columnar model too, and editing a

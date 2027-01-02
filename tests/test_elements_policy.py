@@ -73,14 +73,22 @@ STABLE_GATE = {
         "phone": "tests/test_elements_kits_browser.py::test_the_bound_page_fits_a_phone",
     },
 }
+#: the libraries made stable from preview, and the one test of each kind that the gate over their gallery pages gives each of them
+PROMOTED = ("drishti-data-rdp", "drishti-tree-compare")
+STABLE_GATE.update({lib: {kind: f"tests/test_elements_promoted_browser.py::{name}" for kind, name in (
+    ("browser", "test_every_example_runs"), ("axe", "test_passes_axe"), ("rtl", "test_mirrors_right_to_left"), ("phone", "test_fits_a_phone"))}
+    for lib in PROMOTED})
 GATE_KINDS = ("browser", "axe", "rtl", "phone")
 
 
 def test_a_library_made_stable_in_5_has_its_browser_axe_rtl_and_phone_tests():
     made = sorted(n for n, s in LIBRARIES.items() if s.get("stability") == "stable" and s.get("since") == "5.0.0")
     assert not [n for n in made if n not in STABLE_GATE], "a library made stable needs its browser, axe, right-to-left and phone tests in STABLE_GATE"
+    assert [n for n in PROMOTED if LIBRARIES[n]["stability"] != "stable"] == []
+    covered = (ROOT / "tests" / "test_elements_promoted_browser.py").read_text(encoding="utf-8").split("LIBS = [")[1].split("]")[0]
+    assert [n for n in PROMOTED if f'"{n}"' not in covered] == []                                      # the gate's tests really run for it
     missing = []
-    for lib in made:
+    for lib in made + sorted(PROMOTED):
         assert sorted(STABLE_GATE[lib]) == sorted(GATE_KINDS), lib
         for kind, ref in STABLE_GATE[lib].items():
             path, name = ref.split("::")

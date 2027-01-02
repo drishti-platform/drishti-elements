@@ -48,7 +48,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
 | [`drishti-data-core`](api/drishti-data-core.md) | stable | 2 | 62,574 | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `kernel`, `values` |
-| [`drishti-data-rdp`](api/drishti-data-rdp.md) | preview | 3 | 52,394 | The Data Protocol client: rdpSource and its wire | `kernel`, `values`, `data-core` |
+| [`drishti-data-rdp`](api/drishti-data-rdp.md) | stable | 3 | 52,394 | The Data Protocol client: rdpSource and its wire | `kernel`, `values`, `data-core` |
 
 ## Designer
 
@@ -170,7 +170,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-tree-decomposition`](api/drishti-tree-decomposition.md) | stable | 2 | 11,733 | The decomposition tree | `kernel`, `values` |
 | [`drishti-tree-core`](api/drishti-tree-core.md) | stable | 3 | 95,295 | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-tree-spans`](api/drishti-tree-spans.md) | stable | 4 | 39,150 | Spans: a trace, a Gantt chart and a timeline of one shared time axis | `kernel`, `values`, `visual`, `tree-core` |
-| [`drishti-tree-compare`](api/drishti-tree-compare.md) | preview | 5 | 34,113 | Run compare: two aligned span waterfalls with change tones and deltas (a lazy part) | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
+| [`drishti-tree-compare`](api/drishti-tree-compare.md) | stable | 5 | 34,113 | Run compare: two aligned span waterfalls with change tones and deltas (a lazy part) | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
 | [`drishti-tree-sequence`](api/drishti-tree-sequence.md) | stable | 5 | 41,472 | Sequence diagrams | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
 | [`drishti-tree-grid`](api/drishti-tree-grid.md) | stable | 6 | 28,879 | The indented tree with measures, on the grid's tree data, and the table tree | `kernel`, `values`, `visual`, `tree-core`, `grid-view` |
 

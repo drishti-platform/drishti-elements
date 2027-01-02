@@ -13,6 +13,7 @@
   "drishti-inputs-filters/drishti_options.schema.json": "ca121af2f5310e2b38c0fcb7eb91ca767f0f04f148792bc1862a34409d981ca7",
   "drishti-inputs-forms/drishti_options.schema.json": "f911bb0bc5dec1dde2b4801e1449ede390bb1f810877ea9cea36572b95a68279",
   "drishti-inputs-more/drishti_options.schema.json": "c871e19bb00ae82c6642b82c758869d07b078e7f692cf812e73b22e46a916a81",
+  "drishti-tree-compare/drishti_options.schema.json": "ab16ce7c4871a9f251d9e17f11cabdf5191c72dffd3f1b6ddd63611bef90d93f",
   "drishti-tree-core/drishti_options.schema.json": "9d325ac4910d01172196bba4186ca03c9901267fddccb1e5002683b8b878a41c",
   "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
   "drishti-tree-spans/drishti_options.schema.json": "2b4f92287763e3dc4011a04b98c951d725e820ac89f01c47189c184eb37c9e8c",
@@ -4980,6 +4981,135 @@
    ],
    "slots": [],
    "alt": "A spans"
+  },
+  {
+   "kind": "el.spans-compare",
+   "label": "Spans compare",
+   "tag": "drishti-spans-compare",
+   "library": "drishti-tree-compare",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Two runs of spans side by side, with what was added, removed, slower or faster.",
+   "schema": "drishti-tree-compare/drishti_options.schema.json#/$defs/drishti-spans-compare",
+   "options": {
+    "a": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the spans of run A (the rows of the spans component)"
+    },
+    "b": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the spans of run B"
+    },
+    "pairs": {
+     "class": "value",
+     "type": "json",
+     "doc": "the matching (default: by id)"
+    },
+    "labels": {
+     "class": "value",
+     "type": "json",
+     "doc": "the names of the two runs (default \"Run A\", \"Run B\")"
+    },
+    "measures": {
+     "class": "data",
+     "type": "json",
+     "doc": "figures; each shows A, B and its change"
+    },
+    "density": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "comfortable",
+      "compact",
+      "terminal"
+     ],
+     "doc": "how tight the rows are"
+    },
+    "height": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the rows' viewport in pixels"
+    },
+    "now": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the clock open spans grow to"
+    },
+    "tones": {
+     "class": "value",
+     "type": "json",
+     "doc": "status word to tone"
+    },
+    "changeTones": {
+     "class": "value",
+     "type": "json",
+     "doc": "change word to tone"
+    },
+    "tolerance": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a difference in time no larger than this is no change (when the change is derived)"
+    },
+    "changesOnly": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "show only the rows that changed"
+    },
+    "formatTime": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "an offset from a run's first start as text"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the name for a screen reader (default \"Run compare\")"
+    },
+    "chrome": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "false: no toolbar"
+    }
+   },
+   "events": [
+    "ready"
+   ],
+   "eventDetail": {
+    "ready": {
+     "dom": "drishti:ready",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "compare": {
+        "x-code": "SpansCompare"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "After the element has drawn; `detail.compare` is the plain JavaScript SpansCompare."
+    }
+   },
+   "bind": {},
+   "data": [
+    {
+     "path": "a",
+     "shape": "rows"
+    },
+    {
+     "path": "b",
+     "shape": "rows"
+    },
+    {
+     "path": "measures",
+     "shape": "rows"
+    }
+   ],
+   "slots": [],
+   "alt": "A spans compare"
   },
   {
    "kind": "el.split",

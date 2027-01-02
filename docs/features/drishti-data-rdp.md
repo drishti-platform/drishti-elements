@@ -19,9 +19,7 @@
 
 The Drishti Data Protocol client: a grid's rows from a server that speaks it (pages, filters, sorts, Arrow or NDJSON, a followed change feed), the graph and live-set helpers, and the wire
 
-library [`drishti-data-rdp`](../api/drishti-data-rdp.md) · stability [preview](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,394 bytes
-
-> Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
+library [`drishti-data-rdp`](../api/drishti-data-rdp.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 52,394 bytes
 
 ```example rdp-source-now
 <div id="example" style="height: 460px"></div>

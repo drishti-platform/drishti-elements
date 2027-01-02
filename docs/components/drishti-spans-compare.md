@@ -19,7 +19,7 @@
 
 Put two runs of the same work side by side and see what changed: added, removed, slower, faster or a different status.
 
-library [`drishti-tree-compare`](../api/drishti-tree-compare.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 34,113 bytes · not form-associated · light DOM
+library [`drishti-tree-compare`](../api/drishti-tree-compare.md) · stability [stable](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 34,113 bytes · not form-associated · light DOM
 
 ```example compare-nightly
 <drishti-spans-compare density="compact"></drishti-spans-compare>
@@ -102,7 +102,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` | `{ compare: object }` | After the element has drawn; `detail.compare` is the plain JavaScript SpansCompare. |
+| `drishti:ready` | `{ compare: import('./drishti_compare-view.js').SpansCompare }` | After the element has drawn; `detail.compare` is the plain JavaScript SpansCompare. |
 
 ### Methods
 

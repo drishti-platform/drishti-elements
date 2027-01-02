@@ -29,7 +29,7 @@ import type { FilterBarOptions, FilterBarValue } from '@drishti/elements/inputs-
 import type { ColumnMapOptions, FormOptions } from '@drishti/elements/inputs-forms';
 import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOptions, TagsInputOptions, WizardOptions } from '@drishti/elements/inputs-more';
 import type { BulkBarOptions, ProgressOptions, UploadListOptions } from '@drishti/elements/inputs-runs';
-import type { CompareOptions } from '@drishti/elements/tree-compare';
+import type { CompareOptions, SpansCompare } from '@drishti/elements/tree-compare';
 import type { OutlineOptions, Tree, TreeOptions } from '@drishti/elements/tree-core';
 import type { Sequence, SequenceEvent, SequenceOptions } from '@drishti/elements/tree-sequence';
 import type { Span, Spans, SpansOptions } from '@drishti/elements/tree-spans';
@@ -468,7 +468,7 @@ export interface DrishtiSpansElement extends HTMLElement {
 
 /** The detail of each event of <drishti-spans-compare> that its library types. */
 export interface DrishtiSpansCompareEvents {
-  'drishti:ready': { compare: Record<string, any> };
+  'drishti:ready': { compare: SpansCompare };
 }
 
 /** <drishti-spans-compare> of drishti-tree-compare. */
