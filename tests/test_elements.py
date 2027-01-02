@@ -16,6 +16,8 @@
 file names prefixed. The libraries' unit tests in Node and the exported workbook: test_elements_node.py (they start Node)."""
 import importlib.util
 import json
+import re
+import sys
 
 import pytest
 
@@ -54,6 +56,25 @@ def test_every_file_of_ours_is_prefixed_and_every_library_is_in_the_manifest():
         assert (ELEMENTS / name / spec["entry"]).is_file()
         for css in spec.get("css", []):
             assert (ROOT / css).is_file(), f"{name} needs {css}"
+
+
+def test_every_component_page_lists_the_events_of_its_manifest():
+    """The Events table of docs/components/<tag>.md has a row for every event of the element's manifest, and no row the manifest does not have
+    unless the element's own code sends it."""
+    sys.path.insert(0, str(ROOT / "tools" / "elements"))
+    import custom_elements
+    sent = {e["tag"]: set(e["events"]) for e in custom_elements.elements(words=False)}
+    wrong = {}
+    for kind in json.loads((ELEMENTS / "drishti_kinds.json").read_text(encoding="utf-8"))["kinds"]:
+        page = (ROOT / "docs" / "components" / f"{kind['tag']}.md").read_text(encoding="utf-8")
+        table = page.split("\n### Events\n", 1)[1].split("\n### Methods\n", 1)[0]
+        rows = set(re.findall(r"^\| `([^`]+)`", table, re.M))
+        want = {e["dom"] for e in kind["eventDetail"].values()}
+        missing, extra = want - rows, {r for r in rows - want - sent.get(kind["tag"], set())}
+        extra |= {r for r in rows if "<name>" in r and any(w.startswith(r.split("<")[0]) for w in want)}
+        if missing or extra:
+            wrong[kind["tag"]] = {"missing": sorted(missing), "extra": sorted(extra)}
+    assert not wrong, f"component pages and manifest disagree on events (python3 tools/docs/elements_api.py): {wrong}"
 
 
 #: The size of one Elements module: a module over it is split by what it does, never trimmed of its comments.

@@ -103,7 +103,22 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:ready` | `{ shell: import('./drishti_shell-view.js').Shell }` | After the element has drawn; `detail.shell` is the plain JavaScript Shell. |
-| `drishti:shell-<name>` | `object` | Every event of the Shell reaches the page under this family of names, shell-theme, shell-route and the others above; detail is that event's own. |
+| `drishti:shell-action` | `{ id: string, label: string, effects: ShellEffect[] }` | When a page action is pressed. |
+| `drishti:shell-asof` | `{ date: string, knownAt: string }` | When the as-of date is changed. |
+| `drishti:shell-command` | `{ text: string }` | When a command is submitted in the command line. |
+| `drishti:shell-dismiss` | `{ id: string }` | When a notice is dismissed. |
+| `drishti:shell-fill` | `{ command: string }` | When a command is about to be put in the command line. |
+| `drishti:shell-find` | `{}` | When the find button is pressed. |
+| `drishti:shell-keys` | `{}` | When the keyboard help is asked for. |
+| `drishti:shell-link` | `{ href: string }` | When a link in the chrome is followed. |
+| `drishti:shell-live` | `{ on: boolean }` | When live updating is switched. |
+| `drishti:shell-menu` | `{ id: string, open: boolean }` | When a menu opens or closes. |
+| `drishti:shell-packs` | `{ names: string[] }` | When packs are chosen. |
+| `drishti:shell-route` | `{ route: ShellRoute }` | When a route link or button is picked. |
+| `drishti:shell-server` | `{ id: string }` | When a server is picked. |
+| `drishti:shell-sign-out` | `{}` | When sign out is picked. |
+| `drishti:shell-theme` | `{ theme: string }` | When a theme is picked. |
+| `drishti:shell-tool` | `{ name: string }` | When a tool button is pressed. |
 
 ### Methods
 
