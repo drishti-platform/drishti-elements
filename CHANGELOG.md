@@ -17,7 +17,7 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 5.3.0 (unreleased)
+## 5.3.0 (2027-01-02)
 
 - **New library drishti-inputs-runs** (preview): `<drishti-progress>` draws the runs of a long job from the rows a server sends (the newest
   as a bar or as named steps, earlier runs as a list); `drishti:done`, `drishti:failed` and `drishti:cancelled` are raised once per run, never
