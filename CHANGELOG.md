@@ -36,6 +36,13 @@ Each release lists what changed, by library. One version for every library: the 
   adds `replies`, one `{path, status, reply}` per file sent. `body` is unchanged. With a typed reply the element is now offered to a Sutra
   as `el.file-drop`; `replyFacts` moved to drishti-inputs-core (drishti-inputs-runs still exports it).
 
+### Security
+
+- **CSV files can no longer carry a formula** (drishti-values, so the grid, chart, graph, tree and view exports): text that starts with
+  `=`, `+`, `-`, `@`, a tab or a carriage return, and is not a plain number, is written after a `'`, so a spreadsheet shows it and does not
+  run it. That includes formatted text such as `-1,234.50` or `+4.2%`. `toCsv(table, { formulas: 'keep' })` writes it as it is, for a
+  program that reads the file.
+
 ## 5.3.0 (unreleased)
 
 - **New library drishti-inputs-runs** (preview): `<drishti-progress>` draws the runs of a long job from the rows a server sends (the newest

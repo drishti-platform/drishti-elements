@@ -26,7 +26,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-icons`](api/drishti-icons.md) | stable | 1 | 182,914 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | stable | 1 | 12,078 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | stable | 1 | 19,430 | Resize handles for panels and tables | `kernel` |
-| [`drishti-values`](api/drishti-values.md) | stable | 1 | 63,720 | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value | `kernel` |
+| [`drishti-values`](api/drishti-values.md) | stable | 1 | 64,061 | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value | `kernel` |
 | [`drishti-app`](api/drishti-app.md) | stable | 2 | 71,934 | The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour | `kernel`, `values`, `keys`, `resize` |
 | [`drishti-visual`](api/drishti-visual.md) | stable | 2 | 20,728 | Tone and ramp colours, sparkline, Explain's drawing, the figure tile | `kernel`, `values` |
 
@@ -198,15 +198,15 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 95,920 bytes | 1 |
-| A grid | `grid-view` | 988,012 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,081,296 bytes | 12 |
-| A chart | `chart-core` | 446,349 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 396,530 bytes | 5 |
-| A network | `graph-core` | 466,804 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 513,371 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 545,885 bytes + ECharts | 7 |
-| In-page events | `events-core` | 252,346 bytes | 3 |
-| The designer | `designer` | 776,873 bytes | 10 |
+| A grid | `grid-view` | 988,353 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,081,637 bytes | 12 |
+| A chart | `chart-core` | 446,690 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 396,871 bytes | 5 |
+| A network | `graph-core` | 467,145 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 513,712 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,226 bytes + ECharts | 7 |
+| In-page events | `events-core` | 252,687 bytes | 3 |
+| The designer | `designer` | 777,214 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

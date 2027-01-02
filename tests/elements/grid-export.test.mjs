@@ -19,6 +19,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import * as K from '../../elements/drishti-kernel/src/drishti_index.js';
+import { toCsv } from '../../elements/drishti-values/src/drishti_index.js';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as X from '../../elements/drishti-grid-export/src/drishti_index.js';
 
@@ -103,4 +104,11 @@ test('the model exports a workbook through the lazy part, and the server hook ge
   assert.match(z['xl/worksheets/sheet1.xml'], /SUBTOTAL\(109,B2:B3\)/);
   const got = await m.exportOnServer((req) => req, { format: 'csv' });
   assert.equal(got.format, 'csv'); assert.deepEqual(got.columns, ['desk', 'qty']); assert.equal(got.rowCount, 2);
+});
+
+test('csv: text a spreadsheet would run as a formula is written as text; a plain number and formulas: keep are left', () => {
+  const table = { columns: [{ header: '=h', type: 'text' }], rows: [['=HYPERLINK("http://x","y")'], ['@SUM(A1)'], ['+1+1'], ['-1.5'], ['+2e3'], ['-x'], ['\tt'], ['\rr'], ['a=b'], [-7], [{ f: '=1', v: '=2' }]] };
+  const lines = toCsv(table, { bom: false }).split('\r\n');
+  assert.deepEqual(lines, ["'=h", "\"'=HYPERLINK(\"\"http://x\"\",\"\"y\"\")\"", "'@SUM(A1)", "'+1+1", '-1.5', '+2e3', "'-x", "'\tt", "\"'\rr\"", 'a=b', '-7', "'=2", '']);
+  assert.equal(toCsv({ columns: table.columns, rows: [['@SUM(A1)']] }, { bom: false, formulas: 'keep' }), '=h\r\n@SUM(A1)\r\n');
 });

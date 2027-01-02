@@ -19,7 +19,7 @@
 
 Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value
 
-library [`drishti-values`](../api/drishti-values.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 63,720 bytes
+library [`drishti-values`](../api/drishti-values.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 64,061 bytes
 
 ```example state-error
 <div id="example" style="height: 200px"></div>

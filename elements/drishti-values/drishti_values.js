@@ -748,18 +748,23 @@
   __m["src/drishti_files.js"] = (function () {
     var __i = __m["src/drishti_format.js"], formatNamed = __i.formatNamed, hasFormat = __i.hasFormat;
     var isoDate = __m["src/drishti_dates.js"].isoDate;
+    const FORMULA = /^[=+\-@\t\r]/;
+    const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
     function toCsv(t, o) {
       o = o || {};
       const sep = o.separator || ',', dec = o.decimal || '.', all = o.quote === 'all', eol = o.eol === 'lf' ? '\n' : '\r\n';
       if (dec !== '.' && dec === sep) { throw new Error('the decimal mark and the separator are both "' + sep + '"'); }
+      const safe = (s) => (o.formulas !== 'keep' && FORMULA.test(s) && !NUMBER.test(s) ? "'" + s : s);
       const cell = (v, c) => {
         let s;
+        const text = typeof v === 'string' || (!!v && typeof v === 'object' && typeof v.v === 'string');
         if (v === null || v === undefined) { s = ''; }
         else if (o.formatted && c && typeof c.format === 'string' && hasFormat(c.format)) { s = formatNamed(c.format, v); }
         else if (v instanceof Date) { s = isoDate(v); }
         else if (typeof v === 'object' && 'f' in v) { s = v.v === undefined || v.v === null ? '' : String(v.v); }
         else if (typeof v === 'number' && dec !== '.') { s = String(v).replace('.', dec); }
         else { s = String(v); }
+        if (text) { s = safe(s); }
         return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) || (all && s !== '') ? '"' + s.replace(/"/g, '""') + '"' : s;
       };
       const lines = o.heading === false ? [] : [t.columns.map((c) => cell(c.header)).join(sep)];

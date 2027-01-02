@@ -27,27 +27,36 @@ import { isoDate } from './drishti_dates.js';
  * @property {boolean[]} [bold] rows drawn bold (group rows and totals)
  */
 
+/* how a spreadsheet reads a formula, and a plain number, which it reads as one */
+const FORMULA = /^[=+\-@\t\r]/;
+const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
 /**
  * The table as CSV text.
  * @param {ExportTable} t
- * @param {{formatted: boolean, separator: string, bom: boolean, quote: ('needed'|'all'), eol: ('crlf'|'lf'), decimal: string, heading: boolean}} [o]
+ * @param {{formatted: boolean, separator: string, bom: boolean, quote: ('needed'|'all'), eol: ('crlf'|'lf'), decimal: string, heading: boolean, formulas: ('escape'|'keep')}} [o]
  *   formatted: values as shown (named formats), else raw (default); separator default ","; bom default true; quote "all" quotes every
  *   value (default "needed"); eol default "crlf"; decimal default "." (a "," with the separator "," is refused); heading false leaves
- *   the heading row out. A cell {f, v} (a formula) writes its figure v.
+ *   the heading row out. A cell {f, v} (a formula) writes its figure v. Text that a spreadsheet would run as a formula (it starts with
+ *   =, +, -, @, a tab or a carriage return, and is not a plain number) is written after a ' unless formulas is "keep" (for a program
+ *   that reads the file).
  * @returns {string}
  */
 export function toCsv(t, o) {
   o = o || {};
   const sep = o.separator || ',', dec = o.decimal || '.', all = o.quote === 'all', eol = o.eol === 'lf' ? '\n' : '\r\n';
   if (dec !== '.' && dec === sep) { throw new Error('the decimal mark and the separator are both "' + sep + '"'); }
+  const safe = (s) => (o.formulas !== 'keep' && FORMULA.test(s) && !NUMBER.test(s) ? "'" + s : s);
   const cell = (v, c) => {
     let s;
+    const text = typeof v === 'string' || (!!v && typeof v === 'object' && typeof v.v === 'string');
     if (v === null || v === undefined) { s = ''; }
     else if (o.formatted && c && typeof c.format === 'string' && hasFormat(c.format)) { s = formatNamed(c.format, v); }
     else if (v instanceof Date) { s = isoDate(v); }
     else if (typeof v === 'object' && 'f' in v) { s = v.v === undefined || v.v === null ? '' : String(v.v); }
     else if (typeof v === 'number' && dec !== '.') { s = String(v).replace('.', dec); }
     else { s = String(v); }
+    if (text) { s = safe(s); }
     return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) || (all && s !== '') ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   const lines = o.heading === false ? [] : [t.columns.map((c) => cell(c.header)).join(sep)];
