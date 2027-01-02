@@ -127,6 +127,19 @@ test('drag layer: M, Shift+F10, the menu key and a right click raise move-to; no
   assert.deepEqual(t.got, [['move-to', { panel: 'queue', key: 'r2' }], ['move-to', { panel: 'board', key: 'T1042' }], ['move-to', { panel: 'tree', key: 'CP-118' }], ['move-to', { panel: 'queue', key: 'r3' }]]);
 });
 
+test('drag layer: inside a shadow root the place under the pointer is asked of that root, not of the document (which answers the host)', () => {
+  const t = page();
+  let under = null;
+  t.d.elementFromPoint = () => null;                                                 // the document sees only the host element
+  t.root.getRootNode = () => ({ elementFromPoint: () => under });
+  t.press(t.row('r4').children[0]);
+  under = t.row('r2').children[0];
+  t.d.body.dispatchEvent(new FakeEvent('pointermove', { clientX: 40, clientY: 40, button: 0, pointerType: 'mouse', bubbles: true }));
+  assert.equal(t.row('r2').classList.contains('dv-drag-line-before'), true);
+  t.release();
+  assert.deepEqual(t.got, [['reorder', { panel: 'queue', key: 'r4', before: 'r2' }]]);
+});
+
 test('drag layer: a reorder shows its line, raises reorder, the row waits dimmed at its target, the host\'s answer and draw settle it', () => {
   const t = page();
   t.press(t.row('r4').children[0]);

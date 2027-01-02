@@ -18,7 +18,7 @@
 
 Drag and drop on a painted view, drawn in place: move, reorder, reparent and drop with typed targets, the keyboard and menu way, and the item dimmed at its target until the host answers
 
-Bundle `elements/drishti-views-drag/drishti_views_drag.js`, global `Drishti.elements.views_drag`, declarations `elements/drishti-views-drag/drishti-views-drag.d.ts`; layer 4, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 32,906 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-drag/drishti_views_drag.js`, global `Drishti.elements.views_drag`, declarations `elements/drishti-views-drag/drishti-views-drag.d.ts`; layer 4, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 33,046 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

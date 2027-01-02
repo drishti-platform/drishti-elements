@@ -182,7 +182,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-views-core`](api/drishti-views-core.md) | stable | 3 | 212,788 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
 | [`drishti-views-board`](api/drishti-views-board.md) | stable | 4 | 27,319 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | stable | 4 | 7,559 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
-| [`drishti-views-drag`](api/drishti-views-drag.md) | preview | 4 | 32,906 | Drag layer of the painted view (move, reorder, drop, Move to…) | `kernel`, `views-core` |
+| [`drishti-views-drag`](api/drishti-views-drag.md) | preview | 4 | 33,046 | Drag layer of the painted view (move, reorder, drop, Move to…) | `kernel`, `views-core` |
 | [`drishti-views-kinds`](api/drishti-views-kinds.md) | stable | 4 | 57,303 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
 | [`drishti-views-overlays`](api/drishti-views-overlays.md) | stable | 4 | 37,340 | Overlays: dialogs, drawers, the form answer, menus | `kernel`, `views-core` |
 | [`drishti-views-shell`](api/drishti-views-shell.md) | stable | 4 | 47,002 | The page chrome: the Shell and &lt;elements-shell&gt; | `kernel`, `views-core` |
