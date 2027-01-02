@@ -21,6 +21,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import * as L from '../../elements/drishti-linked/src/drishti_index.js';
+import { keysContext } from '../../elements/drishti-linked/src/drishti_contexts.js';
+import { ROW_LISTING, ageText, pillsOf } from '../../elements/drishti-linked/src/drishti_mark-pills.js';
 import * as B from '../../elements/drishti-linked-brush/src/drishti_brush-entry.js';
 import * as K from '../../elements/drishti-linked-chips/src/drishti_chips-entry.js';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
@@ -64,13 +66,13 @@ test('S1: `combine: single` keeps one brush in the group; the default combines a
 
 test('S1: the pills: fixed order, the warn numbers, at most two then +N, words as the server gave them', () => {
   const m = L.marksOf({ stale: true, historical: true, liveOnly: true, marks: { staleSince: 1000, asOf: '2026-11-06', partial: true, cap: 200000, rowsSeen: 1412330, cut: 'row cap reached', thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: 'keeps peaks and dips' } });
-  const pills = L.pillsOf(m, { now: 1000 + 4 * 60000 });
+  const pills = pillsOf(m, { now: 1000 + 4 * 60000 });
   assert.deepEqual(pills.map((p) => p.key), ['stale', 'partial', 'thinned', 'asOf', 'liveOnly']);
   assert.deepEqual(pills.map((p) => p.text), ['Stale 4 min', 'Partial 200,000 of 1,412,330', 'Thinned 7,449 → 1,500', 'As of 2026-11-06', 'Live only']);
   assert.deepEqual(pills[1].why, ['row cap reached']);
   assert.deepEqual(pills[2].fields.map((f) => f[0]), ['in', 'out', 'method', 'rule']);
-  assert.equal(L.ageText(30000), 'under 1 min'); assert.equal(L.ageText(3 * 3600000), '3 h');
-  assert.deepEqual(L.pillsOf(L.marksOf(null)), []);
+  assert.equal(ageText(30000), 'under 1 min'); assert.equal(ageText(3 * 3600000), '3 h');
+  assert.deepEqual(pillsOf(L.marksOf(null)), []);
 });
 
 const open = (mp) => mp.el.children[0];
@@ -110,7 +112,7 @@ test('S1: the inline note is for a partial answer on a row-listing panel only', 
   assert.ok(mp.note.hidden && !mp.el.hidden, 'a chart: the pill, no note');
   mp.set(L.marksOf({ marks: { partial: true, cap: 10, rowsSeen: 20 } }), { rowListing: true });
   assert.ok(!mp.note.hidden);
-  assert.ok(L.ROW_LISTING.includes('grid') && !L.ROW_LISTING.includes('line'));
+  assert.ok(ROW_LISTING.includes('grid') && !ROW_LISTING.includes('line'));
 });
 
 test('S1: the linked painter registers each panel once with its mapping and draws the marks of an answer', async () => {
@@ -121,7 +123,7 @@ test('S1: the linked painter registers each panel once with its mapping and draw
   const pa = P('a', 'bar', { as: 'filter', by: 'desk' }), pg = P('g', 'grid', { as: 'filter' }), pn = P('n', 'grid');
   lp.panel(mk('a', 'bar'), pa); lp.panel(mk('g', 'grid'), pg); lp.panel(mk('n', 'grid'), pn); lp.panel(frames.g, pg);
   assert.deepEqual(co.contexts(), {});
-  assert.equal(co.publish('n', L.keysContext(['T-1'])).ok, false, 'a panel whose view says nothing is not linked: no fallback');
+  assert.equal(co.publish('n', keysContext(['T-1'])).ok, false, 'a panel whose view says nothing is not linked: no fallback');
   assert.equal(co.publish('a', L.pickContext(['desk'], [['Rates']])).ok, true);
   tm.fire(); await co.flush();
   assert.equal(frames.g.head.parentNode.querySelector('.dl-note').hidden, false, 'a partial answer on a grid: the inline note');

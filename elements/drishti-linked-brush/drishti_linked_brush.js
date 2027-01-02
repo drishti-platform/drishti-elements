@@ -479,7 +479,7 @@
   __m["src/drishti_brush-entry.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
     provide('linked.part', 'brush', 'drishti-linked-brush');
-    return { "specOf": __m["src/drishti_brush.js"].specOf, "BrushModel": __m["src/drishti_brush.js"].BrushModel, "CANVAS_KINDS": __m["src/drishti_brush.js"].CANVAS_KINDS, "PanelBrush": __m["src/drishti_brush-ui.js"].PanelBrush };
+    return { "specOf": __m["src/drishti_brush.js"].specOf, "BrushModel": __m["src/drishti_brush.js"].BrushModel, "PanelBrush": __m["src/drishti_brush-ui.js"].PanelBrush };
   })();
   return Object.freeze(Object.assign({ library: "drishti-linked-brush", version: "5.3.0" }, __m["src/drishti_brush-entry.js"]));
 });

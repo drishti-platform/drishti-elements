@@ -18,6 +18,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../../elements/drishti-linked/src/drishti_index.js';
+import { keysContext } from '../../elements/drishti-linked/src/drishti_contexts.js';
 import * as V from '../../elements/drishti-linked-live/src/drishti_live-entry.js';
 
 const DESKS = ['Rates', 'Credit', 'FX', 'Equity'];
@@ -231,7 +232,7 @@ test('a state that is not readable, of another form, or names a missing panel or
   const p = linkedPage();
   assert.equal(V.restoreLinkState(p.co, p.clock, '{nope').ok, false);
   assert.equal(V.restoreLinkState(p.co, p.clock, JSON.stringify({ v: 9, brushes: [] })).ok, false);
-  const text = JSON.stringify({ v: 1, brushes: [['risk', 'bars', L.pickContext(['desk'], [['Rates']])], ['risk', 'gone', L.keysContext(['T-1'])], ['risk', 'grid', { kind: 'nope' }]], asOf: 'live', paused: false });
+  const text = JSON.stringify({ v: 1, brushes: [['risk', 'bars', L.pickContext(['desk'], [['Rates']])], ['risk', 'gone', keysContext(['T-1'])], ['risk', 'grid', { kind: 'nope' }]], asOf: 'live', paused: false });
   assert.deepEqual(V.restoreLinkState(p.co, p.clock, text), { ok: true, brushes: 1, dropped: 2, reason: null });
   p.co.dispose();
 });

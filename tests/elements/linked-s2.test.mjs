@@ -108,7 +108,7 @@ test('S2: describeContext: "Team is Data" for a chip, "Team Data" after "Filtere
   assert.equal(L.describeContext(L.pickContext(['team'], [['Data'], ['Design']])).chip, 'Team is Data, Design');
   assert.equal(L.describeContext(L.rangeContext('week', 'W10', 'W17')).badge, 'Week W10–W17');
   assert.equal(L.describeContext(L.rangeContext('week', 'W10', 'W10')).chip, 'Week W10');
-  assert.equal(L.describeContext(L.keysContext(['a', 'b'])).chip, '2 rows picked');
+  assert.equal(L.describeContext({ kind: 'keys', ids: ['a', 'b'] }).chip, '2 rows picked');
   const box = new L.BrushModel(L.specOf(scatter, im(scatter))); box.setBox(1, 5, 3, 9);
   assert.equal(L.describeContext(box.context(), { labels: (f) => ({ week: 'Week', cost: 'Cost' }[f]) }).chip, 'Week 1–5, Cost 3–9');
   assert.equal(L.describeContext(null).chip, '');

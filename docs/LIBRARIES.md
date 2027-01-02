@@ -121,8 +121,8 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-linked`](api/drishti-linked.md) | preview | 3 | 70,519 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
-| [`drishti-linked-brush`](api/drishti-linked-brush.md) | preview | 4 | 31,867 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
+| [`drishti-linked`](api/drishti-linked.md) | preview | 3 | 69,337 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
+| [`drishti-linked-brush`](api/drishti-linked-brush.md) | preview | 4 | 31,809 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-chips`](api/drishti-linked-chips.md) | preview | 4 | 22,573 | Chip strip and panel badges of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-live`](api/drishti-linked-live.md) | preview | 4 | 20,086 | Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 

@@ -19,7 +19,7 @@
 
 The brush of a linked panel: a range dragged on a line or area, a rectangle on a scatter, marks picked on bars, rows and points; touch and keys on every kind (loaded only by a page that says interact)
 
-library [`drishti-linked-brush`](../api/drishti-linked-brush.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 31,867 bytes
+library [`drishti-linked-brush`](../api/drishti-linked-brush.md) · stability [preview](../POLICY.md#stability-tiers) · since 4.0.0 · bundle 31,809 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
@@ -35,7 +35,6 @@ Every name below is on [the library's reference](../api/drishti-linked-brush.md)
 |---|---|---|
 | [`specOf`](../api/drishti-linked-brush.md#specofpanel-im) | function | What a panel can pick, from its ViewModel data as given. |
 | [`BrushModel`](../api/drishti-linked-brush.md#class-brushmodel) | class | The brush of one panel: |
-| [`CANVAS_KINDS`](../api/drishti-linked-brush.md#canvas_kinds) | constant | The kinds drawn on a canvas by the chart engine (the brush sits over them); |
 | [`PanelBrush`](../api/drishti-linked-brush.md#class-panelbrush) | class | The brush of one panel. |
 
 ## Related

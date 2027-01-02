@@ -19,6 +19,10 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **Preview, interface trimmed** (drishti-linked, drishti-linked-brush): helpers that only the libraries themselves use are no longer exported:
+  `bitsOf`, `andTrees`, `pruneTree`, `slotKey`, `entryOf`, `clockWordOf`, `keysContext`, `PAGE_GROUP`, `DEFAULT_BRUSH`, `sameVersion`,
+  `officialRefusal`, `qualityOf`, `withMarks`, `markWords`, `pillsOf`, `qualityWords`, `partialNote`, `ageText`, `PILL_ORDER`, `ROW_LISTING`,
+  `MAX_PILLS`, and `CANVAS_KINDS` of the brush. A keys context is the plain object `{ kind: 'keys', ids }`.
 - **Stable** (was preview): `drishti-data-rdp` and `drishti-tree-compare`. Their interfaces did not change since 5.1.0; every gallery example of
   theirs runs, and their components pass axe, mirror right to left and fit a phone.
 - **Rows with no id are really edited** (drishti-grid-model, drishti-grid-columnar): an edit, paste, undo or refusal on a row with no `id` and

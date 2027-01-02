@@ -18,7 +18,7 @@
 
 Linked and live: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date), the partial, thinned and stale marks, and the marks drawn as pills with popovers (the linked painter a view takes)
 
-Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 4.0.0, bundle 70,519 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 4.0.0, bundle 69,337 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -30,14 +30,6 @@ Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.lin
 
 The ViewModel's names for linking and the clock: the only place this library spells them.
 
-### `PAGE_GROUP`
-
-The group a panel joins when its mapping names none: the page's one group.
-
-### `DEFAULT_BRUSH`
-
-What a panel publishes when its mapping says nothing, by kind (the painter's default of each kind; a mapping's `brush` overrides it).
-
 ### `readInteract(panel)`
 
 What a panel's `interact` says, resolved.
@@ -48,42 +40,11 @@ What a panel's `interact` says, resolved.
 
 Returns `?{joins: boolean, as: string, brush: ?string, by: string[], group: string, publishes: boolean, to: Object<string, string>, combine: string}`: to: the mode this panel's brush has on a named target (filter, highlight or none), else `as`; combine: 'single' (one brush in the group at a time) or 'all'; null: the view says nothing (the panel is not linked).
 
-### `entryOf(panel, given)`
-
-The data entry a panel reads: the ViewModel's `PanelView.entry` (the compiler maps panel to base entry; the painter never infers it). A panel of an older view, with no such field, is read by its `data.dataset` reference.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `panel` | `Object` |  |
-| `[given]` | `?string` | the host's own entry for a panel whose view carries none (used only then) |
-
-Returns `?string`.
-
-### `clockWordOf(panel)`
-
-The clock word of a panel's table: follow, fixed or a date (YYYY-MM-DD); null when the Sutra said nothing.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `panel` | `Object` |  |
-
-Returns `?string`.
-
 ### `fieldLabel`
 
 The words of a field's label when the host gives none: `week_no` reads "Week no".
 
 ## drishti_contexts.js
-
-### `keysContext(ids)`
-
-A context of row ids.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ids` | `Array` |  |
-
-Returns `{kind: string, ids: Array}`.
 
 ### `filterContext(tree)`
 
@@ -139,16 +100,6 @@ The tree a context stands for on an entry whose rows are keyed by `keyFields`.
 
 Returns `?Object`: the tree, or null when the context selects nothing it can name (a keys context on an entry without a key).
 
-### `andTrees(trees)`
-
-The AND of trees (nulls left out), flattened; null when there is none.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `trees` | `Array<?Object>` |  |
-
-Returns `?Object`.
-
 ### `treeKey(t)`
 
 A stable text for a tree (the same filter always gives the same text): a cache key and a test of "did it change".
@@ -158,18 +109,6 @@ A stable text for a tree (the same filter always gives the same text): a cache k
 | `t` | `?Object` |  |
 
 Returns `string`.
-
-### `bitsOf(table, tree, o)`
-
-The rows of a table that pass a tree, as a bitmap. A leaf on a field the table lacks passes every row when `lenient` (the field is another entry's; the server applies it), else is refused. A leaf on a masked column is always refused: a brush cannot probe a masked value.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `table` | `Object` | a ColumnTable |
-| `tree` | `?Object` |  |
-| `[o]` | `{lenient: boolean}` |  |
-
-Returns `BitSet`.
 
 ### `fieldsOf(t, into)`
 
@@ -181,17 +120,6 @@ The fields a tree names.
 | `[into]` | `Set<string>` |  |
 
 Returns `Set<string>`.
-
-### `pruneTree(tree, refuse)`
-
-A tree without the leaves that cannot apply: a leaf `refuse(field)` names (a masked column, a column the entry lacks) is dropped ALONE, and it passes every row, so the rest of the tree keeps its meaning (in an `and` the leaf goes; an `or` holding such a leaf passes every row, so it goes too). Never zero rows: zero rows would say "no data", which is false.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `tree` | `?Object` |  |
-| `refuse` | `function(string): ?string` | the code a field is refused with (`masked-column`, `unknown-column`), or null/undefined when it applies |
-
-Returns `{tree: ?Object, dropped: {field: string, code: string}[]}`: tree null: nothing is left to filter by.
 
 ### class `FilterRefused`
 
@@ -219,58 +147,6 @@ The marks of an answer, normalised and frozen.
 | `a` | `?Object` | an answer: the server's marks in `a.marks` (or the same names flat on `a`), and {version, historical, stale, liveOnly, asOfNotices?} on `a` |
 
 Returns `Readonly<{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, asOf: ?string, staleSince: ?number, count: ?number, highlighted: string[], historical: boolean, stale: boolean, liveOnly: boolean, notices: string[], quality: ?Object}>`: quality: qualityOf(marks.quality).
-
-### `qualityOf(q)`
-
-The data-quality summary of an answer, normalised and frozen, or null when the answer carries none.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `q` | `?Object` | the server's `marks.quality` |
-
-Returns `?Readonly<{state: ?string, warn: number, fail: number, notRun: number, held: boolean, runAt: ?string, holds: {id: ?string, reason: ?string, placedBy: ?string, placedAt: ?string, rule: ?string}[], issues: number, links: {issues: ?string, page: ?string}, columns: string[], columnWords: Object<string, string>}>`.
-
-### `withMarks(marks, change)`
-
-The marks with some fields changed (a stale mark set by the coordinator, a partial mark set by the frame when it windows an entry).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `marks` | `Object` |  |
-| `change` | `Object` |  |
-
-Returns `Object`.
-
-### `sameVersion(a, b)`
-
-Whether two answers are of one snapshot (the same epoch and seq): what makes the figures of one brush agree.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `a` | `?{epoch: number, seq: number}` |  |
-| `b` | `?{epoch: number, seq: number}` |  |
-
-Returns `boolean`.
-
-### `markWords(m)`
-
-The marks in words, for a panel's status line (none when nothing is marked). The server's `cut` and `rule` are the words of a partial and a thinned answer, as given; `why` (and `order`) stay on the marks for a tooltip.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` | marksOf(...) |
-
-Returns `string[]`.
-
-### `officialRefusal(m)`
-
-Why an official or sign-off figure cannot be taken from this answer, or null when it can: a partial or thinned answer is refused, never cut.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` |  |
-
-Returns `?string`.
 
 ## drishti_clock.js
 
@@ -915,59 +791,6 @@ Returns `void`.
 Closes the popover and takes the pills and the note out of the page.
 
 Returns `void`.
-
-### `pillsOf(m, o)`
-
-The pills of a panel's marks, in the fixed order. Each is {key, word, number, text, glyph, tone, why, fields}: number is the part a warn pill says without a click; why is the server's words as given (never re-worded); fields are the server's marks as name and value.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` | marksOf(...) |
-| `[o]` | `{now: ?number}` |  |
-
-Returns `Object[]`.
-
-### `qualityWords(q)`
-
-The words of a data-quality summary (the popover of the held and quality pills): each hold, the counts, the links.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `q` | `Object` | qualityOf(...) |
-
-Returns `{holds: string[][], counts: string, links: {href: string, text: string}[]}`: holds: [reason, "Placed by ..., ..."] per hold.
-
-### `partialNote(m)`
-
-The sentence the inline note carries for a partial answer: what the cut does and does not touch.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` | marksOf(...) |
-
-Returns `string`.
-
-### `ageText(ms)`
-
-How long ago, in words ("under 1 min", "4 min", "2 h").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ms` | `number` |  |
-
-Returns `string`.
-
-### `PILL_ORDER`
-
-The fixed order of the pills.
-
-### `ROW_LISTING`
-
-The kinds that list rows (the inline note of a partial answer is for these only).
-
-### `MAX_PILLS`
-
-The pills shown beside a title before "+N".
 
 ## drishti_painter.js
 

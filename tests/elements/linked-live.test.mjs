@@ -18,6 +18,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../../elements/drishti-linked/src/drishti_index.js';
+import { pillsOf } from '../../elements/drishti-linked/src/drishti_mark-pills.js';
 import * as V from '../../elements/drishti-linked-live/src/drishti_live-entry.js';
 import { makeDoc } from '../support/fake_dom.mjs';
 
@@ -96,7 +97,7 @@ test('staleSince from the server drives the stale mark; a fresh snapshot clears 
   const r = rig({ resnap: () => Promise.resolve({ rows: [row('a', 3, 1)], version: { epoch: 1, seq: 30 } }) });
   r.handlers.stale({ staleSince: 4000 });
   let m = r.frame.slotOf('t').marks; assert.equal(m.stale, true); assert.equal(m.staleSince, 4000);
-  assert.ok(L.pillsOf(m, { now: 5000 }).some((p) => p.key === 'stale'));
+  assert.ok(pillsOf(m, { now: 5000 }).some((p) => p.key === 'stale'));
   await r.a.resync('test');
   m = r.frame.slotOf('t').marks; assert.equal(m.stale, false); assert.equal(m.staleSince, null);
   r.handlers.rows({ upserts: [], seq: 31, epoch: 1, staleSince: 4500 });

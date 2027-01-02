@@ -19,6 +19,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../../elements/drishti-linked/src/drishti_index.js';
+import { PILL_ORDER, pillsOf, qualityWords } from '../../elements/drishti-linked/src/drishti_mark-pills.js';
+import { withMarks } from '../../elements/drishti-linked/src/drishti_marks.js';
 import * as H from '../../elements/drishti-grid-headings/src/drishti_index.js';
 import { defineWords, setLanguage } from '../../elements/drishti-kernel/src/drishti_index.js';
 import { makeDoc } from '../support/fake_dom.mjs';
@@ -31,12 +33,12 @@ test('data quality: marksOf reads marks.quality as given; no summary is null', (
   assert.equal(m.quality.held, true); assert.equal(m.quality.fail, 2); assert.equal(m.quality.holds[0].placedBy, 'Steward');
   assert.deepEqual(m.quality.columns, ['amount']); assert.equal(m.quality.links.page, '/dq');
   assert.equal(L.marksOf({}).quality, null);
-  assert.equal(L.withMarks(m, { stale: true }).quality.held, true, 'a changed mark keeps the summary');
-  assert.equal(L.PILL_ORDER[0], 'held'); assert.equal(L.PILL_ORDER[1], 'quality');
+  assert.equal(withMarks(m, { stale: true }).quality.held, true, 'a changed mark keeps the summary');
+  assert.equal(PILL_ORDER[0], 'held'); assert.equal(PILL_ORDER[1], 'quality');
 });
 
 test('data quality: Held comes first (tone danger); with nothing held, "N checks failed" (warn + fail) for warned or failed only', () => {
-  const pills = (q, more) => L.pillsOf(L.marksOf({ stale: true, marks: Object.assign({ quality: q, staleSince: 0 }, more || {}) }), { now: 60000 });
+  const pills = (q, more) => pillsOf(L.marksOf({ stale: true, marks: Object.assign({ quality: q, staleSince: 0 }, more || {}) }), { now: 60000 });
   let p = pills(Q({ held: true }));
   assert.deepEqual(p.map((x) => x.key), ['held', 'stale'], 'held, then the other marks; no quality pill when held');
   assert.equal(p[0].tone, 'danger'); assert.equal(p[0].text, 'Held'); assert.ok(p[0].glyph);
@@ -60,7 +62,7 @@ test('data quality: the popover says each hold, who and when, the counts in word
   assert.match(pop.textContent, /2 failed, 1 warned, 3 not run/);
   const links = pop.querySelectorAll('a');
   assert.deepEqual(links.map((a) => [a.textContent, a.getAttribute('href')]), [['Open issues', '/dq/issues'], ['Data quality', '/dq']]);
-  const w = L.qualityWords(L.marksOf({ marks: { quality: Q({ links: { issues: 'javascript:alert(1)', page: 'https://dq.example/p' } }) } }).quality);
+  const w = qualityWords(L.marksOf({ marks: { quality: Q({ links: { issues: 'javascript:alert(1)', page: 'https://dq.example/p' } }) } }).quality);
   assert.deepEqual(w.links.map((l) => l.href), ['https://dq.example/p'], 'only a web or page address is a link');
 });
 
@@ -68,9 +70,9 @@ test('data quality: the words go through the words hook', () => {
   defineWords('xx', { 'linked.quality.held': 'Rokā', 'linked.quality.nFailed': '{n} jānch vifal' });
   setLanguage('xx');
   try {
-    const p = L.pillsOf(L.marksOf({ marks: { quality: Q({ held: true }) } }));
+    const p = pillsOf(L.marksOf({ marks: { quality: Q({ held: true }) } }));
     assert.equal(p[0].text, 'Rokā');
-    assert.equal(L.pillsOf(L.marksOf({ marks: { quality: Q() } }))[0].text, '3 jānch vifal');
+    assert.equal(pillsOf(L.marksOf({ marks: { quality: Q() } }))[0].text, '3 jānch vifal');
   } finally { setLanguage('en'); }
 });
 

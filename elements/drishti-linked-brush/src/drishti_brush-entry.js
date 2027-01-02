@@ -16,7 +16,7 @@
 /* drishti-linked-brush: the brush of a panel, loaded only by a page that says `interact`: the model (specOf, BrushModel) and the built UI (PanelBrush). It
    reaches drishti-linked only through its entry. */
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
-export { specOf, BrushModel, CANVAS_KINDS } from './drishti_brush.js';
+export { specOf, BrushModel } from './drishti_brush.js';
 export { PanelBrush } from './drishti_brush-ui.js';
 
 provide('linked.part', 'brush', 'drishti-linked-brush');

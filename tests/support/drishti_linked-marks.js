@@ -37,5 +37,5 @@
     return H.handle.ready;
   }).then(() => { H.ready = true; }, (e) => { H.error = String(e && e.stack || e); H.ready = true; });
   /** brushes a country from the bars: the table is asked (partial, stale), and the bars too (thinned) when another panel brushed */
-  H.run = async () => { co.publish('by-country', L.keysContext(['T-1'])); co.publish('orders', L.keysContext(['T-2'])); await co.flush(); };
+  H.run = async () => { co.publish('by-country', { kind: 'keys', ids: ['T-1'] }); co.publish('orders', { kind: 'keys', ids: ['T-2'] }); await co.flush(); };
 })();
