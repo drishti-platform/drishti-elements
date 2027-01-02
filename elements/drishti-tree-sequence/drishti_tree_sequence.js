@@ -575,7 +575,7 @@
     const SEQUENCE_ELEMENT = 'drishti-sequence';
     function install(root) { if (root && root.document && root.customElements) { defineSequenceElement(root.customElements, root); } }
     provide('tree.part', 'sequence', 'drishti-tree-sequence');
-    return { SequenceModel, Sequence, defineSequenceElement, SEQUENCE_PART, SEQUENCE_EVENTS, SEQUENCE_LINES, SEQUENCE_ENDS, SEQUENCE_ELEMENT, install };
+    return { SequenceModel, defineSequenceElement, SEQUENCE_PART, SEQUENCE_EVENTS, SEQUENCE_LINES, SEQUENCE_ENDS, SEQUENCE_ELEMENT, install, "Sequence": __m["src/drishti_sequence-view.js"].Sequence };
   })();
   return Object.freeze(Object.assign({ library: "drishti-tree-sequence", version: "5.3.0" }, __m["src/drishti_sequence.js"]));
 });

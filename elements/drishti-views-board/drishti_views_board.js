@@ -406,7 +406,7 @@
     const BOARD_PART = 'board';
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineBoardElement(root.customElements, root); } }
     provide('views.part', 'board', 'drishti-views-board');
-    return { Board, BOARD_EVENTS, BOARD_WORDS, BoardModel, OTHER, BOARD_ELEMENT, defineBoardElement, BOARD_PART, install };
+    return { BOARD_EVENTS, BOARD_WORDS, BoardModel, OTHER, BOARD_ELEMENT, defineBoardElement, BOARD_PART, install, "Board": __m["src/drishti_board-view.js"].Board };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-board", version: "5.3.0" }, __m["src/drishti_board.js"]));
 });

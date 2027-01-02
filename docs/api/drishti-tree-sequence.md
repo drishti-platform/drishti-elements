@@ -18,13 +18,138 @@
 
 Sequence diagrams: participants, lifelines, events, statuses
 
-Bundle `elements/drishti-tree-sequence/drishti_tree_sequence.js`, global `Drishti.elements.tree_sequence`, declarations `elements/drishti-tree-sequence/drishti-tree-sequence.d.ts`; layer 5, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 41,424 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-tree-sequence/drishti_tree_sequence.js`, global `Drishti.elements.tree_sequence`, declarations `elements/drishti-tree-sequence/drishti-tree-sequence.d.ts`; layer 5, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 41,472 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-tree-core`](drishti-tree-core.md), [`drishti-tree-spans`](drishti-tree-spans.md) |
 | Provides | `tree.part`: `sequence` |
 | Custom elements | `<drishti-sequence>` |
+
+## drishti_sequence-view.js
+
+### class `Sequence`
+
+The class a sequence diagram is: see SequenceOptions for what it takes.
+
+#### `new Sequence(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` | the element it fills |
+| `options` | `import('./drishti_sequence.js').SequenceOptions` |  |
+
+#### `Sequence.on(name, fn)`
+
+Listens to an event of SEQUENCE_EVENTS.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`: stops it.
+
+#### `Sequence.timeText(t)`
+
+The text of a time on the gutter and in the words of an arrow.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `number` |  |
+
+Returns `string`.
+
+#### `Sequence.select(id, o)`
+
+Selects an event (null: none), scrolls it into view and says it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `?string` |  |
+| `[o]` | `{silent: boolean}` |  |
+
+Returns `void`.
+
+#### `Sequence.step(dir)`
+
+Selects the event one step on (+1) or back (-1) in time order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `dir` | `number` |  |
+
+Returns `?string`: the id.
+
+#### `Sequence.setAxis(a)`
+
+Changes the axis.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `('time'\|'ordinal')` |  |
+
+Returns `void`.
+
+#### `Sequence.foldGroup(group, folded)`
+
+Folds or unfolds a group (its lifelines become one, or are many again).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `group` | `string` |  |
+| `folded` | `boolean` |  |
+
+Returns `void`.
+
+#### `Sequence.zoom(f, about)`
+
+Zooms the rows about the view's middle.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `number` | above 1 spreads the rows |
+| `[about]` | `number` | a y in pixels of the whole (default: the view's middle) |
+
+Returns `void`.
+
+#### `Sequence.pan(fraction)`
+
+Scrolls by a fraction of the view (negative: earlier).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fraction` | `number` |  |
+
+Returns `void`.
+
+#### `Sequence.reset()`
+
+Shows the first scale and the top again.
+
+Returns `void`.
+
+#### `Sequence.applyTransaction(t)`
+
+Adds, updates and removes events (a live feed), applied at most every live.throttleMs. A reader at the bottom follows; another gets "N new".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add: Object[], update: Object[], remove: string[]}` |  |
+
+Returns `{queued: number}`: how many changes were taken.
+
+#### `Sequence.flush()`
+
+Applies what the throttle held.
+
+Returns `void`.
+
+#### `Sequence.destroy()`
+
+Stops the timers and watchers and empties the host.
+
+Returns `void`.
 
 ## drishti_sequence.js
 

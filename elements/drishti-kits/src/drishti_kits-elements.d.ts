@@ -31,12 +31,12 @@ import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOp
 import type { BulkBarOptions, ProgressOptions, UploadListOptions } from '@drishti/elements/inputs-runs';
 import type { CompareOptions } from '@drishti/elements/tree-compare';
 import type { OutlineOptions, Tree, TreeOptions } from '@drishti/elements/tree-core';
-import type { SequenceEvent, SequenceOptions } from '@drishti/elements/tree-sequence';
+import type { Sequence, SequenceEvent, SequenceOptions } from '@drishti/elements/tree-sequence';
 import type { Span, Spans, SpansOptions } from '@drishti/elements/tree-spans';
-import type { BoardOptions } from '@drishti/elements/views-board';
+import type { Board, BoardOptions } from '@drishti/elements/views-board';
 import type { PaintOptions, ViewHandle } from '@drishti/elements/views-core';
 import type { PageShellOptions, Shell, ShellEffect, ShellRoute } from '@drishti/elements/views-shell';
-import type { ThreadMessage, ThreadsOptions } from '@drishti/elements/views-threads';
+import type { ThreadMessage, Threads, ThreadsOptions } from '@drishti/elements/views-threads';
 
 /** A kit handler: called with the event's detail and the event. */
 export type KitHandler<D = unknown> = { bivarianceHack(detail: D, event: CustomEvent<D>): void }['bivarianceHack'];
@@ -55,7 +55,7 @@ export interface DrishtiAccordionElement extends HTMLElement {
 
 /** The detail of each event of <drishti-board> that its library types. */
 export interface DrishtiBoardEvents {
-  'drishti:ready': { board: object };
+  'drishti:ready': { board: Board };
 }
 
 /** <drishti-board> of drishti-views-board. */
@@ -421,7 +421,7 @@ export interface DrishtiSelectElement extends HTMLElement {
 
 /** The detail of each event of <drishti-sequence> that its library types. */
 export interface DrishtiSequenceEvents {
-  'drishti:ready': { sequence: object };
+  'drishti:ready': { sequence: Sequence };
   'drishti:sequence-axis-changed': { axis: ('time' | 'ordinal') };
   'drishti:sequence-group-changed': { group: string; folded: boolean };
   'drishti:sequence-select': { id: string; event: SequenceEvent; link?: string };
@@ -534,7 +534,7 @@ export interface DrishtiTagsElement extends HTMLElement {
 
 /** The detail of each event of <drishti-threads> that its library types. */
 export interface DrishtiThreadsEvents {
-  'drishti:ready': { threads: object };
+  'drishti:ready': { threads: Threads };
   'drishti:threads-select': { id: string; message: ThreadMessage; link?: string };
   'drishti:threads-stream-aborted': { id: string; reason: string };
   'drishti:threads-stream-committed': { id: string };

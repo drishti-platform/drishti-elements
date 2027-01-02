@@ -451,7 +451,7 @@
     const THREADS_PART = 'threads';
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineThreadsElement(root.customElements, root); } }
     provide('views.part', 'threads', 'drishti-views-threads');
-    return { Threads, THREADS_EVENTS, THREADS_WORDS, ThreadsModel, THREAD_ROW, timeOf, THREADS_ELEMENT, defineThreadsElement, THREADS_PART, install };
+    return { THREADS_EVENTS, THREADS_WORDS, ThreadsModel, THREAD_ROW, timeOf, THREADS_ELEMENT, defineThreadsElement, THREADS_PART, install, "Threads": __m["src/drishti_threads-view.js"].Threads };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-threads", version: "5.3.0" }, __m["src/drishti_threads.js"]));
 });

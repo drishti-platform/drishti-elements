@@ -102,6 +102,8 @@ class TypeReader:
         parts = [self.intersection()]
         while self.eat("|"):
             parts.append(self.intersection())
+        if len(parts) > 1:                                          # a function type in a union has to stand in brackets
+            parts = [f"({x})" if "=>" in x and x.startswith("(") and not x.startswith("((") else x for x in parts]
         return parts[0] if len(parts) == 1 else " | ".join(parts)
 
     def intersection(self) -> str:

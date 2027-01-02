@@ -18,13 +18,85 @@
 
 Threaded discussion over a dataset
 
-Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drishti.elements.views_threads`, declarations `elements/drishti-views-threads/drishti-views-threads.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 29,388 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drishti.elements.views_threads`, declarations `elements/drishti-views-threads/drishti-views-threads.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 29,434 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-views-core`](drishti-views-core.md) |
 | Provides | `views.part`: `threads` |
 | Custom elements | `<drishti-threads>` |
+
+## drishti_threads-view.js
+
+### class `Threads`
+
+The threads component.
+
+#### `new Threads(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` | the element it fills |
+| `options` | `ThreadsOptions` |  |
+
+#### `Threads.on(name, fn)`
+
+Listens to an event of THREADS_EVENTS.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`: stops listening.
+
+#### `Threads.select(id)`
+
+Selects a message (emits select with its link).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `?string` |  |
+
+Returns `void`.
+
+#### `Threads.openThread(id, open)`
+
+Opens or closes a thread.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `open` | `boolean` |  |
+
+Returns `void`.
+
+#### `Threads.applyTransaction(t)`
+
+Adds, replaces and removes messages.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add?: Object[], update?: Object[], remove?: string[]}` |  |
+
+Returns `void`.
+
+#### `Threads.stream(id, meta)`
+
+A provisional message that is being written (a streamed answer): words are added with append, it becomes a normal message with commit, or disappears with abort. It is never in a live region.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `meta` | `{author: *, role?: string, thread?: string, at?: *}` |  |
+
+Returns `{id: string, append: function(string): void, commit: function(Object=): void, abort: function(string=): void}`.
+
+#### `Threads.destroy()`
+
+Removes the component's drawing and stops it.
+
+Returns `void`.
 
 ## drishti_threads.js
 

@@ -237,7 +237,11 @@ export class Board {
     this.tell(moved);
   }
 
-  /** @param {(Object|function)} c the host's counts @returns {void} */
+  /**
+   * New counts per column from the host, drawn at once.
+   * @param {(Object|function)} c the host's counts
+   * @returns {void}
+   */
   setCounts(c) { this.model.setCounts(c); }
 
   /** @private at most one announcement a second; the rest are counted into the next */

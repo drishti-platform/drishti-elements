@@ -18,13 +18,73 @@
 
 A board of cards in columns and lanes
 
-Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.elements.views_board`, declarations `elements/drishti-views-board/drishti-views-board.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 27,319 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.elements.views_board`, declarations `elements/drishti-views-board/drishti-views-board.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 27,361 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-views-core`](drishti-views-core.md) |
 | Provides | `views.part`: `board` |
 | Custom elements | `<drishti-board>` |
+
+## drishti_board-view.js
+
+### class `Board`
+
+The board component.
+
+#### `new Board(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` | the element it fills |
+| `options` | `BoardOptions` |  |
+
+#### `Board.on(name, fn)`
+
+Listens to an event of BOARD_EVENTS.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`: stops listening.
+
+#### `Board.select(id)`
+
+Selects a card (emits select with its row and link).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `?string` |  |
+
+Returns `void`.
+
+#### `Board.applyTransaction(t)`
+
+Adds, replaces and removes cards; a card whose column changed moves, and it is told once a second at most.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add?: Object[], update?: Object[], remove?: string[]}` |  |
+
+Returns `void`.
+
+#### `Board.setCounts(c)`
+
+New counts per column from the host, drawn at once.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `(Object\|function)` | the host's counts |
+
+Returns `void`.
+
+#### `Board.destroy()`
+
+Removes the component's drawing and stops it.
+
+Returns `void`.
 
 ## drishti_board.js
 

@@ -19,7 +19,7 @@
 
 Rows as cards in columns by status, with optional horizontal lanes.
 
-library [`drishti-views-board`](../api/drishti-views-board.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 27,319 bytes · not form-associated · light DOM
+library [`drishti-views-board`](../api/drishti-views-board.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 27,361 bytes · not form-associated · light DOM
 
 ```example board-breaks
 <drishti-board density="compact"></drishti-board>

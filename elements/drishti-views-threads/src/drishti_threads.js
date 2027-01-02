@@ -19,7 +19,8 @@ import { Threads, THREADS_EVENTS, THREADS_WORDS } from './drishti_threads-view.j
 import { ThreadsModel, THREAD_ROW, timeOf } from './drishti_threads-model.js';
 import { THREADS_ELEMENT, defineThreadsElement } from './drishti_threads-element.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
-export { Threads, THREADS_EVENTS, THREADS_WORDS, ThreadsModel, THREAD_ROW, timeOf, THREADS_ELEMENT, defineThreadsElement };
+export { THREADS_EVENTS, THREADS_WORDS, ThreadsModel, THREAD_ROW, timeOf, THREADS_ELEMENT, defineThreadsElement };
+export { Threads } from './drishti_threads-view.js';
 
 /** The part's name. */
 export const THREADS_PART = 'threads';

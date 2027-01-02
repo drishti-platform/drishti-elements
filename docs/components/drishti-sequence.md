@@ -19,7 +19,7 @@
 
 A sequence diagram from data: participants as lifelines and events as arrows between them.
 
-library [`drishti-tree-sequence`](../api/drishti-tree-sequence.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 41,424 bytes · not form-associated · light DOM
+library [`drishti-tree-sequence`](../api/drishti-tree-sequence.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 41,472 bytes · not form-associated · light DOM
 
 ```example sequence-steps
 <drishti-sequence density="compact"></drishti-sequence>

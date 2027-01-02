@@ -675,9 +675,13 @@ def test_the_kits_element_and_event_types_compile_under_strict(installed):
     """drishti_kits-elements.d.ts, which every framework kit's types build on, reads as TypeScript against the packaged declarations."""
     found = next((installed / "node_modules" / "@drishti" / "elements").rglob("drishti_kits-elements.d.ts"))
     sample = installed / "use_kit_types.ts"
-    sample.write_text("import type { DrishtiGridEvents, ElementsViewEvents } from './%s';\n"
-                      "export type A = DrishtiGridEvents['drishti:edit-transaction'] | ElementsViewEvents['elements-view:painted'];\n"
-                      % (found.relative_to(installed).as_posix()[:-len(".d.ts")] + ".js"), encoding="utf-8")
+    lines = ["import type { DrishtiBoardEvents, DrishtiGridEvents, DrishtiSequenceEvents, DrishtiThreadsEvents, ElementsViewEvents } from './%s';"
+             % (found.relative_to(installed).as_posix()[:-len(".d.ts")] + ".js"),
+             "export type A = DrishtiGridEvents['drishti:edit-transaction'] | ElementsViewEvents['elements-view:painted'];"]
+    for name, lib in (("Board", "views-board"), ("Threads", "views-threads"), ("Sequence", "tree-sequence")):
+        lines += [f"import type {{ {name} }} from '@drishti/elements/{lib}';",          # the detail is the class, not just an object
+                  f"export const is{name}: (d: Drishti{name}Events['drishti:ready']) => {name} = (d) => d.{name.lower()};"]
+    sample.write_text("\n".join(lines) + "\n", encoding="utf-8")
     compile_strict([sample])
 
 

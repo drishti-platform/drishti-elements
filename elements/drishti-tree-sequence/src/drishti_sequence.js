@@ -20,7 +20,8 @@ import { SequenceModel } from './drishti_sequence-model.js';
 import { defineSequenceElement } from './drishti_sequence-element.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 
-export { SequenceModel, Sequence, defineSequenceElement };
+export { SequenceModel, defineSequenceElement };
+export { Sequence } from './drishti_sequence-view.js';
 
 /** The part's name. */
 export const SEQUENCE_PART = 'sequence';
