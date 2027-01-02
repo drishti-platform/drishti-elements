@@ -173,7 +173,7 @@ def test_the_host_report_is_answered_by_the_front_on_the_page_host_only(console)
         assert call(f, "POST", PAGE, "/__containment/report", {}, b"not json")[0] == 204
         assert json.loads(call(f, "GET", PAGE, "/__containment/report")[2]) == {"mid": "m1", "ready": True}
         assert not [s for s in Console.seen if s["path"].startswith("/__containment")], "never reaches the console"
-        assert f.since(t0)["reports"] == [{"mid": "m1", "ready": True}]
+        assert [r["status"] for r in f.since(t0)["reports"]] == [{"mid": "m1", "ready": True}]
         assert [j["detail"] for j in f.since(t0)["jobs"] if j["job"] == "report"] == ["kept", "refused"]
         call(f, "POST", FRAME, "/__containment/report", {}, b"{}")
         assert Console.seen[-1]["path"] == "/__containment/report", "the sandbox host's requests all go to the console"

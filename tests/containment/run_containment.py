@@ -522,7 +522,7 @@ def main() -> int:
     if bad:
         raise SystemExit("case files not valid:\n  " + "\n  ".join(bad))
     if not a.target:
-        raise SystemExit("--target is required (prototype:<folder> or sandbox:<url>)")
+        raise SystemExit("--target is required (prototype:<folder> or sandbox:<install home>)")
     out = Path(a.out or FX.scratch("results")).resolve()
     out.mkdir(parents=True, exist_ok=True)
     target = make(a.target)

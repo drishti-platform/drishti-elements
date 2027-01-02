@@ -201,9 +201,9 @@ class Front:
             return self.reports[-1]["status"] if self.reports else None
 
     def since(self, t0: float) -> dict:
-        """What the front saw from time t0: {requests, reports, jobs}."""
+        """What the front saw from time t0: {requests, reports ({t, status}), jobs}."""
         with self.lock:
-            return {"requests": [r for r in self.requests if r["t"] >= t0], "reports": [r["status"] for r in self.reports if r["t"] >= t0],
+            return {"requests": [r for r in self.requests if r["t"] >= t0], "reports": [r for r in self.reports if r["t"] >= t0],
                     "jobs": [j for j in self.jobs if j["t"] >= t0]}
 
     # ---- life cycle

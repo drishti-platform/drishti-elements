@@ -27,4 +27,4 @@ def make(spec: str) -> Target:
     if name == "sandbox":
         from .sandbox import SandboxTarget
         return SandboxTarget(arg)
-    raise SystemExit(f"unknown target {name!r}: prototype:<folder> or sandbox:<url>")
+    raise SystemExit(f"unknown target {name!r}: prototype:<folder> or sandbox:<install home>")

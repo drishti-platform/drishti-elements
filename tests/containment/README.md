@@ -126,5 +126,16 @@ The harness owns the cases, the judges and the verdicts. A target owns how its p
 - `prototype:<folder>`: the measured worker prototype. The folder is never written. It is copied under `TMPDIR`, the case files are
   placed where its server looks for hostile bundles, and its own recorders are read directly. It has no frame tokens and no
   "origin unset" setting, so G01a and G09 are reported `unsupported` against it.
-- `sandbox:<url>`: the product library behind the Drishti server. This is a skeleton until the library and the server bridge land.
-  It will use the harness's own judges (`harness/judges.py`) at J+1..J+4.
+- `sandbox:<install home>`: the shipped Drishti server and console, started from a copy of a release's install home under `TMPDIR`
+  (the home given is never written), in harness mode (`drishti.genui.sandbox.harness`, refused on a production site). The server
+  listens on base+10 and the console on base+11, both on 127.0.0.1; the harness's TLS front (`harness/front.py`) stands before the
+  console on the base port, as a site's own TLS proxy would, and is the independent witness: it records every request as the browser
+  sent it (the `frames` judge), answers the host library's `/__containment/report` itself, and does two set-up jobs only where named
+  (a domain-wide `Set-Cookie` for G02; release Firefox's session cookie on page-host requests). The judges are the harness's own
+  (`harness/judges.py`) at J+1..J+4. Each worker case is one application named with the run tag: its bundle is stored through the
+  harness route (no `check_code`, so the suite measures the sandbox, not the checker), its version is stored and proposed by one
+  administrator and approved by a second. Actions and refusals are read from the server's audit (the access log, kind `genui-code`);
+  a frame refused before its token is read has no application, so it is matched by time to a frame request the front saw. Set-up
+  cases restart the server and console with another settings layer. `CONTAINMENT_TABLE` and `CONTAINMENT_ACTION` name the table the
+  panel reads and the action the bundles' `curve.propose` stands for. The `strict=0` cases are reported unsupported until they are
+  split into short panels.
