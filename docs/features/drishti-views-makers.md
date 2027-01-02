@@ -19,7 +19,7 @@
 
 The drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)
 
-library [`drishti-views-makers`](../api/drishti-views-makers.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 81,636 bytes
+library [`drishti-views-makers`](../api/drishti-views-makers.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 86,967 bytes
 
 ## When to use
 

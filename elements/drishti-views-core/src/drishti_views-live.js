@@ -129,3 +129,42 @@ export class LiveLink {
     if (this.own && typeof this.own.destroy === 'function') { this.own.destroy(); }
   }
 }
+
+/* the topics look like "views.A-7"; an address has a scheme or starts at a path */
+const ADDRESS = /^(\.{0,2}\/|https?:|wss?:)/;
+
+/**
+ * The live options of a subscription: the paint option live, with the topic or the address (or the options) handle.subscribe was given.
+ * @param {LiveOptions} [base]
+ * @param {(string|LiveOptions)} [source]
+ * @returns {LiveOptions}
+ */
+export function liveOptions(base, source) {
+  if (source === undefined || source === null) { return base; }
+  if (typeof source !== 'string') { return Object.assign({}, base, source); }
+  if (ADDRESS.test(source)) { return Object.assign({}, base, { url: source, events: undefined }); }
+  return Object.assign({}, base, { topic: source });
+}
+
+/**
+ * Follows a view's stream (handle.subscribe).
+ * @param {Object} handle the view's handle (ViewHandle)
+ * @param {(string|LiveOptions|function(function(*): void): (function(): void))} [source] a topic, an address, live options or the
+ *   host's own channel; default the paint option live
+ * @returns {function(): void} stops following
+ */
+export function follow(handle, source) {
+  if (typeof source === 'function') {
+    let open = true;
+    const off = source((m) => {
+      if (!open || !m) { return; }
+      if (Array.isArray(m) || Array.isArray(m.patches)) { handle.patch(m); return; }
+      handle.patcher.lastSeq = null;
+      handle.update(m);
+    });
+    return () => { open = false; if (typeof off === 'function') { off(); } };
+  }
+  const link = handle.liveLink = new LiveLink(handle, liveOptions(handle.options.live, source) || {});
+  link.ready.catch((e) => handle.emit('error', { code: 'view.live', error: e }));
+  return () => link.stop();
+}

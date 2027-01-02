@@ -29,7 +29,7 @@ import { PanelFrame } from './drishti_views-panels.js';
 import { arrange, Layout } from './drishti_views-layout.js';
 import { Screen, problemCard } from './drishti_views-screen.js';
 import { Patcher } from './drishti_views-patch.js';
-import { LiveLink } from './drishti_views-live.js';
+import { follow } from './drishti_views-live.js';
 import { datasetsOf } from './drishti_views-data.js';
 import { StateStore, resolveFire, resolveWire, requestText, formFields } from './drishti_views-state.js';
 import { ask } from './drishti_views-forms.js';
@@ -149,7 +149,7 @@ export class ViewHandle {
     this.ready = new Promise((r) => { done = r; });
     this.resolveReady = done;
     if (this.options.live) {
-      this.ready.then(() => { if (!this.disposed && !this.liveLink) { this.liveLink = new LiveLink(this, this.options.live); this.liveLink.ready.catch((e) => this.emit('error', { code: 'view.live', error: e })); } });
+      this.subscribe();
     }
   }
 
@@ -552,6 +552,41 @@ export class ViewHandle {
       }, (e) => this.emit('error', { code: 'view.fetch', error: e, link: link }));
     }
     return true;
+  }
+
+  /**
+   * Follows the view's stream: frames are applied with patch, a whole ViewModel with update. One stream at a time: a second call
+   * ends the first. The stream of the paint option live is this call with no source.
+   * @param {(string|import('./drishti_views-live.js').LiveOptions|function(function(*): void): (function(): void))} [source] a topic
+   *   ("views.A-7"), an address, live options, or a host's own channel: a function that is given on(frameOrViewModel) and answers how to close
+   * @returns {function(): void} stops following
+   * @example const off = view.subscribe((on) => { socket.onmessage = (e) => on(JSON.parse(e.data)); return () => socket.close(); });
+   */
+  subscribe(source) {
+    if (this.disposed) { return () => {}; }
+    this.unsubscribe();
+    const mine = this.following = { stop: null };
+    this.ready.then(() => { if (this.following === mine && !this.disposed) { mine.stop = follow(this, source); } }).catch((e) => this.emit('error', { code: 'view.live', error: e }));
+    return () => { if (this.following === mine) { this.unsubscribe(); } };
+  }
+
+  /** @private ends the stream followed, if any */
+  unsubscribe() {
+    const s = this.following;
+    this.following = null;
+    if (s && s.stop) { s.stop(); this.setLink(null); }
+  }
+
+  /**
+   * One panel's download, made in the browser from what the view holds: "csv", "json", "png" or "svg" (a chart drawn as SVG).
+   * @param {string} panel the panel's id
+   * @param {('csv'|'json'|'png'|'svg')} format
+   * @returns {Promise<Blob>} rejects when the panel is not there or not ready, or has nothing of that format
+   */
+  export(panel, format) {
+    const f = this.frames.get(String(panel));
+    if (!f || this.disposed) { return Promise.reject(new Error('export: no panel "' + panel + '"')); }
+    return this.part('makers').then((M) => M.exportPanel(this.ctx, f, format));
   }
 
   /**
@@ -1198,7 +1233,7 @@ export class ViewHandle {
     this.dropLazy();
     this.patcher.stop();
     this.past.stop();
-    if (this.liveLink) { this.liveLink.stop(); }
+    this.unsubscribe();
     this.disposed = true;
     this.emit('dispose', {});
     this.listeners.clear();

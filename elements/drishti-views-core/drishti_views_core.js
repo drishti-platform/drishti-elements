@@ -1862,7 +1862,29 @@
         if (this.own && typeof this.own.destroy === 'function') { this.own.destroy(); }
       }
     }
-    return { LIVE_KINDS, LiveLink };
+    const ADDRESS = /^(\.{0,2}\/|https?:|wss?:)/;
+    function liveOptions(base, source) {
+      if (source === undefined || source === null) { return base; }
+      if (typeof source !== 'string') { return Object.assign({}, base, source); }
+      if (ADDRESS.test(source)) { return Object.assign({}, base, { url: source, events: undefined }); }
+      return Object.assign({}, base, { topic: source });
+    }
+    function follow(handle, source) {
+      if (typeof source === 'function') {
+        let open = true;
+        const off = source((m) => {
+          if (!open || !m) { return; }
+          if (Array.isArray(m) || Array.isArray(m.patches)) { handle.patch(m); return; }
+          handle.patcher.lastSeq = null;
+          handle.update(m);
+        });
+        return () => { open = false; if (typeof off === 'function') { off(); } };
+      }
+      const link = handle.liveLink = new LiveLink(handle, liveOptions(handle.options.live, source) || {});
+      link.ready.catch((e) => handle.emit('error', { code: 'view.live', error: e }));
+      return () => link.stop();
+    }
+    return { LIVE_KINDS, LiveLink, liveOptions, follow };
   })();
   /* ---- src/drishti_views-data.js ---- */
   __m["src/drishti_views-data.js"] = (function () {
@@ -2385,7 +2407,7 @@
     var __i = __m["src/drishti_views-layout.js"], arrange = __i.arrange, Layout = __i.Layout;
     var __i = __m["src/drishti_views-screen.js"], Screen = __i.Screen, problemCard = __i.problemCard;
     var Patcher = __m["src/drishti_views-patch.js"].Patcher;
-    var LiveLink = __m["src/drishti_views-live.js"].LiveLink;
+    var follow = __m["src/drishti_views-live.js"].follow;
     var datasetsOf = __m["src/drishti_views-data.js"].datasetsOf;
     var __i = __m["src/drishti_views-state.js"], StateStore = __i.StateStore, resolveFire = __i.resolveFire, resolveWire = __i.resolveWire, requestText = __i.requestText, formFields = __i.formFields;
     var ask = __m["src/drishti_views-forms.js"].ask;
@@ -2428,7 +2450,7 @@
         this.ready = new Promise((r) => { done = r; });
         this.resolveReady = done;
         if (this.options.live) {
-          this.ready.then(() => { if (!this.disposed && !this.liveLink) { this.liveLink = new LiveLink(this, this.options.live); this.liveLink.ready.catch((e) => this.emit('error', { code: 'view.live', error: e })); } });
+          this.subscribe();
         }
       }
       context() {
@@ -2751,6 +2773,23 @@
           }, (e) => this.emit('error', { code: 'view.fetch', error: e, link: link }));
         }
         return true;
+      }
+      subscribe(source) {
+        if (this.disposed) { return () => {}; }
+        this.unsubscribe();
+        const mine = this.following = { stop: null };
+        this.ready.then(() => { if (this.following === mine && !this.disposed) { mine.stop = follow(this, source); } }).catch((e) => this.emit('error', { code: 'view.live', error: e }));
+        return () => { if (this.following === mine) { this.unsubscribe(); } };
+      }
+      unsubscribe() {
+        const s = this.following;
+        this.following = null;
+        if (s && s.stop) { s.stop(); this.setLink(null); }
+      }
+      export(panel, format) {
+        const f = this.frames.get(String(panel));
+        if (!f || this.disposed) { return Promise.reject(new Error('export: no panel "' + panel + '"')); }
+        return this.part('makers').then((M) => M.exportPanel(this.ctx, f, format));
       }
       open(link) { return this.openLink(link); }
       dragOn(vm) {
@@ -3145,7 +3184,7 @@
         this.dropLazy();
         this.patcher.stop();
         this.past.stop();
-        if (this.liveLink) { this.liveLink.stop(); }
+        this.unsubscribe();
         this.disposed = true;
         this.emit('dispose', {});
         this.listeners.clear();

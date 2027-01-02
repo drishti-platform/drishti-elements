@@ -33,9 +33,9 @@ Designed but **not built**. Nothing here is in the release; what is built is in 
 
 ## The painter: the handle and options
 
-- Handle methods `subscribe`, `export` and `open`; options `theme`, `events`, `remember`, `explain`, `actions`, `limits` and `tag`; a
+- Options `theme`, `events`, `remember`, `explain`, `actions`, `limits` and `tag`; a
   `VERSION` export.
-- **Speed budgets**: the timings of `tests/views_budget.json` and the grid-scale benchmark are held; browser timings of streaming are to be added.
+- **Speed budgets**: the timings of `tests/views_budget.json` (streamed panels among them) and the grid-scale benchmark are held.
 
 ## Writing screens in a few lines
 

@@ -18,7 +18,7 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 212,788 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 214,528 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -456,6 +456,31 @@ Listens to the view's events: ready, error, issues, link*, key*, patch, navigate
 | `fn` | `function(Object): void` | receives {type, detail, preventDefault} |
 
 Returns `function(): void`: stops listening.
+
+#### `ViewHandle.subscribe(source)`
+
+Follows the view's stream: frames are applied with patch, a whole ViewModel with update. One stream at a time: a second call ends the first. The stream of the paint option live is this call with no source.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[source]` | `(string\|import('./drishti_views-live.js').LiveOptions\|function(function(*): void): (function(): void))` | a topic ("views.A-7"), an address, live options, or a host's own channel: a function that is given on(frameOrViewModel) and answers how to close |
+
+Returns `function(): void`: stops following.
+
+```js
+const off = view.subscribe((on) => { socket.onmessage = (e) => on(JSON.parse(e.data)); return () => socket.close(); });
+```
+
+#### `ViewHandle.export(panel, format)`
+
+One panel's download, made in the browser from what the view holds: "csv", "json", "png" or "svg" (a chart drawn as SVG).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `string` | the panel's id |
+| `format` | `('csv'\|'json'\|'png'\|'svg')` |  |
+
+Returns `Promise<Blob>`: rejects when the panel is not there or not ready, or has nothing of that format.
 
 #### `ViewHandle.open(link)`
 

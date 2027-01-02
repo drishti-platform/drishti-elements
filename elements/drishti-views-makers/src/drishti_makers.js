@@ -25,8 +25,9 @@ import { columnMenu } from './drishti_makers-menu.js';
 import { drill } from './drishti_makers-drill.js';
 import { chartExtras } from './drishti_makers-chart.js';
 import { phoneBody, computeStrip } from './drishti_makers-states.js';
+import { exportPanel } from './drishti_makers-export.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
-export { columnMenu, MAKER_WORDS, drill, chartExtras, phoneBody, computeStrip, liveChart, LiveWindow, lastChoices, windowText, bucketOf, explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS };
+export { exportPanel, columnMenu, MAKER_WORDS, drill, chartExtras, phoneBody, computeStrip, liveChart, LiveWindow, lastChoices, windowText, bucketOf, explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS };
 
 /** The part's name. */
 export const MAKERS_PART = 'makers';

@@ -815,6 +815,91 @@
     function drill(body, panel, ctx) { return new DrillView(body, panel, ctx); }
     return { drill };
   })();
+  /* ---- src/drishti_makers-export.js ---- */
+  __m["src/drishti_makers-export.js"] = (function () {
+    var list = __lib("drishti-kernel").asList;
+    var __i = __lib("drishti-values"), toCsv = __i.toCsv, isMasked = __i.isMasked, maskText = __i.maskText;
+    var __i = __lib("drishti-views-kinds"), CHART_KINDS = __i.CHART_KINDS, chartTable = __i.chartTable, cellText = __i.cellText;
+    const TYPES = { csv: 'text/csv;charset=utf-8', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
+    const words = (c) => (c && isMasked(c.masked) ? maskText(c.masked) : cellText(c));
+    const csvOf = (columns, rows) => toCsv({ columns: columns.map((c) => ({ header: c, type: 'text' })), rows: rows });
+    function tableCsv(d, view) {
+      const columns = list(d.columns).map(String), keep = columns.map((c, i) => i).filter((i) => !(view && view.hide && view.hide.has(i)));
+      const rows = [];
+      const walk = (some) => {
+        const own = list(some).filter((r) => r && typeof r === 'object');
+        (view && view.ordered ? view.ordered(own) : own).filter((r) => !view || !view.matches || view.matches(r)).forEach((r) => {
+          rows.push(keep.map((i) => words(list(r.cells)[i])));
+          walk(r.children);
+        });
+      };
+      walk(d.rows);
+      return csvOf(keep.map((i) => columns[i]), rows);
+    }
+    function datasetRows(ds) {
+      return Promise.resolve(ds.held || ds.rows()).then((rows) => list(rows).map((r) => {
+        const o = {};
+        Object.keys(r).forEach((k) => { o[k] = isMasked(r[k]) ? maskText(r[k]) : r[k]; });
+        return o;
+      }));
+    }
+    function text(ctx, frame, format) {
+      const panel = frame.panel, d = panel.data || {}, json = (v) => JSON.stringify(v);
+      const ds = d.dataset ? ctx.dataset(d.dataset) : null;
+      if (format === 'csv') {
+        const made = frame.instance && typeof frame.instance.component === 'function' ? frame.instance.component() : null;
+        if (made && made.model && typeof made.model.exportCsv === 'function') { return made.model.exportCsv(); }
+      }
+      if (ds) {
+        return datasetRows(ds).then((rows) => {
+          if (format === 'json') { return json(rows); }
+          const names = ds.fields.map((f) => f.name);
+          return csvOf(ds.fields.map((f) => f.label || f.name), rows.map((r) => names.map((n) => r[n])));
+        });
+      }
+      if (format === 'json') { return json(d); }
+      if (Array.isArray(d.columns) && Array.isArray(d.rows)) { return tableCsv(d, frame.instance); }
+      if (CHART_KINDS.indexOf(panel.kind) >= 0 || panel.kind === 'hbar') { const t = chartTable(panel.kind, d, ctx.messages); return csvOf(t.columns, t.rows); }
+      if (Array.isArray(d.fields)) { return csvOf(['', ''], d.fields.map((f) => [String((f && f.label) || ''), words(f)])); }
+      throw new Error('the panel "' + panel.id + '" has nothing to write as csv');
+    }
+    function rasterize(win, doc, svg, text) {
+      const box = svg.getBoundingClientRect(), scale = win.devicePixelRatio || 1, img = new win.Image();
+      return new Promise((resolve, reject) => {
+        img.onload = () => {
+          const canvas = doc.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(box.width * scale));
+          canvas.height = Math.max(1, Math.round(box.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('the picture could not be made'))), TYPES.png);
+        };
+        img.onerror = () => reject(new Error('the picture could not be made'));
+        img.src = 'data:' + TYPES.svg + ';charset=utf-8,' + win.encodeURIComponent(text);
+      });
+    }
+    function picture(ctx, frame, format) {
+      const doc = ctx.doc, win = doc.defaultView, plot = frame.body.querySelector('[data-dv-plot]') || frame.body;
+      const svg = plot.querySelector('svg[xmlns], [data-dv-plot] svg, svg[width]');
+      if (svg) {
+        const text = new win.XMLSerializer().serializeToString(svg);
+        return format === 'svg' ? new win.Blob([text], { type: TYPES.svg }) : rasterize(win, doc, svg, text);
+      }
+      const canvas = format === 'png' ? plot.querySelector('canvas') : null;
+      if (!canvas) { throw new Error('the panel "' + frame.panel.id + '" draws no picture as ' + format); }
+      return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('the picture could not be made'))), TYPES.png));
+    }
+    function exportPanel(ctx, frame, format) {
+      return Promise.resolve().then(() => {
+        if (!TYPES[format]) { throw new Error('export: the formats are ' + Object.keys(TYPES).join(', ')); }
+        const state = frame.element.getAttribute('data-state');
+        if (state && state !== 'ready' && state !== 'stale' && state !== 'empty') { throw new Error('the panel "' + frame.panel.id + '" is ' + state + ': there is nothing to export'); }
+        if (format === 'png' || format === 'svg') { return picture(ctx, frame, format); }
+        const win = ctx.doc.defaultView;
+        return Promise.resolve(text(ctx, frame, format)).then((s) => new win.Blob([s], { type: TYPES[format] }));
+      });
+    }
+    return { exportPanel };
+  })();
   /* ---- src/drishti_makers-flow.js ---- */
   __m["src/drishti_makers-flow.js"] = (function () {
     var valueText = __lib("drishti-views-core").valueText;
@@ -1123,6 +1208,7 @@
     var drill = __m["src/drishti_makers-drill.js"].drill;
     var chartExtras = __m["src/drishti_makers-chart.js"].chartExtras;
     var __i = __m["src/drishti_makers-states.js"], phoneBody = __i.phoneBody, computeStrip = __i.computeStrip;
+    var exportPanel = __m["src/drishti_makers-export.js"].exportPanel;
     var provide = __lib("drishti-kernel").provide;
     const MAKERS_PART = 'makers';
     const MAKERS = Object.freeze(Object.assign({}, DATA_MAKERS, FLOW_MAKERS));
@@ -1132,7 +1218,7 @@
       return Promise.all([ctx.library(m.lib), ctx.styles(m.lib)]).then((both) => m.make(both[0], box, panel, ds, ctx));
     }
     provide('views.part', 'makers', 'drishti-views-makers');
-    return { columnMenu, MAKER_WORDS, drill, chartExtras, phoneBody, computeStrip, liveChart, LiveWindow, lastChoices, windowText, bucketOf, explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS, MAKERS_PART, MAKERS, make };
+    return { exportPanel, columnMenu, MAKER_WORDS, drill, chartExtras, phoneBody, computeStrip, liveChart, LiveWindow, lastChoices, windowText, bucketOf, explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS, MAKERS_PART, MAKERS, make };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-makers", version: "5.3.0" }, __m["src/drishti_makers.js"]));
 });
