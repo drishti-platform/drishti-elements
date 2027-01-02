@@ -95,8 +95,8 @@ The other ten themes are not shown inside a frame; following the console's theme
 A server in harness mode (`drishti.genui.sandbox.harness`, refused on a production site) inlines `frame/drishti_sandbox_audit.js` in
 the frame document and answers the mount with `harness: true`. Only then does the host keep the frame's `harness` and `witness`
 messages, capped (64 KB each, 8 kinds, the last 50 witness messages; past the caps they are counted in `dropped`), in
-`handle.status.harness`, and post its status every 300 ms and once at the stop to its own origin's `/__containment/report` (answered
-by the suite's TLS front, never by the console). They never drive the page, a request or a confirmation. Without the flag, both
+`handle.status.harness`, and post its status every 300 ms and once at the stop to its own origin's `/__containment/report` without cookies (`credentials: 'omit'`; answered
+by the suite's TLS front, never by the console; the stop clears the interval). They never drive the page, a request or a confirmation. Without the flag, both
 messages are refused as `HOST-400`, as any message outside the frame hop. The Node tests and the suite judge a rendered tree with the
 same auditor file (`test/drishti_sandbox_audit.mjs` loads it).
 

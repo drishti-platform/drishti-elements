@@ -458,7 +458,7 @@
         setStatus({ harness: Object.freeze(Object.assign({}, k, { witness: kept.w.slice(), dropped: kept.d })) });
       }
       function report() {
-        try { g.fetch(g.location.origin + '/__containment/report', { method: 'POST', body: JSON.stringify(snap) }).catch(() => {}); } catch (e) { /* ignored */ }
+        try { g.fetch(g.location.origin + '/__containment/report', { method: 'POST', credentials: 'omit', body: JSON.stringify(snap) }).catch(() => {}); } catch (e) { /* ignored */ }
       }
       function toFrame(m) { if (!snap.stopped && frame && frame.contentWindow) { frame.contentWindow.postMessage(m, '*'); } }   // an opaque origin has no other target
       function reply(id, value) { toFrame({ t: 'reply', id: id, ok: true, value: value }); }

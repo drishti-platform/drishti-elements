@@ -371,7 +371,7 @@ test('harness mode: the frame\'s harness and witness messages are only kept, cap
   const r = reports(p);
   assert.ok(r.length >= 1, 'posted within one period');
   assert.equal(r[0].init.method, 'POST');
-  assert.equal(r[0].init.credentials, undefined, 'fetch\'s default: same-origin');
+  assert.equal(r[0].init.credentials, 'omit', 'the report carries no cookie');
   assert.equal(r[0].body.mid, MID);
   assert.deepEqual(r.at(-1).body.harness.stats, { patches: 2, ops: 5 });
   p.handle.stop('done');
@@ -379,7 +379,7 @@ test('harness mode: the frame\'s harness and witness messages are only kept, cap
   assert.equal(last.stopped.code, 'SBX-200', 'the stop is posted once more');
   const n = reports(p).length;
   await new Promise((r2) => setTimeout(r2, 350));
-  assert.equal(reports(p).length, n, 'nothing posted after the stop');
+  assert.equal(reports(p).length, n, 'nothing posted after the stop: the report interval is cleared with the other timers');
 });
 
 function hasKey(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
