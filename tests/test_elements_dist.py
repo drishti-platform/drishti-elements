@@ -686,22 +686,29 @@ def test_the_kits_element_and_event_types_compile_under_strict(installed):
 
 
 def test_the_internal_names_of_stable_libraries_are_marked_deprecated():
-    """Names a stable library exports only by accident stay until the next major; the reference and the declarations say so."""
-    internal = {"views-makers": "exportPanel columnMenu drill chartExtras phoneBody computeStrip liveChart lastChoices windowText bucketOf explorer "
-                                "asksExplorer explorerFields chartSpecOf", "views-overlays": "answer apply noticeEl prepare menu markCard starMenu",
-                "views-pages": "icon alertEl bannerEls rowActions submitBar", "views-board": "OTHER", "views-threads": "timeOf THREAD_ROW"}
-    unmarked = []
-    for short_name, names in internal.items():
+    """Names a stable library exports only by accident stay until the next major, and the reference and the declarations say so; the part
+    contract (what the painter reads through a part's namespace) stays exported and is not deprecated (docs/VIEWS.md)."""
+    internal = {"views-makers": "liveChart lastChoices windowText bucketOf explorer asksExplorer explorerFields chartSpecOf",
+                "views-overlays": "answer", "views-pages": "icon", "views-board": "OTHER", "views-threads": "timeOf THREAD_ROW"}
+    contract = {"views-makers": "exportPanel columnMenu drill chartExtras phoneBody computeStrip",
+                "views-overlays": "apply prepare menu markCard starMenu noticeEl", "views-pages": "alertEl bannerEls rowActions submitBar"}
+    views = (ROOT / "docs" / "VIEWS.md").read_text(encoding="utf-8")
+    wrong = []
+    for short_name in sorted(set(internal) | set(contract)):
         lib = "drishti-" + short_name
         declarations = dist.library_declarations(TRAIN, lib)[f"elements/{lib}/drishti-{short_name}.d.ts"].decode("utf-8")
         page = (ROOT / "docs" / "api" / f"{lib}.md").read_text(encoding="utf-8")
-        for n in names.split():
-            if not re.search(r"@deprecated[^\n]*\*/\nexport declare (?:function|const|class) " + n + r"\b", declarations):
-                unmarked.append(f"{lib} types: {n}")
-            entry = re.search(r"^### (?:class )?`" + n + r"\b[^\n]*\n(.*?)(?=^##)", page + "\n##", re.M | re.S)
-            if not entry or "**Deprecated:**" not in entry.group(1):
-                unmarked.append(f"{lib} reference: {n}")
-    assert unmarked == []
+        for names, deprecated in ((internal.get(short_name, ""), True), (contract.get(short_name, ""), False)):
+            for n in names.split():
+                marked = bool(re.search(r"@deprecated[^\n]*\*/\nexport declare (?:function|const|class) " + n + r"\b", declarations))
+                entry = re.search(r"^### (?:class )?`" + n + r"\b[^\n]*\n(.*?)(?=^##)", page + "\n##", re.M | re.S)
+                if not re.search(r"^export declare (?:function|const|class) " + n + r"\b", declarations, re.M) or not entry:
+                    wrong.append(f"{lib}: {n} is not exported")
+                elif marked != deprecated or ("**Deprecated:**" in entry.group(1)) != deprecated:
+                    wrong.append(f"{lib}: {n} should {'' if deprecated else 'not '}be deprecated")
+                elif not deprecated and f"`{n}(" not in views:
+                    wrong.append(f"docs/VIEWS.md: {n} of the {lib} part contract is not listed")
+    assert wrong == []
 
 
 @pytest.mark.parametrize("written", ["Nonsense", "{a: }", "function(string): Missing"])

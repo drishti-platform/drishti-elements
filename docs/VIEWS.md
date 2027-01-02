@@ -291,7 +291,7 @@ Also exported: `validate(viewModel, { strict })` answering `{ok, issues}` (an is
 | `live` | `{ events, url, topic, raw, resync, connect }`: the view's stream (3 above) |
 | `controls` | query text or an object of the values the reader had set; `false` draws none |
 | `host` | `{ notify, run, bind, check, confirm, allowed }`: the host's hooks for effects, the next bind, a form's check, a confirmation and a button's right |
-| `libraries`, `engine`, `gl` | the libraries a kind draws with, the chart engine's loader and the 3D engine's loader, when the host loads them its own way |
+| `libraries`, `engine`, `gl` | the libraries a kind draws with, the chart engine's loader and the 3D engine's loader, when the host loads them its own way (a views part given here provides the [part contract](#the-part-contract)) |
 | `geo`, `mapsBase` | the map helper and the folder of the map shapes ([Maps](#maps)) |
 | `tableTools` | `{ filters, chart, tree, menus }`: column funnels, Chart any table, the tree grid and org chart of tables with children, column menus |
 | `label` | the region's accessible name (default: the title) |
@@ -302,6 +302,43 @@ Also exported: `validate(viewModel, { strict })` answering `{ok, issues}` (an is
 
 **The element.** `<elements-view>` reads the attributes `src`, `density`, `header`, `panels`, `locale`, `validate`, `label`, `live`, `complete` and
 `controls`; `.viewModel` and `.options` are its properties, `.handle` the handle once painted, and it raises `elements-view:painted`.
+
+## The part contract
+
+The painter does not import its lazy parts: it reads them by name through the part's namespace, and a host that gives its own copy in
+`options.libraries` (keyed by library name) gives an object with these functions. This is the **part contract**. Each list is stable: the names are
+exported by the library, are covered by the [stable promise](POLICY.md#stability-tiers), and are not removed or changed in a minor release.
+
+**`drishti-views-makers`**
+
+| Function | What the painter asks of it |
+|---|---|
+| `exportPanel(ctx, frame, format)` | one panel's download |
+| `columnMenu(view, col, opener)` | opens a column's funnel menu on a table |
+| `drill(body, panel, ctx)` | draws a table that has levels as a drill table |
+| `chartExtras(ctx, kind, box, el, table, panel)` | draws a chart's chrome around its picture and keeps it current |
+| `phoneBody(ctx, panel)` | the phone tier of a panel |
+| `computeStrip(ctx, strip, panel)` | draws the strip of a computed source's state |
+
+**`drishti-views-overlays`**
+
+| Function | What the painter asks of it |
+|---|---|
+| `apply(handle, id, ans, where)` | applies a FormAnswer: its problems, notice and effects |
+| `prepare(ctx, panel, I)` | what a form with extra fields is drawn from |
+| `menu(handle, panelId, a, button)` | opens or closes the menu of an action |
+| `markCard(handle, spec)` | opens the card of a mark |
+| `starMenu(handle, button, spec)` | opens or closes the star menu |
+| `noticeEl(ctx, n, gone)` | draws a Notice |
+
+**`drishti-views-pages`**
+
+| Function | What the painter asks of it |
+|---|---|
+| `alertEl(ctx, a, page, panel)` | draws an alert from an Alert record |
+| `bannerEls(ctx, p)` | the banners of a partial or stale view |
+| `rowActions(ctx, panelId, td, actions)` | draws a row's actions into its last cell |
+| `submitBar(ctl)` | draws the buttons that submit a set of controls |
 
 ## The card of a mark and the star of bookmarks (Rachana 1.6 keys)
 

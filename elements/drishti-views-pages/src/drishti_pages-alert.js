@@ -29,7 +29,6 @@ const TONE_ICON = { bad: 'alert-circle', warn: 'alert-triangle', accent: 'info',
  * @param {boolean} [page=false] a whole-page state: always announced as an alert
  * @param {Object} [panel] the panel of kind alert: its actions are drawn inside
  * @returns {HTMLElement}
- * @deprecated internal; will be removed at the next major
  */
 export function alertEl(ctx, a, page, panel) {
   const doc = ctx.doc, tone = typeof a.tone === 'string' ? a.tone : 'muted';
@@ -61,7 +60,6 @@ export function alertEl(ctx, a, page, panel) {
  * @param {Object} ctx the painter's context
  * @param {Object} p the view's Provenance
  * @returns {HTMLElement[]}
- * @deprecated internal; will be removed at the next major
  */
 export function bannerEls(ctx, p) {
   const doc = ctx.doc, m = ctx.messages, out = [], row = (icon_, kids) => {

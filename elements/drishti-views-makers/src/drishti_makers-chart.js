@@ -105,7 +105,6 @@ function entitiesOf(ctx, d) {
  * @param {HTMLElement} table the data table (the chrome goes before it; the entity list after)
  * @param {Object} panel
  * @returns {{update: function(Object, Object): void, places: function(Array, string): void}}
- * @deprecated internal; will be removed at the next major
  */
 export function chartExtras(ctx, kind, box, el, table, panel) {
   const doc = ctx.doc, m = ctx.messages;

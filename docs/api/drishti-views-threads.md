@@ -277,11 +277,11 @@ Returns `string[][]`.
 
 The estimated height of a message and of a thread's heading, in pixels (a measured height replaces the estimate).
 
-**Deprecated:** internal; will be removed at the next major.
+**Deprecated:** internal, nothing replaces it: the next major stops exporting it.
 
 ### `timeOf(at)`
 
-**Deprecated:** internal; will be removed at the next major.
+**Deprecated:** internal, nothing replaces it: the next major stops exporting it.
 
 The time of a message as a number: a number is itself, a Date its time, a string its parsed date; anything else is NaN (sorted last).
 

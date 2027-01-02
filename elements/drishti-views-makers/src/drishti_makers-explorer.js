@@ -33,7 +33,7 @@ const MOST_LEVELS = 4;
  * @param {string} kind the panel's kind
  * @param {Object} d the panel's data
  * @returns {boolean}
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function asksExplorer(kind, d) {
   const p = d && d.pivot;
@@ -46,7 +46,7 @@ export function asksExplorer(kind, d) {
  * @param {Object} d the panel's data
  * @param {function(string): ?Object} field a dataset's field by name
  * @returns {string[]}
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function explorerFields(d, field) {
   const p = d.pivot || {}, values = new Set(list(p.values).map((v) => v && v.field));
@@ -82,7 +82,7 @@ export function pivotChart(answer, chart) {
  * @param {{kind: string, x: Array<string>, series: Array<{name: string, values: Array<?number>}>, measure: string}} pc what pivotChart() made
  * @param {string} [title]
  * @returns {Object} the chart spec
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function chartSpecOf(pc, title) {
   if (pc.kind === 'heatmap') {
@@ -114,7 +114,7 @@ function fieldChip(doc, ctx, name, label, well, i, n, act) {
  * The explorer over a grid: the field bar before the grid's host, the chart after it, the switch in the bar.
  * @param {Object} o {C: drishti-chart loader (a function giving a promise of the library), G: the grid, host, panel, ds, ctx, rows: function giving the rows now held}
  * @returns {{destroy: function(): void, view: function(string=): string}}
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function explorer(o) {
   const g = o.G, host = o.host, panel = o.panel, ds = o.ds, ctx = o.ctx, doc = ctx.doc, d = panel.data, p = d.pivot || {};

@@ -30,7 +30,6 @@ const tbtn = buttonEl;
  * @param {number} col the column's index
  * @param {HTMLElement} opener the funnel button (gets the focus back)
  * @returns {void}
- * @deprecated internal; will be removed at the next major
  */
 export function columnMenu(view, col, opener) {
   const self = view;

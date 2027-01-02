@@ -28,7 +28,6 @@ const OPEN = new WeakMap();
  * @param {Object} a the ActionView with a menu
  * @param {HTMLElement} button
  * @returns {void}
- * @deprecated internal; will be removed at the next major
  */
 export function menu(handle, panelId, a, button) {
   if (OPEN.has(button)) { OPEN.get(button)('toggle'); return; }

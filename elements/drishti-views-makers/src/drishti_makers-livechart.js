@@ -40,7 +40,7 @@ export function timeOf(v) {
  * The windows a chart panel offers (DataChart.last), or null when it offers none.
  * @param {Object} d the panel's data
  * @returns {?{choices: number[], def: number}} choices ascending in milliseconds; def one of them
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function lastChoices(d) {
   const l = d && d.last;
@@ -55,7 +55,7 @@ export function lastChoices(d) {
  * bucket with the panel's agg on every re-ask: the painter asks with the width and never adds up.
  * @param {Object} d the panel's data
  * @returns {number} milliseconds
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function bucketOf(d) {
   return d && typeof d.bucketMs === 'number' && isFinite(d.bucketMs) && d.bucketMs > 0 ? d.bucketMs : 0;
@@ -65,7 +65,7 @@ export function bucketOf(d) {
  * A window as the chip says it: 30000 is 30s, 60000 is 1m, 3600000 is 1h.
  * @param {number} ms
  * @returns {string}
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function windowText(ms) {
   if (ms % 3600000 === 0) { return ms / 3600000 + 'h'; }
@@ -149,7 +149,7 @@ const chip = (doc, ms, on, onPick) => {
  * @param {Object} ds the dataset (its def.live names the table)
  * @param {Object} ctx the painter's context
  * @returns {Promise<{component: Object, change: function(): void, destroy: function(): void}>}
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function liveChart(C, box, panel, ds, ctx) {
   const d = panel.data, ref = ds.def.live || {}, t = ctx.tables(ref), last = lastChoices(d), doc = ctx.doc;

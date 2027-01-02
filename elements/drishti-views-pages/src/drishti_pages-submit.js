@@ -41,7 +41,6 @@ export function applyPicks(ctl, b) {
  * Draws each button after the last control it applies and answers Enter in a field of its controls.
  * @param {Object} ctl the view's Controls
  * @returns {void}
- * @deprecated internal; will be removed at the next major
  */
 export function submitBar(ctl) {
   ctl.subs.forEach((b, i) => {

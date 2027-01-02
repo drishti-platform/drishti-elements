@@ -20,7 +20,7 @@ import { isMasked } from '../../drishti-values/src/drishti_index.js';
 import { asText as text } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The estimated height of a message and of a thread's heading, in pixels (a measured height replaces the estimate).
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export const THREAD_ROW = Object.freeze({ message: 96, head: 40 });
 
@@ -28,7 +28,7 @@ export const THREAD_ROW = Object.freeze({ message: 96, head: 40 });
  * The time of a message as a number: a number is itself, a Date its time, a string its parsed date; anything else is NaN (sorted last).
  * @param {*} at
  * @returns {number}
- * @deprecated internal; will be removed at the next major
+ * @deprecated internal, nothing replaces it: the next major stops exporting it
  */
 export function timeOf(at) {
   if (typeof at === 'number') { return at; }

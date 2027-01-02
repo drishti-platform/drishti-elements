@@ -205,7 +205,7 @@ Returns `string[][]`.
 
 The key of the "Other" column (a column value that is not in the host's order).
 
-**Deprecated:** internal; will be removed at the next major.
+**Deprecated:** internal, nothing replaces it: the next major stops exporting it.
 
 ## drishti_board-element.js
 

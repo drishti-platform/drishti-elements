@@ -23,7 +23,6 @@ import { say, toneClass } from '../../drishti-views-core/src/drishti_index.js';
  * @param {Object} ctx the painter's context
  * @param {Object} panel a panel with a `phone` part
  * @returns {HTMLElement}
- * @deprecated internal; will be removed at the next major
  */
 export function phoneBody(ctx, panel) {
   const doc = ctx.doc, ph = panel.phone, sp = ph.spark;
@@ -51,7 +50,6 @@ export function phoneBody(ctx, panel) {
  * @param {HTMLElement} strip the panel's strip element
  * @param {Object} panel
  * @returns {void}
- * @deprecated internal; will be removed at the next major
  */
 export function computeStrip(ctx, strip, panel) {
   const doc = ctx.doc, m = ctx.messages, c = panel.compute;

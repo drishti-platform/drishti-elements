@@ -36,7 +36,7 @@ The words registered.
 
 ### `icon(slot, name, ctx)`
 
-**Deprecated:** internal; will be removed at the next major.
+**Deprecated:** internal, nothing replaces it: the next major stops exporting it.
 
 Draws an icon into an (aria-hidden) slot once the icons part is in the page; a name it does not have, or a part that does not load, removes the slot.
 
@@ -52,8 +52,6 @@ Returns `void`.
 
 ### `alertEl(ctx, a, page, panel)`
 
-**Deprecated:** internal; will be removed at the next major.
-
 An alert drawn from an Alert record.
 
 | Parameter | Type | Meaning |
@@ -67,8 +65,6 @@ Returns `HTMLElement`.
 
 ### `bannerEls(ctx, p)`
 
-**Deprecated:** internal; will be removed at the next major.
-
 The banners above a view whose provenance says part of it did not answer (``partial``, with ``missing``: the servers that did not) or that its source is behind (``stale``, with ``source``, ``updatedAt``, ``staleAfter``): each a line in words, announced as an alert, never a silently smaller or older page.
 
 | Parameter | Type | Meaning |
@@ -81,8 +77,6 @@ Returns `HTMLElement[]`.
 ## drishti_pages-rows.js
 
 ### `rowActions(ctx, panelId, td, actions)`
-
-**Deprecated:** internal; will be removed at the next major.
 
 Draws a row's actions into its last cell.
 
@@ -98,8 +92,6 @@ Returns `void`.
 ## drishti_pages-submit.js
 
 ### `submitBar(ctl)`
-
-**Deprecated:** internal; will be removed at the next major.
 
 Draws each button after the last control it applies and answers Enter in a field of its controls.
 

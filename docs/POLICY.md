@@ -40,6 +40,9 @@ the [reference](API.md), in [LIBRARIES.md](LIBRARIES.md) and in the release's `d
 | `preview` | Ready to use, still settling. It may change in a minor release; the CHANGELOG says what changed. Pin an exact version. |
 | `internal` | Loaded by another library, not for an application to name. It may change or go in any release. |
 
+**Part contract.** The functions the views painter reads through a lazy part's namespace, which a host passes in `options.libraries`, are part
+of the public interface of a `stable` part library; [VIEWS.md](VIEWS.md#the-part-contract) lists them, one list per part.
+
 **From preview to stable.** A preview library becomes stable after one minor release in which its interface did not change and its browser,
 accessibility (axe), right-to-left and phone tests ran green; the CHANGELOG of that release says so. A library made stable names those four
 tests in the stable tier's gate (`tests/test_elements_policy.py`), which fails when one is missing, and a stable library requires no preview
@@ -65,6 +68,9 @@ A security problem that cannot be fixed without a breaking change is the one exc
    browser console.
 3. `tools/elements/migrate.py --scan <folder>` lists the places in an application that still use a name in its table.
 4. A major release removes it, at least two minor releases later. The names deprecated now are in [Earlier spellings](#earlier-spellings).
+
+A name a library exported by accident has nothing that replaces it: the CHANGELOG and the reference say "what replaces it: none (internal)",
+it stays until the next major, and that major removes only its re-export from the library's entry.
 
 ## Support
 

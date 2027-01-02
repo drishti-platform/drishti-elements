@@ -106,7 +106,6 @@ function picture(ctx, frame, format) {
  * @param {Object} frame the panel's frame (panel, element, body, instance)
  * @param {('csv'|'json'|'png'|'svg')} format
  * @returns {Promise<Blob>}
- * @deprecated internal; will be removed at the next major
  */
 export function exportPanel(ctx, frame, format) {
   return Promise.resolve().then(() => {
