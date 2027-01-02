@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Elements 5.3, <drishti-progress> without a browser (node --test, drishti_fake-dom.mjs): run rows kept to their shape, the end events
+/* Elements 5.3, <drishti-progress> without a browser (node --test, tests/support/fake_dom.mjs): run rows kept to their shape, the end events
    once per run and never for a run ended when first seen, each with its own literal name, Cancel that only raises an event, the redraw cap
    with the newest rows drawn, text only (markup stays text). The contract is docs/element-contracts/drishti-progress.md; the drawn look and
    axe run in the browser suite. */
@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import * as R from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 import { Progress } from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 
-import { fakePage } from './drishti_fake-dom.mjs';
+import { fakePage } from '../support/fake_dom.mjs';
 
 const listen = (host, names) => { const got = []; names.forEach((n) => host.addEventListener('drishti:' + n, (e) => got.push([n, e.detail]))); return got; };
 const text = (el) => el.textContent;

@@ -13,11 +13,11 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Elements 5.3, the bulk bar without a browser (node --test, drishti_fake-dom.mjs): nothing drawn as saved before the host says so, the
+/* Elements 5.3, the bulk bar without a browser (node --test, tests/support/fake_dom.mjs): nothing drawn as saved before the host says so, the
    row limit, the server's problems on their cells, the selection. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fakePage } from './drishti_fake-dom.mjs';
+import { fakePage } from '../support/fake_dom.mjs';
 import * as M from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 import { BulkBar } from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 

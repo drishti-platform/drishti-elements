@@ -13,13 +13,13 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Elements 5.3, the drag layer without a browser (node --test, drishti_fake-dom.mjs): the panels that offer a drag, where a reorder lands,
+/* Elements 5.3, the drag layer without a browser (node --test, tests/support/fake_dom.mjs): the panels that offer a drag, where a reorder lands,
    the four view events in the shape the 1.13 painter reads, the item dimmed at its target until the host answers, a refusal back in place
    with the server's words and Dismiss, "Move to…" from the keyboard, a right click and a long press, Escape, and a plain swipe that only
    scrolls. The drawn look and axe run in the browser suite. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
+import { FakeEvent, fakePage } from '../support/fake_dom.mjs';
 import * as D from '../../elements/drishti-views-drag/src/drishti_index.js';
 import { DragLayer } from '../../elements/drishti-views-drag/src/drishti_index.js';
 

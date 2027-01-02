@@ -18,7 +18,7 @@
    draws its rows as before. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fakePage } from './drishti_fake-dom.mjs';
+import { fakePage } from '../support/fake_dom.mjs';
 import { rowKeyField, keysInPage, kindOf } from '../../elements/drishti-views-core/src/drishti_index.js';
 import '../../elements/drishti-views-kinds/src/drishti_index.js';
 import { MAKERS } from '../../elements/drishti-views-makers/src/drishti_makers.js';

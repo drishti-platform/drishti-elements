@@ -106,7 +106,6 @@ test('the pane-cycling key goes round the shown panes and the drawers, forward a
 
 test('the shell label: the option or the property names the shell; without one the host element is left alone', async () => {
   const { makeDoc, El } = await import('../support/fake_dom.mjs');
-  if (!El.prototype.append) { El.prototype.append = function (...nodes) { nodes.forEach((n) => this.appendChild(n)); }; }
   const doc = makeDoc(), mount = (o) => new K.DesignerShell(doc.body.appendChild(doc.createElement('div')), o);
   const bare = mount({});
   assert.equal(bare.label, '');

@@ -108,8 +108,9 @@ test('the elements: six registered; the value controls and the everyday inputs f
 
 /* ---- the drawn controls over the small DOM stand-in of the tests (tests/support/fake_dom.mjs): structure, ARIA and keys ---------------- */
 import { makeDoc, El } from '../support/fake_dom.mjs';
-if (!El.prototype.append) { El.prototype.append = function (...nodes) { nodes.forEach((n) => this.appendChild(n)); }; }
-if (!El.prototype.dispatchEvent) { El.prototype.dispatchEvent = function (e) { (this.seen = this.seen || []).push(e); return true; }; }
+// every event a control sends is noted on the element that sent it (`said` reads them)
+const send = El.prototype.dispatchEvent;
+El.prototype.dispatchEvent = function (e) { (this.seen = this.seen || []).push(e); return send.call(this, e); };
 
 function page() {
   const doc = makeDoc();
