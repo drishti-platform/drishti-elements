@@ -167,6 +167,9 @@ Every name below is on [the library's reference](../api/drishti-python.md) with 
 | [`isKind`](../api/drishti-python.md#iskindv-kind) | function | Whether a value is of a kind (the kinds above). |
 | [`checkValue`](../api/drishti-python.md#checkvaluevalue-spec-what) | function | Checks a value against a declaration (a kind, or a flat object of kinds: |
 | [`byteSize`](../api/drishti-python.md#bytesizev) | function | The bytes a value carries (typed arrays and strings; |
+| [`RUNNER_ELEMENT`](../api/drishti-python.md#runner_element) | constant | The element's tag name. |
+| [`RUNNER_TEXT`](../api/drishti-python.md#runner_text) | constant | The element's words in English: |
+| [`defineRunnerElement`](../api/drishti-python.md#definerunnerelementregistry-win) | function | Defines &lt;drishti-python-runner&gt; in a registry (once; |
 
 ## Related
 

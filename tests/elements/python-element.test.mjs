@@ -16,7 +16,7 @@
    nothing runs by itself. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defineRunnerElement, RUNNER_ELEMENT } from '../../elements/drishti-python/drishti_python-element.js';
+import { defineRunnerElement, RUNNER_ELEMENT } from '../../elements/drishti-python/src/drishti_python-element.js';
 
 class Node_ {
   constructor() { this.kids = []; this.attrs = {}; this.on = {}; this.hidden = false; this.disabled = false; this.className = ''; this._text = ''; this.events = []; }

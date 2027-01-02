@@ -163,3 +163,24 @@ The bytes a value carries (typed arrays and strings; a number counts 8).
 | `v` | `*` |  |
 
 Returns `number`.
+
+## drishti_python-element.js
+
+### `RUNNER_ELEMENT`
+
+The element's tag name.
+
+### `RUNNER_TEXT`
+
+The element's words in English: the keys of the page's word table (tx). Their Hindi comes with the element's wiring into the library.
+
+### `defineRunnerElement(registry, win)`
+
+Defines &lt;drishti-python-runner&gt; in a registry (once; a host calls it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[registry]` | `CustomElementRegistry` | default: the window's |
+| `[win]` | `Window` | the window whose HTMLElement the element extends |
+
+Returns `boolean`: whether it was defined now.

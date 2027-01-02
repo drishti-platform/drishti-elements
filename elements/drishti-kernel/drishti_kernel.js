@@ -432,7 +432,7 @@
         "drishti-views-threads": {"entry": "drishti-views-threads/src/drishti_threads.js", "requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-views-core"], "css": ["./drishti_views-threads.css"], "provides": {"views.part": ["threads"]}},
         "drishti-linked-live": {"entry": "drishti-linked-live/src/drishti_live-entry.js", "requires": ["drishti-kernel", "drishti-linked"], "provides": {"linked.part": ["live"]}},
         "drishti-locale-hi": {"requires": ["drishti-kernel"], "provides": {"words": ["hi"]}},
-        "drishti-python": {"requires": ["drishti-kernel"], "provides": {"python.runner": ["page"]}},
+        "drishti-python": {"requires": ["drishti-kernel"], "provides": {"python.runner": ["page"]}, "parts": {"element": {"file": "drishti-python/drishti_python-element.js", "css": []}}},
         "drishti-sandbox": {"requires": ["drishti-kernel"], "css": ["./drishti_sandbox.css"]}
       }
     }));

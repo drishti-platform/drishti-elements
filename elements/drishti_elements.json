@@ -1442,6 +1442,12 @@
         "python.runner": [
           "page"
         ]
+      },
+      "parts": {
+        "element": {
+          "file": "drishti_python-element.js",
+          "entry": "src/drishti_python-element.js"
+        }
       }
     },
     "drishti-sandbox": {
