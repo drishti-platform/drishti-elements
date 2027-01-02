@@ -85,9 +85,9 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-headings`](api/drishti-grid-headings.md) | stable | 1 | 17,455 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-words`](api/drishti-grid-words.md) | stable | 1 | 20,654 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | stable | 2 | 13,307 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 215,976 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 218,380 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | stable | 3 | 40,861 | Side panel, status items, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
-| [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | stable | 3 | 21,181 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
+| [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | stable | 3 | 21,345 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-formula`](api/drishti-grid-formula.md) | stable | 3 | 15,803 | Calculated columns and cell formulas of a grid (a lazy part) | `kernel`, `grid-model` |
 | [`drishti-grid-server`](api/drishti-grid-server.md) | stable | 3 | 16,851 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-tools`](api/drishti-grid-tools.md) | stable | 3 | 36,165 | Find, batch bar, set filter and advanced filter of a grid (a lazy part) | `kernel`, `grid-model`, `kits` |
@@ -115,7 +115,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-kits`](api/drishti-kits.md) | stable | 0 | 26,545 | Typed React, Vue, Angular and Svelte kits for every custom element (one binding) | nothing |
+| [`drishti-kits`](api/drishti-kits.md) | stable | 0 | 27,807 | Typed React, Vue, Angular and Svelte kits for every custom element (one binding) | nothing |
 
 ## Linked
 
@@ -198,8 +198,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 95,920 bytes | 1 |
-| A grid | `grid-view` | 988,970 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,082,254 bytes | 12 |
+| A grid | `grid-view` | 991,374 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,084,658 bytes | 12 |
 | A chart | `chart-core` | 446,988 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 397,169 bytes | 5 |
 | A network | `graph-core` | 467,443 bytes | 5 |

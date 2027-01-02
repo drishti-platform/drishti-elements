@@ -164,10 +164,10 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:ready` | `{ spans: import('./drishti_spans-view.js').Spans }` | After the element has drawn; `detail.spans` is the plain JavaScript Spans. |
-| `drishti:spans-cut-changed` | `{ at: (number\|null), running: string[] }` | The cut line moved. |
+| `drishti:spans-cut-changed` | `{ at: ?number, running: string[] }` | The cut line moved. |
 | `drishti:spans-mode-changed` | `{ mode: ('tree'\|'gantt'\|'timeline') }` | The mode changed. |
 | `drishti:spans-open-changed` | `{ id: string, open: boolean }` | A span was opened or closed. |
-| `drishti:spans-select` | `{ id: string, span: Span }` | A span was picked. |
+| `drishti:spans-select` | `{ id: string, span: import('./drishti_spans-model.js').Span }` | A span was picked. |
 | `drishti:spans-window-changed` | `{ start: number, end: number, all: boolean }` | The time shown changed. |
 
 ### Methods

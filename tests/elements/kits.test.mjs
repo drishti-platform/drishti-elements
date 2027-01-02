@@ -56,7 +56,8 @@ test('the kit table is the contract of docs/WEB_COMPONENTS.md: every element, it
     assert.ok(e.attributes.every((x) => e.properties.indexOf(x) < 0), e.tag + ': an attribute that is also a property is set as a property');
   }
   const g = K.kitElement(GRID);
-  assert.deepEqual([g.attributes, g.properties, g.events], [['density', 'layout'], ['options'], ['drishti:ready']]);
+  assert.deepEqual([g.attributes, g.properties], [['density', 'layout'], ['options']]);
+  assert.ok(['drishti:ready', 'drishti:drill-through', 'drishti:edit-transaction'].every((e) => g.events.includes(e)));
   assert.deepEqual(K.kitElement('drishti-select').properties, ['disabled', 'options', 'value']);
   assert.ok(K.kitElement('drishti-select').attributes.includes('as-of'));
   assert.equal(K.kitElement('no-such-element'), null);
@@ -157,7 +158,7 @@ test('vueKit: props are the attributes (camelCase) and properties, the element\'
   const kit = K.vueKit(Vue);
   const C = kit.DrishtiGrid;
   assert.deepEqual(Object.keys(C.props).sort(), ['density', 'layout', 'options']);
-  assert.deepEqual(C.emits, ['ready']);
+  assert.ok(['ready', 'drill-through', 'edit-transaction'].every((e) => C.emits.includes(e)));
   assert.deepEqual(Object.keys(kit.DrishtiCode.props).includes('asOf'), true);
   const emitted = [], clicks = [], props = { options: { r: 1 }, layout: 'terminal', density: undefined };
   const render = C.setup(props, { emit: (n, d) => emitted.push([n, d]), expose: () => {}, attrs: { class: 'g', onCellClicked: (d) => clicks.push(d) } });

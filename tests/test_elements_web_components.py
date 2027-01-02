@@ -41,7 +41,7 @@ def test_a_kit_property_is_unknown_only_where_its_library_has_no_typedef():
     """The framework kits type each property from its library's own typedefs (tools/elements/kits.py); unknown is left only for the properties
     UNTYPED names with the reason, so a new property cannot fall back to unknown unseen."""
     import kits
-    rs = kits.rows(custom_elements.elements())
+    rs = kits.rows(custom_elements.listed(custom_elements.elements()))
     assert kits.untyped(rs) == sorted(kits.UNTYPED), "type the property in kits.py (OPTIONS, PROPERTY_TYPES) or say in UNTYPED why its library has no typedef"
     types, imports = kits.property_types(rs)
     assert types[("drishti-grid", "options")] == "GridViewOptions" and "GridViewOptions" in imports["drishti-grid-view"]   # keys: custom element tags

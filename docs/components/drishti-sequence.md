@@ -222,8 +222,8 @@ Each bubbles and carries its data in `detail`.
 | `drishti:ready` | `{ sequence: import('./drishti_sequence-view.js').Sequence }` | After the element has drawn; `detail.sequence` is the plain JavaScript Sequence. |
 | `drishti:sequence-axis-changed` | `{ axis: ('time'\|'ordinal') }` | The axis changed. |
 | `drishti:sequence-group-changed` | `{ group: string, folded: boolean }` | A group was folded or unfolded. |
-| `drishti:sequence-select` | `{ id: string, event: SequenceEvent, link: string }` | An arrow was picked. |
-| `drishti:sequence-window-changed` | `{ scale: number, top: number }` | The view was zoomed, panned or reset. |
+| `drishti:sequence-select` | `{ id: string, event: import('./drishti_sequence.js').SequenceEvent, link?: string }` | An arrow was picked. |
+| `drishti:sequence-window-changed` | `{ scale: number, top?: number }` | The view was zoomed, panned or reset. |
 
 ### Methods
 

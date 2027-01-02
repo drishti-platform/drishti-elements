@@ -30,6 +30,7 @@ or an entry of PROPERTY_TYPES. ``unknown`` is left only where the library has no
 ``untyped()`` must equal it (the strict declarations test checks), so a new property cannot fall back to ``unknown`` unseen."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -180,12 +181,38 @@ def table_js(rs: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _classes(lib: str) -> set[str]:
+    return {n for f in sorted((ROOT / "elements" / lib / "src").glob("*.js")) for n in re.findall(r"^export class (\w+)", f.read_text(encoding="utf-8"), re.M)}
+
+
+def _public(lib: str, name: str) -> bool:
+    """Whether the library's package declarations give the class out (the reference's reading of what its entry exports)."""
+    sys.path.insert(0, str(ROOT / "tools" / "docs"))
+    import elements_api                                                     # noqa: E402
+    entry = json.loads((ROOT / "elements" / lib / "drishti_library.json").read_text(encoding="utf-8"))["entry"]
+    return name in {n for n, _ in elements_api.exports_of((ROOT / "elements" / lib / entry).resolve())}
+
+
 def detail_ts(lib: str, t: str, named) -> str:
-    """An event's detail type as TypeScript: a typedef of the element's library (``SelectChange``) or of another (``drishti-x:Name``), else the text."""
-    if re.fullmatch(r"(drishti-[a-z-]+:)?[A-Z]\w*", t):
-        olib, name = t.split(":") if ":" in t else (lib, t)
-        return named(olib, name)
-    return "null" if t in ("void", "null") else t
+    """An event's detail type (the JSDoc of its @fires) as TypeScript. A typedef or class, of the element's library or of another
+    (``drishti-x:Name``, ``import('…/drishti-x/src/…').Name``), is imported from that library; one that cannot be read fails."""
+    if t in ("void", "null"):
+        return "null"
+    of: dict[str, str] = {}
+
+    def imported(m):
+        found = re.search(r"(drishti-[a-z-]+)/", m.group(1))
+        of[m.group(2)] = found.group(1) if found else lib
+        return m.group(2)
+    t = re.sub(r"import\(\s*['\"]([^'\"]+)['\"]\s*\)\.(\w+)", imported, t)
+    sys.path.insert(0, str(ROOT / "tools" / "elements"))
+    import dts                                                             # the one JSDoc to TypeScript translator (it imports the reference)
+    t = re.sub(r"(drishti-[a-z-]+):([A-Z]\w*)", lambda m: of.setdefault(m.group(2), m.group(1)) and m.group(2), t)
+    problems: list[str] = []
+    out = dts.ts_type(t, lambda n: named(of.get(n, lib), n), problems)
+    if problems:
+        raise ValueError(f"kits.py: {lib}: a @fires type cannot be read: {problems}")
+    return out
 
 
 def element_types(rs: list[dict]) -> str:
@@ -193,8 +220,10 @@ def element_types(rs: list[dict]) -> str:
     cache: dict[str, dict] = {}
 
     def named(lib: str, name: str) -> str:
-        if name not in cache.setdefault(lib, _typedefs(lib)):
-            raise ValueError(f"kits.py: {lib} has no typedef {name} (an @fires type)")
+        if name not in cache.setdefault(lib, _typedefs(lib)) and name not in _classes(lib):
+            raise ValueError(f"kits.py: {lib} has no typedef or class {name} (an @fires type)")
+        if name in _classes(lib) and not _public(lib, name):
+            return "object"                                     # a class its library keeps to itself
         imports.setdefault(lib, set()).add(name)
         return name
     body = []

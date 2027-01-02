@@ -507,7 +507,26 @@ export interface DrishtiGridSvelteProps extends KitSvelteProps {
   density?: string | number | boolean | null;
   layout?: string | number | boolean | null;
   options?: DrishtiGridElement['options'];
+  onChartRequested?: KitHandler<DrishtiGridEvents['drishti:chart-requested']>;
+  onCopied?: KitHandler<DrishtiGridEvents['drishti:copied']>;
+  onCustomizeChanged?: KitHandler<DrishtiGridEvents['drishti:customize-changed']>;
+  onCut?: KitHandler<DrishtiGridEvents['drishti:cut']>;
+  onDensityChanged?: KitHandler<DrishtiGridEvents['drishti:density-changed']>;
+  onDetailFailed?: KitHandler<DrishtiGridEvents['drishti:detail-failed']>;
+  onDrillThrough?: KitHandler<DrishtiGridEvents['drishti:drill-through']>;
+  onEditTransaction?: KitHandler<DrishtiGridEvents['drishti:edit-transaction']>;
+  onExplainShown?: KitHandler<DrishtiGridEvents['drishti:explain-shown']>;
+  onExported?: KitHandler<DrishtiGridEvents['drishti:exported']>;
+  onFilled?: KitHandler<DrishtiGridEvents['drishti:filled']>;
+  onLayoutChanged?: KitHandler<DrishtiGridEvents['drishti:layout-changed']>;
+  onMeasureSwitched?: KitHandler<DrishtiGridEvents['drishti:measure-switched']>;
+  onMenuAction?: KitHandler<DrishtiGridEvents['drishti:menu-action']>;
+  onMenuOpened?: KitHandler<DrishtiGridEvents['drishti:menu-opened']>;
+  onPhoneChanged?: KitHandler<DrishtiGridEvents['drishti:phone-changed']>;
   onReady?: KitHandler<DrishtiGridEvents['drishti:ready']>;
+  onRowsDropped?: KitHandler<DrishtiGridEvents['drishti:rows-dropped']>;
+  onRowsMoved?: KitHandler<DrishtiGridEvents['drishti:rows-moved']>;
+  onViewSaved?: KitHandler<DrishtiGridEvents['drishti:view-saved']>;
 }
 export declare const DrishtiGrid: Component<DrishtiGridSvelteProps, {}, 'element'>;
 
@@ -730,6 +749,10 @@ export interface DrishtiSequenceSvelteProps extends KitSvelteProps {
   options?: DrishtiSequenceElement['options'];
   participants?: DrishtiSequenceElement['participants'];
   onReady?: KitHandler<DrishtiSequenceEvents['drishti:ready']>;
+  onSequenceAxisChanged?: KitHandler<DrishtiSequenceEvents['drishti:sequence-axis-changed']>;
+  onSequenceGroupChanged?: KitHandler<DrishtiSequenceEvents['drishti:sequence-group-changed']>;
+  onSequenceSelect?: KitHandler<DrishtiSequenceEvents['drishti:sequence-select']>;
+  onSequenceWindowChanged?: KitHandler<DrishtiSequenceEvents['drishti:sequence-window-changed']>;
 }
 export declare const DrishtiSequence: Component<DrishtiSequenceSvelteProps, {}, 'element'>;
 
@@ -768,6 +791,11 @@ export interface DrishtiSpansSvelteProps extends KitSvelteProps {
   options?: DrishtiSpansElement['options'];
   rows?: DrishtiSpansElement['rows'];
   onReady?: KitHandler<DrishtiSpansEvents['drishti:ready']>;
+  onSpansCutChanged?: KitHandler<DrishtiSpansEvents['drishti:spans-cut-changed']>;
+  onSpansModeChanged?: KitHandler<DrishtiSpansEvents['drishti:spans-mode-changed']>;
+  onSpansOpenChanged?: KitHandler<DrishtiSpansEvents['drishti:spans-open-changed']>;
+  onSpansSelect?: KitHandler<DrishtiSpansEvents['drishti:spans-select']>;
+  onSpansWindowChanged?: KitHandler<DrishtiSpansEvents['drishti:spans-window-changed']>;
 }
 export declare const DrishtiSpans: Component<DrishtiSpansSvelteProps, {}, 'element'>;
 
@@ -898,6 +926,10 @@ export interface DrishtiThreadsSvelteProps extends KitSvelteProps {
   messages?: DrishtiThreadsElement['messages'];
   options?: DrishtiThreadsElement['options'];
   onReady?: KitHandler<DrishtiThreadsEvents['drishti:ready']>;
+  onThreadsSelect?: KitHandler<DrishtiThreadsEvents['drishti:threads-select']>;
+  onThreadsStreamAborted?: KitHandler<DrishtiThreadsEvents['drishti:threads-stream-aborted']>;
+  onThreadsStreamCommitted?: KitHandler<DrishtiThreadsEvents['drishti:threads-stream-committed']>;
+  onThreadsThreadOpened?: KitHandler<DrishtiThreadsEvents['drishti:threads-thread-opened']>;
 }
 export declare const DrishtiThreads: Component<DrishtiThreadsSvelteProps, {}, 'element'>;
 
@@ -935,7 +967,10 @@ export interface DrishtiTreeSvelteProps extends KitSvelteProps {
   mode?: string | number | boolean | null;
   data?: DrishtiTreeElement['data'];
   options?: DrishtiTreeElement['options'];
+  onMove?: KitHandler<DrishtiTreeEvents['drishti:move']>;
+  onMoveTo?: KitHandler<DrishtiTreeEvents['drishti:move-to']>;
   onReady?: KitHandler<DrishtiTreeEvents['drishti:ready']>;
+  onSelectionChanged?: KitHandler<DrishtiTreeEvents['drishti:selection-changed']>;
 }
 export declare const DrishtiTree: Component<DrishtiTreeSvelteProps, {}, 'element'>;
 
@@ -1052,6 +1087,22 @@ export interface ElementsShellSvelteProps extends KitSvelteProps {
   options?: ElementsShellElement['options'];
   page?: ElementsShellElement['page'];
   onReady?: KitHandler<ElementsShellEvents['drishti:ready']>;
+  onShellAction?: KitHandler<ElementsShellEvents['drishti:shell-action']>;
+  onShellAsof?: KitHandler<ElementsShellEvents['drishti:shell-asof']>;
+  onShellCommand?: KitHandler<ElementsShellEvents['drishti:shell-command']>;
+  onShellDismiss?: KitHandler<ElementsShellEvents['drishti:shell-dismiss']>;
+  onShellFill?: KitHandler<ElementsShellEvents['drishti:shell-fill']>;
+  onShellFind?: KitHandler<ElementsShellEvents['drishti:shell-find']>;
+  onShellKeys?: KitHandler<ElementsShellEvents['drishti:shell-keys']>;
+  onShellLink?: KitHandler<ElementsShellEvents['drishti:shell-link']>;
+  onShellLive?: KitHandler<ElementsShellEvents['drishti:shell-live']>;
+  onShellMenu?: KitHandler<ElementsShellEvents['drishti:shell-menu']>;
+  onShellPacks?: KitHandler<ElementsShellEvents['drishti:shell-packs']>;
+  onShellRoute?: KitHandler<ElementsShellEvents['drishti:shell-route']>;
+  onShellServer?: KitHandler<ElementsShellEvents['drishti:shell-server']>;
+  onShellSignOut?: KitHandler<ElementsShellEvents['drishti:shell-sign-out']>;
+  onShellTheme?: KitHandler<ElementsShellEvents['drishti:shell-theme']>;
+  onShellTool?: KitHandler<ElementsShellEvents['drishti:shell-tool']>;
 }
 export declare const ElementsShell: Component<ElementsShellSvelteProps, {}, 'element'>;
 

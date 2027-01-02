@@ -59,11 +59,14 @@ def test_every_file_of_ours_is_prefixed_and_every_library_is_in_the_manifest():
 
 
 def test_every_reference_lists_the_events_of_its_manifest():
-    """docs/components/<tag>.md, docs/WEB_COMPONENTS.md and custom-elements.json each have every event of the element's kind manifest, and no
+    """docs/components/<tag>.md, docs/WEB_COMPONENTS.md, custom-elements.json and the framework kits (their table and their types) each have every event of the element's kind manifest, and no
     event the manifest does not have unless the element's own code sends it."""
     sys.path.insert(0, str(ROOT / "tools" / "elements"))
     import custom_elements
+    import kits
     els = custom_elements.elements()
+    kit_table = (ELEMENTS / "drishti-kits" / "src" / "drishti_kits-table.js").read_text(encoding="utf-8")
+    kit_types = (ELEMENTS / "drishti-kits" / "src" / "drishti_kits-elements.d.ts").read_text(encoding="utf-8")
     sent = {e["tag"]: set(e["events"]) for e in els}
     table = (ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
     decls = {d["tagName"]: d for m in custom_elements.manifest(els, "0")["modules"] for d in m["declarations"]}
@@ -74,7 +77,9 @@ def test_every_reference_lists_the_events_of_its_manifest():
         section = page.split("\n### Events\n", 1)[1].split("\n### Methods\n", 1)[0]
         brief = table.split(f"#### `<{tag}>`", 1)[1].split("\n| Events | ", 1)[1].split("\n", 1)[0]
         listed = {"page": set(re.findall(r"^\| `([^`]+)`", section, re.M)), "WEB_COMPONENTS.md": set(re.findall(r"`([^`]+)`", brief)),
-                  "custom-elements.json": {e["name"] for e in decls[tag]["events"]}}
+                  "custom-elements.json": {e["name"] for e in decls[tag]["events"]},
+                  "the kits' table": set(re.findall(r"'([^']+)'", kit_table.split(f"tag: '{tag}'", 1)[1].split("events: [", 1)[1].split("]", 1)[0])),
+                  "the kits' types": set(re.findall(r"^  '([^']+)':", "".join(kit_types.split(f"export interface {kits.component_name(tag)}Events {{", 1)[1:]).split("\n}", 1)[0], re.M))}
         want = {e["dom"] for e in kind["eventDetail"].values()}
         for where, rows in listed.items():
             missing, extra = want - rows, rows - want - sent.get(tag, set())

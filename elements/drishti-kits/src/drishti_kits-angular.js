@@ -276,12 +276,50 @@ export class DrishtiGraph extends KitDirective {
 /** <drishti-grid> of drishti-grid-view as an Angular standalone directive (exportAs drishtiGrid). */
 export class DrishtiGrid extends KitDirective {
   constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-grid', ['density', 'layout', 'options'], { drishtiReady: 'drishti:ready' });
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-grid', ['density', 'layout', 'options'], { drishtiChartRequested: 'drishti:chart-requested', drishtiCopied: 'drishti:copied', drishtiCustomizeChanged: 'drishti:customize-changed', drishtiCut: 'drishti:cut', drishtiDensityChanged: 'drishti:density-changed', drishtiDetailFailed: 'drishti:detail-failed', drishtiDrillThrough: 'drishti:drill-through', drishtiEditTransaction: 'drishti:edit-transaction', drishtiExplainShown: 'drishti:explain-shown', drishtiExported: 'drishti:exported', drishtiFilled: 'drishti:filled', drishtiLayoutChanged: 'drishti:layout-changed', drishtiMeasureSwitched: 'drishti:measure-switched', drishtiMenuAction: 'drishti:menu-action', drishtiMenuOpened: 'drishti:menu-opened', drishtiPhoneChanged: 'drishti:phone-changed', drishtiReady: 'drishti:ready', drishtiRowsDropped: 'drishti:rows-dropped', drishtiRowsMoved: 'drishti:rows-moved', drishtiViewSaved: 'drishti:view-saved' });
+    /** @type {*} the output of drishti:chart-requested */
+    this.drishtiChartRequested = new i0.EventEmitter();
+    /** @type {*} the output of drishti:copied */
+    this.drishtiCopied = new i0.EventEmitter();
+    /** @type {*} the output of drishti:customize-changed */
+    this.drishtiCustomizeChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:cut */
+    this.drishtiCut = new i0.EventEmitter();
+    /** @type {*} the output of drishti:density-changed */
+    this.drishtiDensityChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:detail-failed */
+    this.drishtiDetailFailed = new i0.EventEmitter();
+    /** @type {*} the output of drishti:drill-through */
+    this.drishtiDrillThrough = new i0.EventEmitter();
+    /** @type {*} the output of drishti:edit-transaction */
+    this.drishtiEditTransaction = new i0.EventEmitter();
+    /** @type {*} the output of drishti:explain-shown */
+    this.drishtiExplainShown = new i0.EventEmitter();
+    /** @type {*} the output of drishti:exported */
+    this.drishtiExported = new i0.EventEmitter();
+    /** @type {*} the output of drishti:filled */
+    this.drishtiFilled = new i0.EventEmitter();
+    /** @type {*} the output of drishti:layout-changed */
+    this.drishtiLayoutChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:measure-switched */
+    this.drishtiMeasureSwitched = new i0.EventEmitter();
+    /** @type {*} the output of drishti:menu-action */
+    this.drishtiMenuAction = new i0.EventEmitter();
+    /** @type {*} the output of drishti:menu-opened */
+    this.drishtiMenuOpened = new i0.EventEmitter();
+    /** @type {*} the output of drishti:phone-changed */
+    this.drishtiPhoneChanged = new i0.EventEmitter();
     /** @type {*} the output of drishti:ready */
     this.drishtiReady = new i0.EventEmitter();
+    /** @type {*} the output of drishti:rows-dropped */
+    this.drishtiRowsDropped = new i0.EventEmitter();
+    /** @type {*} the output of drishti:rows-moved */
+    this.drishtiRowsMoved = new i0.EventEmitter();
+    /** @type {*} the output of drishti:view-saved */
+    this.drishtiViewSaved = new i0.EventEmitter();
   }
   static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiGrid, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiGrid, isStandalone: true, selector: "drishti-grid", inputs: { density: "density", layout: "layout", options: "options", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady" }, exportAs: ["drishtiGrid"], usesOnChanges: true, ngImport: i0 }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiGrid, isStandalone: true, selector: "drishti-grid", inputs: { density: "density", layout: "layout", options: "options", handlers: "handlers" }, outputs: { drishtiChartRequested: "drishtiChartRequested", drishtiCopied: "drishtiCopied", drishtiCustomizeChanged: "drishtiCustomizeChanged", drishtiCut: "drishtiCut", drishtiDensityChanged: "drishtiDensityChanged", drishtiDetailFailed: "drishtiDetailFailed", drishtiDrillThrough: "drishtiDrillThrough", drishtiEditTransaction: "drishtiEditTransaction", drishtiExplainShown: "drishtiExplainShown", drishtiExported: "drishtiExported", drishtiFilled: "drishtiFilled", drishtiLayoutChanged: "drishtiLayoutChanged", drishtiMeasureSwitched: "drishtiMeasureSwitched", drishtiMenuAction: "drishtiMenuAction", drishtiMenuOpened: "drishtiMenuOpened", drishtiPhoneChanged: "drishtiPhoneChanged", drishtiReady: "drishtiReady", drishtiRowsDropped: "drishtiRowsDropped", drishtiRowsMoved: "drishtiRowsMoved", drishtiViewSaved: "drishtiViewSaved" }, exportAs: ["drishtiGrid"], usesOnChanges: true, ngImport: i0 }); }
 }
 
 /** <drishti-inert> of drishti-views-core as an Angular standalone directive (exportAs drishtiInert). */
@@ -428,12 +466,20 @@ export class DrishtiSelect extends KitDirective {
 /** <drishti-sequence> of drishti-tree-sequence as an Angular standalone directive (exportAs drishtiSequence). */
 export class DrishtiSequence extends KitDirective {
   constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-sequence', ['axis', 'density', 'events', 'options', 'participants'], { drishtiReady: 'drishti:ready' });
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-sequence', ['axis', 'density', 'events', 'options', 'participants'], { drishtiReady: 'drishti:ready', drishtiSequenceAxisChanged: 'drishti:sequence-axis-changed', drishtiSequenceGroupChanged: 'drishti:sequence-group-changed', drishtiSequenceSelect: 'drishti:sequence-select', drishtiSequenceWindowChanged: 'drishti:sequence-window-changed' });
     /** @type {*} the output of drishti:ready */
     this.drishtiReady = new i0.EventEmitter();
+    /** @type {*} the output of drishti:sequence-axis-changed */
+    this.drishtiSequenceAxisChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:sequence-group-changed */
+    this.drishtiSequenceGroupChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:sequence-select */
+    this.drishtiSequenceSelect = new i0.EventEmitter();
+    /** @type {*} the output of drishti:sequence-window-changed */
+    this.drishtiSequenceWindowChanged = new i0.EventEmitter();
   }
   static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiSequence, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiSequence, isStandalone: true, selector: "drishti-sequence", inputs: { axis: "axis", density: "density", events: "events", options: "options", participants: "participants", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady" }, exportAs: ["drishtiSequence"], usesOnChanges: true, ngImport: i0 }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiSequence, isStandalone: true, selector: "drishti-sequence", inputs: { axis: "axis", density: "density", events: "events", options: "options", participants: "participants", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady", drishtiSequenceAxisChanged: "drishtiSequenceAxisChanged", drishtiSequenceGroupChanged: "drishtiSequenceGroupChanged", drishtiSequenceSelect: "drishtiSequenceSelect", drishtiSequenceWindowChanged: "drishtiSequenceWindowChanged" }, exportAs: ["drishtiSequence"], usesOnChanges: true, ngImport: i0 }); }
 }
 
 /** <drishti-slider> of drishti-inputs-more as an Angular standalone directive (exportAs drishtiSlider). */
@@ -452,12 +498,22 @@ export class DrishtiSlider extends KitDirective {
 /** <drishti-spans> of drishti-tree-spans as an Angular standalone directive (exportAs drishtiSpans). */
 export class DrishtiSpans extends KitDirective {
   constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-spans', ['density', 'mode', 'options', 'rows'], { drishtiReady: 'drishti:ready' });
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-spans', ['density', 'mode', 'options', 'rows'], { drishtiReady: 'drishti:ready', drishtiSpansCutChanged: 'drishti:spans-cut-changed', drishtiSpansModeChanged: 'drishti:spans-mode-changed', drishtiSpansOpenChanged: 'drishti:spans-open-changed', drishtiSpansSelect: 'drishti:spans-select', drishtiSpansWindowChanged: 'drishti:spans-window-changed' });
     /** @type {*} the output of drishti:ready */
     this.drishtiReady = new i0.EventEmitter();
+    /** @type {*} the output of drishti:spans-cut-changed */
+    this.drishtiSpansCutChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:spans-mode-changed */
+    this.drishtiSpansModeChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:spans-open-changed */
+    this.drishtiSpansOpenChanged = new i0.EventEmitter();
+    /** @type {*} the output of drishti:spans-select */
+    this.drishtiSpansSelect = new i0.EventEmitter();
+    /** @type {*} the output of drishti:spans-window-changed */
+    this.drishtiSpansWindowChanged = new i0.EventEmitter();
   }
   static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiSpans, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiSpans, isStandalone: true, selector: "drishti-spans", inputs: { density: "density", mode: "mode", options: "options", rows: "rows", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady" }, exportAs: ["drishtiSpans"], usesOnChanges: true, ngImport: i0 }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiSpans, isStandalone: true, selector: "drishti-spans", inputs: { density: "density", mode: "mode", options: "options", rows: "rows", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady", drishtiSpansCutChanged: "drishtiSpansCutChanged", drishtiSpansModeChanged: "drishtiSpansModeChanged", drishtiSpansOpenChanged: "drishtiSpansOpenChanged", drishtiSpansSelect: "drishtiSpansSelect", drishtiSpansWindowChanged: "drishtiSpansWindowChanged" }, exportAs: ["drishtiSpans"], usesOnChanges: true, ngImport: i0 }); }
 }
 
 /** <drishti-spans-compare> of drishti-tree-compare as an Angular standalone directive (exportAs drishtiSpansCompare). */
@@ -524,12 +580,20 @@ export class DrishtiTags extends KitDirective {
 /** <drishti-threads> of drishti-views-threads as an Angular standalone directive (exportAs drishtiThreads). */
 export class DrishtiThreads extends KitDirective {
   constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-threads', ['density', 'messages', 'options'], { drishtiReady: 'drishti:ready' });
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-threads', ['density', 'messages', 'options'], { drishtiReady: 'drishti:ready', drishtiThreadsSelect: 'drishti:threads-select', drishtiThreadsStreamAborted: 'drishti:threads-stream-aborted', drishtiThreadsStreamCommitted: 'drishti:threads-stream-committed', drishtiThreadsThreadOpened: 'drishti:threads-thread-opened' });
     /** @type {*} the output of drishti:ready */
     this.drishtiReady = new i0.EventEmitter();
+    /** @type {*} the output of drishti:threads-select */
+    this.drishtiThreadsSelect = new i0.EventEmitter();
+    /** @type {*} the output of drishti:threads-stream-aborted */
+    this.drishtiThreadsStreamAborted = new i0.EventEmitter();
+    /** @type {*} the output of drishti:threads-stream-committed */
+    this.drishtiThreadsStreamCommitted = new i0.EventEmitter();
+    /** @type {*} the output of drishti:threads-thread-opened */
+    this.drishtiThreadsThreadOpened = new i0.EventEmitter();
   }
   static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiThreads, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiThreads, isStandalone: true, selector: "drishti-threads", inputs: { density: "density", messages: "messages", options: "options", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady" }, exportAs: ["drishtiThreads"], usesOnChanges: true, ngImport: i0 }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiThreads, isStandalone: true, selector: "drishti-threads", inputs: { density: "density", messages: "messages", options: "options", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady", drishtiThreadsSelect: "drishtiThreadsSelect", drishtiThreadsStreamAborted: "drishtiThreadsStreamAborted", drishtiThreadsStreamCommitted: "drishtiThreadsStreamCommitted", drishtiThreadsThreadOpened: "drishtiThreadsThreadOpened" }, exportAs: ["drishtiThreads"], usesOnChanges: true, ngImport: i0 }); }
 }
 
 /** <drishti-time> of drishti-inputs-dates as an Angular standalone directive (exportAs drishtiTime). */
@@ -548,12 +612,18 @@ export class DrishtiTime extends KitDirective {
 /** <drishti-tree> of drishti-tree-core as an Angular standalone directive (exportAs drishtiTree). */
 export class DrishtiTree extends KitDirective {
   constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-tree', ['density', 'mode', 'data', 'options'], { drishtiReady: 'drishti:ready' });
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-tree', ['density', 'mode', 'data', 'options'], { drishtiMove: 'drishti:move', drishtiMoveTo: 'drishti:move-to', drishtiReady: 'drishti:ready', drishtiSelectionChanged: 'drishti:selection-changed' });
+    /** @type {*} the output of drishti:move */
+    this.drishtiMove = new i0.EventEmitter();
+    /** @type {*} the output of drishti:move-to */
+    this.drishtiMoveTo = new i0.EventEmitter();
     /** @type {*} the output of drishti:ready */
     this.drishtiReady = new i0.EventEmitter();
+    /** @type {*} the output of drishti:selection-changed */
+    this.drishtiSelectionChanged = new i0.EventEmitter();
   }
   static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiTree, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiTree, isStandalone: true, selector: "drishti-tree", inputs: { density: "density", mode: "mode", data: "data", options: "options", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady" }, exportAs: ["drishtiTree"], usesOnChanges: true, ngImport: i0 }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiTree, isStandalone: true, selector: "drishti-tree", inputs: { density: "density", mode: "mode", data: "data", options: "options", handlers: "handlers" }, outputs: { drishtiMove: "drishtiMove", drishtiMoveTo: "drishtiMoveTo", drishtiReady: "drishtiReady", drishtiSelectionChanged: "drishtiSelectionChanged" }, exportAs: ["drishtiTree"], usesOnChanges: true, ngImport: i0 }); }
 }
 
 /** <drishti-tree-picker> of drishti-inputs-core as an Angular standalone directive (exportAs drishtiTreePicker). */
@@ -632,12 +702,44 @@ export class DrishtiYamlPane extends KitDirective {
 /** <elements-shell> of drishti-views-shell as an Angular standalone directive (exportAs elementsShell). */
 export class ElementsShell extends KitDirective {
   constructor() {
-    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'elements-shell', ['mode', 'model', 'options', 'page'], { drishtiReady: 'drishti:ready' });
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'elements-shell', ['mode', 'model', 'options', 'page'], { drishtiReady: 'drishti:ready', drishtiShellAction: 'drishti:shell-action', drishtiShellAsof: 'drishti:shell-asof', drishtiShellCommand: 'drishti:shell-command', drishtiShellDismiss: 'drishti:shell-dismiss', drishtiShellFill: 'drishti:shell-fill', drishtiShellFind: 'drishti:shell-find', drishtiShellKeys: 'drishti:shell-keys', drishtiShellLink: 'drishti:shell-link', drishtiShellLive: 'drishti:shell-live', drishtiShellMenu: 'drishti:shell-menu', drishtiShellPacks: 'drishti:shell-packs', drishtiShellRoute: 'drishti:shell-route', drishtiShellServer: 'drishti:shell-server', drishtiShellSignOut: 'drishti:shell-sign-out', drishtiShellTheme: 'drishti:shell-theme', drishtiShellTool: 'drishti:shell-tool' });
     /** @type {*} the output of drishti:ready */
     this.drishtiReady = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-action */
+    this.drishtiShellAction = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-asof */
+    this.drishtiShellAsof = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-command */
+    this.drishtiShellCommand = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-dismiss */
+    this.drishtiShellDismiss = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-fill */
+    this.drishtiShellFill = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-find */
+    this.drishtiShellFind = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-keys */
+    this.drishtiShellKeys = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-link */
+    this.drishtiShellLink = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-live */
+    this.drishtiShellLive = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-menu */
+    this.drishtiShellMenu = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-packs */
+    this.drishtiShellPacks = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-route */
+    this.drishtiShellRoute = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-server */
+    this.drishtiShellServer = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-sign-out */
+    this.drishtiShellSignOut = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-theme */
+    this.drishtiShellTheme = new i0.EventEmitter();
+    /** @type {*} the output of drishti:shell-tool */
+    this.drishtiShellTool = new i0.EventEmitter();
   }
   static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: ElementsShell, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
-  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: ElementsShell, isStandalone: true, selector: "elements-shell", inputs: { mode: "mode", model: "model", options: "options", page: "page", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady" }, exportAs: ["elementsShell"], usesOnChanges: true, ngImport: i0 }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: ElementsShell, isStandalone: true, selector: "elements-shell", inputs: { mode: "mode", model: "model", options: "options", page: "page", handlers: "handlers" }, outputs: { drishtiReady: "drishtiReady", drishtiShellAction: "drishtiShellAction", drishtiShellAsof: "drishtiShellAsof", drishtiShellCommand: "drishtiShellCommand", drishtiShellDismiss: "drishtiShellDismiss", drishtiShellFill: "drishtiShellFill", drishtiShellFind: "drishtiShellFind", drishtiShellKeys: "drishtiShellKeys", drishtiShellLink: "drishtiShellLink", drishtiShellLive: "drishtiShellLive", drishtiShellMenu: "drishtiShellMenu", drishtiShellPacks: "drishtiShellPacks", drishtiShellRoute: "drishtiShellRoute", drishtiShellServer: "drishtiShellServer", drishtiShellSignOut: "drishtiShellSignOut", drishtiShellTheme: "drishtiShellTheme", drishtiShellTool: "drishtiShellTool" }, exportAs: ["elementsShell"], usesOnChanges: true, ngImport: i0 }); }
 }
 
 /** <elements-view> of drishti-views-core as an Angular standalone directive (exportAs elementsView). */

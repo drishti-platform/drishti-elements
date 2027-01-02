@@ -671,6 +671,16 @@ def test_the_declarations_compile_under_strict_in_a_consumer_of_every_library(in
     compile_strict(samples)
 
 
+def test_the_kits_element_and_event_types_compile_under_strict(installed):
+    """drishti_kits-elements.d.ts, which every framework kit's types build on, reads as TypeScript against the packaged declarations."""
+    found = next((installed / "node_modules" / "@drishti" / "elements").rglob("drishti_kits-elements.d.ts"))
+    sample = installed / "use_kit_types.ts"
+    sample.write_text("import type { DrishtiGridEvents, ElementsViewEvents } from './%s';\n"
+                      "export type A = DrishtiGridEvents['drishti:edit-transaction'] | ElementsViewEvents['elements-view:painted'];\n"
+                      % (found.relative_to(installed).as_posix()[:-len(".d.ts")] + ".js"), encoding="utf-8")
+    compile_strict([sample])
+
+
 @pytest.mark.parametrize("written", ["Nonsense", "{a: }", "function(string): Missing"])
 def test_a_type_that_cannot_be_read_fails_the_declarations(tmp_path, written):
     src = tmp_path / "drishti-odd" / "src"

@@ -119,7 +119,7 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:ready` | `{ threads: import('./drishti_threads-view.js').Threads }` | After the element has drawn; `detail.threads` is the plain JavaScript Threads. |
-| `drishti:threads-select` | `{ id: string, message: ThreadMessage, link: string }` | A message was picked. |
+| `drishti:threads-select` | `{ id: string, message: import('./drishti_threads-model.js').ThreadMessage, link?: string }` | A message was picked. |
 | `drishti:threads-stream-aborted` | `{ id: string, reason: string }` | A streamed message was discarded. |
 | `drishti:threads-stream-committed` | `{ id: string }` | A streamed message was completed. |
 | `drishti:threads-thread-opened` | `{ id: string, open: boolean }` | A thread was opened or closed. |

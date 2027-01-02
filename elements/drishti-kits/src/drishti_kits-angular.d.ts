@@ -551,10 +551,48 @@ export declare class DrishtiGrid extends KitDirective<DrishtiGridElement> {
   density?: string | number | boolean | null;
   layout?: string | number | boolean | null;
   options?: DrishtiGridElement['options'];
+  /** drishti:chart-requested */
+  readonly drishtiChartRequested: EventEmitter<DrishtiGridEvents['drishti:chart-requested']>;
+  /** drishti:copied */
+  readonly drishtiCopied: EventEmitter<DrishtiGridEvents['drishti:copied']>;
+  /** drishti:customize-changed */
+  readonly drishtiCustomizeChanged: EventEmitter<DrishtiGridEvents['drishti:customize-changed']>;
+  /** drishti:cut */
+  readonly drishtiCut: EventEmitter<DrishtiGridEvents['drishti:cut']>;
+  /** drishti:density-changed */
+  readonly drishtiDensityChanged: EventEmitter<DrishtiGridEvents['drishti:density-changed']>;
+  /** drishti:detail-failed */
+  readonly drishtiDetailFailed: EventEmitter<DrishtiGridEvents['drishti:detail-failed']>;
+  /** drishti:drill-through */
+  readonly drishtiDrillThrough: EventEmitter<DrishtiGridEvents['drishti:drill-through']>;
+  /** drishti:edit-transaction */
+  readonly drishtiEditTransaction: EventEmitter<DrishtiGridEvents['drishti:edit-transaction']>;
+  /** drishti:explain-shown */
+  readonly drishtiExplainShown: EventEmitter<DrishtiGridEvents['drishti:explain-shown']>;
+  /** drishti:exported */
+  readonly drishtiExported: EventEmitter<DrishtiGridEvents['drishti:exported']>;
+  /** drishti:filled */
+  readonly drishtiFilled: EventEmitter<DrishtiGridEvents['drishti:filled']>;
+  /** drishti:layout-changed */
+  readonly drishtiLayoutChanged: EventEmitter<DrishtiGridEvents['drishti:layout-changed']>;
+  /** drishti:measure-switched */
+  readonly drishtiMeasureSwitched: EventEmitter<DrishtiGridEvents['drishti:measure-switched']>;
+  /** drishti:menu-action */
+  readonly drishtiMenuAction: EventEmitter<DrishtiGridEvents['drishti:menu-action']>;
+  /** drishti:menu-opened */
+  readonly drishtiMenuOpened: EventEmitter<DrishtiGridEvents['drishti:menu-opened']>;
+  /** drishti:phone-changed */
+  readonly drishtiPhoneChanged: EventEmitter<DrishtiGridEvents['drishti:phone-changed']>;
   /** drishti:ready */
   readonly drishtiReady: EventEmitter<DrishtiGridEvents['drishti:ready']>;
+  /** drishti:rows-dropped */
+  readonly drishtiRowsDropped: EventEmitter<DrishtiGridEvents['drishti:rows-dropped']>;
+  /** drishti:rows-moved */
+  readonly drishtiRowsMoved: EventEmitter<DrishtiGridEvents['drishti:rows-moved']>;
+  /** drishti:view-saved */
+  readonly drishtiViewSaved: EventEmitter<DrishtiGridEvents['drishti:view-saved']>;
   static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiGrid, never>;
-  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiGrid, "drishti-grid", ["drishtiGrid"], { "density": { "alias": "density"; "required": false; }; "layout": { "alias": "layout"; "required": false; }; "options": { "alias": "options"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiGrid, "drishti-grid", ["drishtiGrid"], { "density": { "alias": "density"; "required": false; }; "layout": { "alias": "layout"; "required": false; }; "options": { "alias": "options"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiChartRequested": "drishtiChartRequested"; "drishtiCopied": "drishtiCopied"; "drishtiCustomizeChanged": "drishtiCustomizeChanged"; "drishtiCut": "drishtiCut"; "drishtiDensityChanged": "drishtiDensityChanged"; "drishtiDetailFailed": "drishtiDetailFailed"; "drishtiDrillThrough": "drishtiDrillThrough"; "drishtiEditTransaction": "drishtiEditTransaction"; "drishtiExplainShown": "drishtiExplainShown"; "drishtiExported": "drishtiExported"; "drishtiFilled": "drishtiFilled"; "drishtiLayoutChanged": "drishtiLayoutChanged"; "drishtiMeasureSwitched": "drishtiMeasureSwitched"; "drishtiMenuAction": "drishtiMenuAction"; "drishtiMenuOpened": "drishtiMenuOpened"; "drishtiPhoneChanged": "drishtiPhoneChanged"; "drishtiReady": "drishtiReady"; "drishtiRowsDropped": "drishtiRowsDropped"; "drishtiRowsMoved": "drishtiRowsMoved"; "drishtiViewSaved": "drishtiViewSaved"; }, never, never, true, never>;
 }
 
 /** <drishti-inert> of drishti-views-core as an Angular standalone directive. */
@@ -797,8 +835,16 @@ export declare class DrishtiSequence extends KitDirective<DrishtiSequenceElement
   participants?: DrishtiSequenceElement['participants'];
   /** drishti:ready */
   readonly drishtiReady: EventEmitter<DrishtiSequenceEvents['drishti:ready']>;
+  /** drishti:sequence-axis-changed */
+  readonly drishtiSequenceAxisChanged: EventEmitter<DrishtiSequenceEvents['drishti:sequence-axis-changed']>;
+  /** drishti:sequence-group-changed */
+  readonly drishtiSequenceGroupChanged: EventEmitter<DrishtiSequenceEvents['drishti:sequence-group-changed']>;
+  /** drishti:sequence-select */
+  readonly drishtiSequenceSelect: EventEmitter<DrishtiSequenceEvents['drishti:sequence-select']>;
+  /** drishti:sequence-window-changed */
+  readonly drishtiSequenceWindowChanged: EventEmitter<DrishtiSequenceEvents['drishti:sequence-window-changed']>;
   static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiSequence, never>;
-  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiSequence, "drishti-sequence", ["drishtiSequence"], { "axis": { "alias": "axis"; "required": false; }; "density": { "alias": "density"; "required": false; }; "events": { "alias": "events"; "required": false; }; "options": { "alias": "options"; "required": false; }; "participants": { "alias": "participants"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiSequence, "drishti-sequence", ["drishtiSequence"], { "axis": { "alias": "axis"; "required": false; }; "density": { "alias": "density"; "required": false; }; "events": { "alias": "events"; "required": false; }; "options": { "alias": "options"; "required": false; }; "participants": { "alias": "participants"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; "drishtiSequenceAxisChanged": "drishtiSequenceAxisChanged"; "drishtiSequenceGroupChanged": "drishtiSequenceGroupChanged"; "drishtiSequenceSelect": "drishtiSequenceSelect"; "drishtiSequenceWindowChanged": "drishtiSequenceWindowChanged"; }, never, never, true, never>;
 }
 
 /** <drishti-slider> of drishti-inputs-more as an Angular standalone directive. */
@@ -838,8 +884,18 @@ export declare class DrishtiSpans extends KitDirective<DrishtiSpansElement> {
   rows?: DrishtiSpansElement['rows'];
   /** drishti:ready */
   readonly drishtiReady: EventEmitter<DrishtiSpansEvents['drishti:ready']>;
+  /** drishti:spans-cut-changed */
+  readonly drishtiSpansCutChanged: EventEmitter<DrishtiSpansEvents['drishti:spans-cut-changed']>;
+  /** drishti:spans-mode-changed */
+  readonly drishtiSpansModeChanged: EventEmitter<DrishtiSpansEvents['drishti:spans-mode-changed']>;
+  /** drishti:spans-open-changed */
+  readonly drishtiSpansOpenChanged: EventEmitter<DrishtiSpansEvents['drishti:spans-open-changed']>;
+  /** drishti:spans-select */
+  readonly drishtiSpansSelect: EventEmitter<DrishtiSpansEvents['drishti:spans-select']>;
+  /** drishti:spans-window-changed */
+  readonly drishtiSpansWindowChanged: EventEmitter<DrishtiSpansEvents['drishti:spans-window-changed']>;
   static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiSpans, never>;
-  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiSpans, "drishti-spans", ["drishtiSpans"], { "density": { "alias": "density"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; "options": { "alias": "options"; "required": false; }; "rows": { "alias": "rows"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiSpans, "drishti-spans", ["drishtiSpans"], { "density": { "alias": "density"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; "options": { "alias": "options"; "required": false; }; "rows": { "alias": "rows"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; "drishtiSpansCutChanged": "drishtiSpansCutChanged"; "drishtiSpansModeChanged": "drishtiSpansModeChanged"; "drishtiSpansOpenChanged": "drishtiSpansOpenChanged"; "drishtiSpansSelect": "drishtiSpansSelect"; "drishtiSpansWindowChanged": "drishtiSpansWindowChanged"; }, never, never, true, never>;
 }
 
 /** <drishti-spans-compare> of drishti-tree-compare as an Angular standalone directive. */
@@ -977,8 +1033,16 @@ export declare class DrishtiThreads extends KitDirective<DrishtiThreadsElement> 
   options?: DrishtiThreadsElement['options'];
   /** drishti:ready */
   readonly drishtiReady: EventEmitter<DrishtiThreadsEvents['drishti:ready']>;
+  /** drishti:threads-select */
+  readonly drishtiThreadsSelect: EventEmitter<DrishtiThreadsEvents['drishti:threads-select']>;
+  /** drishti:threads-stream-aborted */
+  readonly drishtiThreadsStreamAborted: EventEmitter<DrishtiThreadsEvents['drishti:threads-stream-aborted']>;
+  /** drishti:threads-stream-committed */
+  readonly drishtiThreadsStreamCommitted: EventEmitter<DrishtiThreadsEvents['drishti:threads-stream-committed']>;
+  /** drishti:threads-thread-opened */
+  readonly drishtiThreadsThreadOpened: EventEmitter<DrishtiThreadsEvents['drishti:threads-thread-opened']>;
   static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiThreads, never>;
-  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiThreads, "drishti-threads", ["drishtiThreads"], { "density": { "alias": "density"; "required": false; }; "messages": { "alias": "messages"; "required": false; }; "options": { "alias": "options"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiThreads, "drishti-threads", ["drishtiThreads"], { "density": { "alias": "density"; "required": false; }; "messages": { "alias": "messages"; "required": false; }; "options": { "alias": "options"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; "drishtiThreadsSelect": "drishtiThreadsSelect"; "drishtiThreadsStreamAborted": "drishtiThreadsStreamAborted"; "drishtiThreadsStreamCommitted": "drishtiThreadsStreamCommitted"; "drishtiThreadsThreadOpened": "drishtiThreadsThreadOpened"; }, never, never, true, never>;
 }
 
 /** <drishti-time> of drishti-inputs-dates as an Angular standalone directive. */
@@ -1016,10 +1080,16 @@ export declare class DrishtiTree extends KitDirective<DrishtiTreeElement> {
   mode?: string | number | boolean | null;
   data?: DrishtiTreeElement['data'];
   options?: DrishtiTreeElement['options'];
+  /** drishti:move */
+  readonly drishtiMove: EventEmitter<DrishtiTreeEvents['drishti:move']>;
+  /** drishti:move-to */
+  readonly drishtiMoveTo: EventEmitter<DrishtiTreeEvents['drishti:move-to']>;
   /** drishti:ready */
   readonly drishtiReady: EventEmitter<DrishtiTreeEvents['drishti:ready']>;
+  /** drishti:selection-changed */
+  readonly drishtiSelectionChanged: EventEmitter<DrishtiTreeEvents['drishti:selection-changed']>;
   static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiTree, never>;
-  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiTree, "drishti-tree", ["drishtiTree"], { "density": { "alias": "density"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; "data": { "alias": "data"; "required": false; }; "options": { "alias": "options"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiTree, "drishti-tree", ["drishtiTree"], { "density": { "alias": "density"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; "data": { "alias": "data"; "required": false; }; "options": { "alias": "options"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiMove": "drishtiMove"; "drishtiMoveTo": "drishtiMoveTo"; "drishtiReady": "drishtiReady"; "drishtiSelectionChanged": "drishtiSelectionChanged"; }, never, never, true, never>;
 }
 
 /** <drishti-tree-picker> of drishti-inputs-core as an Angular standalone directive. */
@@ -1149,8 +1219,40 @@ export declare class ElementsShell extends KitDirective<ElementsShellElement> {
   page?: ElementsShellElement['page'];
   /** drishti:ready */
   readonly drishtiReady: EventEmitter<ElementsShellEvents['drishti:ready']>;
+  /** drishti:shell-action */
+  readonly drishtiShellAction: EventEmitter<ElementsShellEvents['drishti:shell-action']>;
+  /** drishti:shell-asof */
+  readonly drishtiShellAsof: EventEmitter<ElementsShellEvents['drishti:shell-asof']>;
+  /** drishti:shell-command */
+  readonly drishtiShellCommand: EventEmitter<ElementsShellEvents['drishti:shell-command']>;
+  /** drishti:shell-dismiss */
+  readonly drishtiShellDismiss: EventEmitter<ElementsShellEvents['drishti:shell-dismiss']>;
+  /** drishti:shell-fill */
+  readonly drishtiShellFill: EventEmitter<ElementsShellEvents['drishti:shell-fill']>;
+  /** drishti:shell-find */
+  readonly drishtiShellFind: EventEmitter<ElementsShellEvents['drishti:shell-find']>;
+  /** drishti:shell-keys */
+  readonly drishtiShellKeys: EventEmitter<ElementsShellEvents['drishti:shell-keys']>;
+  /** drishti:shell-link */
+  readonly drishtiShellLink: EventEmitter<ElementsShellEvents['drishti:shell-link']>;
+  /** drishti:shell-live */
+  readonly drishtiShellLive: EventEmitter<ElementsShellEvents['drishti:shell-live']>;
+  /** drishti:shell-menu */
+  readonly drishtiShellMenu: EventEmitter<ElementsShellEvents['drishti:shell-menu']>;
+  /** drishti:shell-packs */
+  readonly drishtiShellPacks: EventEmitter<ElementsShellEvents['drishti:shell-packs']>;
+  /** drishti:shell-route */
+  readonly drishtiShellRoute: EventEmitter<ElementsShellEvents['drishti:shell-route']>;
+  /** drishti:shell-server */
+  readonly drishtiShellServer: EventEmitter<ElementsShellEvents['drishti:shell-server']>;
+  /** drishti:shell-sign-out */
+  readonly drishtiShellSignOut: EventEmitter<ElementsShellEvents['drishti:shell-sign-out']>;
+  /** drishti:shell-theme */
+  readonly drishtiShellTheme: EventEmitter<ElementsShellEvents['drishti:shell-theme']>;
+  /** drishti:shell-tool */
+  readonly drishtiShellTool: EventEmitter<ElementsShellEvents['drishti:shell-tool']>;
   static ɵfac: i0.ɵɵFactoryDeclaration<ElementsShell, never>;
-  static ɵdir: i0.ɵɵDirectiveDeclaration<ElementsShell, "elements-shell", ["elementsShell"], { "mode": { "alias": "mode"; "required": false; }; "model": { "alias": "model"; "required": false; }; "options": { "alias": "options"; "required": false; }; "page": { "alias": "page"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<ElementsShell, "elements-shell", ["elementsShell"], { "mode": { "alias": "mode"; "required": false; }; "model": { "alias": "model"; "required": false; }; "options": { "alias": "options"; "required": false; }; "page": { "alias": "page"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; "drishtiShellAction": "drishtiShellAction"; "drishtiShellAsof": "drishtiShellAsof"; "drishtiShellCommand": "drishtiShellCommand"; "drishtiShellDismiss": "drishtiShellDismiss"; "drishtiShellFill": "drishtiShellFill"; "drishtiShellFind": "drishtiShellFind"; "drishtiShellKeys": "drishtiShellKeys"; "drishtiShellLink": "drishtiShellLink"; "drishtiShellLive": "drishtiShellLive"; "drishtiShellMenu": "drishtiShellMenu"; "drishtiShellPacks": "drishtiShellPacks"; "drishtiShellRoute": "drishtiShellRoute"; "drishtiShellServer": "drishtiShellServer"; "drishtiShellSignOut": "drishtiShellSignOut"; "drishtiShellTheme": "drishtiShellTheme"; "drishtiShellTool": "drishtiShellTool"; }, never, never, true, never>;
 }
 
 /** <elements-view> of drishti-views-core as an Angular standalone directive. */

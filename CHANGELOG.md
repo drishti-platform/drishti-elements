@@ -19,6 +19,12 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **Rows with no id are really edited** (drishti-grid-model, drishti-grid-columnar): an edit, paste, undo or refusal on a row with no `id` and
+  no `rowKey` said `applied` and changed nothing (5.3.0 and earlier). It now changes the row at its place; after rows are removed or
+  replaced, a change made before then is refused in words. Removing such a row by its id now works in the columnar model too, and editing a
+  `rowKey` field no longer loses the row.
+- **The framework kits type every event** (drishti-kits): the events of the kind manifest are in the kits' event types and handlers, and the
+  kits' element types now compile under `strict`.
 - **A view's handle follows a stream and downloads a panel** (drishti-views-core, drishti-views-makers): `handle.subscribe(source?)` follows
   a topic, an address or a host's own channel and answers how to stop; `handle.export(panel, 'csv'|'json'|'png'|'svg')` answers a Blob made
   in the page; streamed panels have speed budgets.
@@ -43,7 +49,7 @@ Each release lists what changed, by library. One version for every library: the 
   (`-1,234.50`, `+4.2%`, `-$5`) is left as it is. `toCsv(table, { formulas: 'keep' })` writes everything as it is, for a program that reads
   the file.
 - **Nor can a copy from the grid** (drishti-grid-model): copy and cut write the same way (`copy({ formulas: 'keep' })` for a
-  program), and a paste into a grid takes the `'` off again.
+  program), and a paste into a grid takes off only a `'` that copy would have added.
 
 ## 5.3.0 (unreleased)
 

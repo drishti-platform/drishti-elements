@@ -33,7 +33,6 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
-import custom_elements                                      # noqa: E402  the one reading of the elements
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTES = ROOT / "tools" / "docs" / "notes"
@@ -424,6 +423,7 @@ def render(manifest: dict, written: dict, libs: list[tuple[str, dict, list[dict]
 
     ctx["type_anchor"] = type_anchor
     files = {}
+    import custom_elements                                  # here: custom_elements reads the reference, which reads this module
     for e in custom_elements.listed(els, root):
         files[f"docs/components/{e['tag']}.md"] = component_page(e, ctx)
     on_component = {x["id"] for x in exs if x["component"] in tags}

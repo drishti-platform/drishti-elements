@@ -466,7 +466,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:move` | `{ panel: string, key: string, parent: string, before: string }` | With `reparent`: a node was dragged under another (`parent`, '' for the top); it stays dimmed there until the page calls answerMove. |
+| `drishti:move` | `{ panel: string, key: string, parent: string, before?: string }` | With `reparent`: a node was dragged under another (`parent`, '' for the top); it stays dimmed there until the page calls answerMove. |
 | `drishti:move-to` | `{ panel: string, key: string }` | With `reparent`: the reader asked to move a node by the keyboard; the page offers the places. |
 | `drishti:ready` | `{ tree: import('./drishti_tree-view.js').Tree }` | After the element has drawn; `detail.tree` is the plain JavaScript Tree. |
 | `drishti:selection-changed` | `{ ids: string[], path: string[] }` | The reader selected a node (`ids`, empty when cleared) and its path from the top. |

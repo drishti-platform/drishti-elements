@@ -281,6 +281,7 @@ def enrich(els: list[dict], raws: dict[str, dict], input_attrs: list[str], root:
         e["fields"] = fields
         e["method_docs"] = {m: a["method"].get(m) or docs.get(m, "") for m in e["methods"]}
         e["event_docs"] = {n: a["fires"].get(n, {"detail": "", "words": ""}) for n in e["events"]}
+        e["fires"] = a["fires"]                                   # also of events a part of the element sends (the kind manifest has them)
         e["options"] = {"library": olib, "typedef": oname, "rows": rows}
         e["anchors"] = a["where"]
 
@@ -297,7 +298,7 @@ def _shape(s: dict) -> str:
     if "$ref" in s:
         return s["$ref"].split("/")[-1]
     if "x-code" in s:
-        return "code"
+        return "unknown"
     if "enum" in s:
         return "(" + "|".join(f"'{v}'" if isinstance(v, str) else json.dumps(v) for v in s["enum"]) + ")"
     if "anyOf" in s:
@@ -320,12 +321,15 @@ def page_events(read: dict[str, dict], manifest: dict[str, dict]) -> dict[str, d
 
 
 def listed(els: list[dict], root: Path = ROOT) -> list[dict]:
-    """The elements as the references list them (component pages, WEB_COMPONENTS.md, custom-elements.json): each with the events of its
+    """The elements as the references list them (component pages, WEB_COMPONENTS.md, custom-elements.json, the framework kits): each with the events of its
     kind manifest beside those read from its code. Copies: the code's own reading, which the manifest is made from, stays as it was."""
     kinds = manifest_events(root)
     out = []
     for e in els:
-        docs = page_events(e.get("event_docs") or {n: {"detail": "", "words": ""} for n in e["events"]}, kinds.get(e["tag"], {}))
+        read = e.get("event_docs") or {n: {"detail": "", "words": ""} for n in e["events"]}
+        of = kinds.get(e["tag"], {})
+        read = {**{n: d for n, d in e.get("fires", {}).items() if n in of}, **read}      # a @fires type is said as written
+        docs = page_events(read, of)
         out.append({**e, "events": list(docs), "event_docs": docs})
     return out
 
@@ -458,13 +462,13 @@ def main(argv: list[str] | None = None) -> int:
     text = page(els)
     if a.write:
         PAGE.write_text(text, encoding="utf-8")
-        kit_files = kits.write(els)
+        kit_files = kits.write(listed(els))
         print(f"{PAGE.relative_to(ROOT)}: {len(els)} elements; {len(kit_files)} kit files")
         return 0
     if not PAGE.is_file() or PAGE.read_text(encoding="utf-8") != text:
         print(f"{PAGE.relative_to(ROOT)} is not what the code says: run python3 tools/elements/custom_elements.py --write")
         return 1
-    old = kits.stale(els)
+    old = kits.stale(listed(els))
     if old:
         print(", ".join(str(p.relative_to(ROOT)) for p in old) + " not what the code says: run python3 tools/elements/custom_elements.py --write")
         return 1
