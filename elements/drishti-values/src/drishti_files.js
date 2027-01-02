@@ -27,9 +27,25 @@ import { isoDate } from './drishti_dates.js';
  * @property {boolean[]} [bold] rows drawn bold (group rows and totals)
  */
 
-/* how a spreadsheet reads a formula, and a plain number, which it reads as one */
+/* How a spreadsheet reads a formula, and what it cannot read as one: a figure as it is written (a sign, a currency symbol, digits with
+   thousands commas, a decimal point, a percent sign, an exponent). */
 const FORMULA = /^[=+\-@\t\r]/;
-const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+const FIGURE = /^[+-]?[$\u20ac\u00a3\u00a5\u20b9]?(?=\.?\d)[\d,]*(\.\d*)?([eE][+-]?\d+)?%?$/;
+
+/**
+ * Text as it is handed to a spreadsheet (a CSV file, the clipboard): what it would run as a formula (it starts with =, +, -, @, a tab or a
+ * carriage return, and is not a figure) goes after a '.
+ * @param {string} s
+ * @returns {string}
+ */
+export function sheetText(s) { return FORMULA.test(s) && !FIGURE.test(s) ? "'" + s : s; }
+
+/**
+ * Text read back from a spreadsheet or the clipboard: without the ' sheetText put before it.
+ * @param {string} s
+ * @returns {string}
+ */
+export function fromSheetText(s) { return s.charAt(0) === "'" && sheetText(s.slice(1)) === s ? s.slice(1) : s; }
 
 /**
  * The table as CSV text.
@@ -37,16 +53,14 @@ const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
  * @param {{formatted: boolean, separator: string, bom: boolean, quote: ('needed'|'all'), eol: ('crlf'|'lf'), decimal: string, heading: boolean, formulas: ('escape'|'keep')}} [o]
  *   formatted: values as shown (named formats), else raw (default); separator default ","; bom default true; quote "all" quotes every
  *   value (default "needed"); eol default "crlf"; decimal default "." (a "," with the separator "," is refused); heading false leaves
- *   the heading row out. A cell {f, v} (a formula) writes its figure v. Text that a spreadsheet would run as a formula (it starts with
- *   =, +, -, @, a tab or a carriage return, and is not a plain number) is written after a ' unless formulas is "keep" (for a program
- *   that reads the file).
+ *   the heading row out. A cell {f, v} (a formula) writes its figure v. Text that a spreadsheet would run as a formula is written as
+ *   sheetText writes it unless formulas is "keep" (for a program that reads the file).
  * @returns {string}
  */
 export function toCsv(t, o) {
   o = o || {};
   const sep = o.separator || ',', dec = o.decimal || '.', all = o.quote === 'all', eol = o.eol === 'lf' ? '\n' : '\r\n';
   if (dec !== '.' && dec === sep) { throw new Error('the decimal mark and the separator are both "' + sep + '"'); }
-  const safe = (s) => (o.formulas !== 'keep' && FORMULA.test(s) && !NUMBER.test(s) ? "'" + s : s);
   const cell = (v, c) => {
     let s;
     const text = typeof v === 'string' || (!!v && typeof v === 'object' && typeof v.v === 'string');
@@ -56,7 +70,7 @@ export function toCsv(t, o) {
     else if (typeof v === 'object' && 'f' in v) { s = v.v === undefined || v.v === null ? '' : String(v.v); }
     else if (typeof v === 'number' && dec !== '.') { s = String(v).replace('.', dec); }
     else { s = String(v); }
-    if (text) { s = safe(s); }
+    if (text && o.formulas !== 'keep') { s = sheetText(s); }
     return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) || (all && s !== '') ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   const lines = o.heading === false ? [] : [t.columns.map((c) => cell(c.header)).join(sep)];

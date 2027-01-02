@@ -1298,7 +1298,7 @@
   })();
   /* ---- src/drishti_grid-edit.js ---- */
   __m["src/drishti_grid-edit.js"] = (function () {
-    var parseNumberText = __lib("drishti-values").parseNumberText;
+    var __i = __lib("drishti-values"), parseNumberText = __i.parseNumberText, fromSheetText = __i.fromSheetText;
     var asOption = __lib("drishti-kernel").asOption;
     const EDITORS = Object.freeze(['text', 'number', 'date', 'select', 'checkbox', 'code', 'largeText', 'datetime']);
     function editorOf(col) {
@@ -1584,6 +1584,7 @@
             for (let j = 0; j < sh.cols && a.c + j < C; j++) {
               let text1 = sh.repeat ? (grid[i % grid.length] || [])[j % bw] : (grid[i] || [])[j];
               if (text1 === undefined) { continue; }
+              if (typeof text1 === 'string') { text1 = fromSheetText(text1); }
               const r = a.r + i, c = a.c + j, key = r + ':' + c;
               if (seen.has(key)) { continue; }
               seen.add(key);
@@ -2768,7 +2769,7 @@
     var __i = __m["src/drishti_advanced-filter.js"], parseAdvanced = __i.parseAdvanced, formatAdvanced = __i.formatAdvanced, compileAdvanced = __i.compileAdvanced;
     var rowModelFor = __m["src/drishti_row-model.js"].rowModelFor;
     var __i = __m["src/drishti_grid-look.js"], rowHeightOf = __i.rowHeightOf, themeStyle = __i.themeStyle;
-    var cycleSort = __lib("drishti-values").cycleSort;
+    var __i = __lib("drishti-values"), cycleSort = __i.cycleSort, sheetText = __i.sheetText;
     var filterTopic = __lib("drishti-kernel").filterTopic;
     const idByKey = (key) => (row) => key.map((k) => (row[k] === null || row[k] === undefined ? '' : String(row[k]))).join('\u001f');
     function rowNumberColumn() {
@@ -3067,10 +3068,11 @@
         let ranges = this.selection.ranges;
         if (!ranges.length && this.navigator.focus) { const f = this.navigator.focus; ranges = [{ r1: f.row, r2: f.row, c1: f.col, c2: f.col }]; }
         const cols = this.shownColumns(), proc = this.o && this.o.clipboard && this.o.clipboard.processCellForClipboard;
-        return rangeCells(ranges, (r, c) => {
+        const block = rangeCells(ranges, (r, c) => {
           const v = this.cellValue(r, c), t = typeof v === 'number' ? String(v) : this.cellText(r, c);
           return proc ? String(proc({ row: r, col: c, columnId: cols[c].id, value: v, text: t })) : t;
         }, o && o.headers ? { headers: (j) => cols[j].header } : null);
+        return o && o.formulas === 'keep' ? block : block.map((line) => line.map((t) => sheetText(String(t === null || t === undefined ? '' : t))));
       }
       copy(o) { return toTsv(this.copyBlock(o)); }
       rangeStats() {

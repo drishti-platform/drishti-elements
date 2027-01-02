@@ -32,7 +32,7 @@ import { renamedOptions, renamedColumn, renamedEvent, renamedMethod } from './dr
 import { parseAdvanced, formatAdvanced, compileAdvanced } from './drishti_advanced-filter.js';
 import { rowModelFor } from './drishti_row-model.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
-import { cycleSort } from '../../drishti-values/src/drishti_index.js';
+import { cycleSort, sheetText } from '../../drishti-values/src/drishti_index.js';
 import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
@@ -624,23 +624,25 @@ export class GridModel extends GridModelBase {
 
   /**
    * The cells to copy as rows of text: the ranges (each under the previous), else the focused cell; numbers raw, so Excel reads them as
-   * numbers; a masked cell as its mask words (never the value); the grid's clipboard.processCellForClipboard may change each text.
-   * @param {{headers: boolean}} [o]
+   * numbers; a masked cell as its mask words (never the value); the grid's clipboard.processCellForClipboard may change each text. Text a
+   * spreadsheet would run as a formula is written as sheetText writes it, unless formulas is "keep".
+   * @param {{headers: boolean, formulas: ('escape'|'keep')}} [o]
    * @returns {string[][]}
    */
   copyBlock(o) {
     let ranges = this.selection.ranges;
     if (!ranges.length && this.navigator.focus) { const f = this.navigator.focus; ranges = [{ r1: f.row, r2: f.row, c1: f.col, c2: f.col }]; }
     const cols = this.shownColumns(), proc = this.o && this.o.clipboard && this.o.clipboard.processCellForClipboard;
-    return rangeCells(ranges, (r, c) => {
+    const block = rangeCells(ranges, (r, c) => {
       const v = this.cellValue(r, c), t = typeof v === 'number' ? String(v) : this.cellText(r, c);
       return proc ? String(proc({ row: r, col: c, columnId: cols[c].id, value: v, text: t })) : t;
     }, o && o.headers ? { headers: (j) => cols[j].header } : null);
+    return o && o.formulas === 'keep' ? block : block.map((line) => line.map((t) => sheetText(String(t === null || t === undefined ? '' : t))));
   }
 
   /**
    * The selected cells as TSV (the ranges, else the focused cell): numbers raw, so Excel reads them as numbers.
-   * @param {{headers: boolean}} [o]
+   * @param {{headers: boolean, formulas: ('escape'|'keep')}} [o]
    * @returns {string}
    */
   copy(o) { return toTsv(this.copyBlock(o)); }

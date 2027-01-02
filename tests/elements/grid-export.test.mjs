@@ -112,3 +112,26 @@ test('csv: text a spreadsheet would run as a formula is written as text; a plain
   assert.deepEqual(lines, ["'=h", "\"'=HYPERLINK(\"\"http://x\"\",\"\"y\"\")\"", "'@SUM(A1)", "'+1+1", '-1.5', '+2e3', "'-x", "'\tt", "\"'\rr\"", 'a=b', '-7', "'=2", '']);
   assert.equal(toCsv({ columns: table.columns, rows: [['@SUM(A1)']] }, { bom: false, formulas: 'keep' }), '=h\r\n@SUM(A1)\r\n');
 });
+
+test('csv: a formatted number cannot be a formula, so it is written as it is', () => {
+  const plain = ['-1,234.50', '+4.2%', '-$5', '+€1,000.00', '-£.5', '-¥5', '+₹12%', '-5.'];
+  const other = ['-$', '-1+2', '=1', '+4.2%%', '-$-5', '-1 234', '-(5)', '-', '+,', '-1.2.3'];
+  const lines = toCsv({ columns: [{ header: 'v', type: 'text' }], rows: plain.concat(other).map((v) => [v]) }, { bom: false, quote: 'needed', separator: ';' }).split('\r\n').slice(1, -1);
+  assert.deepEqual(lines, plain.concat(other.map((v) => "'" + v)));
+});
+
+test('clipboard: a copied cell a spreadsheet would run as a formula is written as text, and pastes back as it was', async () => {
+  const columns = [{ field: 't', type: 'text', editable: true }, { field: 'n', type: 'number' }];
+  const m = new G.GridModel({ columns: columns, rows: [{ id: 'A', t: '=HYPERLINK("x")', n: -5 }] });
+  m.selection.ranges = [{ r1: 0, r2: 0, c1: 0, c2: 1 }];
+  assert.deepEqual(m.copyBlock(), [["'=HYPERLINK(\"x\")", '-5']]);
+  assert.equal(m.copy(), "\"'=HYPERLINK(\"\"x\"\")\"\t-5");
+  assert.equal(m.copy({ formulas: 'keep' }), '"=HYPERLINK(""x"")"\t-5');
+  const copied = m.copy();
+  await m.editing.commit([{ r: 0, c: 0, value: 'other' }]);
+  assert.equal(m.cellValue(0, 0), 'other');
+  await m.editing.paste(copied, { r: 0, c: 0 });
+  assert.equal(m.cellValue(0, 0), '=HYPERLINK("x")');
+  await m.editing.paste("'quoted", { r: 0, c: 0 });
+  assert.equal(m.cellValue(0, 0), "'quoted");
+});

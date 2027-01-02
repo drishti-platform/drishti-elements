@@ -56,7 +56,7 @@
  * @property {?string} proposalId the four-eyes proposal, when one was made
  */
 
-import { parseNumberText } from '../../drishti-values/src/drishti_index.js';
+import { parseNumberText, fromSheetText } from '../../drishti-values/src/drishti_index.js';
 import { asOption } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The editors a column may name; a column without one gets its type's. 'code' is a formula: drishti-inputs' one-line CodeEditor (the
@@ -532,6 +532,7 @@ export class GridEditing {
         for (let j = 0; j < sh.cols && a.c + j < C; j++) {
           let text1 = sh.repeat ? (grid[i % grid.length] || [])[j % bw] : (grid[i] || [])[j];
           if (text1 === undefined) { continue; }
+          if (typeof text1 === 'string') { text1 = fromSheetText(text1); }
           const r = a.r + i, c = a.c + j, key = r + ':' + c;
           if (seen.has(key)) { continue; }
           seen.add(key);

@@ -37,5 +37,5 @@ export {
 } from './drishti_restricted.js';
 export { STATES, skeleton, showState, stateBlock, clearState } from './drishti_states.js';
 export { parseNumberText, numberEditText } from './drishti_parse.js';
-export { toCsv, download } from './drishti_files.js';
+export { toCsv, download, sheetText, fromSheetText } from './drishti_files.js';
 export { ISO_DATE, ASOF_TOPIC, LIVE, normalizeAsOf, isHistorical, asOfEquals, asOfLabel, asOfWords, asOfHeaders } from './drishti_asof-model.js';

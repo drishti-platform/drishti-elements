@@ -39,9 +39,11 @@ Each release lists what changed, by library. One version for every library: the 
 ### Security
 
 - **CSV files can no longer carry a formula** (drishti-values, so the grid, chart, graph, tree and view exports): text that starts with
-  `=`, `+`, `-`, `@`, a tab or a carriage return, and is not a plain number, is written after a `'`, so a spreadsheet shows it and does not
-  run it. That includes formatted text such as `-1,234.50` or `+4.2%`. `toCsv(table, { formulas: 'keep' })` writes it as it is, for a
-  program that reads the file.
+  `=`, `+`, `-`, `@`, a tab or a carriage return is written after a `'`, so a spreadsheet shows it and does not run it; a figure
+  (`-1,234.50`, `+4.2%`, `-$5`) is left as it is. `toCsv(table, { formulas: 'keep' })` writes everything as it is, for a program that reads
+  the file.
+- **Nor can a copy from the grid** (drishti-grid-model): copy and cut write the same way (`copy({ formulas: 'keep' })` for a
+  program), and a paste into a grid takes the `'` off again.
 
 ## 5.3.0 (unreleased)
 
