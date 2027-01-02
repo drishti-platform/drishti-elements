@@ -28,6 +28,7 @@ import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
  * @param {Object} n the Notice {text, tone?, icon?, dismiss?}
  * @param {function(): void} [gone] called when the reader dismisses it
  * @returns {HTMLElement}
+ * @deprecated internal; will be removed at the next major
  */
 export function noticeEl(ctx, n, gone) {
   const doc = ctx.doc, el = h(doc, 'div', { cls: 'dv-notice ' + toneClass(n.tone || 'muted'), attrs: { 'data-tone': String(n.tone || 'muted') } });
@@ -45,6 +46,7 @@ export function noticeEl(ctx, n, gone) {
  * @param {string} id the form panel's id
  * @param {Object} ans the FormAnswer
  * @returns {void}
+ * @deprecated internal; will be removed at the next major
  */
 export function answer(handle, id, ans) {
   const ctx = handle.ctx, doc = ctx.doc, frame = handle.frames.get(id) || (handle.ovl && handle.ovl.frame(id)), panel = handle.panelOf(id);
@@ -88,6 +90,7 @@ export function answer(handle, id, ans) {
  * @param {*} ans the FormAnswer
  * @param {Object} [where] {panel, trigger, mark}
  * @returns {Promise<{effects: Object[], problems: Object[], state: Object<string, *>, outcome: string}>}
+ * @deprecated internal; will be removed at the next major
  */
 export async function apply(handle, id, ans, where) {
   const a = isObject(ans) ? ans : { outcome: 'sent' }, refused = a.outcome === 'refused';

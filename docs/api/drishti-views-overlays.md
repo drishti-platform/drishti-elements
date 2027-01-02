@@ -112,6 +112,8 @@ Returns `void`.
 
 ### `answer(handle, id, ans)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 Applies a FormAnswer to the form it answers.
 
 | Parameter | Type | Meaning |
@@ -123,6 +125,8 @@ Applies a FormAnswer to the form it answers.
 Returns `void`.
 
 ### `apply(handle, id, ans, where)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 A FormAnswer applied (handle.answer): its problems and notice shown, a refused answer runs nothing, a sent or cancelled one runs its effects (the state writes go into the next bind; notify, host, open and close are handed on), and `go` is followed through the route event.
 
@@ -136,6 +140,8 @@ A FormAnswer applied (handle.answer): its problems and notice shown, a refused a
 Returns `Promise<{effects: Object[], problems: Object[], state: Object<string, *>, outcome: string}>`.
 
 ### `noticeEl(ctx, n, gone)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 A Notice drawn: its icon (the author's, hidden from assistive technology), its words, and a Dismiss button when `dismiss` is true.
 
@@ -151,6 +157,8 @@ Returns `HTMLElement`.
 
 ### `prepare(ctx, panel, I)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 What the form is drawn from when it has a field of contract 1.5: the schema (the painter's own, the six types written for the Form), the starting values (a password's never among them), and the widgets of the fields the Form has no widget for.
 
 | Parameter | Type | Meaning |
@@ -164,6 +172,8 @@ Returns `{schema: Object, value: Object, widgets: Object}`.
 ## drishti_overlays-menu.js
 
 ### `menu(handle, panelId, a, button)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 Opens (or closes, when open) the menu of an action under its button.
 
@@ -180,6 +190,8 @@ Returns `void`.
 
 ### `markCard(handle, spec)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 Opens the card of a mark.
 
 | Parameter | Type | Meaning |
@@ -192,6 +204,8 @@ Returns `Promise<{el: HTMLElement, close: function(string=): void}>`.
 ## drishti_overlays-star.js
 
 ### `starMenu(handle, button, spec)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 Opens (or closes, when open) the star menu under its button.
 

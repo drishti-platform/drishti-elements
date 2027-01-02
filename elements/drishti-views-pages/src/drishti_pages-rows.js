@@ -26,6 +26,7 @@ import { say, iconInto, disabledWords } from '../../drishti-views-core/src/drish
  * @param {HTMLElement} td the row's last cell
  * @param {Object[]} actions the row's ActionViews
  * @returns {void}
+ * @deprecated internal; will be removed at the next major
  */
 export function rowActions(ctx, panelId, td, actions) {
   const doc = ctx.doc, past = !!(ctx.readOnly && ctx.readOnly());

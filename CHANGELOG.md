@@ -19,6 +19,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **Deprecated** (internal; will be removed at the next major; nothing changes until then): `exportPanel`, `columnMenu`, `drill`, `chartExtras`, `phoneBody`, `computeStrip`, `liveChart`, `lastChoices`, `windowText`, `bucketOf`, `explorer`, `asksExplorer`, `explorerFields`, `chartSpecOf` (views-makers); `answer`, `apply`, `noticeEl`, `prepare`, `menu`, `markCard`, `starMenu` (views-overlays); `icon`, `alertEl`, `bannerEls`, `rowActions`, `submitBar` (views-pages); `OTHER` (views-board); `timeOf`, `THREAD_ROW` (views-threads).
 - **Every export of the stable libraries is documented and typed** (drishti-inputs-approval, drishti-tree-sequence, drishti-views-board, -makers,
   -overlays, -pages, -threads): names the entries exported in a list of their own were missing from the reference and the type declarations.
 - **Preview, interface trimmed:** helpers that only the libraries themselves use are no longer exported.

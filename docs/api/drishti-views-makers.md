@@ -30,6 +30,8 @@ Bundle `elements/drishti-views-makers/drishti_views_makers.js`, global `Drishti.
 
 ### `exportPanel(ctx, frame, format)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 One panel's download.
 
 | Parameter | Type | Meaning |
@@ -43,6 +45,8 @@ Returns `Promise<Blob>`.
 ## drishti_makers-menu.js
 
 ### `columnMenu(view, col, opener)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 Opens a column's funnel menu on a table.
 
@@ -64,6 +68,8 @@ The words registered.
 
 ### `drill(body, panel, ctx)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 Draws a table that has levels as a drill table.
 
 | Parameter | Type | Meaning |
@@ -77,6 +83,8 @@ Returns `{update: function(Object): void, dispose: function(): void}`.
 ## drishti_makers-chart.js
 
 ### `chartExtras(ctx, kind, box, el, table, panel)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 Draws a chart's chrome around its picture and keeps it current.
 
@@ -95,6 +103,8 @@ Returns `{update: function(Object, Object): void, places: function(Array, string
 
 ### `phoneBody(ctx, panel)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 The phone tier of a panel: a sparkline with its last value and change (phone.spark), or a short list (phone.list). The server computed every figure.
 
 | Parameter | Type | Meaning |
@@ -105,6 +115,8 @@ The phone tier of a panel: a sparkline with its last value and change (phone.spa
 Returns `HTMLElement`.
 
 ### `computeStrip(ctx, strip, panel)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 Draws the strip of a computed source (compute.state, never a blank panel): computing with a bar and the percent when progress gives done and of, stale with its message, failed or refused with the connector, the reason and the request; "showing the last result" when the last result is drawn under it. Words only: the percent is the server's done over of, shown as given.
 
@@ -119,6 +131,8 @@ Returns `void`.
 ## drishti_makers-livechart.js
 
 ### `liveChart(C, box, panel, ds, ctx)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 The maker of a chart panel that follows a live table with `last`: the toolbar, the banner and the drishti-linked-live drawing.
 
@@ -188,6 +202,8 @@ Returns `string`: live, paused or stale (the reader's pause wins over the feed's
 
 ### `lastChoices(d)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 The windows a chart panel offers (DataChart.last), or null when it offers none.
 
 | Parameter | Type | Meaning |
@@ -198,6 +214,8 @@ Returns `?{choices: number[], def: number}`: choices ascending in milliseconds; 
 
 ### `windowText(ms)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 A window as the chip says it: 30000 is 30s, 60000 is 1m, 3600000 is 1h.
 
 | Parameter | Type | Meaning |
@@ -207,6 +225,8 @@ A window as the chip says it: 30000 is 30s, 60000 is 1m, 3600000 is 1h.
 Returns `string`.
 
 ### `bucketOf(d)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 The width of a time bucket a chart panel asks for (DataChart.bucketMs, Rachana 1.8, SPEC 2.16.4), or 0. The SERVER buckets the time x and combines the rows of a bucket with the panel's agg on every re-ask: the painter asks with the width and never adds up.
 
@@ -220,6 +240,8 @@ Returns `number`: milliseconds.
 
 ### `explorer(o)`
 
+**Deprecated:** internal; will be removed at the next major.
+
 The explorer over a grid: the field bar before the grid's host, the chart after it, the switch in the bar.
 
 | Parameter | Type | Meaning |
@@ -229,6 +251,8 @@ The explorer over a grid: the field bar before the grid's host, the chart after 
 Returns `{destroy: function(): void, view: function(string=): string}`.
 
 ### `asksExplorer(kind, d)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 Whether a panel's data asks for the explorer: a live panel that writes a pivot, a grid whose pivot uses a word of contract 1.7.
 
@@ -240,6 +264,8 @@ Whether a panel's data asks for the explorer: a live panel that writes a pivot, 
 Returns `boolean`.
 
 ### `explorerFields(d, field)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 The fields a reader may regroup by: the pivot's `fields`, else the panel's columns that are not figures; a field that is a value of the pivot is a value, not a group.
 
@@ -262,6 +288,8 @@ The chart of a pivot answer (the grid's own: {measures, rows, columns, cells}): 
 Returns `?{kind: string, x: string[], series: Array<{name: string, values: Array<?number>}>, measure: string}`: null when the answer holds nothing to draw.
 
 ### `chartSpecOf(pc, title)`
+
+**Deprecated:** internal; will be removed at the next major.
 
 The rows and the spec drishti-chart draws a pivotChart as.
 

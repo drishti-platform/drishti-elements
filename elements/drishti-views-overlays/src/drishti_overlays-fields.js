@@ -62,6 +62,7 @@ export function fileWidget(ctx, panelId) {
  * @param {Object} panel the form panel
  * @param {Object} I the drishti-inputs library
  * @returns {{schema: Object, value: Object, widgets: Object}}
+ * @deprecated internal; will be removed at the next major
  */
 export function prepare(ctx, panel, I) {
   const schema = formSchema(panel), value = formValues(panel), widgets = {}, modes = typeof I.modes === 'function' ? I.modes() : {}, props = schema.properties;

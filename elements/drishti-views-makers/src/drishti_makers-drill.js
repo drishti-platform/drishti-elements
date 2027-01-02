@@ -116,5 +116,6 @@ class DrillView {
  * @param {Object} panel
  * @param {Object} ctx the painter's context
  * @returns {{update: function(Object): void, dispose: function(): void}}
+ * @deprecated internal; will be removed at the next major
  */
 export function drill(body, panel, ctx) { return new DrillView(body, panel, ctx); }

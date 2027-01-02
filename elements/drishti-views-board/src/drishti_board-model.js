@@ -18,7 +18,9 @@
 import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked, maskText } from '../../drishti-values/src/drishti_index.js';
 
-/** The key of the "Other" column (a column value that is not in the host's order). */
+/** The key of the "Other" column (a column value that is not in the host's order).
+ * @deprecated internal; will be removed at the next major
+ */
 export const OTHER = '\u0000other';
 
 const SEP = '\u001f';

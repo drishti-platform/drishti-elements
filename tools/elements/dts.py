@@ -464,7 +464,7 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
         t = tags(found.group(1))
         generic = set(t["templates"])
         fn, cls, const = found.group(4), found.group(6), found.group(7)
-        out += comment(t["desc"])
+        out += comment(t["desc"] + (f" @deprecated {t['deprecated']}" if t["deprecated"] is not None else ""))
         if fn:
             args = [a.strip() for a in found.group(5).split(",") if a.strip()]
             ret = ts_type(t["returns"], known, problems) if t["returns"] is not None else "void"

@@ -92,7 +92,7 @@ def parse_doc(block: str) -> dict:
         elif t.startswith("@private"):
             d["private"] = True
         elif t.startswith("@deprecated"):                     # an earlier spelling kept until its removal: not in the reference (the earlier-spellings table lists it)
-            d["deprecated"] = True
+            d["deprecated"] = t[len("@deprecated"):].strip() or True
         elif t.startswith("@property"):
             m = re.match(r"@property\s+\{(.*?)\}\s*(\[?[\w.$]+(?:=[^\]]*)?\]?)\s*(.*)", t)
             if m:
@@ -267,7 +267,13 @@ def sig(name: str, args: list[str]) -> str:
     return f"{name}({', '.join(args)})"
 
 
+def render_deprecated(d: dict, out: list[str]) -> None:
+    if isinstance(d.get("deprecated"), str):
+        out.extend([f"**Deprecated:** {md_escape(d['deprecated'])}.", ""])
+
+
 def render_fn(d: dict, out: list[str]) -> None:
+    render_deprecated(d, out)
     if d["desc"]:
         out.append(md_escape(d["desc"]))
         out.append("")
@@ -318,12 +324,14 @@ def lib_page(name: str, spec: dict, syms: list[dict], types: list[dict], written
                 render_fn(d, out)
             elif s["kind"] == "class":
                 out += [f"### class `{s['name']}`", "", md_escape(d["desc"]), ""]
+                render_deprecated(d, out)
                 for mth in s["methods"]:
                     label = "new " + s["name"] if mth["name"] == "constructor" else ("static " if mth["static"] else "") + s["name"] + "." + mth["name"]
                     out += [f"#### `{label}({', '.join(mth['args'])})`", ""]
                     render_fn(mth["doc"], out)
             else:
                 out += [f"### {typed_heading(s['name'], d['type'])}", "", md_escape(d["desc"]), ""]
+                render_deprecated(d, out)
     if types:
         out += [f"## Types of {name}", ""]
         for t in types:

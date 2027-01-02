@@ -33,6 +33,7 @@ const GAP = 8;
  * @param {{id?: string, title: string, mark?: {field?: string, value?: *, label?: string}, anchor?: (HTMLElement|{x: number, y: number, width?: number, height?: number}), sheet?: boolean,
  *   ask?: function(): Promise<{panels: Object[], title?: string}>, panels?: Object[], drill?: {page: string, field?: string}, onFilter?: function(): *, onAction?: function(Object): *}} spec
  * @returns {Promise<{el: HTMLElement, close: function(string=): void}>}
+ * @deprecated internal; will be removed at the next major
  */
 export function markCard(handle, spec) {
   const ctx = handle.ctx, doc = ctx.doc, view = doc.defaultView || window, mark = isObject(spec.mark) ? spec.mark : {};

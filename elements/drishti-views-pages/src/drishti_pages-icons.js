@@ -22,6 +22,7 @@ import { need, loaded } from '../../drishti-kernel/src/drishti_index.js';
  * @param {string} name
  * @param {Object} [ctx] the painter's context: its library() gives the part the host supplied (a host that adopts the sheets loads nothing into its page)
  * @returns {void}
+ * @deprecated internal; will be removed at the next major
  */
 export function icon(slot, name, ctx) {
   (ctx && typeof ctx.library === 'function' ? ctx.part('icons') : need('views.part', 'icons').then((lib) => loaded(lib))).then((I) => I.icon(slot, name), () => slot.remove());

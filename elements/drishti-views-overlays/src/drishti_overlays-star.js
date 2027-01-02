@@ -30,6 +30,7 @@ const OPEN = new WeakMap();
  * @param {HTMLElement} button
  * @param {{list?: {name: string, label?: string}[], current?: string, save?: boolean, onSave?: function({name: string, state: Object}): *, onApply?: function(string): *}} spec
  * @returns {void}
+ * @deprecated internal; will be removed at the next major
  */
 export function starMenu(handle, button, spec) {
   if (OPEN.has(button)) { OPEN.get(button)('toggle'); return; }

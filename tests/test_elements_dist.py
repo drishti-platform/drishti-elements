@@ -685,6 +685,25 @@ def test_the_kits_element_and_event_types_compile_under_strict(installed):
     compile_strict([sample])
 
 
+def test_the_internal_names_of_stable_libraries_are_marked_deprecated():
+    """Names a stable library exports only by accident stay until the next major; the reference and the declarations say so."""
+    internal = {"views-makers": "exportPanel columnMenu drill chartExtras phoneBody computeStrip liveChart lastChoices windowText bucketOf explorer "
+                                "asksExplorer explorerFields chartSpecOf", "views-overlays": "answer apply noticeEl prepare menu markCard starMenu",
+                "views-pages": "icon alertEl bannerEls rowActions submitBar", "views-board": "OTHER", "views-threads": "timeOf THREAD_ROW"}
+    unmarked = []
+    for short_name, names in internal.items():
+        lib = "drishti-" + short_name
+        declarations = dist.library_declarations(TRAIN, lib)[f"elements/{lib}/drishti-{short_name}.d.ts"].decode("utf-8")
+        page = (ROOT / "docs" / "api" / f"{lib}.md").read_text(encoding="utf-8")
+        for n in names.split():
+            if not re.search(r"@deprecated[^\n]*\*/\nexport declare (?:function|const|class) " + n + r"\b", declarations):
+                unmarked.append(f"{lib} types: {n}")
+            entry = re.search(r"^### (?:class )?`" + n + r"\b[^\n]*\n(.*?)(?=^##)", page + "\n##", re.M | re.S)
+            if not entry or "**Deprecated:**" not in entry.group(1):
+                unmarked.append(f"{lib} reference: {n}")
+    assert unmarked == []
+
+
 @pytest.mark.parametrize("written", ["Nonsense", "{a: }", "function(string): Missing"])
 def test_a_type_that_cannot_be_read_fails_the_declarations(tmp_path, written):
     src = tmp_path / "drishti-odd" / "src"
