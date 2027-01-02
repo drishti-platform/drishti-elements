@@ -31,6 +31,9 @@ import { diffCounts } from './drishti_graph-diff.js';
 import { LayoutClient, LAYOUT_WORKER_THRESHOLD } from './drishti_graph-layout-client.js';
 import { installPointer } from './drishti_graph-pointer.js';
 
+/** Nodes plus edges from which the first frame of a layout is drawn over several tasks (one task would pass 50 ms). */
+const STEPPED_FRAME = 8000;
+
 /** The events of the graph, on its bus and as drishti:<kebab-name> DOM events on its host. */
 export const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', 'selectionChanged', 'focusChanged', 'pathFound', 'pathCleared', 'layoutChanged', 'layoutDone',
   'modeChanged', 'densityChanged', 'groupChanged', 'encodingChanged', 'filterChanged', 'expanded', 'collapsed', 'pinned', 'unpinned', 'hidden', 'explainOpened',
@@ -205,7 +208,7 @@ export class GraphBase {
       const from = new Map(this.pos);
       positions.forEach((p, id) => this.pos.set(id, p));
       this.keepForce = name === 'force';
-      const finish = () => { this.reindex(); if (!this.fitted || this.autoFit) { this.fit(); } else { this.draw(); } this.emit('layoutDone', { layout: name, ms: this.layoutMs, nodes: this.vis.nodes.length, edges: this.vis.edges.length }); this.layoutEnd(run); };
+      const finish = () => { this.reindex(); this.inSteps = g.nodes.length + g.edges.length >= STEPPED_FRAME; if (!this.fitted || this.autoFit) { this.fit(); } else { this.draw(); } this.emit('layoutDone', { layout: name, ms: this.layoutMs, nodes: this.vis.nodes.length, edges: this.vis.edges.length }); this.layoutEnd(run); };
       if (this.moving() && from.size && name !== 'force') { return this.tween(from, positions, run).then(finish); }
       finish();
       return undefined;
@@ -223,7 +226,9 @@ export class GraphBase {
   layoutEnd(run) {
     const clear = () => { if (run === this.run) { this.host.removeAttribute('data-gx-laying'); } };
     const R = this.win.requestAnimationFrame;
-    if (R) { R(() => R(clear)); } else { clear(); }
+    if (!R) { clear(); return; }
+    const drawn = () => (this.stepRaf ? R(drawn) : clear());                               // a stepped frame: after its last step
+    R(() => R(drawn));
   }
 
   /** @private the client of the layout worker when this graph goes to it (null: the page lays it out): the option, the size, a worker that exists and has not failed */
@@ -241,7 +246,13 @@ export class GraphBase {
     if (name !== 'force') { const r = runLayout(name, g, lo); return Promise.resolve(done(r.positions, r.frames)); }
     const steps = forceSteps(g, Object.assign({ seed: 7 }, lo));
     const R = this.win.requestAnimationFrame;
-    if (!R || this.vis.nodes.length < 400) { let r = steps.next(); while (!r.done) { r = steps.next(); } return Promise.resolve(done(r.value, [])); }
+    if (!R) { let r = steps.next(); while (!r.done) { r = steps.next(); } return Promise.resolve(done(r.value, [])); }
+    if (this.vis.nodes.length < 400) {                           // a small graph is laid at once, unless that would be a long task
+      const until = Date.now() + 32;
+      let r = steps.next();
+      while (!r.done && Date.now() < until) { r = steps.next(); }
+      if (r.done) { return Promise.resolve(done(r.value, [])); }
+    }
     return new Promise((resolve) => {
       const tick = () => {
         if (run !== this.run) { resolve(); return; }
@@ -313,8 +324,23 @@ export class GraphBase {
    */
   drawNow() {
     if (!this.renderer || !this.vis) { return; }
-    const f = this.frame();
+    const f = this.frame(), R = this.win.requestAnimationFrame;
+    if (this.stepRaf) { this.win.cancelAnimationFrame(this.stepRaf); this.stepRaf = 0; }   // a newer frame replaces a half-drawn one
+    if (this.inSteps && R) { this.inSteps = false; this.drawStep(f, 0); return; }          // the first frame of a large layout
     this.renderer.draw(f, this.t);
+    this.drawRest(f);
+  }
+
+  /** @private one task of a stepped frame: a slice of the edges, and after the last the nodes */
+  drawStep(f, i) {
+    const n = this.renderer.slices(f), step = i < n ? i : 'over';
+    this.renderer.draw(f, this.t, step);
+    if (step === 'over') { this.drawRest(f); return; }
+    this.stepRaf = this.win.requestAnimationFrame(() => { this.stepRaf = 0; this.drawStep(this.frame(), i + 1); });
+  }
+
+  /** @private what follows the canvas: the minimap, the status line and the canvas's words */
+  drawRest(f) {
     if (this.o.minimap !== false && this.box) { this.miniT = this.miniRenderer.drawMinimap(f, this.box, this.t, this.size); }
     renderStatus(this, this.P);
     this.flowing(this.renderer.stats.flow);

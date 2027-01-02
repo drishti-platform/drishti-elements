@@ -557,7 +557,7 @@ def test_wave2_flowing_edges_stop_under_reduced_motion(browsers):
 @pytest.mark.budget
 @pytest.mark.parametrize("layout", ["layered", "force"])
 def test_wave2_layout_worker_keeps_the_page_free_at_5000_nodes(browsers, layout):
-    """3.5 (lane G): 5,000 nodes and 10,000+ edges laid out in a worker: no long task over 150 ms while it runs (the spec says 50, see the assertion), layoutDone fires, and a page with
+    """3.5 (lane G): 5,000 nodes and 10,000+ edges laid out in a worker: no long task over 50 ms from the request to the drawn graph, layoutDone fires, and a page with
     layoutWorker: false still lays out."""
     LT = "() => { window.__long = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([e.startTime, e.duration]))).observe({ type: 'longtask', buffered: true });" \
          " const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (...a) { window.__t0 = performance.now(); return post.apply(this, a); }; }"
@@ -572,12 +572,32 @@ def test_wave2_layout_worker_keeps_the_page_free_at_5000_nodes(browsers, layout)
             assert await pg.evaluate("() => window.__harness.graphs.big.layoutMs") is not None
             used = await pg.evaluate("() => !!window.__harness.graphs.big.lw && window.__harness.graphs.big.lw.usable()")
             assert used is worker, used
-            if worker:      # while the worker laid it out, the page's thread had no task over 50 ms
+            if worker:      # from the request to the drawn graph, the page's thread had no task over 50 ms
+                await pg.wait_for_function("() => !document.querySelector('[data-gx-laying]')", timeout=30000)
+                await pg.wait_for_timeout(300)          # the observer reports after the task
+                at = await pg.evaluate("() => window.__long.filter(([t]) => t >= window.__t0).map(([t, d]) => [Math.round(t - window.__t0), Math.round(d)])")
                 ms = await pg.evaluate("() => window.__harness.graphs.big.layoutMs")
-                during = await pg.evaluate("([ms]) => window.__long.filter(([t]) => t >= window.__t0 && t <= window.__t0 + ms).map(([, d]) => d)", [ms])
-                at = await pg.evaluate("([ms]) => window.__long.filter(([t]) => t >= window.__t0 && t <= window.__t0 + ms).map(([t, d]) => [Math.round(t - window.__t0), Math.round(d)])", [ms])
-                print("\n# layout in a worker:", layout, ms, "ms; long tasks meanwhile (start after the request, ms; duration):", at)
-                assert all(d <= 150 for d in during), during      # 3.6: the request and the answer cross as transferred typed arrays (no clone), so no long task starts with the request; the one left (60-90 ms) starts when the answer arrives: the page's own reindex, fit and draw of 5,000 nodes. The spec asks 50: reported to the lead
+                print("\n# layout in a worker:", layout, ms, "ms; long tasks from the request on (start after it, ms; duration):", at)
+                assert all(d <= 50 for _, d in at), at      # the answer, and each half of the first frame, are tasks of their own
             assert pg.errors == [], pg.errors
     browsers.run(go("", True), timeout=150)
     browsers.run(go("&layoutWorker=false", False), timeout=150)
+
+
+@pytest.mark.budget
+def test_a_small_force_layout_that_takes_long_is_laid_over_several_tasks(browsers):
+    """Under 400 nodes force is laid at once unless that would be a long task; a dense one is sliced across frames."""
+    async def body(pg):
+        at = await pg.evaluate("""async () => {
+            const long = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => long.push(Math.round(e.duration)))).observe({ type: 'longtask' });
+            const nodes = [], edges = [];
+            for (let i = 0; i < 399; i++) { nodes.push({ id: 'n' + i, label: 'n' + i, type: 't' }); }
+            for (let i = 0; i < 2000; i++) { edges.push({ source: 'n' + (i * 7) % 399, target: 'n' + (i * 13 + 1) % 399 }); }
+            const el = document.createElement('div'); document.body.appendChild(el);
+            const g = new window.Drishti.elements.libs['drishti-graph-core'].Graph(el, { data: { directed: false, nodes, edges }, layout: 'force', tables: false, animate: false, layoutWorker: false });
+            await new Promise((done) => { const wait = () => (g.layoutMs === null || el.hasAttribute('data-gx-laying') ? setTimeout(wait, 30) : setTimeout(done, 300)); wait(); });
+            return { long, layoutMs: g.layoutMs };
+        }""")
+        print("\n# small force on the page:", at)
+        assert all(d <= 50 for d in at["long"]), at
+    run(browsers, body, "view=wave2")

@@ -72,7 +72,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-graph-core`](api/drishti-graph-core.md) | stable | 3 | 163,328 | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff | `kernel`, `values`, `visual`, `inputs-core` |
+| [`drishti-graph-core`](api/drishti-graph-core.md) | stable | 3 | 165,569 | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-graph-table`](api/drishti-graph-table.md) | stable | 6 | 11,328 | The graph's tables on drishti-grid, added to the graph through graph.panel | `kernel`, `graph-core`, `grid-model`, `grid-view` |
 
 ## Grid
@@ -202,7 +202,7 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A grid with live rows | `grid-live` | 1,081,032 bytes | 12 |
 | A chart | `chart-core` | 446,349 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 396,530 bytes | 5 |
-| A network | `graph-core` | 464,563 bytes | 5 |
+| A network | `graph-core` | 466,804 bytes | 5 |
 | A painted view of words and tables | `views-core`, `views-kinds` | 511,631 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 544,145 bytes + ECharts | 7 |
 | In-page events | `events-core` | 252,346 bytes | 3 |

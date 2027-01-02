@@ -19,6 +19,9 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **A large graph no longer holds the page** (drishti-graph-core): laid out in a worker, the first frame of a graph of 8,000 nodes and edges
+  or more is drawn over several tasks (the edges 5,000 at a time, then the nodes), so no task passes 50 ms; a small but dense force layout
+  on the page is sliced when it would. Above 5,000 edges the edges are stroked in slices of 5,000, in every frame alike.
 - **A Sutra can offer grid editing** (drishti-grid-model, drishti-grid-view): `drishti:edit-transaction`, the event the grid already sends,
   is now typed on `el.grid` (`id`, `source`, `status`, `proposalId`, `message`, `edits` of `{rowId, colId, field, old, value}`), and
   `editing` (`batch`, `fourEyes`, `undoLimit`, `tabEditable`, `locale`) and a column's `editable` and `editor` may be written by a Sutra.

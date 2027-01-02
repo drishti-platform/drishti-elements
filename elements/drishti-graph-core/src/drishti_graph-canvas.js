@@ -126,6 +126,9 @@ export function shapePath(ctx, shape, x, y, r) {
  * @property {number} [phase=0] the dash offset of the edges that flow
  */
 
+/** The edges stroked together: a frame of more is stroked in slices, which a large first frame draws one per task. */
+export const EDGES_PER_SLICE = 5000;
+
 /** The tone of each diff mark. */
 const MARK_TONE = { added: 'good', removed: 'bad', changed: 'warn' }, MARK_GLYPH = { added: '+', removed: '\u2212', changed: '~' };
 
@@ -156,15 +159,20 @@ export class CanvasRenderer {
   }
 
   /**
-   * Draws one frame.
+   * Draws one frame, or one step of it: a large frame is drawn over several tasks, its edges a slice at a time (0, 1, ... up to
+   * slices(f) - 1), then 'over' (the nodes, their names and the lasso) on top. The steps make the same picture as the whole frame.
    * @param {Frame} f
    * @param {Transform} t
+   * @param {(number|'over')} [step] nothing: the whole frame
    * @returns {void}
    */
-  draw(f, t) {
+  draw(f, t, step) {
     const t0 = Date.now(), ctx = this.ctx, th = f.theme, k = t.k, w = this.w, h = this.h, ratio = this.ratio || 1;
+    const n = this.slices(f), first = step === undefined || step === 0, over = step === undefined || step === 'over';
+    const from = step === undefined ? 0 : step, to = step === undefined ? n : step === 'over' ? step : step + 1;
+    const lastEdges = step === undefined || step === n - 1;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    if (first) { ctx.clearRect(0, 0, w, h); }
     const X = (p) => p.x * k + t.tx, Y = (p) => p.y * k + t.ty, pad = 40;
     const onScreen = (p, r) => { const x = X(p), y = Y(p); return x > -pad - r && y > -pad - r && x < w + pad + r && y < h + pad + r; };
     const dimming = !!f.highlight && f.dim !== false, focusing = f.selected.size > 0 || !!f.path || dimming;
@@ -174,7 +182,7 @@ export class CanvasRenderer {
     const lit = (id) => !focusing || (dimming ? f.highlight.has(id) || f.selected.has(id) : marked(id));
     // group frames
     ctx.font = '600 ' + Math.max(9, Math.min(13, 11 * Math.sqrt(k))) + 'px ' + th.font;
-    (f.frames || []).forEach((fr) => {
+    (first && f.frames || []).forEach((fr) => {
       ctx.fillStyle = th.ground; ctx.strokeStyle = th.border; ctx.lineWidth = 1;
       ctx.beginPath(); roundRect(ctx, fr.x * k + t.tx, fr.y * k + t.ty, fr.w * k, fr.h * k, 10 * Math.min(1, k)); ctx.fill(); ctx.stroke();
       if (k > 0.25) { ctx.fillStyle = th.muted; ctx.fillText(String(fr.label).toUpperCase(), fr.x * k + t.tx + 12 * k, fr.y * k + t.ty + 18 * k); }
@@ -184,9 +192,9 @@ export class CanvasRenderer {
     const arrows = f.directed && k > 0.45 && f.edges.length < 4000;
     const DASH = { solid: [], dashed: [6, 4], dotted: [2, 3] };
     let flowDrawn = 0;
-    const batch = (filter, colour, alpha, wmul, own) => {
+    const batch = (edges, filter, colour, alpha, wmul, own) => {
       const groups = new Map();
-      f.edges.forEach((e) => {
+      edges.forEach((e) => {
         if (!filter(e)) { return; }
         const a = f.pos.get(e.source), b = f.pos.get(e.target);
         if (!a || !b) { return; }
@@ -236,11 +244,15 @@ export class CanvasRenderer {
     };
     const onPath = (e) => f.path && f.path.edges.has(e.id);
     const touches = (e) => !f.path && (f.selected.has(e.source) || f.selected.has(e.target));
-    batch((e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1, true);
-    batch(touches, th.tones.accent, 0.85, 1.3);
-    batch(onPath, th.tones.accent, 1, 2.2);
+    for (let i = from; i < to; i++) {
+      batch(n > 1 ? f.edges.slice(i * EDGES_PER_SLICE, (i + 1) * EDGES_PER_SLICE) : f.edges, (e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1, true);
+    }
+    if (lastEdges) {                                              // the lit edges over every other
+      batch(f.edges, touches, th.tones.accent, 0.85, 1.3);
+      batch(f.edges, onPath, th.tones.accent, 1, 2.2);
+    }
     // edge labels, where there are few edges and room for them
-    if (f.edges.length <= 80 && k > 0.5) {
+    if (lastEdges && f.edges.length <= 80 && k > 0.5) {
       ctx.font = Math.max(9, f.labelSize - 1.5) + 'px ' + th.font; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = th.muted;
       f.edges.forEach((e) => {
         const a = f.pos.get(e.source), b = f.pos.get(e.target);
@@ -251,7 +263,7 @@ export class CanvasRenderer {
     // nodes
     let drawnN = 0, labels = 0;
     const scale = Math.min(1.4, Math.max(0.6, k));
-    const order = f.nodes.slice().sort((a, b) => (lit(a.id) ? 1 : 0) - (lit(b.id) ? 1 : 0));
+    const order = (over ? f.nodes : []).slice().sort((a, b) => (lit(a.id) ? 1 : 0) - (lit(b.id) ? 1 : 0));
     order.forEach((n) => {
       const p = f.pos.get(n.id), L = f.look.get(n.id);
       if (!p || !L) { return; }
@@ -281,7 +293,7 @@ export class CanvasRenderer {
     ctx.globalAlpha = 1;
     ctx.font = f.labelSize + 'px ' + th.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const many = f.nodes.length > 400, room = k * 1;
-    f.nodes.forEach((n) => {
+    (over ? f.nodes : []).forEach((n) => {
       const p = f.pos.get(n.id), L = f.look.get(n.id);
       if (!p || !L) { return; }
       const special = f.selected.has(n.id) || n.id === f.hover || n.id === f.focus || (f.path && f.path.nodes.has(n.id)) || (f.highlight && f.highlight.has(n.id)) || n._group;
@@ -293,13 +305,21 @@ export class CanvasRenderer {
       ctx.fillText(text, X(p), Y(p) + r + 3);
       labels++;
     });
-    if (f.lasso && f.lasso.length > 1) {
+    if (over && f.lasso && f.lasso.length > 1) {
       ctx.strokeStyle = th.tones.accent; ctx.fillStyle = th.tones.accent; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
       ctx.beginPath(); f.lasso.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.stroke();
       ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([]);
     }
-    this.stats = { nodes: drawnN, edges: drawnE, labels, ms: Date.now() - t0, flow: flowDrawn };
+    const before = first ? null : this.stats;                 // the steps add up to one frame's figures
+    this.stats = { nodes: drawnN, edges: drawnE + (before ? before.edges : 0), labels, ms: Date.now() - t0 + (before ? before.ms : 0), flow: flowDrawn + (before ? before.flow : 0) };
   }
+
+  /**
+   * The number of edge slices a frame is stroked in.
+   * @param {Frame} f
+   * @returns {number} at least 1
+   */
+  slices(f) { return Math.max(1, Math.ceil(f.edges.length / EDGES_PER_SLICE)); }
 
   /**
    * Draws the minimap: every node as a dot, and the view's window.

@@ -711,6 +711,7 @@
         default: ctx.arc(x, y, r, 0, Math.PI * 2);
       }
     }
+    const EDGES_PER_SLICE = 5000;
     const MARK_TONE = { added: 'good', removed: 'bad', changed: 'warn' }, MARK_GLYPH = { added: '+', removed: '\u2212', changed: '~' };
     const STATUS = { ok: 'good', good: 'good', warn: 'warn', stale: 'warn', bad: 'bad', failed: 'bad', error: 'bad', running: 'link' };
     class CanvasRenderer {
@@ -721,10 +722,13 @@
         this.canvas.width = Math.max(1, Math.round(w * r)); this.canvas.height = Math.max(1, Math.round(h * r));
         this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
       }
-      draw(f, t) {
+      draw(f, t, step) {
         const t0 = Date.now(), ctx = this.ctx, th = f.theme, k = t.k, w = this.w, h = this.h, ratio = this.ratio || 1;
+        const n = this.slices(f), first = step === undefined || step === 0, over = step === undefined || step === 'over';
+        const from = step === undefined ? 0 : step, to = step === undefined ? n : step === 'over' ? step : step + 1;
+        const lastEdges = step === undefined || step === n - 1;
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        ctx.clearRect(0, 0, w, h);
+        if (first) { ctx.clearRect(0, 0, w, h); }
         const X = (p) => p.x * k + t.tx, Y = (p) => p.y * k + t.ty, pad = 40;
         const onScreen = (p, r) => { const x = X(p), y = Y(p); return x > -pad - r && y > -pad - r && x < w + pad + r && y < h + pad + r; };
         const dimming = !!f.highlight && f.dim !== false, focusing = f.selected.size > 0 || !!f.path || dimming;
@@ -733,7 +737,7 @@
         const marked = (id) => f.selected.has(id) || near.has(id) || (f.path && f.path.nodes.has(id));
         const lit = (id) => !focusing || (dimming ? f.highlight.has(id) || f.selected.has(id) : marked(id));
         ctx.font = '600 ' + Math.max(9, Math.min(13, 11 * Math.sqrt(k))) + 'px ' + th.font;
-        (f.frames || []).forEach((fr) => {
+        (first && f.frames || []).forEach((fr) => {
           ctx.fillStyle = th.ground; ctx.strokeStyle = th.border; ctx.lineWidth = 1;
           ctx.beginPath(); roundRect(ctx, fr.x * k + t.tx, fr.y * k + t.ty, fr.w * k, fr.h * k, 10 * Math.min(1, k)); ctx.fill(); ctx.stroke();
           if (k > 0.25) { ctx.fillStyle = th.muted; ctx.fillText(String(fr.label).toUpperCase(), fr.x * k + t.tx + 12 * k, fr.y * k + t.ty + 18 * k); }
@@ -742,9 +746,9 @@
         const arrows = f.directed && k > 0.45 && f.edges.length < 4000;
         const DASH = { solid: [], dashed: [6, 4], dotted: [2, 3] };
         let flowDrawn = 0;
-        const batch = (filter, colour, alpha, wmul, own) => {
+        const batch = (edges, filter, colour, alpha, wmul, own) => {
           const groups = new Map();
-          f.edges.forEach((e) => {
+          edges.forEach((e) => {
             if (!filter(e)) { return; }
             const a = f.pos.get(e.source), b = f.pos.get(e.target);
             if (!a || !b) { return; }
@@ -794,10 +798,14 @@
         };
         const onPath = (e) => f.path && f.path.edges.has(e.id);
         const touches = (e) => !f.path && (f.selected.has(e.source) || f.selected.has(e.target));
-        batch((e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1, true);
-        batch(touches, th.tones.accent, 0.85, 1.3);
-        batch(onPath, th.tones.accent, 1, 2.2);
-        if (f.edges.length <= 80 && k > 0.5) {
+        for (let i = from; i < to; i++) {
+          batch(n > 1 ? f.edges.slice(i * EDGES_PER_SLICE, (i + 1) * EDGES_PER_SLICE) : f.edges, (e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1, true);
+        }
+        if (lastEdges) {                                              // the lit edges over every other
+          batch(f.edges, touches, th.tones.accent, 0.85, 1.3);
+          batch(f.edges, onPath, th.tones.accent, 1, 2.2);
+        }
+        if (lastEdges && f.edges.length <= 80 && k > 0.5) {
           ctx.font = Math.max(9, f.labelSize - 1.5) + 'px ' + th.font; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = th.muted;
           f.edges.forEach((e) => {
             const a = f.pos.get(e.source), b = f.pos.get(e.target);
@@ -807,7 +815,7 @@
         }
         let drawnN = 0, labels = 0;
         const scale = Math.min(1.4, Math.max(0.6, k));
-        const order = f.nodes.slice().sort((a, b) => (lit(a.id) ? 1 : 0) - (lit(b.id) ? 1 : 0));
+        const order = (over ? f.nodes : []).slice().sort((a, b) => (lit(a.id) ? 1 : 0) - (lit(b.id) ? 1 : 0));
         order.forEach((n) => {
           const p = f.pos.get(n.id), L = f.look.get(n.id);
           if (!p || !L) { return; }
@@ -836,7 +844,7 @@
         ctx.globalAlpha = 1;
         ctx.font = f.labelSize + 'px ' + th.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         const many = f.nodes.length > 400, room = k * 1;
-        f.nodes.forEach((n) => {
+        (over ? f.nodes : []).forEach((n) => {
           const p = f.pos.get(n.id), L = f.look.get(n.id);
           if (!p || !L) { return; }
           const special = f.selected.has(n.id) || n.id === f.hover || n.id === f.focus || (f.path && f.path.nodes.has(n.id)) || (f.highlight && f.highlight.has(n.id)) || n._group;
@@ -848,13 +856,15 @@
           ctx.fillText(text, X(p), Y(p) + r + 3);
           labels++;
         });
-        if (f.lasso && f.lasso.length > 1) {
+        if (over && f.lasso && f.lasso.length > 1) {
           ctx.strokeStyle = th.tones.accent; ctx.fillStyle = th.tones.accent; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
           ctx.beginPath(); f.lasso.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.stroke();
           ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([]);
         }
-        this.stats = { nodes: drawnN, edges: drawnE, labels, ms: Date.now() - t0, flow: flowDrawn };
+        const before = first ? null : this.stats;                 // the steps add up to one frame's figures
+        this.stats = { nodes: drawnN, edges: drawnE + (before ? before.edges : 0), labels, ms: Date.now() - t0 + (before ? before.ms : 0), flow: flowDrawn + (before ? before.flow : 0) };
       }
+      slices(f) { return Math.max(1, Math.ceil(f.edges.length / EDGES_PER_SLICE)); }
       drawMinimap(f, box, view, viewSize) {
         const ctx = this.ctx, w = this.w, h = this.h, ratio = this.ratio || 1, th = f.theme;
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -875,7 +885,7 @@
     function roundRect(ctx, x, y, w, h, r) {
       ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     }
-    return { pointInPolygon, HitIndex, shapePath, CanvasRenderer };
+    return { pointInPolygon, HitIndex, shapePath, EDGES_PER_SLICE, CanvasRenderer };
   })();
   /* ---- src/drishti_graph-terminal.js ---- */
   __m["src/drishti_graph-terminal.js"] = (function () {
@@ -1434,6 +1444,7 @@
     var diffCounts = __m["src/drishti_graph-diff.js"].diffCounts;
     var __i = __m["src/drishti_graph-layout-client.js"], LayoutClient = __i.LayoutClient, LAYOUT_WORKER_THRESHOLD = __i.LAYOUT_WORKER_THRESHOLD;
     var installPointer = __m["src/drishti_graph-pointer.js"].installPointer;
+    const STEPPED_FRAME = 8000;
     const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', 'selectionChanged', 'focusChanged', 'pathFound', 'pathCleared', 'layoutChanged', 'layoutDone',
       'modeChanged', 'densityChanged', 'groupChanged', 'encodingChanged', 'filterChanged', 'expanded', 'collapsed', 'pinned', 'unpinned', 'hidden', 'explainOpened',
       'explainShown', 'nodesChanged', 'exported', 'linkOpened', 'command', 'diffChanged', 'error']);
@@ -1536,7 +1547,7 @@
           const from = new Map(this.pos);
           positions.forEach((p, id) => this.pos.set(id, p));
           this.keepForce = name === 'force';
-          const finish = () => { this.reindex(); if (!this.fitted || this.autoFit) { this.fit(); } else { this.draw(); } this.emit('layoutDone', { layout: name, ms: this.layoutMs, nodes: this.vis.nodes.length, edges: this.vis.edges.length }); this.layoutEnd(run); };
+          const finish = () => { this.reindex(); this.inSteps = g.nodes.length + g.edges.length >= STEPPED_FRAME; if (!this.fitted || this.autoFit) { this.fit(); } else { this.draw(); } this.emit('layoutDone', { layout: name, ms: this.layoutMs, nodes: this.vis.nodes.length, edges: this.vis.edges.length }); this.layoutEnd(run); };
           if (this.moving() && from.size && name !== 'force') { return this.tween(from, positions, run).then(finish); }
           finish();
           return undefined;
@@ -1552,7 +1563,9 @@
       layoutEnd(run) {
         const clear = () => { if (run === this.run) { this.host.removeAttribute('data-gx-laying'); } };
         const R = this.win.requestAnimationFrame;
-        if (R) { R(() => R(clear)); } else { clear(); }
+        if (!R) { clear(); return; }
+        const drawn = () => (this.stepRaf ? R(drawn) : clear());                               // a stepped frame: after its last step
+        R(() => R(drawn));
       }
       layoutWorker(g) {
         const o = this.o.layoutWorker;
@@ -1566,7 +1579,13 @@
         if (name !== 'force') { const r = runLayout(name, g, lo); return Promise.resolve(done(r.positions, r.frames)); }
         const steps = forceSteps(g, Object.assign({ seed: 7 }, lo));
         const R = this.win.requestAnimationFrame;
-        if (!R || this.vis.nodes.length < 400) { let r = steps.next(); while (!r.done) { r = steps.next(); } return Promise.resolve(done(r.value, [])); }
+        if (!R) { let r = steps.next(); while (!r.done) { r = steps.next(); } return Promise.resolve(done(r.value, [])); }
+        if (this.vis.nodes.length < 400) {                           // a small graph is laid at once, unless that would be a long task
+          const until = Date.now() + 32;
+          let r = steps.next();
+          while (!r.done && Date.now() < until) { r = steps.next(); }
+          if (r.done) { return Promise.resolve(done(r.value, [])); }
+        }
         return new Promise((resolve) => {
           const tick = () => {
             if (run !== this.run) { resolve(); return; }
@@ -1619,8 +1638,19 @@
       }
       drawNow() {
         if (!this.renderer || !this.vis) { return; }
-        const f = this.frame();
+        const f = this.frame(), R = this.win.requestAnimationFrame;
+        if (this.stepRaf) { this.win.cancelAnimationFrame(this.stepRaf); this.stepRaf = 0; }   // a newer frame replaces a half-drawn one
+        if (this.inSteps && R) { this.inSteps = false; this.drawStep(f, 0); return; }          // the first frame of a large layout
         this.renderer.draw(f, this.t);
+        this.drawRest(f);
+      }
+      drawStep(f, i) {
+        const n = this.renderer.slices(f), step = i < n ? i : 'over';
+        this.renderer.draw(f, this.t, step);
+        if (step === 'over') { this.drawRest(f); return; }
+        this.stepRaf = this.win.requestAnimationFrame(() => { this.stepRaf = 0; this.drawStep(this.frame(), i + 1); });
+      }
+      drawRest(f) {
         if (this.o.minimap !== false && this.box) { this.miniT = this.miniRenderer.drawMinimap(f, this.box, this.t, this.size); }
         renderStatus(this, this.P);
         this.flowing(this.renderer.stats.flow);

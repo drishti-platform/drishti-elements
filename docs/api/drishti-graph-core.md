@@ -18,7 +18,7 @@
 
 The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel
 
-Bundle `elements/drishti-graph-core/drishti_graph_core.js`, global `Drishti.elements.graph_core`, declarations `elements/drishti-graph-core/drishti-graph-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 163,328 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-graph-core/drishti_graph_core.js`, global `Drishti.elements.graph_core`, declarations `elements/drishti-graph-core/drishti-graph-core.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 165,569 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -560,16 +560,27 @@ Sizes the canvas to its box (and the screen's pixel ratio).
 
 Returns `void`.
 
-#### `CanvasRenderer.draw(f, t)`
+#### `CanvasRenderer.draw(f, t, step)`
 
-Draws one frame.
+Draws one frame, or one step of it: a large frame is drawn over several tasks, its edges a slice at a time (0, 1, ... up to slices(f) - 1), then 'over' (the nodes, their names and the lasso) on top. The steps make the same picture as the whole frame.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `f` | `Frame` |  |
 | `t` | `Transform` |  |
+| `[step]` | `(number\|'over')` | nothing: the whole frame |
 
 Returns `void`.
+
+#### `CanvasRenderer.slices(f)`
+
+The number of edge slices a frame is stroked in.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `Frame` |  |
+
+Returns `number`: at least 1.
 
 #### `CanvasRenderer.drawMinimap(f, box, view, viewSize)`
 
