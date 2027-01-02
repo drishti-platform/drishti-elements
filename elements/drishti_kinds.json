@@ -13,6 +13,7 @@
   "drishti-inputs-filters/drishti_options.schema.json": "ca121af2f5310e2b38c0fcb7eb91ca767f0f04f148792bc1862a34409d981ca7",
   "drishti-inputs-forms/drishti_options.schema.json": "f911bb0bc5dec1dde2b4801e1449ede390bb1f810877ea9cea36572b95a68279",
   "drishti-inputs-more/drishti_options.schema.json": "c871e19bb00ae82c6642b82c758869d07b078e7f692cf812e73b22e46a916a81",
+  "drishti-python-element/drishti_options.schema.json": "77be1540e0ec3f0c0c69b24466546a1db9ab2d0e955a1cf98df883b209d154d6",
   "drishti-tree-compare/drishti_options.schema.json": "ab16ce7c4871a9f251d9e17f11cabdf5191c72dffd3f1b6ddd63611bef90d93f",
   "drishti-tree-core/drishti_options.schema.json": "9d325ac4910d01172196bba4186ca03c9901267fddccb1e5002683b8b878a41c",
   "drishti-tree-sequence/drishti_options.schema.json": "4ec3c587620baeba5cf489712611cee423478929f7378cbe6245c5cd6d2a3dda",
@@ -3908,6 +3909,86 @@
    "data": [],
    "slots": [],
    "alt": "A number field"
+  },
+  {
+   "kind": "el.python-runner",
+   "label": "Python runner",
+   "tag": "drishti-python-runner",
+   "library": "drishti-python-element",
+   "stability": "preview",
+   "genui": "not-offered",
+   "genuiWhy": "stability preview: only stable elements are offered",
+   "doc": "One declared Python function, run in the browser as a preview.",
+   "schema": "drishti-python-element/drishti_options.schema.json#/$defs/drishti-python-runner",
+   "options": {
+    "args": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "The arguments by name, with typed arrays."
+    },
+    "host": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "The options of PythonRunner, set by the host."
+    },
+    "runner": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "A PythonRunner the host already has."
+    },
+    "function": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "The name of a function in the host's table."
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "The words of the run button."
+    }
+   },
+   "events": [
+    "error",
+    "result"
+   ],
+   "eventDetail": {
+    "error": {
+     "dom": "drishti:error",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "error": {
+        "x-code": "Error"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The run failed."
+    },
+    "result": {
+     "dom": "drishti:result",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "answer": {
+        "x-code": "the runner's frozen preview answer: its value may hold typed arrays"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The answer arrived; `detail.answer` is the runner's frozen preview answer."
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A python runner"
   },
   {
    "kind": "el.select",

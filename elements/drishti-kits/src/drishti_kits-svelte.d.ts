@@ -17,7 +17,7 @@
 /* The Svelte kit's types: each component's props (the element's attributes and properties, with its library's own types) and its handlers.
    Svelte is the application's own (a peer): these types read its types. */
 import type { Component, Snippet } from 'svelte';
-import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiAccordionEvents, DrishtiBoardEvents, DrishtiBulkBarEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMaskedEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiNumberEvents, DrishtiProgressEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSliderEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTagsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, DrishtiUploadListEvents, DrishtiWizardEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
+import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiPythonRunnerElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiAccordionEvents, DrishtiBoardEvents, DrishtiBulkBarEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMaskedEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiNumberEvents, DrishtiProgressEvents, DrishtiPythonRunnerEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSliderEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTagsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, DrishtiUploadListEvents, DrishtiWizardEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
 
 export type { KitHandler } from './drishti_kits-elements.js';
 
@@ -709,6 +709,19 @@ export interface DrishtiProgressSvelteProps extends KitSvelteProps {
   onFailed?: KitHandler<DrishtiProgressEvents['drishti:failed']>;
 }
 export declare const DrishtiProgress: Component<DrishtiProgressSvelteProps, {}, 'element'>;
+
+/** The props of <drishti-python-runner> (drishti-python-element); bind:element gives the element. */
+export interface DrishtiPythonRunnerSvelteProps extends KitSvelteProps {
+  element?: DrishtiPythonRunnerElement | null;
+  function?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  args?: DrishtiPythonRunnerElement['args'];
+  host?: DrishtiPythonRunnerElement['host'];
+  runner?: DrishtiPythonRunnerElement['runner'];
+  onError?: KitHandler<DrishtiPythonRunnerEvents['drishti:error']>;
+  onResult?: KitHandler<DrishtiPythonRunnerEvents['drishti:result']>;
+}
+export declare const DrishtiPythonRunner: Component<DrishtiPythonRunnerSvelteProps, {}, 'element'>;
 
 /** The props of <drishti-select> (drishti-inputs-core); bind:element gives the element. */
 export interface DrishtiSelectSvelteProps extends KitSvelteProps {

@@ -1,0 +1,21 @@
+{
+ "$comment": "<drishti-python-runner>: `runner` is a live object of the page, `host` names addresses (the runtime, the function files, the worker) and `args` carries typed arrays: a page's script sets all three.",
+ "options": {
+  "args": {
+   "class": "code-only"
+  },
+  "host": {
+   "class": "code-only"
+  },
+  "runner": {
+   "class": "code-only"
+  }
+ },
+ "events": {
+  "result": {
+   "answer": {
+    "x-code": "the runner's frozen preview answer: its value may hold typed arrays"
+   }
+  }
+ }
+}

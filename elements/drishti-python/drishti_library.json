@@ -10,9 +10,6 @@
   "workers": [
     "drishti_python-worker.js"
   ],
-  "css": [
-    "css/drishti_math-preview.css"
-  ],
   "provides": {
     "python.runner": [
       "page"
@@ -22,12 +19,5 @@
     "js": 30000,
     "min": 14000
   },
-  "since": "2027.1.0",
-  "parts": {
-    "element": {
-      "file": "drishti_python-element.js",
-      "entry": "src/drishti_python-element.js",
-      "budget": {"js": 9000, "min": 6000}
-    }
-  }
+  "since": "2027.1.0"
 }

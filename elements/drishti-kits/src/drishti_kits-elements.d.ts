@@ -404,6 +404,21 @@ export interface DrishtiProgressElement extends HTMLElement {
   value: Array<Record<string, unknown>>;
 }
 
+/** The detail of each event of <drishti-python-runner> that its library types. */
+export interface DrishtiPythonRunnerEvents {
+  'drishti:error': { name: string; error: Error };
+  'drishti:result': { name: string; answer: Record<string, any> };
+}
+
+/** <drishti-python-runner> of drishti-python-element. */
+export interface DrishtiPythonRunnerElement extends HTMLElement {
+  args: Record<string, unknown>;
+  host: Record<string, unknown>;
+  runner: Record<string, unknown>;
+  cancel(...args: unknown[]): unknown;
+  run(...args: unknown[]): unknown;
+}
+
 /** The detail of each event of <drishti-select> that its library types. */
 export interface DrishtiSelectEvents {
   'drishti:change': { value: string | number | boolean | null; option: ChoiceOption | null };
@@ -715,6 +730,7 @@ declare global {
     'drishti-outline': DrishtiOutlineElement;   // the custom element <drishti-outline>
     'drishti-palette': DrishtiPaletteElement;   // the custom element <drishti-palette>
     'drishti-progress': DrishtiProgressElement;   // the custom element <drishti-progress>
+    'drishti-python-runner': DrishtiPythonRunnerElement;   // the custom element <drishti-python-runner>
     'drishti-select': DrishtiSelectElement;   // the custom element <drishti-select>
     'drishti-sequence': DrishtiSequenceElement;   // the custom element <drishti-sequence>
     'drishti-slider': DrishtiSliderElement;   // the custom element <drishti-slider>

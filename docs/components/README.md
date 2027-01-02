@@ -17,7 +17,7 @@
 
 # Components
 
-One page for each of the 48 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
+One page for each of the 49 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
 
 
 ## Charts and maps
@@ -31,6 +31,12 @@ One page for each of the 48 custom elements: a live example with its code in fiv
 | Page | What it is |
 |---|---|
 | [`<drishti-turn>`](drishti-turn.md) | One turn of an agent run, streamed: its messages, tool calls and state. |
+
+## Foundation and the application shell
+
+| Page | What it is |
+|---|---|
+| [`<drishti-python-runner>`](drishti-python-runner.md) | One declared Python function, run in the browser as a preview. |
 
 ## Graphs
 

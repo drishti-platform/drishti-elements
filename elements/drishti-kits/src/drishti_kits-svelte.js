@@ -45,6 +45,7 @@ export { default as DrishtiNumber } from './drishti_kits-svelte-drishti-number.s
 export { default as DrishtiOutline } from './drishti_kits-svelte-drishti-outline.svelte';
 export { default as DrishtiPalette } from './drishti_kits-svelte-drishti-palette.svelte';
 export { default as DrishtiProgress } from './drishti_kits-svelte-drishti-progress.svelte';
+export { default as DrishtiPythonRunner } from './drishti_kits-svelte-drishti-python-runner.svelte';
 export { default as DrishtiSelect } from './drishti_kits-svelte-drishti-select.svelte';
 export { default as DrishtiSequence } from './drishti_kits-svelte-drishti-sequence.svelte';
 export { default as DrishtiSlider } from './drishti_kits-svelte-drishti-slider.svelte';

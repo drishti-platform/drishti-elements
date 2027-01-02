@@ -16,7 +16,7 @@
    nothing runs by itself. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defineRunnerElement, RUNNER_ELEMENT, RUNNER_TEXT } from '../../elements/drishti-python/src/drishti_python-element.js';
+import { defineRunnerElement, RUNNER_ELEMENT, RUNNER_TEXT } from '../../elements/drishti-python-element/src/drishti_index.js';
 import { PREVIEW_TEXT, markPreview } from '../../elements/drishti-math/src/drishti_index.js';
 
 class Node_ {

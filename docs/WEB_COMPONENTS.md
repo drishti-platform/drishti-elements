@@ -17,7 +17,7 @@
 
 # The web components
 
-Elements defines **48 custom elements** in 20 libraries. Each library's `install` defines its own when the library loads in a page; `define({ tag })` (or the library's own define function) registers one under another name. The release tree carries the same list as a Custom Elements Manifest, `custom-elements.json` (schema 2.1.0), for editors and documentation tools. The framework kits (drishti-kits: React, Vue 3, Svelte, Angular) are generated from the same reading of the code ([KITS.md](KITS.md)).
+Elements defines **49 custom elements** in 21 libraries. Each library's `install` defines its own when the library loads in a page; `define({ tag })` (or the library's own define function) registers one under another name. The release tree carries the same list as a Custom Elements Manifest, `custom-elements.json` (schema 2.1.0), for editors and documentation tools. The framework kits (drishti-kits: React, Vue 3, Svelte, Angular) are generated from the same reading of the code ([KITS.md](KITS.md)).
 
 ## The contract
 
@@ -637,6 +637,23 @@ Each element has a page of its own under [components/](components/README.md); th
 | Properties | `disabled (read and write)`, `options (read and write)`, `value (read and write)` |
 | Methods | `focus` |
 | Events | `drishti:files`, `drishti:ready`, `drishti:refused`, `drishti:remove`, `drishti:send` |
+| Shadow root | none |
+| Slots, `::part` | none |
+| Form-associated | no |
+
+### drishti-python-element
+
+#### `<drishti-python-runner>`
+
+[Its page](components/drishti-python-runner.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
+| | |
+|---|---|
+| Watched attributes | `function`, `label` |
+| Read attributes | none |
+| Properties | `args (read and write)`, `host (read and write)`, `runner (read and write)` |
+| Methods | `cancel`, `run` |
+| Events | `drishti:error`, `drishti:result` |
 | Shadow root | none |
 | Slots, `::part` | none |
 | Form-associated | no |

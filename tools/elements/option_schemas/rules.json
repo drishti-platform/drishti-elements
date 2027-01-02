@@ -23,6 +23,7 @@
   "drishti-multiselect",
   "drishti-nav-list",
   "drishti-number",
+  "drishti-python-runner",
   "drishti-select",
   "drishti-sequence",
   "drishti-slider",
@@ -87,7 +88,7 @@
   "drishti-inert": "when / requires on the panel: Core shows, hides and switches off a part of the screen by a rule or a permission"
  },
  "held": {},
- "below_floor": {},
+ "below_floor": {"drishti-python-runner": "three of its five options are live objects or typed arrays a page's script sets (host, runner, args); the finish file says so"},
  "event_sources": {
   "drishti-grid": {
    "file": "elements/drishti-grid-view/src/drishti_grid-ui.js",

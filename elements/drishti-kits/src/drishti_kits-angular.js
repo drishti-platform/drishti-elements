@@ -446,6 +446,19 @@ export class DrishtiProgress extends KitDirective {
   static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiProgress, isStandalone: true, selector: "drishti-progress", inputs: { action: "action", asOf: "asOf", calendar: "calendar", help: "help", label: "label", mask: "mask", max: "max", min: "min", mode: "mode", name: "name", optionsJson: "optionsJson", placeholder: "placeholder", readonly: "readonly", required: "required", step: "step", variant: "variant", disabled: "disabled", options: "options", value: "value", handlers: "handlers" }, outputs: { drishtiCancel: "drishtiCancel", drishtiCancelled: "drishtiCancelled", drishtiDone: "drishtiDone", drishtiFailed: "drishtiFailed" }, exportAs: ["drishtiProgress"], usesOnChanges: true, ngImport: i0 }); }
 }
 
+/** <drishti-python-runner> of drishti-python-element as an Angular standalone directive (exportAs drishtiPythonRunner). */
+export class DrishtiPythonRunner extends KitDirective {
+  constructor() {
+    super(i0.inject(i0.ElementRef), i0.inject(i0.NgZone), 'drishti-python-runner', ['function', 'label', 'args', 'host', 'runner'], { drishtiError: 'drishti:error', drishtiResult: 'drishti:result' });
+    /** @type {*} the output of drishti:error */
+    this.drishtiError = new i0.EventEmitter();
+    /** @type {*} the output of drishti:result */
+    this.drishtiResult = new i0.EventEmitter();
+  }
+  static { this.ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "16.2.0", ngImport: i0, type: DrishtiPythonRunner, deps: [], target: i0.ɵɵFactoryTarget.Directive }); }
+  static { this.ɵdir = i0.ɵɵngDeclareDirective({ minVersion: "14.0.0", version: "16.2.0", type: DrishtiPythonRunner, isStandalone: true, selector: "drishti-python-runner", inputs: { function: "function", label: "label", args: "args", host: "host", runner: "runner", handlers: "handlers" }, outputs: { drishtiError: "drishtiError", drishtiResult: "drishtiResult" }, exportAs: ["drishtiPythonRunner"], usesOnChanges: true, ngImport: i0 }); }
+}
+
 /** <drishti-select> of drishti-inputs-core as an Angular standalone directive (exportAs drishtiSelect). */
 export class DrishtiSelect extends KitDirective {
   constructor() {
@@ -754,4 +767,4 @@ export class ElementsView extends KitDirective {
 }
 
 /** Every typed directive, for a standalone component's imports: imports: [DRISHTI_ELEMENTS]. */
-export const DRISHTI_ELEMENTS = Object.freeze([DrishtiAccordion, DrishtiBoard, DrishtiBulkBar, DrishtiButton, DrishtiButtonGroup, DrishtiChart, DrishtiCode, DrishtiCodeDiff, DrishtiColumnMap, DrishtiCombobox, DrishtiDate, DrishtiDateRange, DrishtiDatetime, DrishtiDesignerShell, DrishtiFileDrop, DrishtiFilterBar, DrishtiForm, DrishtiGraph, DrishtiGrid, DrishtiInert, DrishtiInspector, DrishtiLayoutCanvas, DrishtiMasked, DrishtiMultiselect, DrishtiNavList, DrishtiNumber, DrishtiOutline, DrishtiPalette, DrishtiProgress, DrishtiSelect, DrishtiSequence, DrishtiSlider, DrishtiSpans, DrishtiSpansCompare, DrishtiSplit, DrishtiSwitch, DrishtiTabs, DrishtiTags, DrishtiThreads, DrishtiTime, DrishtiTree, DrishtiTreePicker, DrishtiTurn, DrishtiUploadList, DrishtiWizard, DrishtiYamlPane, ElementsShell, ElementsView]);
+export const DRISHTI_ELEMENTS = Object.freeze([DrishtiAccordion, DrishtiBoard, DrishtiBulkBar, DrishtiButton, DrishtiButtonGroup, DrishtiChart, DrishtiCode, DrishtiCodeDiff, DrishtiColumnMap, DrishtiCombobox, DrishtiDate, DrishtiDateRange, DrishtiDatetime, DrishtiDesignerShell, DrishtiFileDrop, DrishtiFilterBar, DrishtiForm, DrishtiGraph, DrishtiGrid, DrishtiInert, DrishtiInspector, DrishtiLayoutCanvas, DrishtiMasked, DrishtiMultiselect, DrishtiNavList, DrishtiNumber, DrishtiOutline, DrishtiPalette, DrishtiProgress, DrishtiPythonRunner, DrishtiSelect, DrishtiSequence, DrishtiSlider, DrishtiSpans, DrishtiSpansCompare, DrishtiSplit, DrishtiSwitch, DrishtiTabs, DrishtiTags, DrishtiThreads, DrishtiTime, DrishtiTree, DrishtiTreePicker, DrishtiTurn, DrishtiUploadList, DrishtiWizard, DrishtiYamlPane, ElementsShell, ElementsView]);

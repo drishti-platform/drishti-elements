@@ -70,7 +70,9 @@ PROPERTY_TYPES = {"disabled": "boolean", ("drishti-inert", "text"): "string", ("
                   ("drishti-palette", "options"): "Record<string, unknown>", ("elements-view", "viewModel"): "Record<string, unknown>",   # keys: custom element tags
                   ("drishti-progress", "value"): "Array<Record<string, unknown>>",   # keys: custom element tags
                   ("drishti-bulk-bar", "value"): "Array<{ key: string; values: Record<string, unknown>; version?: unknown }>",   # keys: custom element tags
-                  ("drishti-upload-list", "value"): "Array<{ handle: string; name: string; bytes: number; mediaType: string; checks: Array<{ name: string; ok: boolean; words: string }> }>"}   # keys: custom element tags
+                  ("drishti-upload-list", "value"): "Array<{ handle: string; name: string; bytes: number; mediaType: string; checks: Array<{ name: string; ok: boolean; words: string }> }>",   # keys: custom element tags
+                  ("drishti-python-runner", "args"): "Record<string, unknown>", ("drishti-python-runner", "host"): "Record<string, unknown>",   # keys: custom element tags
+                  ("drishti-python-runner", "runner"): "Record<string, unknown>"}   # keys: custom element tags
 #: the properties left unknown, each because its library has no typedef for it (none today)
 UNTYPED: dict = {}
 HEADER = """/*

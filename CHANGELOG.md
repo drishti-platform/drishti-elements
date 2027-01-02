@@ -59,11 +59,14 @@ Each release lists what changed, by library. One version for every library: the 
   record of the five facts a page may read (handle, name, bytes, mediaType, checks; null when the answer is not a JSON record), and `done`
   adds `replies`, one `{path, status, reply}` per file sent. `body` is unchanged. With a typed reply the element is now offered to a Sutra
   as `el.file-drop`; `replyFacts` moved to drishti-inputs-core (drishti-inputs-runs still exports it).
+- **Merge order** (for whoever integrates this): first Elements, then its release 2027.1.0, then Drishti vendors 2027.1.0, and only then
+  Drishti's change that makes `drishti.py calc install` and Calc's worker use this installer and start module. Before the vendoring, that
+  change does not run: every `drishti.py` command stops on the missing installer.
 - **New library: Python in the browser, as a preview.** `PythonRunner` calls host-declared, reviewed Python functions (NumPy, SciPy) by name
   in a Pyodide worker: typed arrays in and out (copied, or moved with `transfer`), arguments and results checked against the declaration,
   one call at a time, a timeout or a cancel of the running call ends the worker, idle shutdown, and every answer `{preview: true}`. Off
   unless the host turns it on and the page asks for it; in no default bundle. Only the worker's response may allow WebAssembly.
-  The lazy part `element` (`loadPart('drishti-python', 'element')`, then `defineRunnerElement()`) adds `<drishti-python-runner>`: one
+  **New library `drishti-python-element`** (preview), `<drishti-python-runner>`: one
   declared function with a run button, a cancel button and an answer marked as a preview. `drishti_python-start.js` is the one start of
   Pyodide in a worker.
 - **`tools/elements/python_runtime.py`** installs the pinned Pyodide runtime (profile `maths`: numpy and scipy) by command, never committed:

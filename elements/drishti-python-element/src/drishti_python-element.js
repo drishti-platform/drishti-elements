@@ -14,11 +14,11 @@
  * See the LICENSE file in the root of this repository.
 /* <drishti-python-runner>: one declared Python function as an element (preview). The host sets what may run (the property `host`, the
    options of PythonRunner: runtimeBase, functions, workerUrl; or `runner`, one it already has) and the arguments (`args`, with typed
-   arrays). The library's lazy part `element`: Drishti.elements.loadPart('drishti-python', 'element'),
-   then Drishti.elements.python.defineRunnerElement(). The attribute `function` only names a function of that table: no attribute names a file or carries code. Nothing runs until
+   arrays). The library drishti-python-element defines it when it loads:
+   Drishti.elements.load('drishti-python-element'). The attribute `function` only names a function of that table: no attribute names a file or carries code. Nothing runs until
    run() or the button; the answer is shown marked "Preview" (the official figure is the server's). No shadow root; text only, no markup. */
 import { tx } from '../../drishti-kernel/src/drishti_index.js';
-import { PythonRunner } from './drishti_index.js';
+import { PythonRunner } from '../../drishti-python/src/drishti_index.js';
 
 /** The element's tag name. */
 export const RUNNER_ELEMENT = 'drishti-python-runner';
@@ -132,7 +132,13 @@ export function defineRunnerElement(registry, win) {
     unlisten() { this.off.splice(0).forEach((f) => f()); }
 
     /** @private */
-    send(type, detail) { this.dispatchEvent(new w.CustomEvent(type, { detail, bubbles: true })); }
+    send(event) { this.dispatchEvent(event); }
+
+    /** @private */
+    failed(detail) { this.send(new w.CustomEvent('drishti:error', { detail, bubbles: true })); }
+
+    /** @private */
+    answered(detail) { this.send(new w.CustomEvent('drishti:result', { detail, bubbles: true })); }
 
     /**
      * Runs the function named by the attribute `function` with `args`; a run already going is cancelled. Resolves with the runner's
@@ -143,17 +149,17 @@ export function defineRunnerElement(registry, win) {
       this.build();
       this.cancel();
       const r = this.runner, name = this.getAttribute('function') || '';
-      if (!r) { const err = new Error('no runner is set for this element'); this.say(err.message); this.send('drishti:error', { error: err }); return Promise.reject(err); }
+      if (!r) { const err = new Error('no runner is set for this element'); this.say(err.message); this.failed({ error: err }); return Promise.reject(err); }
       if (!this.off.length) { this.off.push(r.on('progress', (e) => { if (this.abort) { this.say(e.text); } })); }
       const abort = (this.abort = new AbortController());
       this.clear();
       this.busy(true);
       this.say(tx(RUNNER_TEXT.running));
       return r.call(name, this._args, { signal: abort.signal }).then((answer) => {
-        if (this.abort === abort) { this.abort = null; this.busy(false); this.say(''); this.show(answer.value); this.send('drishti:result', { name, answer }); }
+        if (this.abort === abort) { this.abort = null; this.busy(false); this.say(''); this.show(answer.value); this.answered({ name, answer }); }
         return answer;
       }, (error) => {
-        if (this.abort === abort) { this.abort = null; this.busy(false); this.say(error.message); this.send('drishti:error', { name, error }); }
+        if (this.abort === abort) { this.abort = null; this.busy(false); this.say(error.message); this.failed({ name, error }); }
         throw error;
       });
     }
@@ -173,15 +179,22 @@ export function defineRunnerElement(registry, win) {
 }
 
 /**
+ * Defines the element in a window, as a library's install does (the web-component contract reads the part through it).
+ * @param {Window} [root]
+ * @returns {boolean} whether it was defined now
+ */
+export function install(root) { return defineRunnerElement(root && root.customElements, root); }
+
+/**
  * One declared Python function, run in the browser as a preview.
  * @element drishti-python-runner
  * @fires drishti:result {{ name: string, answer: object }} The answer arrived; `detail.answer` is the runner's frozen preview answer.
  * @fires drishti:error {{ name: string, error: Error }} The run failed.
- * @attr function The name of a function in the host's table.
- * @attr label The words of the run button.
- * @prop host The options of PythonRunner, set by the host.
- * @prop runner A PythonRunner the host already has.
- * @prop args The arguments by name, with typed arrays.
+ * @attr function {string} The name of a function in the host's table.
+ * @attr label {string} The words of the run button.
+ * @prop host {object} The options of PythonRunner, set by the host.
+ * @prop runner {object} A PythonRunner the host already has.
+ * @prop args {object} The arguments by name, with typed arrays.
  * @method run Runs the function.
  * @method cancel Cancels the run.
  */

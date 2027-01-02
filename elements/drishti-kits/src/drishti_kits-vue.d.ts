@@ -17,7 +17,7 @@
 /* The Vue 3 kit: vueKit(Vue) gives a component per custom element. Vue is the application's own (a peer): these types read its types. */
 import type * as Vue from 'vue';
 import type { DefineComponent } from 'vue';
-import type { DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
+import type { DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiPythonRunnerElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
 
 /** The props of <drishti-accordion> (drishti-inputs-more). */
 export interface DrishtiAccordionVueProps {
@@ -522,6 +522,15 @@ export interface DrishtiProgressVueProps {
   value?: DrishtiProgressElement['value'];
 }
 
+/** The props of <drishti-python-runner> (drishti-python-element). */
+export interface DrishtiPythonRunnerVueProps {
+  function?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  args?: DrishtiPythonRunnerElement['args'];
+  host?: DrishtiPythonRunnerElement['host'];
+  runner?: DrishtiPythonRunnerElement['runner'];
+}
+
 /** The props of <drishti-select> (drishti-inputs-core). */
 export interface DrishtiSelectVueProps {
   action?: string | number | boolean | null;
@@ -866,6 +875,7 @@ export interface VueKit {
   readonly DrishtiOutline: DefineComponent<DrishtiOutlineVueProps>;
   readonly DrishtiPalette: DefineComponent<DrishtiPaletteVueProps>;
   readonly DrishtiProgress: DefineComponent<DrishtiProgressVueProps>;
+  readonly DrishtiPythonRunner: DefineComponent<DrishtiPythonRunnerVueProps>;
   readonly DrishtiSelect: DefineComponent<DrishtiSelectVueProps>;
   readonly DrishtiSequence: DefineComponent<DrishtiSequenceVueProps>;
   readonly DrishtiSlider: DefineComponent<DrishtiSliderVueProps>;

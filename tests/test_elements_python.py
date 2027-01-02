@@ -47,7 +47,7 @@ def _installer():
 
 def test_only_drishti_python_names_the_runtime():
     for lib in sorted((ROOT / "elements").iterdir()):
-        if not lib.is_dir() or lib.name == "drishti-python":
+        if not lib.is_dir() or lib.name in ("drishti-python", "drishti-python-element"):
             continue
         for f in sorted(lib.rglob("*")):
             if f.suffix in (".js", ".json", ".html", ".css") and f.is_file():
@@ -59,7 +59,7 @@ def test_only_drishti_python_names_the_runtime():
 
 def test_drishti_python_is_on_request_only():
     for m in sorted((ROOT / "elements").glob("*/drishti_library.json")):
-        if m.parent.name != "drishti-python":
+        if m.parent.name not in ("drishti-python", "drishti-python-element"):
             d = json.loads(m.read_text(encoding="utf-8"))
             assert "drishti-python" not in json.dumps(d.get("requires", [])) + json.dumps(d.get("peers", [])), f"{m.parent.name} requires drishti-python"
     for f in [ROOT / "elements" / "drishti_train.json", *sorted((ROOT / "elements" / "drishti-kits").rglob("*.json"))]:
@@ -173,3 +173,12 @@ def test_the_runner_worker_starts_pyodide_through_the_one_shared_start():
         re.search(r"^import \{[^}]*\bhideJsModules\b[^}]*\bstartPyodide\b[^}]*\} from './drishti_python-start\.js';$", worker, re.M)
     for own in ("loadPyodide", "unregisterJsModule", "function sameOrigin"):
         assert own not in worker, f"the worker keeps its own {own}"
+
+
+def test_the_runner_element_is_in_the_web_component_contract_and_the_kind_manifest():
+    page = (ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
+    assert "#### `<drishti-python-runner>`" in page
+    kinds = json.loads((ROOT / "elements" / "drishti_kinds.json").read_text(encoding="utf-8"))["kinds"]
+    k = next(x for x in kinds if x["tag"] == "drishti-python-runner")
+    assert k["genui"] == "not-offered" and "preview" in k["genuiWhy"], "a preview element is never offered to a generator"
+    assert (ROOT / "docs" / "element-contracts" / "drishti-python-runner.md").is_file()

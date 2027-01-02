@@ -1,0 +1,22 @@
+{
+  "name": "drishti-python-element",
+  "title": "<drishti-python-runner>, as a preview: one host-declared Python function run in the browser, with a run button, a cancel button and an answer marked as a preview",
+  "summary": "One declared Python function as an element, its answer marked as a preview",
+  "stability": "preview",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel",
+    "drishti-python"
+  ],
+  "css": [
+    "css/drishti_math-preview.css"
+  ],
+  "elements": [
+    "drishti-python-runner"
+  ],
+  "budget": {
+    "js": 9000,
+    "min": 6000
+  },
+  "since": "2027.1.0"
+}

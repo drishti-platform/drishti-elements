@@ -19,7 +19,7 @@
 
 The framework kits: a typed component for every custom element in React and Vue 3 (each a part, loaded only when used), a typed standalone directive in Angular and a typed component in Svelte 5 (each a typed entry the application's build compiles), grid cells and editors from a React or Vue component, a Svelte action, and the one binding plain pages use (no framework shipped)
 
-library [`drishti-kits`](../api/drishti-kits.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 27,807 bytes
+library [`drishti-kits`](../api/drishti-kits.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 28,074 bytes
 
 ```example kits-bind-element
 <div id="example" style="height: 300px"></div>

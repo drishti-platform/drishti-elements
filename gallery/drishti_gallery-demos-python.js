@@ -62,4 +62,17 @@
     examples: [example('python-fallback-1', 'The 1 percent quantile', 'Rule R7, as NumPy and R by default.', { p: 0.01, rule: 'R7' }),
       example('python-fallback-worst', 'The k-th worst day', 'Rule R1 takes an observed value rather than interpolating.', { p: 0.01, rule: 'R1' })]
   });
+
+  // the element (drishti-python-element): the host's part is set here without a runtime, so a run says why and raises drishti:error
+  const log = function (detail) { console.log(detail); };
+  demos.push({
+    id: 'python-runner', library: 'drishti-python-element', title: 'Python in the browser (preview): one function as an element', about: 'drishti_python-element.js', types: [], keys: [],
+    summary: 'One declared Python function with a Run button: the answer is marked Preview. The gallery sets no runtime, so a run answers that Python is not available here.',
+    domEvents: ['result', 'error'],
+    examples: [
+      { id: 'python-runner', title: 'A quantile behind a button', words: 'The host sets the function table and the arguments; press Run. With a runtime the answer is shown with the Preview mark.', height: 120,
+        element: { tag: 'drishti-python-runner', attrs: { function: 'sample.quantile', label: 'Run the quantile' }, props: { host: { functions: FUNCTIONS } }, on: { result: log, error: log } },
+        after: function (el) { el.args = { x: new Float64Array([-12, 4, 7, -3, 9]), p: 0.01, rule: 'R7' }; } }
+    ]
+  });
 }(typeof window !== 'undefined' ? window : globalThis));
