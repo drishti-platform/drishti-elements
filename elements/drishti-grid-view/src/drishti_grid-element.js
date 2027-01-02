@@ -66,9 +66,23 @@ export function defineGridElement(registry, win) {
 }
 
 /**
+ * One changed cell as `drishti:edit-transaction` says it.
+ * @typedef {Object} GridCellChange
+ * @property {string} rowId
+ * @property {string} colId
+ * @property {string} field
+ * @property {(string|number|boolean|null)} old
+ * @property {(string|number|boolean|null)} value
+ */
+
+/**
  * The data grid as an element: give it `options`; it makes a Grid and reports it.
  * @element drishti-grid
  * @fires drishti:ready {{ grid: import("./drishti_grid-view.js").Grid }} The grid was made; detail.grid is its plain API.
+ * @fires drishti:edit-transaction {{ id: number, source: ('edit'|'paste'|'clear'|'undo'|'redo'|'api'|'batch'), status: ('applied'|'proposed'|'refused'), proposalId: ?string, message: ?string, edits: GridCellChange[] }} Cells were
+ * changed by a person, one event per transaction (a paste or a Save of unsaved changes is one): what each cell held and holds, and whether
+ * it stands, waits for a second person or was refused and put back. Batch editing raises it on Save, not on each keystroke. rowId is
+ * the row's `id` field (else its place in the rows): rows a host saves by should have one.
  * @fires drishti:layout-changed {{ layout: ('wells'|'panel'|'terminal') }} The reader changed the layout.
  * @fires drishti:density-changed {{ density: ('comfortable'|'compact'|'terminal') }} The reader changed the density.
  * @fires drishti:menu-opened {{ menu: ('column'|'cell'), column: string, row: number }} A column or cell menu opened (row: the cell's row in the view).

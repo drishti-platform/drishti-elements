@@ -173,3 +173,15 @@ test('a grid follows a filter bar\'s model on a bus: its own columns only, the q
   assert.equal(g.rowCount(), 1);
   await tick(1);
 });
+
+test('drishti:edit-transaction on the element says each change with the keys the kind types, for a Sutra to save', async () => {
+  const m = grid({ editing: { batch: true } }), got = [];
+  m.setEventTarget({ dispatchEvent: (e) => { if (e.type === 'drishti:edit-transaction') { got.push(e.detail); } } });
+  await m.editing.commit([{ r: 0, c: 2, value: 11 }]);
+  assert.equal(got.length, 0);                                                 // batch: nothing until Save
+  await m.editing.commitBatch();
+  assert.equal(got.length, 1);
+  assert.deepEqual(Object.keys(got[0]).sort(), ['edits', 'id', 'message', 'proposalId', 'source', 'status']);
+  assert.deepEqual(got[0].edits, [{ rowId: 'A', colId: 'qty', field: 'qty', old: 10, value: 11 }]);
+  assert.deepEqual([got[0].source, got[0].status], ['batch', 'applied']);
+});

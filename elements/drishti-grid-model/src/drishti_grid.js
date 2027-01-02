@@ -79,7 +79,7 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {function({groupBy: string[], groups: Array<{path: string[], columns: string[]}>}): Promise<Array<{path: string[], values: Object}>>} [serverGroupTotals]
  *   the server's figures of row groups for their non-additive columns (VaR, ES), asked when grouping and again after updates (debounced)
  * @property {{asyncWaitMs: number, flashMs: number, serverDebounceMs: number}} [live] the live data's timings (drishti_grid-live.js)
- * @property {{writeBack: function(Object): Promise<Object>, fourEyes: boolean, undoLimit: number}} [editing] cell editing
+ * @property {import('./drishti_grid-edit.js').GridEditingOptions} [editing] cell editing
  *   (drishti_grid-edit.js): the server's write-back hook (each edit transaction; it answers applied, refused or proposed), four eyes
  * @property {string} [locale] how typed and pasted numbers are read (de-DE: 1.250,5)
  * @property {Array<(string|{name: string, label: string})>} [serverFuncs] aggregations only the server computes (median, var_samp,

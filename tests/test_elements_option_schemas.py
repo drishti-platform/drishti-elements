@@ -197,12 +197,21 @@ def test_date_values_are_iso_dates():
 
 
 @pytest.mark.static
-def test_grid_editing_is_code_only_until_a_typed_edit_event():
-    """Gate GA B5: `editing` and a column's `editable` and `editor` are a page's script; a Sutra cannot turn cell editing on."""
+def test_grid_editing_is_a_sutras_and_its_edit_event_is_typed():
+    """`editing` and a column's `editable` and `editor` are written by a Sutra, and `drishti:edit-transaction` says what was changed; the
+    hooks (writeBack, propose) and the host's own editors stay a page's script."""
     grid = _kinds()["el.grid"]
-    assert grid["options"]["editing"]["class"] == "code-only"
-    col = _schema(grid)["$defs"]["ColumnDef"]["properties"]
-    assert "x-code" in col["editable"] and "x-code" in col["editor"]
+    assert grid["options"]["editing"]["class"] == "value"
+    doc = _schema(grid)
+    settings = doc["$defs"]["GridEditingOptions"]
+    assert set(settings["properties"]) == {"batch", "fourEyes", "undoLimit", "tabEditable", "locale"}
+    col = doc["$defs"]["ColumnDef"]["properties"]
+    assert col["editable"]["type"] == "boolean" and "x-code" not in col["editor"]
+    assert grid["options"]["editors"]["class"] == "code-only"
+    detail = grid["eventDetail"]["edit-transaction"]["detail"]
+    assert set(detail["properties"]) == {"id", "source", "status", "proposalId", "message", "edits"}
+    assert not grid["eventDetail"]["edit-transaction"].get("untyped")
+    assert set(doc["$defs"]["GridCellChange"]["properties"]) == {"rowId", "colId", "field", "old", "value"}
 
 
 @pytest.mark.static

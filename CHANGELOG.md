@@ -19,6 +19,10 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **A Sutra can offer grid editing** (drishti-grid-model, drishti-grid-view): `drishti:edit-transaction`, the event the grid already sends,
+  is now typed on `el.grid` (`id`, `source`, `status`, `proposalId`, `message`, `edits` of `{rowId, colId, field, old, value}`), and
+  `editing` (`batch`, `fourEyes`, `undoLimit`, `tabEditable`, `locale`) and a column's `editable` and `editor` may be written by a Sutra.
+  The hooks (`writeBack`, `propose`) and the host's own `editors` stay a page's script.
 - **`<drishti-file-drop>` says what the server answered, typed** (drishti-inputs-core): `drishti:file` and `drishti:done` add `reply`, the
   record of the five facts a page may read (handle, name, bytes, mediaType, checks; null when the answer is not a JSON record), and `done`
   adds `replies`, one `{path, status, reply}` per file sent. `body` is unchanged. With a typed reply the element is now offered to a Sutra

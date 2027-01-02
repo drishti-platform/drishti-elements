@@ -135,12 +135,6 @@
     "type": "string",
     "pattern": "^[A-Za-z_][\\w-]*( [A-Za-z_][\\w-]*)*$",
     "description": "classes on a row's cell: names of letters, digits, - and _, separated by one space (the grid drops any other; a Sutra's is refused)"
-   },
-   "editable": {
-    "x-code": "cell editing waits for a typed edit event of the grid: a page's script turns it on, never a Sutra"
-   },
-   "editor": {
-    "x-code": "cell editing waits for a typed edit event of the grid: a page's script chooses the editor, never a Sutra"
    }
   }
  },
@@ -207,9 +201,6 @@
     ],
     "additionalProperties": false
    }
-  },
-  "editing": {
-   "class": "code-only"
   },
   "detail": {
    "schema": {

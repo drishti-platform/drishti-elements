@@ -151,9 +151,9 @@
      "x-class": "value"
     },
     "editing": {
-     "x-code": "set by a page's script",
+     "$ref": "#/$defs/GridEditingOptions",
      "description": "cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)",
-     "x-class": "code-only"
+     "x-class": "value"
     },
     "locale": {
      "type": "string",
@@ -1211,10 +1211,29 @@
      "default": true
     },
     "editable": {
-     "x-code": "cell editing waits for a typed edit event of the grid: a page's script turns it on, never a Sutra"
+     "type": "boolean",
+     "description": "a person may change its values (setCellValue); a function is the rule per row (and says which cell)",
+     "default": false
     },
     "editor": {
-     "x-code": "cell editing waits for a typed edit event of the grid: a page's script chooses the editor, never a Sutra"
+     "description": "the cell editor (default: by type); 'code' is a one-line formula, 'largeText' several lines, 'datetime' a date and a time; any other name is a host editor, registered in the grid's `editors` option",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "enum": [
+        "text",
+        "number",
+        "date",
+        "select",
+        "checkbox",
+        "code",
+        "largeText",
+        "datetime"
+       ]
+      }
+     ]
     },
     "codeMode": {
      "type": "string",
@@ -1792,6 +1811,61 @@
     }
    ]
   },
+  "GridCellChange": {
+   "type": "object",
+   "properties": {
+    "rowId": {
+     "type": "string"
+    },
+    "colId": {
+     "type": "string"
+    },
+    "field": {
+     "type": "string"
+    },
+    "old": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "rowId",
+    "colId",
+    "field",
+    "old",
+    "value"
+   ],
+   "description": "One changed cell as `drishti:edit-transaction` says it."
+  },
   "GridCellContext": {
    "description": "a cell's context (Explain, the rows behind a cell): every key optional, the object open (a host may add its own keys); the keys named are typed (ruling grid context, S15)",
    "type": "object",
@@ -1867,23 +1941,34 @@
     "$.processCellFromClipboard"
    ]
   },
-  "GridEditing": {
+  "GridEditingOptions": {
    "type": "object",
    "properties": {
-    "fourEyes": {
-     "type": "boolean"
-    },
-    "undoLimit": {
-     "type": "number"
-    },
     "batch": {
      "type": "boolean",
-     "description": "edits are kept as unsaved changes until saved"
+     "description": "edits are kept as unsaved changes until Save"
+    },
+    "fourEyes": {
+     "type": "boolean",
+     "description": "every transaction is a proposal until a second person decides it"
+    },
+    "undoLimit": {
+     "type": "number",
+     "description": "the transactions kept for undo (default 100)"
+    },
+    "tabEditable": {
+     "type": "boolean",
+     "description": "Tab goes to the next cell that can be edited"
+    },
+    "locale": {
+     "type": "string",
+     "description": "how typed and pasted numbers are read"
     }
    },
    "additionalProperties": false,
-   "description": "Cell editing.",
+   "description": "How a grid edits: the options a page or a Sutra writes as `editing`.",
    "x-code-dropped": [
+    "$.propose",
     "$.writeBack"
    ]
   },

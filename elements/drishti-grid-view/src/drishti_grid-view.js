@@ -256,7 +256,7 @@ let seq = 0;
  *   rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule}
  * @property {(function(Object, number): ?string|{when: (import('../../drishti-grid-model/src/drishti_index.js').DataRule|Function), text: string})} [fullWidthRow] a row drawn as one cell over the whole width
  *   (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records
- * @property {GridEditing} [editing] cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with
+ * @property {import('../../drishti-grid-model/src/drishti_index.js').GridEditingOptions} [editing] cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with
  *   Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)
  * @property {boolean} [filterRow] a row of filter inputs under the headings, one for each column: text is a contains filter ("=x" equals, "!x" not contains,
  *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a

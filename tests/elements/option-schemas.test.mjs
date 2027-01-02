@@ -120,7 +120,6 @@ test('the gallery\'s examples are accepted once their page-script parts and samp
   // a gallery example's option the schema refuses on purpose: none at present
   // the gallery's options panel starts a value as '' (an empty text field), not the object or list the element takes
   const known = new Set(['drishti-form value', 'drishti-column-map value', 'drishti-tree-picker value']);
-  const nestedCode = new Set(['drishti-grid columns[].editable']);
   const problems = [];
   let seen = 0;
   for (const k of KINDS) {
@@ -138,8 +137,6 @@ test('the gallery\'s examples are accepted once their page-script parts and samp
       seen += 1;
       for (const x of checkProps(k, doc, props)) {
         if (x.code === 'required' || x.code === 'data') { continue; }   // a required option given as sample rows ($data), or a spec's rows
-        // a nested part a page's script sets, named one by one (a column's editable, as editing at the top): no other code-only problem passes
-        if (x.code === 'code-only' && nestedCode.has(k.tag + ' ' + x.path.replace(/\[\d+\]/g, '[]'))) { continue; }
         if (!known.has(k.tag + ' ' + x.path)) { problems.push(k.tag + ' ' + x.code + ' ' + x.path + ': ' + x.message); }
       }
     }

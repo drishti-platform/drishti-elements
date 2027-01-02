@@ -35,6 +35,18 @@
  */
 
 /**
+ * How a grid edits: the options a page or a Sutra writes as `editing`.
+ * @typedef {Object} GridEditingOptions
+ * @property {function(Object): Promise<Object>} [writeBack] the server hears each transaction: applied, refused (put back) or proposed
+ * @property {function(Object): (Promise<void>|void)} [propose] a live table's hook: the change is sent and the row is not changed here
+ * @property {boolean} [batch] edits are kept as unsaved changes until Save
+ * @property {boolean} [fourEyes] every transaction is a proposal until a second person decides it
+ * @property {number} [undoLimit] the transactions kept for undo (default 100)
+ * @property {boolean} [tabEditable] Tab goes to the next cell that can be edited
+ * @property {string} [locale] how typed and pasted numbers are read
+ */
+
+/**
  * An edit transaction.
  * @typedef {Object} EditTransaction
  * @property {number} id

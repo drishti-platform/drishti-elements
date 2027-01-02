@@ -16,6 +16,41 @@
  ],
  "cases": [
   {
+   "name": "cell editing turned on by a Sutra",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "a",
+      "editable": true,
+      "editor": "number"
+     }
+    ],
+    "editing": {
+     "batch": true,
+     "undoLimit": 10
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "the write-back hook is a page's script",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "a"
+     }
+    ],
+    "editing": {
+     "writeBack": "save"
+    }
+   },
+   "expect": [
+    "unknown editing.writeBack"
+   ]
+  },
+  {
    "name": "a code-only option",
    "kind": "el.grid",
    "props": {
@@ -761,27 +796,6 @@
    },
    "expect": [
     "type schema.properties.book.options"
-   ]
-  },
-  {
-   "name": "grid editing is a page's script until the grid types its edit event",
-   "kind": "el.grid",
-   "props": {
-    "columns": [
-     {
-      "field": "limit",
-      "editable": true,
-      "editor": "number"
-     }
-    ],
-    "editing": {
-     "batch": true
-    }
-   },
-   "expect": [
-    "code-only columns[0].editable",
-    "code-only columns[0].editor",
-    "code-only editing"
    ]
   },
   {

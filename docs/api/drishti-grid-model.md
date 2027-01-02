@@ -3132,6 +3132,20 @@ One cell's change.
 | `old` | `*` |  |
 | `value` | `*` |  |
 
+### `GridEditingOptions` : `Object`
+
+How a grid edits: the options a page or a Sutra writes as `editing`.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[writeBack]` | `function(Object): Promise<Object>` | the server hears each transaction: applied, refused (put back) or proposed |
+| `[propose]` | `function(Object): (Promise<void>\|void)` | a live table's hook: the change is sent and the row is not changed here |
+| `[batch]` | `boolean` | edits are kept as unsaved changes until Save |
+| `[fourEyes]` | `boolean` | every transaction is a proposal until a second person decides it |
+| `[undoLimit]` | `number` | the transactions kept for undo (default 100) |
+| `[tabEditable]` | `boolean` | Tab goes to the next cell that can be edited |
+| `[locale]` | `string` | how typed and pasted numbers are read |
+
 ### `EditTransaction` : `Object`
 
 An edit transaction.
@@ -3199,7 +3213,7 @@ A cell's context (cellContext): what Explain, the rows behind a cell and their e
 | `[blockSize]` | `number` | server-side rows per request |
 | `[serverGroupTotals]` | `function({groupBy: string[], groups: Array<{path: string[], columns: string[]}>}): Promise<Array<{path: string[], values: Object}>>` | the server's figures of row groups for their non-additive columns (VaR, ES), asked when grouping and again after updates (debounced) |
 | `[live]` | `{asyncWaitMs: number, flashMs: number, serverDebounceMs: number}` | the live data's timings (drishti_grid-live.js) |
-| `[editing]` | `{writeBack: function(Object): Promise<Object>, fourEyes: boolean, undoLimit: number}` | cell editing (drishti_grid-edit.js): the server's write-back hook (each edit transaction; it answers applied, refused or proposed), four eyes |
+| `[editing]` | `import('./drishti_grid-edit.js').GridEditingOptions` | cell editing (drishti_grid-edit.js): the server's write-back hook (each edit transaction; it answers applied, refused or proposed), four eyes |
 | `[locale]` | `string` | how typed and pasted numbers are read (de-DE: 1.250,5) |
 | `[serverFuncs]` | `Array<(string\|{name: string, label: string})>` | aggregations only the server computes (median, var_samp, stddev_samp), offered in the wells and menus beside the browser's; a value with one is always asked of the server |
 | `[valueFuncs]` | `string[]` | the browser's aggregations offered in the wells and menus (default: every one of VALUE_FUNCS; a server pivot offers those its server knows) |
