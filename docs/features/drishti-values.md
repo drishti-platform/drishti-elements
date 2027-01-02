@@ -19,7 +19,7 @@
 
 Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value
 
-library [`drishti-values`](../api/drishti-values.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 64,061 bytes
+library [`drishti-values`](../api/drishti-values.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 64,359 bytes
 
 ```example state-error
 <div id="example" style="height: 200px"></div>
@@ -335,6 +335,8 @@ Every name below is on [the library's reference](../api/drishti-values.md) with 
 | [`numberEditText`](../api/drishti-values.md#numberedittextv-locale) | function | A number as an editor shows it for changing: |
 | [`toCsv`](../api/drishti-values.md#tocsvt-o) | function | The table as CSV text. |
 | [`download`](../api/drishti-values.md#downloaddoc-name-content-type) | function | Hands the person a file: |
+| [`sheetText`](../api/drishti-values.md#sheettexts) | function | Text as it is handed to a spreadsheet (a CSV file, the clipboard): |
+| [`fromSheetText`](../api/drishti-values.md#fromsheettexts) | function | Text read back from a spreadsheet or the clipboard: |
 | [`ISO_DATE`](../api/drishti-values.md#iso_date) | constant | A calendar date as text, YYYY-MM-DD (the one test of it: |
 | [`ASOF_TOPIC`](../api/drishti-values.md#asof_topic) | constant | The topic the control publishes on. |
 | [`LIVE`](../api/drishti-values.md#live) | constant | The value of the present. |

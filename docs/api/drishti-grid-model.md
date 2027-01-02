@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 215,657 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 215,976 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2077,11 +2077,11 @@ Returns `void`.
 
 #### `GridModel.copyBlock(o)`
 
-The cells to copy as rows of text: the ranges (each under the previous), else the focused cell; numbers raw, so Excel reads them as numbers; a masked cell as its mask words (never the value); the grid's clipboard.processCellForClipboard may change each text.
+The cells to copy as rows of text: the ranges (each under the previous), else the focused cell; numbers raw, so Excel reads them as numbers; a masked cell as its mask words (never the value); the grid's clipboard.processCellForClipboard may change each text. Text a spreadsheet would run as a formula is written as sheetText writes it, unless formulas is "keep".
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `[o]` | `{headers: boolean}` |  |
+| `[o]` | `{headers: boolean, formulas: ('escape'\|'keep')}` |  |
 
 Returns `string[][]`.
 
@@ -2091,7 +2091,7 @@ The selected cells as TSV (the ranges, else the focused cell): numbers raw, so E
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `[o]` | `{headers: boolean}` |  |
+| `[o]` | `{headers: boolean, formulas: ('escape'\|'keep')}` |  |
 
 Returns `string`.
 

@@ -187,7 +187,7 @@ Each element has a page of its own under [components/](components/README.md); th
 | Read attributes | none |
 | Properties | `options (read and write)` |
 | Methods | `mount` |
-| Events | `drishti:ready` |
+| Events | `drishti:chart-requested`, `drishti:copied`, `drishti:customize-changed`, `drishti:cut`, `drishti:density-changed`, `drishti:detail-failed`, `drishti:drill-through`, `drishti:edit-transaction`, `drishti:explain-shown`, `drishti:exported`, `drishti:filled`, `drishti:layout-changed`, `drishti:measure-switched`, `drishti:menu-action`, `drishti:menu-opened`, `drishti:phone-changed`, `drishti:ready`, `drishti:rows-dropped`, `drishti:rows-moved`, `drishti:view-saved` |
 | Shadow root | none |
 | Slots, `::part` | none |
 | Form-associated | no |
@@ -670,7 +670,7 @@ Each element has a page of its own under [components/](components/README.md); th
 | Read attributes | none |
 | Properties | `data (read and write)`, `options (read and write)` |
 | Methods | `answerMove`, `mount`, `undrag` |
-| Events | `drishti:ready` |
+| Events | `drishti:move`, `drishti:move-to`, `drishti:ready`, `drishti:selection-changed` |
 | Shadow root | none |
 | Slots, `::part` | none |
 | Form-associated | no |
@@ -687,7 +687,7 @@ Each element has a page of its own under [components/](components/README.md); th
 | Read attributes | none |
 | Properties | `events (read and write)`, `options (read and write)`, `participants (read and write)` |
 | Methods | `mount` |
-| Events | `drishti:ready` |
+| Events | `drishti:ready`, `drishti:sequence-axis-changed`, `drishti:sequence-group-changed`, `drishti:sequence-select`, `drishti:sequence-window-changed` |
 | Shadow root | none |
 | Slots, `::part` | none |
 | Form-associated | no |
@@ -704,7 +704,7 @@ Each element has a page of its own under [components/](components/README.md); th
 | Read attributes | none |
 | Properties | `options (read and write)`, `rows (read and write)` |
 | Methods | `mount` |
-| Events | `drishti:ready` |
+| Events | `drishti:ready`, `drishti:spans-cut-changed`, `drishti:spans-mode-changed`, `drishti:spans-open-changed`, `drishti:spans-select`, `drishti:spans-window-changed` |
 | Shadow root | none |
 | Slots, `::part` | none |
 | Form-associated | no |
@@ -770,7 +770,7 @@ Each element has a page of its own under [components/](components/README.md); th
 | Read attributes | none |
 | Properties | `model (read and write)`, `options (read and write)`, `page (read and write)` |
 | Methods | `mount`, `refresh` |
-| Events | `drishti:ready`, `drishti:shell-<name>` |
+| Events | `drishti:ready`, `drishti:shell-action`, `drishti:shell-asof`, `drishti:shell-command`, `drishti:shell-dismiss`, `drishti:shell-fill`, `drishti:shell-find`, `drishti:shell-keys`, `drishti:shell-link`, `drishti:shell-live`, `drishti:shell-menu`, `drishti:shell-packs`, `drishti:shell-route`, `drishti:shell-server`, `drishti:shell-sign-out`, `drishti:shell-theme`, `drishti:shell-tool` |
 | Shadow root | none |
 | Slots, `::part` | none |
 | Form-associated | no |
@@ -787,7 +787,7 @@ Each element has a page of its own under [components/](components/README.md); th
 | Read attributes | none |
 | Properties | `messages (read and write)`, `options (read and write)` |
 | Methods | `mount` |
-| Events | `drishti:ready` |
+| Events | `drishti:ready`, `drishti:threads-select`, `drishti:threads-stream-aborted`, `drishti:threads-stream-committed`, `drishti:threads-thread-opened` |
 | Shadow root | none |
 | Slots, `::part` | none |
 | Form-associated | no |

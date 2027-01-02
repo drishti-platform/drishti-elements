@@ -26,7 +26,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-icons`](api/drishti-icons.md) | stable | 1 | 182,914 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | stable | 1 | 12,078 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | stable | 1 | 19,430 | Resize handles for panels and tables | `kernel` |
-| [`drishti-values`](api/drishti-values.md) | stable | 1 | 64,061 | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value | `kernel` |
+| [`drishti-values`](api/drishti-values.md) | stable | 1 | 64,359 | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value | `kernel` |
 | [`drishti-app`](api/drishti-app.md) | stable | 2 | 71,934 | The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour | `kernel`, `values`, `keys`, `resize` |
 | [`drishti-visual`](api/drishti-visual.md) | stable | 2 | 20,728 | Tone and ramp colours, sparkline, Explain's drawing, the figure tile | `kernel`, `values` |
 
@@ -85,7 +85,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-headings`](api/drishti-grid-headings.md) | stable | 1 | 17,455 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-words`](api/drishti-grid-words.md) | stable | 1 | 20,654 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | stable | 2 | 13,307 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 215,657 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 215,976 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | stable | 3 | 40,861 | Side panel, status items, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | stable | 3 | 21,181 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-formula`](api/drishti-grid-formula.md) | stable | 3 | 15,803 | Calculated columns and cell formulas of a grid (a lazy part) | `kernel`, `grid-model` |
@@ -198,15 +198,15 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 95,920 bytes | 1 |
-| A grid | `grid-view` | 988,353 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,081,637 bytes | 12 |
-| A chart | `chart-core` | 446,690 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 396,871 bytes | 5 |
-| A network | `graph-core` | 467,145 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 513,742 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,256 bytes + ECharts | 7 |
-| In-page events | `events-core` | 252,687 bytes | 3 |
-| The designer | `designer` | 777,214 bytes | 10 |
+| A grid | `grid-view` | 988,970 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,082,254 bytes | 12 |
+| A chart | `chart-core` | 446,988 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 397,169 bytes | 5 |
+| A network | `graph-core` | 467,443 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 514,040 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,554 bytes + ECharts | 7 |
+| In-page events | `events-core` | 252,985 bytes | 3 |
+| The designer | `designer` | 777,512 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

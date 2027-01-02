@@ -109,7 +109,7 @@ export function define(o) {
 /**
  * Paints a whole page described by a ViewModel: header, panels, tables and charts from data, not code.
  * @element elements-view
- * @fires elements-view:painted {{ handle: object }} Each time the view has been painted; `detail.handle` is the paint handle.
+ * @fires elements-view:painted {{ handle: import('./drishti_views-paint.js').ViewHandle }} Each time the view has been painted; `detail.handle` is the paint handle.
  * @attr src {string} The address of the ViewModel JSON.
  * @attr density `comfortable`, `compact` or `terminal`.
  * @attr header `full`, `strip` or `none`: how much of the header is drawn.

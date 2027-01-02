@@ -621,7 +621,7 @@ export interface ElementsShellElement extends HTMLElement {
 
 /** The detail of each event of <elements-view> that its library types. */
 export interface ElementsViewEvents {
-  'elements-view:painted': { handle: object };
+  'elements-view:painted': { handle: import('./drishti_views-paint.js').ViewHandle };
 }
 
 /** <elements-view> of drishti-views-core. */

@@ -1090,7 +1090,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `elements-view:painted` | `{ handle: object }` | Each time the view has been painted; `detail.handle` is the paint handle. |
+| `elements-view:painted` | `{ handle: import('./drishti_views-paint.js').ViewHandle }` | Each time the view has been painted; `detail.handle` is the paint handle. |
 
 ### Methods
 

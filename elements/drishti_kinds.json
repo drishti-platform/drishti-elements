@@ -6240,8 +6240,24 @@
      "doc": "The address of the ViewModel JSON."
     }
    },
-   "events": [],
-   "eventDetail": {},
+   "events": [
+    "painted"
+   ],
+   "eventDetail": {
+    "painted": {
+     "dom": "elements-view:painted",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "handle": {
+        "x-code": "ViewHandle"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Each time the view has been painted; `detail.handle` is the paint handle."
+    }
+   },
    "bind": {},
    "data": [],
    "slots": [],

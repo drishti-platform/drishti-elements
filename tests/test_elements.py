@@ -58,23 +58,36 @@ def test_every_file_of_ours_is_prefixed_and_every_library_is_in_the_manifest():
             assert (ROOT / css).is_file(), f"{name} needs {css}"
 
 
-def test_every_component_page_lists_the_events_of_its_manifest():
-    """The Events table of docs/components/<tag>.md has a row for every event of the element's manifest, and no row the manifest does not have
-    unless the element's own code sends it."""
+def test_every_reference_lists_the_events_of_its_manifest():
+    """docs/components/<tag>.md, docs/WEB_COMPONENTS.md and custom-elements.json each have every event of the element's kind manifest, and no
+    event the manifest does not have unless the element's own code sends it."""
     sys.path.insert(0, str(ROOT / "tools" / "elements"))
     import custom_elements
-    sent = {e["tag"]: set(e["events"]) for e in custom_elements.elements(words=False)}
+    els = custom_elements.elements()
+    sent = {e["tag"]: set(e["events"]) for e in els}
+    table = (ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
+    decls = {d["tagName"]: d for m in custom_elements.manifest(els, "0")["modules"] for d in m["declarations"]}
     wrong = {}
     for kind in json.loads((ELEMENTS / "drishti_kinds.json").read_text(encoding="utf-8"))["kinds"]:
-        page = (ROOT / "docs" / "components" / f"{kind['tag']}.md").read_text(encoding="utf-8")
-        table = page.split("\n### Events\n", 1)[1].split("\n### Methods\n", 1)[0]
-        rows = set(re.findall(r"^\| `([^`]+)`", table, re.M))
+        tag = kind["tag"]
+        page = (ROOT / "docs" / "components" / f"{tag}.md").read_text(encoding="utf-8")
+        section = page.split("\n### Events\n", 1)[1].split("\n### Methods\n", 1)[0]
+        brief = table.split(f"#### `<{tag}>`", 1)[1].split("\n| Events | ", 1)[1].split("\n", 1)[0]
+        listed = {"page": set(re.findall(r"^\| `([^`]+)`", section, re.M)), "WEB_COMPONENTS.md": set(re.findall(r"`([^`]+)`", brief)),
+                  "custom-elements.json": {e["name"] for e in decls[tag]["events"]}}
         want = {e["dom"] for e in kind["eventDetail"].values()}
-        missing, extra = want - rows, {r for r in rows - want - sent.get(kind["tag"], set())}
-        extra |= {r for r in rows if "<name>" in r and any(w.startswith(r.split("<")[0]) for w in want)}
-        if missing or extra:
-            wrong[kind["tag"]] = {"missing": sorted(missing), "extra": sorted(extra)}
-    assert not wrong, f"component pages and manifest disagree on events (python3 tools/docs/elements_api.py): {wrong}"
+        for where, rows in listed.items():
+            missing, extra = want - rows, rows - want - sent.get(tag, set())
+            extra |= {r for r in rows if "<name>" in r and any(w.startswith(r.split("<")[0]) for w in want)}
+            if missing or extra:
+                wrong[f"{tag} in {where}"] = {"missing": sorted(missing), "extra": sorted(extra)}
+    assert not wrong, f"references and manifest disagree on events (python3 tools/elements/custom_elements.py --write, tools/docs/elements_api.py): {wrong}"
+
+
+def test_every_event_an_element_documents_is_in_its_manifest():
+    """An event under an element's own name (elements-view:painted) is in the manifest like the drishti: ones."""
+    kinds = {k["tag"]: k for k in json.loads((ELEMENTS / "drishti_kinds.json").read_text(encoding="utf-8"))["kinds"]}
+    assert kinds["elements-view"]["eventDetail"]["painted"]["dom"] == "elements-view:painted"
 
 
 #: The size of one Elements module: a module over it is split by what it does, never trimmed of its comments.

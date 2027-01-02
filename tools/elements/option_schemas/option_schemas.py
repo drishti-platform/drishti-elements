@@ -496,7 +496,7 @@ def manifest(e: dict, schema: dict, report: dict, stability: str, reader: Reader
     declared_fires = tags.get(e["tag"], {}).get("fires", {})
     docs = {**{n: declared_fires.get(n, {"detail": "", "words": ""}) for n in e.get("events", [])}, **declared_fires}
     for n, d in sorted(docs.items()):
-        word = n.split(":", 1)[1] if n.startswith("drishti:") else n
+        word = n.split(":", 1)[-1]                                   # drishti:ready, elements-view:painted
         if not re.match(r"^[a-z][a-z0-9-]{0,31}$", word):
             continue
         detail, open_ = event_detail(word, d.get("detail", ""), reader, e["library"], fin.get("events", {}).get(word, {}))

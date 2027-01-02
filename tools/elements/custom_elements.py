@@ -285,6 +285,51 @@ def enrich(els: list[dict], raws: dict[str, dict], input_attrs: list[str], root:
         e["anchors"] = a["where"]
 
 
+def manifest_events(root: Path = ROOT) -> dict[str, dict]:
+    """tag -> {DOM event name: {detail schema, doc}} of the kind manifest (elements/drishti_kinds.json, the option schemas' reading)."""
+    f = root / "elements" / "drishti_kinds.json"
+    kinds = json.loads(f.read_text(encoding="utf-8"))["kinds"] if f.is_file() else []
+    return {k["tag"]: {e["dom"]: e for e in k["eventDetail"].values()} for k in kinds}
+
+
+def _shape(s: dict) -> str:
+    """A detail schema as the type words of a page."""
+    if "$ref" in s:
+        return s["$ref"].split("/")[-1]
+    if "x-code" in s:
+        return "code"
+    if "enum" in s:
+        return "(" + "|".join(f"'{v}'" if isinstance(v, str) else json.dumps(v) for v in s["enum"]) + ")"
+    if "anyOf" in s:
+        return "(" + "|".join(_shape(x) for x in s["anyOf"]) + ")"
+    if s.get("type") == "array":
+        return _shape(s.get("items", {})) + "[]"
+    if "properties" in s:
+        return "{ " + ", ".join(f"{n}: {_shape(v)}" for n, v in s["properties"].items()) + " }" if s["properties"] else "{}"
+    return str(s.get("type", "*"))
+
+
+def page_events(read: dict[str, dict], manifest: dict[str, dict]) -> dict[str, dict]:
+    """The rows of a page's Events table: every event of the manifest, and what else the element's code sends; the element's own @fires
+    words win over the manifest's. A family the code names as ``x-<name>`` gives way to the manifest's names of it."""
+    out = {n: d for n, d in read.items() if not ("<name>" in n and any(m.startswith(n.split("<")[0]) for m in manifest))}
+    for name, e in manifest.items():
+        had = out.get(name) or {}
+        out[name] = {"detail": had.get("detail") or _shape(e["detail"]), "words": had.get("words") or e.get("doc", "")}
+    return dict(sorted(out.items()))
+
+
+def listed(els: list[dict], root: Path = ROOT) -> list[dict]:
+    """The elements as the references list them (component pages, WEB_COMPONENTS.md, custom-elements.json): each with the events of its
+    kind manifest beside those read from its code. Copies: the code's own reading, which the manifest is made from, stays as it was."""
+    kinds = manifest_events(root)
+    out = []
+    for e in els:
+        docs = page_events(e.get("event_docs") or {n: {"detail": "", "words": ""} for n in e["events"]}, kinds.get(e["tag"], {}))
+        out.append({**e, "events": list(docs), "event_docs": docs})
+    return out
+
+
 def _words(words: str, kind: str) -> str:
     return f"{words} ({kind})" if words else kind
 
@@ -296,7 +341,7 @@ def _type(t: str) -> dict:
 def manifest(els: list[dict], version: str) -> dict:
     """The Custom Elements Manifest (schema 2.1.0): one module per library entry, one class declaration per element."""
     modules: dict[str, dict] = {}
-    for e in els:
+    for e in listed(els):
         path = f"elements/{e['library']}/{e['entry']}"
         mod = modules.setdefault(path, {"kind": "javascript-module", "path": path, "declarations": [], "exports": []})
         name = "".join(p.capitalize() for p in e["tag"].split("-")) + "Element"
@@ -347,6 +392,7 @@ def _cell(items: list[str]) -> str:
 
 
 def page(els: list[dict]) -> str:
+    els = listed(els)
     libs = sorted({e["library"] for e in els})
     shadow = [e["tag"] for e in els if e["shadow"]]
     slots = sorted({f"<{e['tag']}>" for e in els if e["slots"]})

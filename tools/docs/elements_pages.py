@@ -29,7 +29,11 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
+import custom_elements                                      # noqa: E402  the one reading of the elements
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTES = ROOT / "tools" / "docs" / "notes"
@@ -261,40 +265,6 @@ def framework_table(e: dict) -> list[str]:
             f"| Svelte 5 | `{name}` | `@drishti/elements/kits/svelte` |", ""]
 
 
-def manifest_events(root: Path = ROOT) -> dict[str, dict]:
-    """tag -> {DOM event name: {detail schema, doc}} of the kind manifest (elements/drishti_kinds.json, the option schemas' reading)."""
-    f = root / "elements" / "drishti_kinds.json"
-    kinds = json.loads(f.read_text(encoding="utf-8"))["kinds"] if f.is_file() else []
-    return {k["tag"]: {e["dom"]: e for e in k["eventDetail"].values()} for k in kinds}
-
-
-def _shape(s: dict) -> str:
-    """A detail schema as the type words of a page."""
-    if "$ref" in s:
-        return s["$ref"].split("/")[-1]
-    if "x-code" in s:
-        return "code"
-    if "enum" in s:
-        return "(" + "|".join(f"'{v}'" if isinstance(v, str) else json.dumps(v) for v in s["enum"]) + ")"
-    if "anyOf" in s:
-        return "(" + "|".join(_shape(x) for x in s["anyOf"]) + ")"
-    if s.get("type") == "array":
-        return _shape(s.get("items", {})) + "[]"
-    if "properties" in s:
-        return "{ " + ", ".join(f"{n}: {_shape(v)}" for n, v in s["properties"].items()) + " }" if s["properties"] else "{}"
-    return str(s.get("type", "*"))
-
-
-def page_events(read: dict[str, dict], manifest: dict[str, dict]) -> dict[str, dict]:
-    """The rows of a page's Events table: every event of the manifest, and what else the element's code sends; the element's own @fires
-    words win over the manifest's. A family the code names as ``x-<name>`` gives way to the manifest's names of it."""
-    out = {n: d for n, d in read.items() if not ("<name>" in n and any(m.startswith(n.split("<")[0]) for m in manifest))}
-    for name, e in manifest.items():
-        had = out.get(name) or {}
-        out[name] = {"detail": had.get("detail") or _shape(e["detail"]), "words": had.get("words") or e.get("doc", "")}
-    return dict(sorted(out.items()))
-
-
 def component_page(e: dict, ctx: dict) -> str:
     lib = e["library"]
     n = note("components", e["tag"], ctx["root"])
@@ -454,9 +424,7 @@ def render(manifest: dict, written: dict, libs: list[tuple[str, dict, list[dict]
 
     ctx["type_anchor"] = type_anchor
     files = {}
-    kinds = manifest_events(root)
-    for e in els:
-        e["event_docs"] = page_events(e.get("event_docs") or {}, kinds.get(e["tag"], {}))
+    for e in custom_elements.listed(els, root):
         files[f"docs/components/{e['tag']}.md"] = component_page(e, ctx)
     on_component = {x["id"] for x in exs if x["component"] in tags}
     feats = feature_libraries(specs, exs, {e["library"] for e in els})

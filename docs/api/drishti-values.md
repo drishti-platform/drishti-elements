@@ -18,7 +18,7 @@
 
 Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value
 
-Bundle `elements/drishti-values/drishti_values.js`, global `Drishti.elements.values`, declarations `elements/drishti-values/drishti-values.d.ts`; layer 1, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 64,061 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-values/drishti_values.js`, global `Drishti.elements.values`, declarations `elements/drishti-values/drishti-values.d.ts`; layer 1, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 64,359 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -951,7 +951,7 @@ The table as CSV text.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `t` | `ExportTable` |  |
-| `[o]` | `{formatted: boolean, separator: string, bom: boolean, quote: ('needed'\|'all'), eol: ('crlf'\|'lf'), decimal: string, heading: boolean, formulas: ('escape'\|'keep')}` | formatted: values as shown (named formats), else raw (default); separator default ","; bom default true; quote "all" quotes every value (default "needed"); eol default "crlf"; decimal default "." (a "," with the separator "," is refused); heading false leaves the heading row out. A cell {f, v} (a formula) writes its figure v. Text that a spreadsheet would run as a formula (it starts with =, +, -, @, a tab or a carriage return, and is not a plain number) is written after a ' unless formulas is "keep" (for a program that reads the file). |
+| `[o]` | `{formatted: boolean, separator: string, bom: boolean, quote: ('needed'\|'all'), eol: ('crlf'\|'lf'), decimal: string, heading: boolean, formulas: ('escape'\|'keep')}` | formatted: values as shown (named formats), else raw (default); separator default ","; bom default true; quote "all" quotes every value (default "needed"); eol default "crlf"; decimal default "." (a "," with the separator "," is refused); heading false leaves the heading row out. A cell {f, v} (a formula) writes its figure v. Text that a spreadsheet would run as a formula is written as sheetText writes it unless formulas is "keep" (for a program that reads the file). |
 
 Returns `string`.
 
@@ -967,6 +967,26 @@ Hands the person a file: text, bytes or a data: URL, through a blob link (nothin
 | `[type='text/plain']` | `string` | the MIME type of text or bytes |
 
 Returns `void`.
+
+### `sheetText(s)`
+
+Text as it is handed to a spreadsheet (a CSV file, the clipboard): what it would run as a formula (it starts with =, +, -, @, a tab or a carriage return, and is not a figure) goes after a '.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `string`.
+
+### `fromSheetText(s)`
+
+Text read back from a spreadsheet or the clipboard: without the ' sheetText put before it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `string`.
 
 ## drishti_asof-model.js
 
