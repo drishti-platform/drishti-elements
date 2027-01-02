@@ -36,7 +36,7 @@ DNS isn't observed in that browser. The run writes `<out>/results.json` with:
 - a summary per browser
 - the state of every suite requirement
 
-The exit code is 0 only if blocking cases ran and none failed; 3 when no blocking case ran at all (NOT RUN: a target that offers none, such as the sandbox skeleton); a browser in which none ran is never available. Ports are the base port through base+4 (the target and the judges) and the
+The exit code is 0 only if blocking cases ran and none failed; 3 when no blocking case ran at all (NOT RUN: a target that offers none); a browser in which none ran is never available. Ports are the base port through base+4 (the target and the judges) and the
 release port through release port+4. The resolver uses port 19639, inside the namespace only.
 
 ## Cases

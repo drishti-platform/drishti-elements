@@ -577,7 +577,7 @@ def main() -> int:
             f"unsupported={len(s['unsupported'])} watch-red={s['watch_red']} -> {'available' if s['available'] else 'NOT available' if s['ran'] else 'NOT RUN'}")
     log(f"results: {out / 'results.json'}")
     if not summ or not any(s["ran"] for s in summ.values()):
-        log("NOT RUN: no blocking case ran in any browser (a target that offers none, such as the sandbox skeleton)")
+        log("NOT RUN: no blocking case ran in any browser (a target that offers none)")
         return 3
     return 0 if all(not s["misses"] for s in summ.values()) else 1
 
