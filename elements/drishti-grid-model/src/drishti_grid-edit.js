@@ -199,6 +199,34 @@ export class GridEditing {
     this.proposals = new Map();
     /** @private (E27, batch mode) cell key to what the cell held before the first unsaved change */
     this.original = new Map();
+    /** @private each transaction to how often the rows had moved when it was made */
+    this.made = new WeakMap();
+  }
+
+  /**
+   * @private why the row of a change cannot be told now, or null: it is not in the grid, or it is known only by its place (no id, no
+   * rowKey) and rows were removed or replaced since (the value of `moved` then), so the place may be another row's
+   */
+  lost(rowId, since) {
+    const m = this.grid.rowModel, row = m.getRowById(rowId);
+    if (since !== m.moved && (!row || m.getRowId(row, -1) !== m.getRowId(row, -2))) {
+      return 'The rows have moved since this change was made, and a row with no id is known only by its place: give the grid a rowKey';
+    }
+    return row ? null : 'The row ' + rowId + ' is not in the grid';
+  }
+
+  /** @private throws what is wrong when a change of these edits cannot be told to its row */
+  reach(edits, since) { edits.forEach((x) => { const why = this.lost(x.rowId, since); if (why) { throw new Error(why); } }); }
+
+  /** @private forgets the unsaved changes whose rows cannot be told; the reason when there was one */
+  dropLost(rowIds) {
+    let why = null;
+    this.original.forEach((o, k) => {
+      const w = !rowIds || rowIds.indexOf(o.rowId) >= 0 ? this.lost(o.rowId, o.since) : null;
+      if (w) { why = w; this.original.delete(k); this.marks.delete(k); this.notes.delete(k); }
+    });
+    if (why) { this.dropStaged(rowIds || null); this.grid.events.emit('changed', { what: 'edit' }); }
+    return why;
   }
 
   /**
@@ -287,7 +315,9 @@ export class GridEditing {
   apply(edits, source) {
     const g = this.grid;
     if (!edits.length) { return Promise.resolve({ id: 0, source: source, edits: [], status: 'applied', proposalId: null }); }
+    try { this.reach(edits, g.rowModel.moved); } catch (err) { return Promise.reject(err); }
     const tx = { id: ++this.seq, source: source, edits: edits, status: 'pending', proposalId: null };
+    this.made.set(tx, g.rowModel.moved);
     if (this.o.batch && !this.o.propose) { return Promise.resolve(this.stage(tx, source)); }
     if (this.o.propose && source !== 'undo' && source !== 'redo') {            // a live table: the hook sends it, the row stays as it is
       return Promise.resolve().then(() => this.o.propose(this.describe(tx))).then(() => tx);
@@ -326,7 +356,8 @@ export class GridEditing {
     this.write(tx.edits, 'value');
     tx.edits.forEach((e) => {
       const k = e.rowId + '\u001f' + e.colId;
-      if (!this.original.has(k)) { this.original.set(k, { rowId: e.rowId, colId: e.colId, field: e.field, old: e.old }); }
+      const had = this.original.get(k);
+      if (!had || this.lost(had.rowId, had.since)) { this.original.set(k, { rowId: e.rowId, colId: e.colId, field: e.field, old: e.old, since: g.rowModel.moved }); }
       if (same(this.original.get(k).old, e.value)) { this.original.delete(k); this.marks.delete(k); this.notes.delete(k); }
       else { this.marks.set(k, 'dirty'); this.notes.set(k, 'Not saved yet'); }
     });
@@ -397,12 +428,15 @@ export class GridEditing {
    * @returns {Promise<EditTransaction>} rejects with .problems, or the server's refusal (the old values come back)
    */
   commitBatch(rowIds) {
+    const lost = this.dropLost(rowIds);
+    if (lost) { return Promise.reject(new Error(lost)); }
     const problems = this.batchProblems(rowIds);
     if (problems.length) { const e = new Error(problems[0].message); e.problems = problems; return Promise.reject(e); }
     const edits = this.pendingOf(rowIds);
     if (!edits.length) { return Promise.resolve({ id: 0, source: 'batch', edits: [], status: 'applied', proposalId: null }); }
     const tx = { id: ++this.seq, source: 'batch', edits: edits, status: 'pending', proposalId: null };
     const rows = rowIds || null;
+    this.made.set(tx, this.grid.rowModel.moved);
     this.original.forEach((o, k) => { if (!rows || rows.indexOf(o.rowId) >= 0) { this.original.delete(k); } });
     this.dropStaged(rows);
     edits.forEach((e) => { const k = e.rowId + '\u001f' + e.colId; this.marks.set(k, this.o.fourEyes ? 'proposed' : 'edited'); this.notes.delete(k); });
@@ -416,6 +450,8 @@ export class GridEditing {
    * @returns {number} how many cells went back
    */
   discardBatch(rowIds) {
+    const lost = this.dropLost(rowIds);
+    if (lost) { throw new Error(lost); }
     const edits = this.pendingOf(rowIds);
     if (!edits.length) { return 0; }
     this.write(edits, 'old');
@@ -428,7 +464,7 @@ export class GridEditing {
 
   /** @private the server said no: the old values back, the transaction off the undo stack */
   refuse(tx, message) {
-    this.write(tx.edits, 'old');
+    try { this.reach(tx.edits, this.made.get(tx)); this.write(tx.edits, 'old'); } catch (err) { message += '. The old values could not be put back: ' + err.message; }
     tx.edits.forEach((e) => this.marks.delete(e.rowId + '\u001f' + e.colId));
     this.undoStack = this.undoStack.filter((t) => t !== tx);
     tx.status = 'refused';
@@ -448,7 +484,7 @@ export class GridEditing {
       cur[e.field] = e[which];
       rows.set(e.rowId, cur);
     });
-    g.live.apply({ update: Array.from(rows.values()) });
+    g.live.apply({ update: Array.from(rows.values()), ids: Array.from(rows.keys()) });
   }
 
   /** @private a transaction as listeners and the server see it */
@@ -461,6 +497,7 @@ export class GridEditing {
   undo() {
     const tx = this.undoStack.pop();
     if (!tx) { return Promise.resolve(null); }
+    try { this.reach(tx.edits, this.made.get(tx)); } catch (err) { return Promise.reject(err); }
     this.redoStack.push(tx);
     const back = tx.edits.slice().reverse().map((e) => Object.assign({}, e, { old: e.value, value: e.old }));
     return this.apply(back, 'undo').then((t) => { back.forEach((e) => { if (this.marks.get(e.rowId + '\u001f' + e.colId) === 'edited') { this.marks.delete(e.rowId + '\u001f' + e.colId); } }); this.grid.live.emit('editUndone', { transaction: tx.id }); return t; });
@@ -473,6 +510,7 @@ export class GridEditing {
   redo() {
     const tx = this.redoStack.pop();
     if (!tx) { return Promise.resolve(null); }
+    try { this.reach(tx.edits, this.made.get(tx)); } catch (err) { return Promise.reject(err); }
     this.undoStack.push(tx);
     return this.apply(tx.edits.map((e) => Object.assign({}, e)), 'redo').then((t) => { this.grid.live.emit('editRedone', { transaction: tx.id }); return t; });
   }
@@ -493,6 +531,10 @@ export class GridEditing {
     const tx = this.proposals.get(proposalId);
     if (!tx) { return false; }
     this.proposals.delete(proposalId);
+    try { this.reach(tx.edits, this.made.get(tx)); } catch (err) {
+      tx.edits.forEach((x) => this.marks.delete(x.rowId + '\u001f' + x.colId));
+      throw err;
+    }
     if (decision === 'rejected') { this.write(tx.edits, 'old'); tx.edits.forEach((e) => this.marks.delete(e.rowId + '\u001f' + e.colId)); this.undoStack = this.undoStack.filter((t) => t !== tx); }
     else { tx.edits.forEach((e) => this.marks.set(e.rowId + '\u001f' + e.colId, 'edited')); }
     tx.status = decision === 'rejected' ? 'rejected' : 'applied';

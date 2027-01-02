@@ -59,6 +59,8 @@ export class ClientRowModel {
   constructor(o) {
     o = renamedOptions(o || {});                                       // the earlier spellings of the tree and open-level options, said once
     this.columns = o.columns;
+    /** how often rows were removed or replaced, so that a row's place may now be another row's */
+    this.moved = 0;
     this.clientAggregation = o.clientAggregation !== false;
     this.getRowId = o.getRowId || ((r, i) => (r && r.id !== undefined && r.id !== null ? String(r.id) : String(i)));
     /** @type {EventBus} rowsChanged {reason} */
@@ -145,6 +147,7 @@ export class ClientRowModel {
    * @returns {void}
    */
   setRows(rows) {
+    this.moved++;
     this.rows = rows;
     this.reindexIds();
     this.refresh('rows');
@@ -182,11 +185,13 @@ export class ClientRowModel {
   applyTransaction(t) {
     let added = 0, updated = 0, removed = 0;
     const changes = [], touched = [];
-    (t.update || []).forEach((r) => {
-      const id = this.getRowId(r, -1), i = this.idIndex.get(id);
+    (t.update || []).forEach((r, k) => {
+      const id = t.ids ? t.ids[k] : this.getRowId(r, -1), i = this.idIndex.get(id);          // ids: the rows an edit names (a row known by its place, or by a field it changed)
       if (i === undefined) { return; }
       const before = this.rows[i];
       this.rows[i] = r;
+      const now = t.ids ? this.getRowId(r, i) : id;
+      if (now !== id) { this.idIndex.delete(id); this.idIndex.set(now, i); }
       updated++;
       const cells = this.changesOf(before, r);
       if (Object.keys(cells).length) { changes.push({ id: id, cells: cells }); touched.push({ i: i, before: before, cells: cells }); }
@@ -196,6 +201,7 @@ export class ClientRowModel {
       const before = this.rows.length;
       this.rows = this.rows.filter((r, i) => !gone.has(this.getRowId(r, i)));
       removed = before - this.rows.length;
+      if (removed) { this.moved++; }
     }
     (t.add || []).forEach((r) => { this.rows.push(r); added++; });
     let staleGroups = [];

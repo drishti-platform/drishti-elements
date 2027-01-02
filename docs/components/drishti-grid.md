@@ -1221,15 +1221,15 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:chart-requested` | `{ ranges: { r1: number, r2: number, c1: number, c2: number }[], table: { columns: string[], rows: JsonValue[][] } }` | The reader asked for a chart of the selected cells. |
+| `drishti:chart-requested` | `{ ranges: Array<{r1: number, r2: number, c1: number, c2: number}>, table: {columns: string[], rows: Array<Array<*>>} }` | The reader asked for a chart of the selected cells. |
 | `drishti:copied` | `{ text: string, headers: boolean }` | Cells were copied. |
 | `drishti:customize-changed` | `{ open: boolean }` | The Customize panes opened or closed. |
 | `drishti:cut` | `{ cells: number, text: string }` | Cells were cut. |
 | `drishti:density-changed` | `{ density: ('comfortable'\|'compact'\|'terminal') }` | The reader changed the density. |
 | `drishti:detail-failed` | `{ id: string, error: string }` | A detail row's content could not be loaded. |
-| `drishti:drill-through` | `{ context: GridCellContext, rows: number }` | The rows behind a cell were shown (context: the cell's members). |
-| `drishti:edit-transaction` | `{ id: number, source: ('edit'\|'paste'\|'clear'\|'undo'\|'redo'\|'api'\|'batch'), status: ('applied'\|'proposed'\|'refused'), proposalId: (string\|null), message: (string\|null), edits: GridCellChange[] }` | Cells were changed by a person, one event per transaction (a paste or a Save of unsaved changes is one): what each cell held and holds, and whether it stands, waits for a second person or was refused and put back. Batch editing raises it on Save, not on each keystroke. rowId is the row's id (the `rowKey` option's fields, else its `id` field, else its place in the rows): rows a host saves by should have one. A Sutra host hears the edit and cannot approve or refuse it: that is the page's `writeBack` or `propose`. |
-| `drishti:explain-shown` | `{ context: GridCellContext, result: JsonValue }` | An explanation was shown for a cell. |
+| `drishti:drill-through` | `{ context: import('../../drishti-grid-model/src/drishti_index.js').GridCellContext, rows: number }` | The rows behind a cell were shown (context: the cell's members). |
+| `drishti:edit-transaction` | `{ id: number, source: ('edit'\|'paste'\|'clear'\|'undo'\|'redo'\|'api'\|'batch'), status: ('applied'\|'proposed'\|'refused'), proposalId: ?string, message: ?string, edits: GridCellChange[] }` | Cells were changed by a person, one event per transaction (a paste or a Save of unsaved changes is one): what each cell held and holds, and whether it stands, waits for a second person or was refused and put back. Batch editing raises it on Save, not on each keystroke. rowId is the row's id (the `rowKey` option's fields, else its `id` field, else its place in the rows): rows a host saves by should have one. A Sutra host hears the edit and cannot approve or refuse it: that is the page's `writeBack` or `propose`. |
+| `drishti:explain-shown` | `{ context: import('../../drishti-grid-model/src/drishti_index.js').GridCellContext, result: * }` | An explanation was shown for a cell. |
 | `drishti:exported` | `{ format: ('csv'\|'xlsx'\|'pdf'\|'print'), size: number, pages: number, report: boolean }` | The grid was exported (size in bytes; pages when printed). |
 | `drishti:filled` | `{ filled: number, skipped: number, problems: number }` | The fill handle filled cells. |
 | `drishti:layout-changed` | `{ layout: ('wells'\|'panel'\|'terminal') }` | The reader changed the layout. |
@@ -1238,9 +1238,9 @@ Each bubbles and carries its data in `detail`.
 | `drishti:menu-opened` | `{ menu: ('column'\|'cell'), column: string, row: number }` | A column or cell menu opened (row: the cell's row in the view). |
 | `drishti:phone-changed` | `{ phone: boolean, width: number }` | The grid crossed its phone width. |
 | `drishti:ready` | `{ grid: import("./drishti_grid-view.js").Grid }` | The grid was made; detail.grid is its plain API. |
-| `drishti:rows-dropped` | `{ ids: string[], from: code, target: (string\|null), zone: boolean }` | Rows were dropped from another grid or onto the host's drop zone. |
-| `drishti:rows-moved` | `{ ids: string[], target: (string\|null), where: string }` | Rows were dragged to another place in the grid. |
-| `drishti:view-saved` | `{ state: object }` | The reader saved the view (state: the grid's state, for setState). |
+| `drishti:rows-dropped` | `{ ids: string[], from: Object, target: ?string, zone: boolean }` | Rows were dropped from another grid or onto the host's drop zone. |
+| `drishti:rows-moved` | `{ ids: string[], target: ?string, where: string }` | Rows were dragged to another place in the grid. |
+| `drishti:view-saved` | `{ state: Object }` | The reader saved the view (state: the grid's state, for setState). |
 
 ### Methods
 
@@ -1312,7 +1312,11 @@ Every example on this page passes the gallery's accessibility smoke check (names
 
 ## Editing and its event
 
-A change raises `drishti:edit-transaction` with `{id, source, status, proposalId, message, edits}`; each edit is `{rowId, colId, field, old, value}`. `rowId` comes from the `rowKey` option (a field or a list of fields), else the row's `id`, else its place in the rows. A Sutra host may turn editing on and hear the event, but it cannot approve or refuse an edit: that is the page's `writeBack` or `propose` hook.
+A change raises `drishti:edit-transaction` with `{id, source, status, proposalId, message, edits}`; each edit is `{rowId, colId, field, old, value}`. `rowId` comes from the `rowKey` option (a field or a list of fields), else the row's `id`, else its place in the rows. A row known only by its place can be edited, but once rows are removed or replaced a change made before then (undo, redo, an unsaved or proposed change, a refusal) can no longer be told to its row: it is refused in words and nothing is written. Give such a grid a `rowKey`.
+
+Copy and cut write text a spreadsheet would run as a formula after a `'`; a paste into a grid removes only a `'` that copy would have added (one followed by `=`, `+`, `-`, `@`, a tab or a carriage return, in text that is not a figure).
+
+A Sutra host may turn editing on and hear the event, but it cannot approve or refuse an edit: that is the page's `writeBack` or `propose` hook.
 
 ## In a framework
 

@@ -134,4 +134,8 @@ test('clipboard: a copied cell a spreadsheet would run as a formula is written a
   assert.equal(m.cellValue(0, 0), '=HYPERLINK("x")');
   await m.editing.paste("'quoted", { r: 0, c: 0 });
   assert.equal(m.cellValue(0, 0), "'quoted");
+  await m.editing.paste("'-5", { r: 0, c: 0 });
+  assert.equal(m.cellValue(0, 0), "'-5");                              // a figure is never given a ', so this one is the reader's own
+  await m.editing.paste("'+x", { r: 0, c: 0 });
+  assert.equal(m.cellValue(0, 0), '+x');
 });

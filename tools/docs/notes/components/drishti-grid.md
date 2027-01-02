@@ -22,7 +22,11 @@ Do not use it for a handful of values (a plain table or a form reads better), or
 
 ## Editing and its event
 
-A change raises `drishti:edit-transaction` with `{id, source, status, proposalId, message, edits}`; each edit is `{rowId, colId, field, old, value}`. `rowId` comes from the `rowKey` option (a field or a list of fields), else the row's `id`, else its place in the rows. A Sutra host may turn editing on and hear the event, but it cannot approve or refuse an edit: that is the page's `writeBack` or `propose` hook.
+A change raises `drishti:edit-transaction` with `{id, source, status, proposalId, message, edits}`; each edit is `{rowId, colId, field, old, value}`. `rowId` comes from the `rowKey` option (a field or a list of fields), else the row's `id`, else its place in the rows. A row known only by its place can be edited, but once rows are removed or replaced a change made before then (undo, redo, an unsaved or proposed change, a refusal) can no longer be told to its row: it is refused in words and nothing is written. Give such a grid a `rowKey`.
+
+Copy and cut write text a spreadsheet would run as a formula after a `'`; a paste into a grid removes only a `'` that copy would have added (one followed by `=`, `+`, `-`, `@`, a tab or a carriage return, in text that is not a figure).
+
+A Sutra host may turn editing on and hear the event, but it cannot approve or refuse an edit: that is the page's `writeBack` or `propose` hook.
 
 ## Accessibility
 

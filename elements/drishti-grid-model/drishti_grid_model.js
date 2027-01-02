@@ -932,6 +932,7 @@
       constructor(o) {
         o = renamedOptions(o || {});                                       // the earlier spellings of the tree and open-level options, said once
         this.columns = o.columns;
+        this.moved = 0;
         this.clientAggregation = o.clientAggregation !== false;
         this.getRowId = o.getRowId || ((r, i) => (r && r.id !== undefined && r.id !== null ? String(r.id) : String(i)));
         this.events = new EventBus();
@@ -971,6 +972,7 @@
       ensureRange() { return Promise.resolve(); }
       setGrouping(s) { this.setGroupBy((s && s.rowGroupCols) || []); }
       setRows(rows) {
+        this.moved++;
         this.rows = rows;
         this.reindexIds();
         this.refresh('rows');
@@ -991,11 +993,13 @@
       applyTransaction(t) {
         let added = 0, updated = 0, removed = 0;
         const changes = [], touched = [];
-        (t.update || []).forEach((r) => {
-          const id = this.getRowId(r, -1), i = this.idIndex.get(id);
+        (t.update || []).forEach((r, k) => {
+          const id = t.ids ? t.ids[k] : this.getRowId(r, -1), i = this.idIndex.get(id);          // ids: the rows an edit names (a row known by its place, or by a field it changed)
           if (i === undefined) { return; }
           const before = this.rows[i];
           this.rows[i] = r;
+          const now = t.ids ? this.getRowId(r, i) : id;
+          if (now !== id) { this.idIndex.delete(id); this.idIndex.set(now, i); }
           updated++;
           const cells = this.changesOf(before, r);
           if (Object.keys(cells).length) { changes.push({ id: id, cells: cells }); touched.push({ i: i, before: before, cells: cells }); }
@@ -1005,6 +1009,7 @@
           const before = this.rows.length;
           this.rows = this.rows.filter((r, i) => !gone.has(this.getRowId(r, i)));
           removed = before - this.rows.length;
+          if (removed) { this.moved++; }
         }
         (t.add || []).forEach((r) => { this.rows.push(r); added++; });
         let staleGroups = [];
@@ -1390,6 +1395,24 @@
         this.notes = new Map();
         this.proposals = new Map();
         this.original = new Map();
+        this.made = new WeakMap();
+      }
+      lost(rowId, since) {
+        const m = this.grid.rowModel, row = m.getRowById(rowId);
+        if (since !== m.moved && (!row || m.getRowId(row, -1) !== m.getRowId(row, -2))) {
+          return 'The rows have moved since this change was made, and a row with no id is known only by its place: give the grid a rowKey';
+        }
+        return row ? null : 'The row ' + rowId + ' is not in the grid';
+      }
+      reach(edits, since) { edits.forEach((x) => { const why = this.lost(x.rowId, since); if (why) { throw new Error(why); } }); }
+      dropLost(rowIds) {
+        let why = null;
+        this.original.forEach((o, k) => {
+          const w = !rowIds || rowIds.indexOf(o.rowId) >= 0 ? this.lost(o.rowId, o.since) : null;
+          if (w) { why = w; this.original.delete(k); this.marks.delete(k); this.notes.delete(k); }
+        });
+        if (why) { this.dropStaged(rowIds || null); this.grid.events.emit('changed', { what: 'edit' }); }
+        return why;
       }
       setMark(rowId, colId, mark, note) {
         const k = rowId + '\u001f' + colId;
@@ -1428,7 +1451,9 @@
       apply(edits, source) {
         const g = this.grid;
         if (!edits.length) { return Promise.resolve({ id: 0, source: source, edits: [], status: 'applied', proposalId: null }); }
+        try { this.reach(edits, g.rowModel.moved); } catch (err) { return Promise.reject(err); }
         const tx = { id: ++this.seq, source: source, edits: edits, status: 'pending', proposalId: null };
+        this.made.set(tx, g.rowModel.moved);
         if (this.o.batch && !this.o.propose) { return Promise.resolve(this.stage(tx, source)); }
         if (this.o.propose && source !== 'undo' && source !== 'redo') {            // a live table: the hook sends it, the row stays as it is
           return Promise.resolve().then(() => this.o.propose(this.describe(tx))).then(() => tx);
@@ -1462,7 +1487,8 @@
         this.write(tx.edits, 'value');
         tx.edits.forEach((e) => {
           const k = e.rowId + '\u001f' + e.colId;
-          if (!this.original.has(k)) { this.original.set(k, { rowId: e.rowId, colId: e.colId, field: e.field, old: e.old }); }
+          const had = this.original.get(k);
+          if (!had || this.lost(had.rowId, had.since)) { this.original.set(k, { rowId: e.rowId, colId: e.colId, field: e.field, old: e.old, since: g.rowModel.moved }); }
           if (same(this.original.get(k).old, e.value)) { this.original.delete(k); this.marks.delete(k); this.notes.delete(k); }
           else { this.marks.set(k, 'dirty'); this.notes.set(k, 'Not saved yet'); }
         });
@@ -1501,12 +1527,15 @@
         return out;
       }
       commitBatch(rowIds) {
+        const lost = this.dropLost(rowIds);
+        if (lost) { return Promise.reject(new Error(lost)); }
         const problems = this.batchProblems(rowIds);
         if (problems.length) { const e = new Error(problems[0].message); e.problems = problems; return Promise.reject(e); }
         const edits = this.pendingOf(rowIds);
         if (!edits.length) { return Promise.resolve({ id: 0, source: 'batch', edits: [], status: 'applied', proposalId: null }); }
         const tx = { id: ++this.seq, source: 'batch', edits: edits, status: 'pending', proposalId: null };
         const rows = rowIds || null;
+        this.made.set(tx, this.grid.rowModel.moved);
         this.original.forEach((o, k) => { if (!rows || rows.indexOf(o.rowId) >= 0) { this.original.delete(k); } });
         this.dropStaged(rows);
         edits.forEach((e) => { const k = e.rowId + '\u001f' + e.colId; this.marks.set(k, this.o.fourEyes ? 'proposed' : 'edited'); this.notes.delete(k); });
@@ -1514,6 +1543,8 @@
         return Promise.resolve().then(() => this.send(tx));
       }
       discardBatch(rowIds) {
+        const lost = this.dropLost(rowIds);
+        if (lost) { throw new Error(lost); }
         const edits = this.pendingOf(rowIds);
         if (!edits.length) { return 0; }
         this.write(edits, 'old');
@@ -1524,7 +1555,7 @@
         return edits.length;
       }
       refuse(tx, message) {
-        this.write(tx.edits, 'old');
+        try { this.reach(tx.edits, this.made.get(tx)); this.write(tx.edits, 'old'); } catch (err) { message += '. The old values could not be put back: ' + err.message; }
         tx.edits.forEach((e) => this.marks.delete(e.rowId + '\u001f' + e.colId));
         this.undoStack = this.undoStack.filter((t) => t !== tx);
         tx.status = 'refused';
@@ -1542,12 +1573,13 @@
           cur[e.field] = e[which];
           rows.set(e.rowId, cur);
         });
-        g.live.apply({ update: Array.from(rows.values()) });
+        g.live.apply({ update: Array.from(rows.values()), ids: Array.from(rows.keys()) });
       }
       describe(tx) { return { id: tx.id, source: tx.source, status: tx.status, proposalId: tx.proposalId, message: tx.message || null, edits: tx.edits.map((e) => Object.assign({}, e)) }; }
       undo() {
         const tx = this.undoStack.pop();
         if (!tx) { return Promise.resolve(null); }
+        try { this.reach(tx.edits, this.made.get(tx)); } catch (err) { return Promise.reject(err); }
         this.redoStack.push(tx);
         const back = tx.edits.slice().reverse().map((e) => Object.assign({}, e, { old: e.value, value: e.old }));
         return this.apply(back, 'undo').then((t) => { back.forEach((e) => { if (this.marks.get(e.rowId + '\u001f' + e.colId) === 'edited') { this.marks.delete(e.rowId + '\u001f' + e.colId); } }); this.grid.live.emit('editUndone', { transaction: tx.id }); return t; });
@@ -1555,6 +1587,7 @@
       redo() {
         const tx = this.redoStack.pop();
         if (!tx) { return Promise.resolve(null); }
+        try { this.reach(tx.edits, this.made.get(tx)); } catch (err) { return Promise.reject(err); }
         this.undoStack.push(tx);
         return this.apply(tx.edits.map((e) => Object.assign({}, e)), 'redo').then((t) => { this.grid.live.emit('editRedone', { transaction: tx.id }); return t; });
       }
@@ -1563,6 +1596,10 @@
         const tx = this.proposals.get(proposalId);
         if (!tx) { return false; }
         this.proposals.delete(proposalId);
+        try { this.reach(tx.edits, this.made.get(tx)); } catch (err) {
+          tx.edits.forEach((x) => this.marks.delete(x.rowId + '\u001f' + x.colId));
+          throw err;
+        }
         if (decision === 'rejected') { this.write(tx.edits, 'old'); tx.edits.forEach((e) => this.marks.delete(e.rowId + '\u001f' + e.colId)); this.undoStack = this.undoStack.filter((t) => t !== tx); }
         else { tx.edits.forEach((e) => this.marks.set(e.rowId + '\u001f' + e.colId, 'edited')); }
         tx.status = decision === 'rejected' ? 'rejected' : 'applied';
@@ -1648,8 +1685,8 @@
       apply(tx) {
         const g = this.grid;
         if (g.serverSide) { throw new Error('the rows are the server\'s: send a dataChanged notice (dataChanged(notice))'); }
-        const before = g.pivotMode && g.answer && g.answer.incremental ? (tx.update || []).map((r) => {
-          const id = g.rowModel.getRowId(r, -1), i = g.rowModel.idIndex.get(id);
+        const before = g.pivotMode && g.answer && g.answer.incremental ? (tx.update || []).map((r, k) => {
+          const id = tx.ids ? tx.ids[k] : g.rowModel.getRowId(r, -1), i = g.rowModel.idIndex.get(id);
           return i === undefined ? null : { old: g.rowModel.rowOf ? g.rowModel.rowOf(i) : g.rowModel.rows[i], value: r };       // rowOf: the row as an object on every store (a columnar row is a view of the table as it was)
         }).filter(Boolean) : null;
         const res = g.rowModel.applyTransaction(tx);

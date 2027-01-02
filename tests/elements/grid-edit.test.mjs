@@ -20,6 +20,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
+import '../../elements/drishti-grid-columnar/src/drishti_index.js';
 import * as C_0 from '../../elements/drishti-app/src/drishti_index.js';
 import * as C_1 from '../../elements/drishti-kernel/src/drishti_index.js';
 import * as C_2 from '../../elements/drishti-keys/src/drishti_index.js';
@@ -198,4 +199,68 @@ test('rowKey names the row in the edit event; getRowId still wins; without eithe
   assert.equal(await edited({ rowKey: ['book', 'leg'] }), 'A\u001f1');
   assert.equal(await edited({ rowKey: 'book', getRowId: () => 'mine' }), 'mine');
   assert.equal(await edited({}), '0');
+});
+
+let held = 'client';                                                            // the row model under test
+const bare = (more) => new G.GridModel(Object.assign({ rowModel: held, columns: [{ field: 'code', type: 'text', editable: true }, { field: 'qty', type: 'number', editable: true }],
+  rows: [{ code: 'a', qty: 1 }, { code: 'b', qty: 2 }, { code: 'c', qty: 3 }] }, more));
+const qty = (m) => [0, 1, 2].slice(0, m.rowCount()).map((r) => m.cellValue(r, 1));
+const set = (m, r, value) => m.editing.commit([{ r: r, c: 1, value: value }]);
+
+for (const model of ['client', 'columnar']) test(model + ': rows with no id and no rowKey are edited by their place: the value changes, and undo, paste and refusals put it right', async () => {
+  held = model;
+  const m = bare();
+  assert.equal((await set(m, 1, 20)).status, 'applied');
+  assert.deepEqual(qty(m), [1, 20, 3]);
+  await m.editing.undo();
+  assert.deepEqual(qty(m), [1, 2, 3]);
+  await m.editing.redo();
+  await m.editing.paste('7', { r: 2, c: 1 });
+  assert.deepEqual(qty(m), [1, 20, 7]);
+  const refused = bare({ editing: { writeBack: () => ({ status: 'refused', message: 'no' }) } });
+  await assert.rejects(set(refused, 0, 9), /no/);
+  assert.deepEqual(qty(refused), [1, 2, 3]);
+  const batch = bare({ editing: { batch: true } });
+  await set(batch, 0, 9);
+  assert.deepEqual([qty(batch), batch.editing.discardBatch(), qty(batch)], [[9, 2, 3], 1, [1, 2, 3]]);
+  await set(batch, 0, 8);
+  assert.equal((await batch.editing.commitBatch()).edits.length, 1);
+  assert.deepEqual(qty(batch), [8, 2, 3]);
+});
+
+for (const model of ['client', 'columnar']) test(model + ': after rows are removed or replaced, a change known by its place is refused in words and nothing is changed', async () => {
+  held = model;
+  const gone = /rows have moved.*rowKey/;
+  const m = bare();
+  await set(m, 1, 20);
+  m.applyChanges({ remove: [m.rowAt(0).id] });
+  await assert.rejects(m.editing.undo(), gone);
+  assert.deepEqual(qty(m), [20, 3]);
+  assert.equal((await set(m, 0, 21)).status, 'applied');          // a new edit of a row as it is now placed
+  assert.deepEqual(qty(m), [21, 3]);
+  const batch = bare({ editing: { batch: true } });
+  await set(batch, 1, 20);
+  batch.applyChanges({ remove: [batch.rowAt(0).id] });
+  await assert.rejects(batch.editing.commitBatch(), gone);
+  assert.deepEqual([qty(batch), batch.editing.dirtyRows()], [[20, 3], []]);
+  const eyes = bare({ editing: { fourEyes: true } });
+  const tx = await set(eyes, 1, 20);
+  eyes.applyChanges({ remove: [eyes.rowAt(0).id] });
+  assert.throws(() => eyes.editing.resolveProposal(tx.proposalId, 'rejected'), gone);
+  assert.deepEqual(qty(eyes), [20, 3]);
+  const named = bare({ rowKey: 'code' });
+  await set(named, 1, 20);
+  named.applyChanges({ remove: ['a'] });
+  await named.editing.undo();
+  assert.deepEqual(qty(named), [2, 3]);
+});
+
+for (const model of ['client', 'columnar']) test(model + ': an edit of the row key itself lands, and a change for a row that is not there is never applied', async () => {
+  held = model;
+  const m = bare({ rowKey: 'code' });
+  await m.editing.commit([{ r: 0, c: 0, value: 'z' }]);
+  assert.equal(m.cellValue(0, 0), 'z');
+  await set(m, 0, 10);
+  assert.deepEqual(qty(m), [10, 2, 3]);
+  await assert.rejects(Promise.resolve().then(() => m.editing.apply([{ rowId: 'nobody', colId: 'qty', field: 'qty', old: 1, value: 2 }], 'api')), /not in the grid/);
 });

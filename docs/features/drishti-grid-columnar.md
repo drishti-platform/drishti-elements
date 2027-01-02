@@ -19,7 +19,7 @@
 
 The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views
 
-library [`drishti-grid-columnar`](../api/drishti-grid-columnar.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 21,181 bytes
+library [`drishti-grid-columnar`](../api/drishti-grid-columnar.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 21,345 bytes
 
 ## When to use
 

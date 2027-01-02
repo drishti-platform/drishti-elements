@@ -295,8 +295,8 @@
         const idOf = (r) => this.getRowId(r, -1);
         let added = 0, updated = 0, removed = 0;
         const changes = [];
-        (t.update || []).forEach((r) => {
-          const id = idOf(r), i = at.get(id);
+        (t.update || []).forEach((r, k) => {
+          const id = t.ids ? t.ids[k] : idOf(r), i = at.get(id);
           if (i === undefined) { return; }
           const before = objs[i];
           objs[i] = r;
@@ -308,8 +308,9 @@
         let rows = objs;
         if (t.remove && t.remove.length) {
           const gone = new Set(t.remove.map((r) => (typeof r === 'string' ? r : idOf(r))));
-          rows = objs.filter((r, i) => !gone.has(idOf(r)));
+          rows = objs.filter((r, i) => !gone.has(this.getRowId(r, i)));            // with the place: a row with no id is known only by it
           removed = objs.length - rows.length;
+          if (removed) { this.moved++; }
         }
         (t.add || []).forEach((r) => { rows.push(r); added++; Object.keys(r).forEach((k) => { if (names.indexOf(k) < 0) { names.push(k); } }); });
         if (!added && !removed && !updated) { return { added: 0, updated: 0, removed: 0, changes: changes, staleGroups: [] }; }
@@ -339,6 +340,7 @@
         this.setTable(ColumnTable.fromRows(rows || []));
       }
       setTable(table) {
+        this.moved++;
         this.table = table;
         this.seq++;
         this.view = new Uint32Array(0);
