@@ -31,6 +31,15 @@ Every name below is on [the library's reference](../api/drishti-views-overlays.m
 
 | Name | Kind | What it is |
 |---|---|---|
+| [`OVERLAY_WORDS`](../api/drishti-views-overlays.md#overlay_words) | constant | The words registered. |
+| [`OverlayManager`](../api/drishti-views-overlays.md#class-overlaymanager) | class | The overlays of one ViewHandle. |
+| [`answer`](../api/drishti-views-overlays.md#answerhandle-id-ans) | function | Applies a FormAnswer to the form it answers. |
+| [`apply`](../api/drishti-views-overlays.md#applyhandle-id-ans-where) | function | A FormAnswer applied (handle.answer): |
+| [`noticeEl`](../api/drishti-views-overlays.md#noticeelctx-n-gone) | function | A Notice drawn: |
+| [`prepare`](../api/drishti-views-overlays.md#preparectx-panel-i) | function | What the form is drawn from when it has a field of contract 1.5: |
+| [`menu`](../api/drishti-views-overlays.md#menuhandle-panelid-a-button) | function | Opens (or closes, when open) the menu of an action under its button. |
+| [`markCard`](../api/drishti-views-overlays.md#markcardhandle-spec) | function | Opens the card of a mark. |
+| [`starMenu`](../api/drishti-views-overlays.md#starmenuhandle-button-spec) | function | Opens (or closes, when open) the star menu under its button. |
 | [`OVERLAYS_PART`](../api/drishti-views-overlays.md#overlays_part) | constant | The part's name. |
 | [`overlays`](../api/drishti-views-overlays.md#overlayshandle) | function | The overlay manager of a view handle. |
 

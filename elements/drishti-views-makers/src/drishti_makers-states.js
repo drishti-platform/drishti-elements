@@ -18,7 +18,12 @@
 import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { say, toneClass } from '../../drishti-views-core/src/drishti_index.js';
 
-/** The phone tier of a panel: a sparkline with its last value and change (phone.spark), or a short list (phone.list). The server computed every figure. */
+/**
+ * The phone tier of a panel: a sparkline with its last value and change (phone.spark), or a short list (phone.list). The server computed every figure.
+ * @param {Object} ctx the painter's context
+ * @param {Object} panel a panel with a `phone` part
+ * @returns {HTMLElement}
+ */
 export function phoneBody(ctx, panel) {
   const doc = ctx.doc, ph = panel.phone, sp = ph.spark;
   if (!sp) {

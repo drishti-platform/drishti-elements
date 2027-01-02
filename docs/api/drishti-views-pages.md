@@ -26,6 +26,79 @@ Bundle `elements/drishti-views-pages/drishti_views_pages.js`, global `Drishti.el
 | Asks the registry for (needs) | `views.part` |
 | Provides | `views.part`: `pages` |
 
+## drishti_pages-words.js
+
+### `PAGES_WORDS`
+
+The words registered.
+
+## drishti_pages-icons.js
+
+### `icon(slot, name, ctx)`
+
+Draws an icon into an (aria-hidden) slot once the icons part is in the page; a name it does not have, or a part that does not load, removes the slot.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `slot` | `HTMLElement` |  |
+| `name` | `string` |  |
+| `[ctx]` | `Object` | the painter's context: its library() gives the part the host supplied (a host that adopts the sheets loads nothing into its page) |
+
+Returns `void`.
+
+## drishti_pages-alert.js
+
+### `alertEl(ctx, a, page, panel)`
+
+An alert drawn from an Alert record.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the painter's context |
+| `a` | `Object` | the Alert ({is, tone, heading?, text, code?, hint?, icon?, links?}) |
+| `[page=false]` | `boolean` | a whole-page state: always announced as an alert |
+| `[panel]` | `Object` | the panel of kind alert: its actions are drawn inside |
+
+Returns `HTMLElement`.
+
+### `bannerEls(ctx, p)`
+
+The banners above a view whose provenance says part of it did not answer (``partial``, with ``missing``: the servers that did not) or that its source is behind (``stale``, with ``source``, ``updatedAt``, ``staleAfter``): each a line in words, announced as an alert, never a silently smaller or older page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the painter's context |
+| `p` | `Object` | the view's Provenance |
+
+Returns `HTMLElement[]`.
+
+## drishti_pages-rows.js
+
+### `rowActions(ctx, panelId, td, actions)`
+
+Draws a row's actions into its last cell.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the painter's context |
+| `panelId` | `string` |  |
+| `td` | `HTMLElement` | the row's last cell |
+| `actions` | `Object[]` | the row's ActionViews |
+
+Returns `void`.
+
+## drishti_pages-submit.js
+
+### `submitBar(ctl)`
+
+Draws each button after the last control it applies and answers Enter in a field of its controls.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctl` | `Object` | the view's Controls |
+
+Returns `void`.
+
 ## drishti_pages.js
 
 ### `PAGES_PART`

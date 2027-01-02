@@ -86,6 +86,142 @@ Removes the component's drawing and stops it.
 
 Returns `void`.
 
+### `BOARD_EVENTS`
+
+Every event the board emits (on board.on, and as drishti:board-&lt;name&gt; on its host).
+
+### `BOARD_WORDS`
+
+The words the board says; a host passes `words` to say them its own way.
+
+## drishti_board-model.js
+
+### class `BoardModel`
+
+The board's data.
+
+#### `new BoardModel(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{rows: Object[], key?: string, columns: BoardColumns, lanes?: {field: string, order?: string[], labels?: Object<string, string>}, card?: Object, counts?: (Object\|function(string, ?string): ?number), otherLabel?: string}` |  |
+
+#### `BoardModel.onChange(fn)`
+
+Calls fn after every change.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(): void` |  |
+
+Returns `function(): void`: stops listening.
+
+#### `BoardModel.get(id)`
+
+The row of an id.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `?Object`: the row.
+
+#### `BoardModel.setCounts(c)`
+
+New counts per column from the host.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `(Object\|function)` | the host's counts |
+
+Returns `void`.
+
+#### `BoardModel.columns()`
+
+The columns of the board.
+
+Returns `Array<{value: string, label: string, other: boolean}>`: the columns drawn, in order.
+
+#### `BoardModel.lanes()`
+
+The swimlanes.
+
+Returns `Array<{value: string, label: string}>`: the lanes (one unnamed lane when the board has none).
+
+#### `BoardModel.ids(lane, column)`
+
+The cards of a cell.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `lane` | `string` |  |
+| `column` | `string` |  |
+
+Returns `string[]`: the ids of the cards in a cell, in the order given.
+
+#### `BoardModel.rows(lane, column)`
+
+The rows of a cell.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `lane` | `string` |  |
+| `column` | `string` |  |
+
+Returns `Object[]`: the rows of a cell.
+
+#### `BoardModel.count(column, lane)`
+
+The number a header shows: the host's when it gave one (for a column, or a lane's cell), else the cards held, said to be only those.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `column` | `string` |  |
+| `[lane]` | `?string` | a lane value for one cell; absent: the whole column |
+
+Returns `{n: number, host: boolean, held: number}`.
+
+#### `BoardModel.applyTransaction(t)`
+
+Adds, replaces and removes cards; answers the cards whose cell changed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add?: Object[], update?: Object[], remove?: string[]}` |  |
+
+Returns `Array<{id: string, from: {column: string, lane: string}, to: {column: string, lane: string}}>`.
+
+#### `BoardModel.table(cells)`
+
+The cards as table rows: Lane, Column, then the card's title, chips and measure as text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `cells` | `function(Object): string[]` | the card's text cells (the view's) |
+
+Returns `string[][]`.
+
+### `OTHER`
+
+The key of the "Other" column (a column value that is not in the host's order).
+
+## drishti_board-element.js
+
+### `BOARD_ELEMENT`
+
+The element's tag name.
+
+### `defineBoardElement(registry, win)`
+
+Defines &lt;drishti-board&gt; in a registry (once).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[registry]` | `CustomElementRegistry` | default: the window's |
+| `[win]` | `Window` | the window whose HTMLElement the element extends |
+
+Returns `boolean`: whether it was defined now.
+
 ## drishti_board.js
 
 ### `BOARD_PART`

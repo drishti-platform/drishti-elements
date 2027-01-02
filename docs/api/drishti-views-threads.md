@@ -98,6 +98,212 @@ Removes the component's drawing and stops it.
 
 Returns `void`.
 
+### `THREADS_EVENTS`
+
+Every event the threads component emits (on threads.on, and as drishti:threads-&lt;kebab-name&gt; on its host).
+
+### `THREADS_WORDS`
+
+The words the component says; a host passes `words` to say them its own way.
+
+## drishti_threads-model.js
+
+### class `ThreadsModel`
+
+The threads' data: messages, threads, open state, counts, windows.
+
+#### `new ThreadsModel(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{messages: ThreadMessage[], open?: ('all'\|'last'\|string[]), counts?: (Object<string, number>\|function(string): ?number), threadTitle?: function(string): string}` |  |
+
+#### `ThreadsModel.onChange(fn)`
+
+Listens to the model.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(): void` | called after every change |
+
+Returns `function(): void`: stops listening.
+
+#### `ThreadsModel.get(id)`
+
+The message of an id.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `?Object`: the message held (a copy of its fields).
+
+#### `ThreadsModel.applyTransaction(t)`
+
+Adds, replaces and removes messages (a row of an update that is not held is added).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add?: ThreadMessage[], update?: ThreadMessage[], remove?: string[]}` |  |
+
+Returns `void`.
+
+#### `ThreadsModel.setOpen(id, open)`
+
+Opens or closes a thread.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `open` | `boolean` |  |
+
+Returns `void`.
+
+#### `ThreadsModel.isOpen(id)`
+
+Whether a thread is open.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `boolean`: whether the thread is open.
+
+#### `ThreadsModel.groups()`
+
+The threads in order of their first message, each with its messages in order of time then arrival, the count to show and whether it is the host's.
+
+Returns `Array<{id: string, title: string, messages: Object[], count: number, loaded: boolean, open: boolean}>`.
+
+#### `ThreadsModel.items()`
+
+The rows to draw top to bottom: a heading per thread and, for an open thread, its messages.
+
+Returns `Array<{type: ('head'\|'message'), key: string, group: Object, message?: Object, index?: number}>`.
+
+#### `ThreadsModel.setHeight(key, px)`
+
+Takes the height a row was measured at.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` | a message id or "h:&lt;thread&gt;" |
+| `px` | `number` | the height measured |
+
+Returns `boolean`: whether it changed.
+
+#### `ThreadsModel.window(top, height, overscan)`
+
+The rows in view: the index range to draw (a little beyond the edges) and the space above and below it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `top` | `number` | the scroll position |
+| `height` | `number` | the view's height |
+| `[overscan=3]` | `number` | rows beyond each edge |
+
+Returns `{start: number, end: number, before: number, after: number, total: number}`.
+
+#### `ThreadsModel.topOf(key)`
+
+Where a row starts.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+
+Returns `number`: the top of a row (-1 when it is not drawn: a closed thread).
+
+#### `ThreadsModel.indexOf(key)`
+
+The place of a row.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+
+Returns `number`: the row's index in items(), or -1.
+
+#### `ThreadsModel.begin(id, meta)`
+
+A provisional message (streaming): it holds no words yet.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `meta` | `{author: *, role?: string, thread?: string, at?: *}` |  |
+
+Returns `void`.
+
+#### `ThreadsModel.append(id, words)`
+
+Adds words to a provisional message.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `words` | `string` | added to the end of the provisional message |
+
+Returns `boolean`: whether it is one.
+
+#### `ThreadsModel.commit(id, o)`
+
+Keeps a provisional message.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `[o]` | `{ref?: string, body?: string}` | the message becomes a normal one (under a new id, with another body, when given) |
+
+Returns `boolean`: whether it was one.
+
+#### `ThreadsModel.abort(id)`
+
+Drops a provisional message.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `boolean`: whether a provisional message was removed (nothing of it stays).
+
+#### `ThreadsModel.table()`
+
+The messages as table rows: Thread, Time, Author, Role, State, Message.
+
+Returns `string[][]`.
+
+### `THREAD_ROW`
+
+The estimated height of a message and of a thread's heading, in pixels (a measured height replaces the estimate).
+
+### `timeOf(at)`
+
+The time of a message as a number: a number is itself, a Date its time, a string its parsed date; anything else is NaN (sorted last).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `at` | `*` |  |
+
+Returns `number`.
+
+## drishti_threads-element.js
+
+### `THREADS_ELEMENT`
+
+The element's tag name.
+
+### `defineThreadsElement(registry, win)`
+
+Defines &lt;drishti-threads&gt; in a registry (once).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[registry]` | `CustomElementRegistry` | default: the window's |
+| `[win]` | `Window` | the window whose HTMLElement the element extends |
+
+Returns `boolean`: whether it was defined now.
+
 ## drishti_threads.js
 
 ### `THREADS_PART`

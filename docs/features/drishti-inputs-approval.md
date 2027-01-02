@@ -92,6 +92,8 @@ Every name below is on [the library's reference](../api/drishti-inputs-approval.
 | [`actionKeys`](../api/drishti-inputs-approval.md#actionkeysactions-taken) | function | The letter that triggers each action (the first letter of its label when unique among the actions and not one of the panel's own keys). |
 | [`amendment`](../api/drishti-inputs-approval.md#amendmentbefore-after) | function | What an amendment changed: |
 | [`deadlineMs`](../api/drishti-inputs-approval.md#deadlinemsv) | function | A time as milliseconds, or null. |
+| [`ApprovalPanel`](../api/drishti-inputs-approval.md#class-approvalpanel) | class | The approval panel. |
+| [`APPROVAL_EVENTS`](../api/drishti-inputs-approval.md#approval_events) | constant | Every event the approval panel emits (on panel.on, and as drishti:&lt;name&gt; on its host). |
 | [`APPROVAL_PART`](../api/drishti-inputs-approval.md#approval_part) | constant | The part's name. |
 
 ### Types

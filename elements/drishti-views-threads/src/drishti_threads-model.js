@@ -72,7 +72,7 @@ export class ThreadsModel {
     (Array.isArray(o.messages) ? o.messages : []).forEach((m) => { if (m && m.id !== undefined) { this.byId.set(text(m.id), norm(m, this.seq++)); } });
   }
 
-  /** @param {function(): void} fn called after every change @returns {function(): void} */
+  /** Listens to the model. @param {function(): void} fn called after every change @returns {function(): void} stops listening */
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
 
   /** @private */
@@ -81,7 +81,7 @@ export class ThreadsModel {
   /** @returns {number} the messages held */
   get size() { return this.byId.size; }
 
-  /** @param {string} id @returns {?Object} the message held (a copy of its fields) */
+  /** The message of an id. @param {string} id @returns {?Object} the message held (a copy of its fields) */
   get(id) { return this.byId.get(text(id)) || null; }
 
   /**
@@ -100,10 +100,10 @@ export class ThreadsModel {
     this.changed();
   }
 
-  /** @param {string} id @param {boolean} open @returns {void} */
+  /** Opens or closes a thread. @param {string} id @param {boolean} open @returns {void} */
   setOpen(id, open) { this.explicit.set(text(id), open !== false); this.changed(); }
 
-  /** @param {string} id @returns {boolean} whether the thread is open */
+  /** Whether a thread is open. @param {string} id @returns {boolean} whether the thread is open */
   isOpen(id) {
     if (this.explicit.has(id)) { return this.explicit.get(id); }
     if (Array.isArray(this.mode)) { return this.mode.map(text).indexOf(id) >= 0; }
@@ -156,7 +156,7 @@ export class ThreadsModel {
     return this.cache.idx;
   }
 
-  /** @param {string} key a message id or "h:<thread>" @param {number} px the height measured @returns {boolean} whether it changed */
+  /** Takes the height a row was measured at. @param {string} key a message id or "h:<thread>" @param {number} px the height measured @returns {boolean} whether it changed */
   setHeight(key, px) {
     if (!(px > 0) || this.heights.get(key) === px) { return false; }
     this.heights.set(key, px);
@@ -192,10 +192,10 @@ export class ThreadsModel {
     return { start: start, end: stop, before: o[start], after: o[n] - o[stop], total: o[n] };
   }
 
-  /** @param {string} key @returns {number} the top of a row (-1 when it is not drawn: a closed thread) */
+  /** Where a row starts. @param {string} key @returns {number} the top of a row (-1 when it is not drawn: a closed thread) */
   topOf(key) { const i = this.index().get(key); return i === undefined ? -1 : this.offsets()[i]; }
 
-  /** @param {string} key @returns {number} the row's index in items(), or -1 */
+  /** The place of a row. @param {string} key @returns {number} the row's index in items(), or -1 */
   indexOf(key) { const i = this.index().get(key); return i === undefined ? -1 : i; }
 
   /**
@@ -209,10 +209,10 @@ export class ThreadsModel {
     this.changed();
   }
 
-  /** @param {string} id @param {string} words added to the end of the provisional message @returns {boolean} whether it is one */
+  /** Adds words to a provisional message. @param {string} id @param {string} words added to the end of the provisional message @returns {boolean} whether it is one */
   append(id, words) { const m = this.byId.get(text(id)); if (!m || !m.provisional) { return false; } m.body = text(m.body) + text(words); return true; }
 
-  /** @param {string} id @param {{ref?: string, body?: string}} [o] the message becomes a normal one (under a new id, with another body, when given) @returns {boolean} */
+  /** Keeps a provisional message. @param {string} id @param {{ref?: string, body?: string}} [o] the message becomes a normal one (under a new id, with another body, when given) @returns {boolean} whether it was one */
   commit(id, o) {
     const m = this.byId.get(text(id));
     if (!m || !m.provisional) { return false; }
@@ -225,7 +225,7 @@ export class ThreadsModel {
     return true;
   }
 
-  /** @param {string} id @returns {boolean} whether a provisional message was removed (nothing of it stays) */
+  /** Drops a provisional message. @param {string} id @returns {boolean} whether a provisional message was removed (nothing of it stays) */
   abort(id) {
     const m = this.byId.get(text(id));
     if (!m || !m.provisional) { return false; }

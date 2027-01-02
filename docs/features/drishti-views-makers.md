@@ -31,6 +31,24 @@ Every name below is on [the library's reference](../api/drishti-views-makers.md)
 
 | Name | Kind | What it is |
 |---|---|---|
+| [`exportPanel`](../api/drishti-views-makers.md#exportpanelctx-frame-format) | function | One panel's download. |
+| [`columnMenu`](../api/drishti-views-makers.md#columnmenuview-col-opener) | function | Opens a column's funnel menu on a table. |
+| [`MAKER_WORDS`](../api/drishti-views-makers.md#maker_words) | constant | The words registered. |
+| [`drill`](../api/drishti-views-makers.md#drillbody-panel-ctx) | function | Draws a table that has levels as a drill table. |
+| [`chartExtras`](../api/drishti-views-makers.md#chartextrasctx-kind-box-el-table-panel) | function | Draws a chart's chrome around its picture and keeps it current. |
+| [`phoneBody`](../api/drishti-views-makers.md#phonebodyctx-panel) | function | The phone tier of a panel: |
+| [`computeStrip`](../api/drishti-views-makers.md#computestripctx-strip-panel) | function | Draws the strip of a computed source (compute.state, never a blank panel): |
+| [`liveChart`](../api/drishti-views-makers.md#livechartc-box-panel-ds-ctx) | function | The maker of a chart panel that follows a live table with `last`: |
+| [`LiveWindow`](../api/drishti-views-makers.md#class-livewindow) | class | The logic of one live chart panel: |
+| [`lastChoices`](../api/drishti-views-makers.md#lastchoicesd) | function | The windows a chart panel offers (DataChart.last), or null when it offers none. |
+| [`windowText`](../api/drishti-views-makers.md#windowtextms) | function | A window as the chip says it: |
+| [`bucketOf`](../api/drishti-views-makers.md#bucketofd) | function | The width of a time bucket a chart panel asks for (DataChart.bucketMs, Rachana 1.8, SPEC 2.16.4), or 0. |
+| [`explorer`](../api/drishti-views-makers.md#explorero) | function | The explorer over a grid: |
+| [`asksExplorer`](../api/drishti-views-makers.md#asksexplorerkind-d) | function | Whether a panel's data asks for the explorer: |
+| [`explorerFields`](../api/drishti-views-makers.md#explorerfieldsd-field) | function | The fields a reader may regroup by: |
+| [`pivotChart`](../api/drishti-views-makers.md#pivotchartanswer-chart) | function | The chart of a pivot answer (the grid's own: |
+| [`chartSpecOf`](../api/drishti-views-makers.md#chartspecofpc-title) | function | The rows and the spec drishti-chart draws a pivotChart as. |
+| [`EXPLORER_VIEWS`](../api/drishti-views-makers.md#explorer_views) | constant | The views of the explorer, in the order of the switch. |
 | [`MAKERS_PART`](../api/drishti-views-makers.md#makers_part) | constant | The part's name. |
 | [`MAKERS`](../api/drishti-views-makers.md#makers) | constant | Every kind the part draws, with its library and its function. |
 | [`make`](../api/drishti-views-makers.md#makekind-box-panel-ds-ctx) | function | Draws one panel of a dataset or flow kind: |

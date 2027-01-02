@@ -75,7 +75,12 @@ export function pivotChart(answer, chart) {
   return { kind: chart === 'line' || chart === 'heatmap' ? chart : 'bar', x: rows.map((r) => String(r.label)), series: series, measure: measure };
 }
 
-/** The rows and the spec drishti-chart draws a pivotChart as. */
+/**
+ * The rows and the spec drishti-chart draws a pivotChart as.
+ * @param {{kind: string, x: Array<string>, series: Array<{name: string, values: Array<?number>}>, measure: string}} pc what pivotChart() made
+ * @param {string} [title]
+ * @returns {Object} the chart spec
+ */
 export function chartSpecOf(pc, title) {
   if (pc.kind === 'heatmap') {
     const data = [];

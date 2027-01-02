@@ -20,6 +20,7 @@ import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { say, iconInto, disabledWords } from '../../drishti-views-core/src/drishti_index.js';
 
 /**
+ * Draws a row's actions into its last cell.
  * @param {Object} ctx the painter's context
  * @param {string} panelId
  * @param {HTMLElement} td the row's last cell

@@ -95,6 +95,55 @@ A time as milliseconds, or null.
 
 Returns `?number`.
 
+## drishti_approval-view.js
+
+### class `ApprovalPanel`
+
+The approval panel. Events: decided {decision, hash}, stale {}, edited {hash}, cancelled {}, next {}, previous {}.
+
+#### `new ApprovalPanel(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` | the element it fills |
+| `options` | `ApprovalOptions` |  |
+
+#### `ApprovalPanel.setRequest(r)`
+
+Puts a request on the panel (a new one for a host's list, or the reloaded one).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `r` | `import('./drishti_approval-model.js').ApprovalRequest` |  |
+
+Returns `void`.
+
+#### `ApprovalPanel.choose(a)`
+
+Chooses an action as the person would; decide() gets this.shownHash, the hash as shown.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `{id: string, label: string, needsReason: boolean}` |  |
+
+Returns `Promise<boolean>`: whether it was decided.
+
+#### `ApprovalPanel.startEdit()`
+
+Opens the edit step: a form on the request's schema.
+
+Returns `void`.
+
+#### `ApprovalPanel.destroy()`
+
+Takes the panel out.
+
+Returns `void`.
+
+### `APPROVAL_EVENTS`
+
+Every event the approval panel emits (on panel.on, and as drishti:&lt;name&gt; on its host).
+
 ## drishti_approval.js
 
 ### `APPROVAL_PART`

@@ -59,7 +59,11 @@ export function bucketOf(d) {
   return d && typeof d.bucketMs === 'number' && isFinite(d.bucketMs) && d.bucketMs > 0 ? d.bucketMs : 0;
 }
 
-/** A window as the chip says it: 30000 is 30s, 60000 is 1m, 3600000 is 1h. */
+/**
+ * A window as the chip says it: 30000 is 30s, 60000 is 1m, 3600000 is 1h.
+ * @param {number} ms
+ * @returns {string}
+ */
 export function windowText(ms) {
   if (ms % 3600000 === 0) { return ms / 3600000 + 'h'; }
   if (ms % 60000 === 0) { return ms / 60000 + 'm'; }
@@ -106,7 +110,7 @@ export class LiveWindow {
   /** @private rows oldest first (the sort is stable: rows of one instant keep their order) */
   sorted(rows) { return rows.map((r, i) => [r, i, timeOf(r[this.x])]).sort((a, b) => (a[2] === b[2] ? a[1] - b[1] : (isNaN(a[2]) ? -1 : isNaN(b[2]) ? 1 : a[2] - b[2]))).map((e) => e[0]); }
 
-  /** The rows to draw: the window back from the newest x, oldest first; while paused, the rows as they were. */
+  /** The rows to draw: the window back from the newest x, oldest first; while paused, the rows as they were. @returns {Object[]} */
   rows() {
     const all = this.paused && this.frozen ? this.frozen : this.sorted(Array.from(this.held.values()));
     let newest = -Infinity;
@@ -114,16 +118,16 @@ export class LiveWindow {
     return newest === -Infinity ? all.slice() : all.filter((r) => { const t = timeOf(r[this.x]); return isNaN(t) || newest - t <= this.ms; });
   }
 
-  /** @param {number} ms the window the reader picked */
+  /** Takes the window the reader picked. @param {number} ms the window the reader picked @returns {void} */
   setWindow(ms) { this.ms = ms; }
 
-  /** The reader pauses: the chart keeps the rows it shows. */
+  /** The reader pauses: the chart keeps the rows it shows. @returns {void} */
   pause() { if (!this.paused) { this.frozen = this.sorted(Array.from(this.held.values())); this.paused = true; this.behind = 0; } }
 
-  /** The reader resumes: the rows that came meanwhile are drawn. */
+  /** The reader resumes: the rows that came meanwhile are drawn. @returns {void} */
   resume() { this.paused = false; this.frozen = null; this.behind = 0; }
 
-  /** @returns {string} live, paused or stale: what the status chip says (the reader's pause wins over the feed's state) */
+  /** What the status chip says. @returns {string} live, paused or stale (the reader's pause wins over the feed's state) */
   status() { return this.paused ? 'paused' : this.stale ? 'stale' : 'live'; }
 }
 

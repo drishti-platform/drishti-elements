@@ -43,7 +43,7 @@ export class BoardModel {
     (o.rows || []).forEach((r) => { if (r && r[this.key] !== undefined) { this.byId.set(text(r[this.key]), r); } });
   }
 
-  /** @param {function(): void} fn @returns {function(): void} */
+  /** Calls fn after every change. @param {function(): void} fn @returns {function(): void} stops listening */
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
 
   /** @private */
@@ -52,10 +52,10 @@ export class BoardModel {
   /** @returns {number} the cards held */
   get size() { return this.byId.size; }
 
-  /** @param {string} id @returns {?Object} the row */
+  /** The row of an id. @param {string} id @returns {?Object} the row */
   get(id) { return this.byId.get(text(id)) || null; }
 
-  /** @param {(Object|function)} c the host's counts @returns {void} */
+  /** New counts per column from the host. @param {(Object|function)} c the host's counts @returns {void} */
   setCounts(c) { this.counts = c || null; this.changed(); }
 
   /** @private where a row is: its column key (OTHER when its value is not listed, or is restricted) and lane value */
@@ -91,19 +91,19 @@ export class BoardModel {
     return this.cache;
   }
 
-  /** @returns {Array<{value: string, label: string, other: boolean}>} the columns drawn, in order */
+  /** The columns of the board. @returns {Array<{value: string, label: string, other: boolean}>} the columns drawn, in order */
   columns() { return this.build().columns; }
 
-  /** @returns {Array<{value: string, label: string}>} the lanes (one unnamed lane when the board has none) */
+  /** The swimlanes. @returns {Array<{value: string, label: string}>} the lanes (one unnamed lane when the board has none) */
   lanes() { return this.build().lanes; }
 
   /** @returns {number} the rows left out because their column is not listed and `other` is "hide" */
   get leftOut() { return this.build().left; }
 
-  /** @param {string} lane @param {string} column @returns {string[]} the ids of the cards in a cell, in the order given */
+  /** The cards of a cell. @param {string} lane @param {string} column @returns {string[]} the ids of the cards in a cell, in the order given */
   ids(lane, column) { return this.build().cells.get(lane + SEP + column) || []; }
 
-  /** @param {string} lane @param {string} column @returns {Object[]} the rows of a cell */
+  /** The rows of a cell. @param {string} lane @param {string} column @returns {Object[]} the rows of a cell */
   rows(lane, column) { return this.ids(lane, column).map((id) => this.byId.get(id)); }
 
   /**

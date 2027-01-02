@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **Every export of the stable libraries is documented and typed** (drishti-inputs-approval, drishti-tree-sequence, drishti-views-board, -makers,
+  -overlays, -pages, -threads): names the entries exported in a list of their own were missing from the reference and the type declarations.
 - **Preview, interface trimmed:** helpers that only the libraries themselves use are no longer exported.
   `drishti-sandbox`: `messageSize`, `checkFrameMessage`.
   `drishti-designer-rules`: `contrastInk`, `kindWord`, `changeKind`, `rowProblem`.

@@ -56,6 +56,8 @@ DOC_DECL = re.compile(r"/\*\*((?:(?!\*/).)*?)\*/\s*\n\s*(export\s+)?((?:async\s+
 ANY_DECL = re.compile(r"^export\s+(?:(?:async\s+)?function\*?\s+(" + NAME + r")|class\s+(" + NAME + r")|const\s+(" + NAME + r"))", re.M)
 METHOD = re.compile(r"/\*\*((?:(?!\*/).)*?)\*/\s*\n\s*(?:static\s+)?(?:async\s+)?(" + NAME + r")\s*\(([^)]*)\)\s*\{", re.S)
 TYPEDEF = re.compile(r"/\*\*((?:(?!\*/).)*?@(?:typedef|callback)\s(?:(?!\*/).)*?)\*/", re.S)
+IMPORT_LIST = re.compile(r"^import\s*\{([^}]*)\}\s*from\s*['\"]([^'\"]+)['\"]", re.M)
+LOCAL_LIST = re.compile(r"^export\s*\{([^}]*)\}\s*;", re.M)
 EXPORT_LIST = re.compile(r"^export\s*\{([^}]*)\}\s*from\s*['\"]([^'\"]+)['\"]", re.M)
 
 
@@ -148,6 +150,17 @@ def exports_of(entry: Path) -> list[tuple[str, Path]]:
             if part:
                 public = part.split(" as ")[-1].strip()
                 module, own = resolve(part.split(" as ")[0].strip(), (entry.parent / m.group(2)).resolve())
+                if own != public:
+                    DECLARED[(public, str(module))] = own
+                out.append((public, module))
+    imported = {part.split(" as ")[-1].strip(): (part.split(" as ")[0].strip(), m.group(2))
+                for m in IMPORT_LIST.finditer(text) for part in m.group(1).split(",") if part.strip()}
+    for m in LOCAL_LIST.finditer(text):                             # export { A, B }; of names the entry imported
+        for part in m.group(1).split(","):
+            local, public = part.strip().split(" as ")[0].strip(), part.strip().split(" as ")[-1].strip()
+            if local in imported:
+                name, spec = imported[local]
+                module, own = resolve(name, (entry.parent / spec).resolve())
                 if own != public:
                     DECLARED[(public, str(module))] = own
                 out.append((public, module))

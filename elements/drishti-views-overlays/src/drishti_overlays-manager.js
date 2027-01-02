@@ -43,7 +43,7 @@ export class OverlayManager {
     this.serial = 0;
   }
 
-  /** @returns {string[]} the ids open now, the first opened first */
+  /** The open overlays. @returns {string[]} the ids open now, the first opened first */
   ids() { return this.stack.map((e) => e.id); }
 
   /**

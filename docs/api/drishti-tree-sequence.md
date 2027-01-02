@@ -151,6 +151,220 @@ Stops the timers and watchers and empties the host.
 
 Returns `void`.
 
+## drishti_sequence-model.js
+
+### class `SequenceModel`
+
+The pure state of a sequence diagram.
+
+#### `new SequenceModel(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `import('./drishti_sequence.js').SequenceOptions` |  |
+
+#### `SequenceModel.onChange(fn)`
+
+Listens to every change.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`.
+
+#### `SequenceModel.lifelines()`
+
+The lifelines now (folded groups as one).
+
+Returns `SequenceLifeline[]`.
+
+#### `SequenceModel.groups()`
+
+The group names.
+
+Returns `string[]`.
+
+#### `SequenceModel.isFolded(g)`
+
+Whether a group is folded.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `g` | `string` |  |
+
+Returns `boolean`.
+
+#### `SequenceModel.foldGroup(group, folded)`
+
+Folds or unfolds a group.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `group` | `string` |  |
+| `folded` | `boolean` |  |
+
+Returns `boolean`: whether it changed.
+
+#### `SequenceModel.setAxis(a)`
+
+Changes the axis.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `('time'\|'ordinal')` |  |
+
+Returns `string`: the axis now.
+
+#### `SequenceModel.event(id)`
+
+One event by id, or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `?Object`.
+
+#### `SequenceModel.select(id)`
+
+Selects an event (null: none).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `?string` |  |
+
+Returns `?string`: the id selected.
+
+#### `SequenceModel.step(id, dir)`
+
+The id one step from an event in time order (from none: the first for +1, the last for -1); the end stays at the end.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `?string` |  |
+| `dir` | `number` |  |
+
+Returns `?string`.
+
+#### `SequenceModel.nextCritical(id)`
+
+The next critical event after one (wrapping), in time order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `?string` |  |
+
+Returns `?string`.
+
+#### `SequenceModel.applyTransaction(t)`
+
+Adds, updates and removes events. An update merges the given fields.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add: Object[], update: Object[], remove: string[]}` |  |
+
+Returns `{added: number, updated: number, removed: number}`.
+
+#### `SequenceModel.zoom(f)`
+
+Zooms the rows (above 1: further apart).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `number` |  |
+
+Returns `number`: the scale.
+
+#### `SequenceModel.reset()`
+
+Shows the rows at the first scale again.
+
+Returns `number`.
+
+#### `SequenceModel.height(rowH)`
+
+The height of everything in pixels.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rowH` | `number` |  |
+
+Returns `number`.
+
+#### `SequenceModel.width(colW)`
+
+The width of everything in pixels.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `colW` | `number` |  |
+
+Returns `number`.
+
+#### `SequenceModel.layout(w)`
+
+The layout of a window: only the lifelines and rows in view (virtual in both directions), activation bars and axis ticks.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `w` | `{top: number, height: number, rowH: number, colW: number, left?: number, width?: number}` | pixels |
+
+Returns `{lifelines: SequenceLifeline[], rows: SequenceRow[], activations: Object[], ticks: Object[], total: number, width: number}`.
+
+#### `SequenceModel.yOf(id, rowH)`
+
+The y in pixels of an event's row, or -1.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `rowH` | `number` |  |
+
+Returns `number`.
+
+#### `SequenceModel.xOf(pid, colW)`
+
+The x in pixels of a lifeline by participant id, or -1.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `pid` | `string` |  |
+| `colW` | `number` |  |
+
+Returns `number`.
+
+#### `SequenceModel.table()`
+
+Every event as a table, the text alternative: critical rows first (in time order) when `critical` is set, else time order. A restricted label stays restricted (the caller writes it).
+
+Returns `{head: string[], rows: Array<Array<*>>}`.
+
+#### `SequenceModel.name(id, atText)`
+
+The words a screen reader gets for an event: "&lt;at&gt; &lt;from&gt; to &lt;to&gt;: &lt;label&gt;, &lt;status&gt;" (a restricted value reads its words).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `[atText]` | `string` | the time as the view writes it (default: the number) |
+
+Returns `string`.
+
+## drishti_sequence-element.js
+
+### `defineSequenceElement(registry, win)`
+
+Defines &lt;drishti-sequence&gt; in a registry (once; the part does it when it loads in a page).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[registry]` | `CustomElementRegistry` | default: the window's |
+| `[win]` | `Window` | the window whose HTMLElement the element extends |
+
+Returns `boolean`: whether it was defined now.
+
 ## drishti_sequence.js
 
 ### `SEQUENCE_PART`

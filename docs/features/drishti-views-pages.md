@@ -31,6 +31,12 @@ Every name below is on [the library's reference](../api/drishti-views-pages.md) 
 
 | Name | Kind | What it is |
 |---|---|---|
+| [`PAGES_WORDS`](../api/drishti-views-pages.md#pages_words) | constant | The words registered. |
+| [`icon`](../api/drishti-views-pages.md#iconslot-name-ctx) | function | Draws an icon into an (aria-hidden) slot once the icons part is in the page; |
+| [`alertEl`](../api/drishti-views-pages.md#alertelctx-a-page-panel) | function | An alert drawn from an Alert record. |
+| [`bannerEls`](../api/drishti-views-pages.md#bannerelsctx-p) | function | The banners above a view whose provenance says part of it did not answer (``partial``, with ``missing``: |
+| [`rowActions`](../api/drishti-views-pages.md#rowactionsctx-panelid-td-actions) | function | Draws a row's actions into its last cell. |
+| [`submitBar`](../api/drishti-views-pages.md#submitbarctl) | function | Draws each button after the last control it applies and answers Enter in a field of its controls. |
 | [`PAGES_PART`](../api/drishti-views-pages.md#pages_part) | constant | The part's name. |
 | [`PAGE_KINDS`](../api/drishti-views-pages.md#page_kinds) | constant | The kinds the part draws. |
 | [`paint`](../api/drishti-views-pages.md#paintkind-body-panel-ctx) | function | Draws one panel of a page kind into its body. |
