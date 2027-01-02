@@ -19,6 +19,7 @@
    suite. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
 import * as U from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 import { UploadList } from '../../elements/drishti-inputs-runs/src/drishti_index.js';
@@ -257,4 +258,36 @@ test('file drop: many files send one typed reply each, on file and together on d
   assert.deepEqual(done.replies.map((x) => [x.path, x.status, x.reply.handle]), [['a.jsonl', 201, 'h1'], ['in/b.jsonl', 409, '']]);
   assert.equal(done.reply, null);                                               // several files: read `replies`
   assert.equal(done.body.length, 2);
+});
+
+/* what a Sutra may read of an event: its manifest's fields, less those marked x-code (code only), through arrays, unions and named types */
+const manifest = JSON.parse(readFileSync(new URL('../../elements/drishti_kinds.json', import.meta.url), 'utf8')).kinds.find((k) => k.kind === 'el.file-drop');
+const DEFS = JSON.parse(readFileSync(new URL('../../elements/drishti-inputs-core/drishti_options.schema.json', import.meta.url), 'utf8')).$defs;
+const readable = (schema, value) => {
+  if (!schema || 'x-code' in schema || value === null || value === undefined) { return undefined; }
+  if (schema.$ref) { return readable(DEFS[schema.$ref.split('/').pop()], value); }
+  if (schema.anyOf) { return readable(schema.anyOf.find((s) => s.type !== 'null'), value); }
+  if (schema.type === 'array') { return value.map((v) => readable(schema.items, v)); }
+  if (schema.properties) { return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, readable(schema.properties[k], v)])); }
+  assert.ok(['string', 'number', 'boolean', 'integer'].includes(schema.type), 'an open shape a Sutra could read: ' + JSON.stringify(schema));
+  return value;
+};
+
+test('file drop: nothing seeded in the raw server answer is readable by a Sutra, for one file or several', async () => {
+  const seed = 'SEEDED-SECRET';
+  const answer = JSON.stringify(reply('h1', { sha256: seed, token: { inner: seed }, checks: [{ name: 'scan', ok: true, words: 'ok', detail: seed }] }));
+  for (const many of [false, true]) {
+    const p = fakePage(), host = p.host();
+    const c = new FileDrop(host, { multiple: many });
+    const got = listen(host, ['done', 'file']);
+    answering(p, [[201, answer], [201, answer]]);
+    if (many) { c.takeMany([{ file: file('a.jsonl'), path: 'a.jsonl' }, { file: file('b.jsonl'), path: 'b.jsonl' }]); await c.sendMany(() => '/up'); } else { c.take(file('a.jsonl')); await c.send('/up'); }
+    assert.equal(got.length, many ? 3 : 1);
+    for (const [name, detail] of got) {
+      assert.match(JSON.stringify(detail), new RegExp(seed), 'the seed is in the event for a page script');
+      const seen = JSON.stringify(readable(manifest.eventDetail[name].detail, detail));
+      assert.doesNotMatch(seen, new RegExp(seed), name);
+      assert.match(seen, /"handle":"h1"/, name);
+    }
+  }
 });

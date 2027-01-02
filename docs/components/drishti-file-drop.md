@@ -166,6 +166,16 @@ The zone takes focus and Enter opens the file chooser, so dragging is never requ
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 
+## Sending the file
+
+The element has no upload address, on purpose: it only takes the file and says so with `drishti:pick`. The page decides where it goes and calls `send(url)` on the element's component, which streams the file as the body of a POST and raises `drishti:progress` and `drishti:done`.
+
+```js
+const drop = document.querySelector('drishti-file-drop');
+drop.addEventListener('drishti:pick', () => { drop.component.send('/uploads').catch((e) => console.error(e)); });
+drop.addEventListener('drishti:done', (e) => console.log(e.detail.status, e.detail.reply));
+```
+
 ## In a framework
 
 The kits ([KITS.md](../KITS.md)) give the element as a component of each framework, typed from the same reading of the code.
