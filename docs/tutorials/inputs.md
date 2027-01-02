@@ -2116,7 +2116,274 @@ Drishti.elements.load('drishti-inputs-approval').then(() => {
 </script>
 ```
 
-## Step 27: What-if controls
+## Step 27: Job progress
+
+The runs of a long job from the rows your server sends: the newest as a bar or as named steps, the earlier ones as a list; each end said once; Cancel only asks.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=examples).
+
+### A nightly revaluation
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=examples&ex=0).
+
+The newest run as a bar with its step and words, two earlier runs under it; Cancel raises cancel for your page to confirm.
+
+```js
+<drishti-progress></drishti-progress>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-progress');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: [
+        {
+          id: 'R-3',
+          state: 'running',
+          step: 2,
+          of: 4,
+          percent: 55,
+          words: 'Pricing 1,240 of 2,250 positions',
+          started: '2026-12-31T09:12:00Z'
+        },
+        {
+          id: 'R-2',
+          state: 'done',
+          words: '2,248 positions',
+          started: '2026-12-30T09:10:00Z',
+          ended: '2026-12-30T09:31:00Z',
+          by: 'A. Rao'
+        },
+        {
+          id: 'R-1',
+          state: 'failed',
+          words: 'The market data was not ready',
+          started: '2026-12-29T09:10:00Z',
+          ended: '2026-12-29T09:11:00Z',
+          by: 'M. Ito'
+        }
+      ],
+      cancel: true,
+      label: 'Nightly revaluation'
+    },
+    onCancel: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+### Named steps
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=examples&ex=1).
+
+With steps the newest run is drawn as the list of steps, the current one marked.
+
+```js
+<drishti-progress></drishti-progress>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-progress');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      rows: [
+        {
+          id: 'R-3',
+          state: 'running',
+          step: 2,
+          of: 4,
+          percent: 55,
+          words: 'Pricing 1,240 of 2,250 positions',
+          started: '2026-12-31T09:12:00Z'
+        }
+      ],
+      steps: ['Load trades', 'Price', 'Aggregate', 'Publish'],
+      label: 'Steps of the run'
+    }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=progress&tab=examples&ex=2).
+
+The label as an attribute, the rows as the value property and a handler for each event (see the console).
+
+```js
+<drishti-progress label="Month-end load"></drishti-progress>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-progress');
+  Drishti.elements.kits.bindElement(el, {
+    options: { cancel: true },
+    value: [
+      {
+        id: 'R-3',
+        state: 'running',
+        step: 2,
+        of: 4,
+        percent: 55,
+        words: 'Pricing 1,240 of 2,250 positions',
+        started: '2026-12-31T09:12:00Z'
+      },
+      {
+        id: 'R-2',
+        state: 'done',
+        words: '2,248 positions',
+        started: '2026-12-30T09:10:00Z',
+        ended: '2026-12-30T09:31:00Z',
+        by: 'A. Rao'
+      },
+      {
+        id: 'R-1',
+        state: 'failed',
+        words: 'The market data was not ready',
+        started: '2026-12-29T09:10:00Z',
+        ended: '2026-12-29T09:11:00Z',
+        by: 'M. Ito'
+      }
+    ],
+    disabled: false,
+    onDone: function (detail) { console.log(detail); },
+    onFailed: function (detail) { console.log(detail); },
+    onCancelled: function (detail) { console.log(detail); },
+    onCancel: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+## Step 28: Bulk Save bar
+
+The changes made in a table or grid and its ticked rows, counted in words; Save sends every change at once and keeps them until your server answers; actions on the selection.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=examples).
+
+### Two changed limits and a selection
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=examples&ex=0).
+
+The page reports each cell change and the ticked rows; Save raises save once with the records, and the stand-in server takes them.
+
+```js
+<drishti-bulk-bar></drishti-bulk-bar>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-bulk-bar');
+  Drishti.elements.kits.bindElement(el, {
+    options: { max: 50, actions: [{ id: 'approve', label: 'Approve' }], label: 'Limit changes' },
+    onSave: function (detail, e) { console.log('save', detail.records); setTimeout(function () { e.target.component.saved(); }, 400); }
+  });
+  el.component.change('L-7', 'limit', 6000000, { original: 5000000, version: 3 });
+  el.component.change('L-9', 'limit', 2500000, { original: 2000000, version: 8 });
+  el.component.setSelection(['L-7', 'L-9', 'L-12']);
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk-bar&tab=examples&ex=1).
+
+The label and max as attributes and a handler for each event (see the console).
+
+```js
+<drishti-bulk-bar label="Row changes" max="100"></drishti-bulk-bar>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-bulk-bar');
+  Drishti.elements.kits.bindElement(el, {
+    options: { actions: [{ id: 'close', label: 'Close' }] },
+    disabled: false,
+    onChange: function (detail) { console.log(detail); },
+    onSave: function (detail) { console.log(detail); },
+    onDiscard: function (detail) { console.log(detail); },
+    onAction: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+## Step 29: Upload file list
+
+Files on their way to your server: a large drop area, then a card per file with its state in words, its own bar, the server's checks and Cancel or Remove; a wrong file is refused before it is sent.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=upload-list&tab=examples).
+
+### Up to three data files
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=upload-list&tab=examples&ex=0).
+
+Drop or choose files: the handler stands in for your server, reports the bytes sent, then a reply whose checks pass.
+
+```js
+<drishti-upload-list></drishti-upload-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-upload-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { accept: ['.jsonl', '.gz'], multiple: 3, maxBytes: 2147483648, label: 'Position files' },
+    onSend: function (detail, e) {
+      const list = e.target.component;
+      let sent = 0;
+      const tick = setInterval(function () {
+        sent = Math.min(detail.file.size, sent + Math.max(1, Math.ceil(detail.file.size / 5)));
+        list.setProgress(detail.id, sent, detail.file.size);
+        if (sent >= detail.file.size) {
+          clearInterval(tick);
+          list.setReply(detail.id, { handle: 'H-' + detail.id, name: detail.file.name, bytes: detail.file.size, mediaType: 'application/x-ndjson', checks: [{ name: 'columns', ok: true, words: 'Every column is known' }] });
+        }
+      }, 300);
+    },
+    onFiles: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+### Every attribute and event
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=upload-list&tab=examples&ex=1).
+
+The label as an attribute, the disabled state as a property, and a handler for each event (see the console).
+
+```js
+<drishti-upload-list label="Trade file"></drishti-upload-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-runs', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-upload-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { accept: ['.jsonl'] },
+    disabled: false,
+    onSend: function (detail, e) {
+      const list = e.target.component;
+      let sent = 0;
+      const tick = setInterval(function () {
+        sent = Math.min(detail.file.size, sent + Math.max(1, Math.ceil(detail.file.size / 5)));
+        list.setProgress(detail.id, sent, detail.file.size);
+        if (sent >= detail.file.size) {
+          clearInterval(tick);
+          list.setReply(detail.id, { handle: 'H-' + detail.id, name: detail.file.name, bytes: detail.file.size, mediaType: 'application/x-ndjson', checks: [{ name: 'columns', ok: true, words: 'Every column is known' }] });
+        }
+      }, 300);
+    },
+    onRemove: function (detail) { console.log(detail); },
+    onFiles: function (detail) { console.log(detail); },
+    onRefused: function (detail) { console.log(detail); },
+    onReady: function (detail) { console.log(detail); }
+  });
+});
+</script>
+```
+
+## Step 30: What-if controls
 
 A slider, a stepper or a range for an assumption: your server is asked once the value rests, an answer to an older value is dropped, and a failure shows a Retry.
 
@@ -2194,7 +2461,7 @@ Drishti.elements.load('drishti-inputs-filters').then(() => {
 </script>
 ```
 
-## Step 28: Query builder
+## Step 31: Query builder
 
 Conditions as chips joined by AND: pick a field, an operator and a value (Enter adds), remove with x or Backspace. The same query is text that can be typed or pasted.
 

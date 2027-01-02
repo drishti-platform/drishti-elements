@@ -18,7 +18,7 @@
 
 The framework kits: a typed component for every custom element in React and Vue 3 (each a part, loaded only when used), a typed standalone directive in Angular and a typed component in Svelte 5 (each a typed entry the application's build compiles), grid cells and editors from a React or Vue component, a Svelte action, and the one binding plain pages use (no framework shipped)
 
-Bundle `elements/drishti-kits/drishti_kits.js`, global `Drishti.elements.kits`, declarations `elements/drishti-kits/drishti-kits.d.ts`; layer 0, stability [stable](../POLICY.md#stability-tiers), since 5.0.0, bundle 28,887 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-kits/drishti_kits.js`, global `Drishti.elements.kits`, declarations `elements/drishti-kits/drishti-kits.d.ts`; layer 0, stability [stable](../POLICY.md#stability-tiers), since 5.0.0, bundle 26,545 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 ## drishti_kits-table.js
 

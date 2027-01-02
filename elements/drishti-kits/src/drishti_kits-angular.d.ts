@@ -18,7 +18,7 @@
    Angular's declarations, so an application with strict templates checks every binding. Angular is the application's own (a peer). */
 import * as i0 from '@angular/core';
 import type { EventEmitter, OnChanges, OnDestroy, OnInit } from '@angular/core';
-import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiAccordionEvents, DrishtiBoardEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMaskedEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiNumberEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSliderEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTagsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, DrishtiWizardEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
+import type { KitHandler, DrishtiAccordionElement, DrishtiBoardElement, DrishtiBulkBarElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMaskedElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiNumberElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiProgressElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSliderElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiTagsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiUploadListElement, DrishtiWizardElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiAccordionEvents, DrishtiBoardEvents, DrishtiBulkBarEvents, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiChartEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGraphEvents, DrishtiGridEvents, DrishtiInertEvents, DrishtiMaskedEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiNumberEvents, DrishtiProgressEvents, DrishtiSelectEvents, DrishtiSequenceEvents, DrishtiSliderEvents, DrishtiSpansEvents, DrishtiSpansCompareEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTagsEvents, DrishtiThreadsEvents, DrishtiTimeEvents, DrishtiTreeEvents, DrishtiTreePickerEvents, DrishtiTurnEvents, DrishtiUploadListEvents, DrishtiWizardEvents, ElementsShellEvents, ElementsViewEvents } from './drishti_kits-elements.js';
 
 export type { KitHandler } from './drishti_kits-elements.js';
 
@@ -106,6 +106,39 @@ export declare class DrishtiBoard extends KitDirective<DrishtiBoardElement> {
   readonly drishtiReady: EventEmitter<DrishtiBoardEvents['drishti:ready']>;
   static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiBoard, never>;
   static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiBoard, "drishti-board", ["drishtiBoard"], { "density": { "alias": "density"; "required": false; }; "options": { "alias": "options"; "required": false; }; "rows": { "alias": "rows"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
+}
+
+/** <drishti-bulk-bar> of drishti-inputs-runs as an Angular standalone directive. */
+export declare class DrishtiBulkBar extends KitDirective<DrishtiBulkBarElement> {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiBulkBarElement['disabled'];
+  options?: DrishtiBulkBarElement['options'];
+  value?: DrishtiBulkBarElement['value'];
+  /** drishti:action */
+  readonly drishtiAction: EventEmitter<DrishtiBulkBarEvents['drishti:action']>;
+  /** drishti:change */
+  readonly drishtiChange: EventEmitter<DrishtiBulkBarEvents['drishti:change']>;
+  /** drishti:discard */
+  readonly drishtiDiscard: EventEmitter<DrishtiBulkBarEvents['drishti:discard']>;
+  /** drishti:save */
+  readonly drishtiSave: EventEmitter<DrishtiBulkBarEvents['drishti:save']>;
+  static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiBulkBar, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiBulkBar, "drishti-bulk-bar", ["drishtiBulkBar"], { "action": { "alias": "action"; "required": false; }; "asOf": { "alias": "asOf"; "required": false; }; "calendar": { "alias": "calendar"; "required": false; }; "help": { "alias": "help"; "required": false; }; "label": { "alias": "label"; "required": false; }; "mask": { "alias": "mask"; "required": false; }; "max": { "alias": "max"; "required": false; }; "min": { "alias": "min"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; "name": { "alias": "name"; "required": false; }; "optionsJson": { "alias": "optionsJson"; "required": false; }; "placeholder": { "alias": "placeholder"; "required": false; }; "readonly": { "alias": "readonly"; "required": false; }; "required": { "alias": "required"; "required": false; }; "step": { "alias": "step"; "required": false; }; "variant": { "alias": "variant"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "options": { "alias": "options"; "required": false; }; "value": { "alias": "value"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiAction": "drishtiAction"; "drishtiChange": "drishtiChange"; "drishtiDiscard": "drishtiDiscard"; "drishtiSave": "drishtiSave"; }, never, never, true, never>;
 }
 
 /** <drishti-button> of drishti-inputs-core as an Angular standalone directive. */
@@ -688,6 +721,39 @@ export declare class DrishtiPalette extends KitDirective<DrishtiPaletteElement> 
   static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiPalette, "drishti-palette", ["drishtiPalette"], { "options": { "alias": "options"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, {  }, never, never, true, never>;
 }
 
+/** <drishti-progress> of drishti-inputs-runs as an Angular standalone directive. */
+export declare class DrishtiProgress extends KitDirective<DrishtiProgressElement> {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiProgressElement['disabled'];
+  options?: DrishtiProgressElement['options'];
+  value?: DrishtiProgressElement['value'];
+  /** drishti:cancel */
+  readonly drishtiCancel: EventEmitter<DrishtiProgressEvents['drishti:cancel']>;
+  /** drishti:cancelled */
+  readonly drishtiCancelled: EventEmitter<DrishtiProgressEvents['drishti:cancelled']>;
+  /** drishti:done */
+  readonly drishtiDone: EventEmitter<DrishtiProgressEvents['drishti:done']>;
+  /** drishti:failed */
+  readonly drishtiFailed: EventEmitter<DrishtiProgressEvents['drishti:failed']>;
+  static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiProgress, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiProgress, "drishti-progress", ["drishtiProgress"], { "action": { "alias": "action"; "required": false; }; "asOf": { "alias": "asOf"; "required": false; }; "calendar": { "alias": "calendar"; "required": false; }; "help": { "alias": "help"; "required": false; }; "label": { "alias": "label"; "required": false; }; "mask": { "alias": "mask"; "required": false; }; "max": { "alias": "max"; "required": false; }; "min": { "alias": "min"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; "name": { "alias": "name"; "required": false; }; "optionsJson": { "alias": "optionsJson"; "required": false; }; "placeholder": { "alias": "placeholder"; "required": false; }; "readonly": { "alias": "readonly"; "required": false; }; "required": { "alias": "required"; "required": false; }; "step": { "alias": "step"; "required": false; }; "variant": { "alias": "variant"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "options": { "alias": "options"; "required": false; }; "value": { "alias": "value"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiCancel": "drishtiCancel"; "drishtiCancelled": "drishtiCancelled"; "drishtiDone": "drishtiDone"; "drishtiFailed": "drishtiFailed"; }, never, never, true, never>;
+}
+
 /** <drishti-select> of drishti-inputs-core as an Angular standalone directive. */
 export declare class DrishtiSelect extends KitDirective<DrishtiSelectElement> {
   action?: string | number | boolean | null;
@@ -1000,6 +1066,41 @@ export declare class DrishtiTurn extends KitDirective<DrishtiTurnElement> {
   static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiTurn, "drishti-turn", ["drishtiTurn"], { "label": { "alias": "label"; "required": false; }; "options": { "alias": "options"; "required": false; }; "reducer": { "alias": "reducer"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiReady": "drishtiReady"; }, never, never, true, never>;
 }
 
+/** <drishti-upload-list> of drishti-inputs-runs as an Angular standalone directive. */
+export declare class DrishtiUploadList extends KitDirective<DrishtiUploadListElement> {
+  action?: string | number | boolean | null;
+  asOf?: string | number | boolean | null;
+  calendar?: string | number | boolean | null;
+  help?: string | number | boolean | null;
+  label?: string | number | boolean | null;
+  mask?: string | number | boolean | null;
+  max?: string | number | boolean | null;
+  min?: string | number | boolean | null;
+  mode?: string | number | boolean | null;
+  name?: string | number | boolean | null;
+  optionsJson?: string | number | boolean | null;
+  placeholder?: string | number | boolean | null;
+  readonly?: string | number | boolean | null;
+  required?: string | number | boolean | null;
+  step?: string | number | boolean | null;
+  variant?: string | number | boolean | null;
+  disabled?: DrishtiUploadListElement['disabled'];
+  options?: DrishtiUploadListElement['options'];
+  value?: DrishtiUploadListElement['value'];
+  /** drishti:files */
+  readonly drishtiFiles: EventEmitter<DrishtiUploadListEvents['drishti:files']>;
+  /** drishti:ready */
+  readonly drishtiReady: EventEmitter<DrishtiUploadListEvents['drishti:ready']>;
+  /** drishti:refused */
+  readonly drishtiRefused: EventEmitter<DrishtiUploadListEvents['drishti:refused']>;
+  /** drishti:remove */
+  readonly drishtiRemove: EventEmitter<DrishtiUploadListEvents['drishti:remove']>;
+  /** drishti:send */
+  readonly drishtiSend: EventEmitter<DrishtiUploadListEvents['drishti:send']>;
+  static ɵfac: i0.ɵɵFactoryDeclaration<DrishtiUploadList, never>;
+  static ɵdir: i0.ɵɵDirectiveDeclaration<DrishtiUploadList, "drishti-upload-list", ["drishtiUploadList"], { "action": { "alias": "action"; "required": false; }; "asOf": { "alias": "asOf"; "required": false; }; "calendar": { "alias": "calendar"; "required": false; }; "help": { "alias": "help"; "required": false; }; "label": { "alias": "label"; "required": false; }; "mask": { "alias": "mask"; "required": false; }; "max": { "alias": "max"; "required": false; }; "min": { "alias": "min"; "required": false; }; "mode": { "alias": "mode"; "required": false; }; "name": { "alias": "name"; "required": false; }; "optionsJson": { "alias": "optionsJson"; "required": false; }; "placeholder": { "alias": "placeholder"; "required": false; }; "readonly": { "alias": "readonly"; "required": false; }; "required": { "alias": "required"; "required": false; }; "step": { "alias": "step"; "required": false; }; "variant": { "alias": "variant"; "required": false; }; "disabled": { "alias": "disabled"; "required": false; }; "options": { "alias": "options"; "required": false; }; "value": { "alias": "value"; "required": false; }; "handlers": { "alias": "handlers"; "required": false; }; }, { "drishtiFiles": "drishtiFiles"; "drishtiReady": "drishtiReady"; "drishtiRefused": "drishtiRefused"; "drishtiRemove": "drishtiRemove"; "drishtiSend": "drishtiSend"; }, never, never, true, never>;
+}
+
 /** <drishti-wizard> of drishti-inputs-more as an Angular standalone directive. */
 export declare class DrishtiWizard extends KitDirective<DrishtiWizardElement> {
   action?: string | number | boolean | null;
@@ -1074,4 +1175,4 @@ export declare class ElementsView extends KitDirective<ElementsViewElement> {
 }
 
 /** Every typed directive, for a standalone component's imports: imports: [DRISHTI_ELEMENTS]. */
-export declare const DRISHTI_ELEMENTS: readonly [typeof DrishtiAccordion, typeof DrishtiBoard, typeof DrishtiButton, typeof DrishtiButtonGroup, typeof DrishtiChart, typeof DrishtiCode, typeof DrishtiCodeDiff, typeof DrishtiColumnMap, typeof DrishtiCombobox, typeof DrishtiDate, typeof DrishtiDateRange, typeof DrishtiDatetime, typeof DrishtiDesignerShell, typeof DrishtiFileDrop, typeof DrishtiFilterBar, typeof DrishtiForm, typeof DrishtiGraph, typeof DrishtiGrid, typeof DrishtiInert, typeof DrishtiInspector, typeof DrishtiLayoutCanvas, typeof DrishtiMasked, typeof DrishtiMultiselect, typeof DrishtiNavList, typeof DrishtiNumber, typeof DrishtiOutline, typeof DrishtiPalette, typeof DrishtiSelect, typeof DrishtiSequence, typeof DrishtiSlider, typeof DrishtiSpans, typeof DrishtiSpansCompare, typeof DrishtiSplit, typeof DrishtiSwitch, typeof DrishtiTabs, typeof DrishtiTags, typeof DrishtiThreads, typeof DrishtiTime, typeof DrishtiTree, typeof DrishtiTreePicker, typeof DrishtiTurn, typeof DrishtiWizard, typeof DrishtiYamlPane, typeof ElementsShell, typeof ElementsView];
+export declare const DRISHTI_ELEMENTS: readonly [typeof DrishtiAccordion, typeof DrishtiBoard, typeof DrishtiBulkBar, typeof DrishtiButton, typeof DrishtiButtonGroup, typeof DrishtiChart, typeof DrishtiCode, typeof DrishtiCodeDiff, typeof DrishtiColumnMap, typeof DrishtiCombobox, typeof DrishtiDate, typeof DrishtiDateRange, typeof DrishtiDatetime, typeof DrishtiDesignerShell, typeof DrishtiFileDrop, typeof DrishtiFilterBar, typeof DrishtiForm, typeof DrishtiGraph, typeof DrishtiGrid, typeof DrishtiInert, typeof DrishtiInspector, typeof DrishtiLayoutCanvas, typeof DrishtiMasked, typeof DrishtiMultiselect, typeof DrishtiNavList, typeof DrishtiNumber, typeof DrishtiOutline, typeof DrishtiPalette, typeof DrishtiProgress, typeof DrishtiSelect, typeof DrishtiSequence, typeof DrishtiSlider, typeof DrishtiSpans, typeof DrishtiSpansCompare, typeof DrishtiSplit, typeof DrishtiSwitch, typeof DrishtiTabs, typeof DrishtiTags, typeof DrishtiThreads, typeof DrishtiTime, typeof DrishtiTree, typeof DrishtiTreePicker, typeof DrishtiTurn, typeof DrishtiUploadList, typeof DrishtiWizard, typeof DrishtiYamlPane, typeof ElementsShell, typeof ElementsView];

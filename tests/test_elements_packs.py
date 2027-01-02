@@ -111,7 +111,8 @@ def test_the_runtime_table_holds_no_old_name_and_names_the_registry_points():
     assert '"legacy"' not in real and '"alias"' not in real, "4.0.0: the nine old names are gone, and with them every pack, legacy list and part alias of the real table"
     assert real.count('"provides"') >= 2 and '"provides": {"tree.layout": ["grid"]}' in real and '"provides": {"graph.panel": ["tables"]}' in real, "M08, M09: the tree grid and the graph tables are the libraries that add to a registry point"
     assert '"provides": {"grid.rowModel": ["client", "server"]}' in real and '"provides": {"grid.rowModel": ["columnar"]}' in real and '"provides": {"grid.rowModel": ["paged", "window"]}' in real
-    assert '"needs": ["tree.layout"]' in real and '"needs": ["graph.panel"]' in real
+    # 5.3.0: the tree also names views.part (its reparent drag is the views' drag part, asked for only when a tree reparents)
+    assert '"needs": ["tree.layout", "views.part"]' in real and '"needs": ["graph.panel"]' in real
 
 
 @pytest.mark.static

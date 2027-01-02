@@ -18,7 +18,7 @@
 
 The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox
 
-Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 118,601 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 119,367 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -862,7 +862,7 @@ Returns `void`.
 
 ### class `Tabs`
 
-Tabs. Events: change {value, previous}, close {value} (the tab is removed unless the listener's page keeps it by calling addTab again).
+Tabs. Events: change {value, previous}, close {value} (the tab is removed unless the listener's page keeps it by calling addTab again). A closable tab is closed with Delete on the tab (said to assistive technology as its description) or with a click on its ×, which is a mark for the pointer and not a control of its own.
 
 #### `new Tabs(host, options)`
 

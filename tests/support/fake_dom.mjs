@@ -51,13 +51,12 @@ export class El {
   matches(sel) {
     return sel.split(',').some((s) => {
       s = s.trim();
-      const m = /^([a-z0-9]*)((?:\.[\w-]+)*)(?:\[([\w-]+)(?:="([^"]*)")?\])?$/i.exec(s);
+      const m = /^([a-z0-9]*)((?:\.[\w-]+)*)((?:\[[\w-]+(?:="[^"]*")?\])*)$/i.exec(s);
       if (!m) { return false; }
       if (m[1] && this.tagName !== m[1].toUpperCase()) { return false; }
       const cls = (this.className || '').split(/\s+/);
       if (m[2] && !m[2].split('.').filter(Boolean).every((c) => cls.indexOf(c) >= 0)) { return false; }
-      if (m[3] && (!this.hasAttribute(m[3]) || (m[4] !== undefined && this.getAttribute(m[3]) !== m[4]))) { return false; }
-      return true;
+      return [...m[3].matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, name, value]) => this.hasAttribute(name) && (value === undefined || this.getAttribute(name) === value));
     });
   }
   querySelectorAll(sel) { const out = []; const walk = (n) => n.children.forEach((c) => { if (c.matches(sel)) { out.push(c); } walk(c); }); walk(this); return out; }

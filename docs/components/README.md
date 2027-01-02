@@ -17,7 +17,7 @@
 
 # Components
 
-One page for each of the 45 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
+One page for each of the 48 custom elements: a live example with its code in five forms, when to use it, every attribute, property, option, event and method with its type, default and words, the tokens it reads, accessibility, and its component in each framework kit.
 
 
 ## Charts and maps
@@ -43,6 +43,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | Page | What it is |
 |---|---|
 | [`<drishti-accordion>`](drishti-accordion.md) | Sections under headings that open and close, several at once or one at a time. |
+| [`<drishti-bulk-bar>`](drishti-bulk-bar.md) | The Save bar of changes made in a table or grid and of a selection of its rows: the counts in words, Save, Discard and the actions. |
 | [`<drishti-button-group>`](drishti-button-group.md) | A row of buttons where one, or several actions, can be pressed. |
 | [`<drishti-button>`](drishti-button.md) | A button with a variant, an optional toggle and an action name. |
 | [`<drishti-code-diff>`](drishti-code-diff.md) | Two texts side by side with their differences. |
@@ -59,6 +60,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-multiselect>`](drishti-multiselect.md) | Several choices from a list, shown as chips. |
 | [`<drishti-nav-list>`](drishti-nav-list.md) | A filterable list of pages or items. |
 | [`<drishti-number>`](drishti-number.md) | A number typed or stepped, kept within its bounds and on its step. |
+| [`<drishti-progress>`](drishti-progress.md) | The runs of one long job: the newest as a bar or as steps, earlier runs as a short list; each end said once per run. |
 | [`<drishti-select>`](drishti-select.md) | One choice from a list, with a search box for long lists. |
 | [`<drishti-slider>`](drishti-slider.md) | One value or a range picked on a track. |
 | [`<drishti-split>`](drishti-split.md) | Panes with a divider the reader can drag. |
@@ -67,6 +69,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-tags>`](drishti-tags.md) | Free words kept as a list of tags. |
 | [`<drishti-time>`](drishti-time.md) | A time of day read from what people type. |
 | [`<drishti-tree-picker>`](drishti-tree-picker.md) | Choices from a hierarchy, opened under a button. |
+| [`<drishti-upload-list>`](drishti-upload-list.md) | The file list of an upload: a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back. |
 | [`<drishti-wizard>`](drishti-wizard.md) | Steps taken in order, each checked before the next. |
 
 ## The designer kit

@@ -86,6 +86,12 @@
       "$.bus"
      ]
     },
+    "reparent": {
+     "type": "boolean",
+     "description": "<drishti-tree> only: node rows may be dragged under another node (drishti:move {key, parent}); the page moves them",
+     "default": false,
+     "x-class": "expression"
+    },
     "editable": {
      "type": "boolean",
      "description": "offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes",

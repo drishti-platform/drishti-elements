@@ -32,7 +32,7 @@ export { inlineNodes, markupNodes, LINK_STATUS } from './drishti_views-words.js'
 export { hiddenToken, inertText, inertLink } from './drishti_views-inert-text.js';
 export { INERT_ELEMENT, INERT_MAX, inertContent, defineInert } from './drishti_views-inert.js';
 import { defineInert as defineInertElement } from './drishti_views-inert.js';
-export { AGGS, engineAgg, aggregate, DATASET_FORMS, READ_LIMIT, valueText, rowKey, inferFields, derive, allowedAddress, Dataset, datasetsOf } from './drishti_views-data.js';
+export { AGGS, engineAgg, aggregate, DATASET_FORMS, READ_LIMIT, valueText, rowKey, rowKeyField, keysInPage, inferFields, derive, allowedAddress, Dataset, datasetsOf } from './drishti_views-data.js';
 export { isMasked } from '../../drishti-values/src/drishti_index.js';
 export { LIVE_KINDS, LiveLink } from './drishti_views-live.js';
 export { tbtn } from './drishti_views-buttons.js';

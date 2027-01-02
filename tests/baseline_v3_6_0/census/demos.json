@@ -50,6 +50,9 @@
   "tags-input",
   "accordion",
   "wizard",
+  "progress",
+  "bulk-bar",
+  "upload-list",
   "math-what-if",
   "grid-live",
   "grid-model",
@@ -162,12 +165,14 @@
   "linked-chips",
   "board",
   "views-dense",
+  "views-drag",
   "views-makers",
   "views-overlays",
   "views-pages",
   "views-tabletools",
   "threads",
   "linked-live",
-  "locale-hi"
+  "locale-hi",
+  "sandbox-nodes"
  ]
 }

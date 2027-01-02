@@ -42,7 +42,7 @@ export const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
 /** The prefix of the names a view gives its lazy parts ('views.part/pages'): the registry point, a slash and the part's name; the registry names the library that holds it. */
 const PART_PREFIX = 'views.part/';
 const HANDLES = new WeakMap();
-const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer', 'card', 'bookmark'];
+const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer', 'card', 'bookmark', 'move', 'reorder', 'drop', 'move-to'];
 const CANCELABLE = { link: true, key: true, route: true };
 let counter = 0;
 
@@ -369,6 +369,7 @@ export class ViewHandle {
     this.layout.fit(this.width || 1280);
     this.layout.mounted();
     this.markPicked();
+    this.dragOn(vm);
     if (vm.historical === true && !this.past.on) { this.past.set(true, { value: vm.asOf, actionsDisabled: true }); } else { this.past.apply(); }
   }
 
@@ -409,6 +410,7 @@ export class ViewHandle {
     if (this.linkState) { this.screen.setLink(this.linkState); }
     vm.panels.forEach((p) => { const f = p && this.frames.get(String(p.id)); if (f) { f.draw(p); } });
     this.markPicked();
+    this.dragOn(vm);
     return true;
   }
 
@@ -433,6 +435,7 @@ export class ViewHandle {
 
   /** @private */
   clear() {
+    if (this.drag) { this.drag.destroy(); this.drag = null; }
     this.dropLazy();
     if (this.controls) { this.controls.dispose(); this.controls = null; }
     this.frames.forEach((f) => f.dispose());
@@ -557,6 +560,26 @@ export class ViewHandle {
    * @returns {boolean} false when a listener cancelled it
    */
   open(link) { return this.openLink(link); }
+
+  /** @private contract 1.13: the drag part (views.part/drag), loaded only for a view that offers a drag, reorder, move or drop, or an action that sends a selection */
+  dragOn(vm) {
+    if (this.drag) { this.drag.update(vm); return; }
+    if (!/"(reorder|reparent|drag|drop|each)"|"move":\[/.test(JSON.stringify(vm.panels || []))) { return; }
+    this.part('drag').then((P) => {
+      if (this.vm !== vm || this.disposed || this.drag) { return; }
+      this.drag = P.viewDrag({ root: this.root, vm: vm, frames: this.frames, emit: (n, d) => this.emit(n, d), selected: (id) => this.ctx.selected(id), on: (n, f) => this.on(n, f) });
+    }).catch((e) => this.emit('error', { code: 'view.drag', error: e }));
+  }
+
+  /**
+   * The host's answer to a move or a reorder the view raised (contract 1.13): without a refusal the item stays at its target until the host
+   * draws its data; with {refused: words} it goes back with the server's words on it.
+   * @param {string} panel
+   * @param {string} key
+   * @param {{refused?: (string|boolean), words?: string}} [result]
+   * @returns {void}
+   */
+  answerMove(panel, key, result) { if (this.drag) { this.drag.answer(panel, key, result); } }
 
   /**
    * Goes back to the view before the last one opened in place.

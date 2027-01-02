@@ -17,7 +17,7 @@
 
 # The web components
 
-Elements defines **45 custom elements** in 19 libraries. Each library's `install` defines its own when the library loads in a page; `define({ tag })` (or the library's own define function) registers one under another name. The release tree carries the same list as a Custom Elements Manifest, `custom-elements.json` (schema 2.1.0), for editors and documentation tools. The framework kits (drishti-kits: React, Vue 3, Svelte, Angular) are generated from the same reading of the code ([KITS.md](KITS.md)).
+Elements defines **48 custom elements** in 20 libraries. Each library's `install` defines its own when the library loads in a page; `define({ tag })` (or the library's own define function) registers one under another name. The release tree carries the same list as a Custom Elements Manifest, `custom-elements.json` (schema 2.1.0), for editors and documentation tools. The framework kits (drishti-kits: React, Vue 3, Svelte, Angular) are generated from the same reading of the code ([KITS.md](KITS.md)).
 
 ## The contract
 
@@ -594,6 +594,53 @@ Each element has a page of its own under [components/](components/README.md); th
 | Slots, `::part` | none |
 | Form-associated | no |
 
+### drishti-inputs-runs
+
+#### `<drishti-bulk-bar>`
+
+[Its page](components/drishti-bulk-bar.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
+| | |
+|---|---|
+| Watched attributes | none |
+| Read attributes | `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `options-json`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` |
+| Properties | `disabled (read and write)`, `options (read and write)`, `value (read and write)` |
+| Methods | `focus` |
+| Events | `drishti:action`, `drishti:change`, `drishti:discard`, `drishti:save` |
+| Shadow root | none |
+| Slots, `::part` | none |
+| Form-associated | no |
+
+#### `<drishti-progress>`
+
+[Its page](components/drishti-progress.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
+| | |
+|---|---|
+| Watched attributes | none |
+| Read attributes | `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `options-json`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` |
+| Properties | `disabled (read and write)`, `options (read and write)`, `value (read and write)` |
+| Methods | `focus` |
+| Events | `drishti:cancel`, `drishti:cancelled`, `drishti:done`, `drishti:failed` |
+| Shadow root | none |
+| Slots, `::part` | none |
+| Form-associated | no |
+
+#### `<drishti-upload-list>`
+
+[Its page](components/drishti-upload-list.md): a live example, every attribute, property, option, event and method with its type and words, and accessibility.
+
+| | |
+|---|---|
+| Watched attributes | none |
+| Read attributes | `action`, `as-of`, `calendar`, `disabled`, `help`, `label`, `mask`, `max`, `min`, `mode`, `name`, `options-json`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` |
+| Properties | `disabled (read and write)`, `options (read and write)`, `value (read and write)` |
+| Methods | `focus` |
+| Events | `drishti:files`, `drishti:ready`, `drishti:refused`, `drishti:remove`, `drishti:send` |
+| Shadow root | none |
+| Slots, `::part` | none |
+| Form-associated | no |
+
 ### drishti-tree-compare
 
 #### `<drishti-spans-compare>`
@@ -622,7 +669,7 @@ Each element has a page of its own under [components/](components/README.md); th
 | Watched attributes | `density`, `mode` |
 | Read attributes | none |
 | Properties | `data (read and write)`, `options (read and write)` |
-| Methods | `mount` |
+| Methods | `answerMove`, `mount`, `undrag` |
 | Events | `drishti:ready` |
 | Shadow root | none |
 | Slots, `::part` | none |

@@ -4,3 +4,5 @@ form hook names (hook, optionHook, submitHook, pathAttr)	drishti/drishti-console
 form hook names (hook, optionHook, submitHook, pathAttr)	drishti-rupaka/console-plugin/rupaka/static/js/drishti_rupaka-design-v2.js	checked: ok	data-tile-<name>-op and -value, name is warn or bad: a data-* name, accepted
 form hook names (hook, optionHook, submitHook, pathAttr)	drishti-rupaka/console-plugin/rupaka/static/js/drishti_rupaka-format-pane.js	checked: ok	x-hook built from the pane hook and a kebab-case key: accepted
 form hook names (hook, optionHook, submitHook, pathAttr)	drishti-rupaka/console-plugin/rupaka/static/js/drishti_rupaka-theme-designer.js	checked: ok	theme-<key>: letters, digits and hyphens, lower-cased as in 5.0.0
+closable tab's × (.di-tab-x)	drishti/drishti-console/web/static/render/5.1.0/drishti-render.css	checked: ok	a copy of Elements' style sheet that styles the mark by class only: the class is kept, so it is unaffected
+tree partition slices (.dt-slice)	drishti/drishti-console/web/static/render/5.1.0/drishti-render.css	checked: ok	a copy of Elements' style sheet that styles the slices by class only: the class is kept, so it is unaffected

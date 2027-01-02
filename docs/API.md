@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 
-# Drishti Elements 5.1.0: the API reference
+# Drishti Elements 5.3.0: the API reference
 
 Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a
 public symbol without a typed comment). One page per library under [`api/`](api/); what each library is, its layer, its size and what it
@@ -39,6 +39,7 @@ version above (not Drishti's own). The second column is the library's stability 
 | [drishti-inputs-filters](api/drishti-inputs-filters.md) | stable | The filter bar, the query builder and the what-if controls |
 | [drishti-inputs-forms](api/drishti-inputs-forms.md) | stable | Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded |
 | [drishti-inputs-more](api/drishti-inputs-more.md) | stable | More controls: a number input with a stepper, a slider of one value or a range, a masked text input, a tags input (the four form-associated), an accordion and a wizard |
+| [drishti-inputs-runs](api/drishti-inputs-runs.md) | preview | Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, the Save bar of changes and of a selection, and the file list of an upload |
 | [drishti-math](api/drishti-math.md) | preview | Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker |
 | [drishti-grid-live](api/drishti-grid-live.md) | stable | The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them |
 | [drishti-grid-model](api/drishti-grid-model.md) | stable | The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker |
@@ -97,6 +98,7 @@ version above (not Drishti's own). The second column is the library's stability 
 | [drishti-linked-chips](api/drishti-linked-chips.md) | preview | The chip strip of a linked page (one fixed row, undo and redo, per-panel effects), the Filtered-by badge and the re-asking state of a panel (loaded only by a page that says interact) |
 | [drishti-views-board](api/drishti-views-board.md) | stable | A board of cards in columns and lanes |
 | [drishti-views-dense](api/drishti-views-dense.md) | stable | A table panel drawn as tiles, a line or chips (layout.place[panel].present) |
+| [drishti-views-drag](api/drishti-views-drag.md) | preview | Drag and drop on a painted view, drawn in place: move, reorder, reparent and drop with typed targets, the keyboard and menu way, and the item dimmed at its target until the host answers |
 | [drishti-views-makers](api/drishti-views-makers.md) | stable | The drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board) |
 | [drishti-views-overlays](api/drishti-views-overlays.md) | stable | Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu |
 | [drishti-views-pages](api/drishti-views-pages.md) | stable | The painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions of a table's rows |

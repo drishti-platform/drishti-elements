@@ -1,6 +1,6 @@
 {
  "harness:inputs:four-eyes": {
-  "box": "655882f37249586e9e087ea2c203f9a3fe211c11c99c487e4947e24e9e22fe22",
+  "box": "37c791c8342449b412079638544f9844bd0c0168592e6dbb7acad69c7ac93df9",
   "classes": {
    "CodeMirror": 4,
    "CodeMirror-code": 4,
@@ -291,9 +291,9 @@
    "hx-split-box": 1,
    "hx-top": 1
   },
-  "dom": "858a7d1eb838aa528dee67227db5680489aa6bfd13f8b2c22354734ce46a1c83",
-  "nodes": 1485,
-  "style": "fd9020f03dd1e51936c7678f445d114fd6d5db31960543aab6bf414f3f1984ea",
+  "dom": "70f1470846b03f5db74d225d1c804c77622ecd5e10638198c8efddd4c912f14f",
+  "nodes": 1486,
+  "style": "93f2b51076f063ea4cc3fed3b80be46b36ca6a0303e69dc6f8897960240a9563",
   "tags": {
    "aside": 2,
    "b": 3,
@@ -329,7 +329,7 @@
    "p": 1,
    "pre": 18,
    "section": 8,
-   "span": 563,
+   "span": 564,
    "table": 2,
    "tbody": 2,
    "td": 24,

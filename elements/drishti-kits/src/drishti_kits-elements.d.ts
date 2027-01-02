@@ -27,6 +27,7 @@ import type { DateChange, DatePickerOptions, DateRangeChange, DateRangeOptions, 
 import type { FilterBarOptions, FilterBarValue } from '@drishti/elements/inputs-filters';
 import type { ColumnMapOptions, FormOptions } from '@drishti/elements/inputs-forms';
 import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOptions, TagsInputOptions, WizardOptions } from '@drishti/elements/inputs-more';
+import type { BulkBarOptions, ProgressOptions, UploadListOptions } from '@drishti/elements/inputs-runs';
 import type { CompareOptions } from '@drishti/elements/tree-compare';
 import type { OutlineOptions, TreeOptions } from '@drishti/elements/tree-core';
 import type { SequenceOptions } from '@drishti/elements/tree-sequence';
@@ -61,6 +62,21 @@ export interface DrishtiBoardElement extends HTMLElement {
   options: BoardOptions;
   rows: BoardOptions['rows'];
   mount(...args: unknown[]): unknown;
+}
+
+/** The detail of each event of <drishti-bulk-bar> that its library types. */
+export interface DrishtiBulkBarEvents {
+  'drishti:action': { id: string, keys: string[] };
+  'drishti:change': { count: number };
+  'drishti:discard': {};
+  'drishti:save': { records: Array<{key: string, values: Object, version: *}> };
+}
+
+/** <drishti-bulk-bar> of drishti-inputs-runs. */
+export interface DrishtiBulkBarElement extends HTMLElement {
+  disabled: boolean;
+  options: BulkBarOptions;
+  value: Array<{ key: string; values: Record<string, unknown>; version?: unknown }>;
 }
 
 /** The detail of each event of <drishti-button> that its library types. */
@@ -353,6 +369,21 @@ export interface DrishtiPaletteElement extends HTMLElement {
   options: Record<string, unknown>;
 }
 
+/** The detail of each event of <drishti-progress> that its library types. */
+export interface DrishtiProgressEvents {
+  'drishti:cancel': { id: string };
+  'drishti:cancelled': { run: Object };
+  'drishti:done': { run: Object };
+  'drishti:failed': { run: Object };
+}
+
+/** <drishti-progress> of drishti-inputs-runs. */
+export interface DrishtiProgressElement extends HTMLElement {
+  disabled: boolean;
+  options: ProgressOptions;
+  value: Array<Record<string, unknown>>;
+}
+
 /** The detail of each event of <drishti-select> that its library types. */
 export interface DrishtiSelectEvents {
   'drishti:change': { value: string | number | boolean | null, option: import('./drishti_inputs-dom.js').ChoiceOption | null };
@@ -506,7 +537,9 @@ export interface DrishtiTreeEvents {
 export interface DrishtiTreeElement extends HTMLElement {
   data: TreeOptions['data'];
   options: TreeOptions;
+  answerMove(...args: unknown[]): unknown;
   mount(...args: unknown[]): unknown;
+  undrag(...args: unknown[]): unknown;
 }
 
 /** The detail of each event of <drishti-tree-picker> that its library types. */
@@ -534,6 +567,22 @@ export interface DrishtiTurnElement extends HTMLElement {
   options: TurnOptions;
   reducer: TurnOptions['reducer'];
   mount(...args: unknown[]): unknown;
+}
+
+/** The detail of each event of <drishti-upload-list> that its library types. */
+export interface DrishtiUploadListEvents {
+  'drishti:files': { files: Array<{handle: string, name: string, bytes: number, mediaType: string, checks: Array}> };
+  'drishti:ready': { ready: boolean };
+  'drishti:refused': { name: string, reason: string };
+  'drishti:remove': { id: string, handle: string };
+  'drishti:send': { id: string, file: File };
+}
+
+/** <drishti-upload-list> of drishti-inputs-runs. */
+export interface DrishtiUploadListElement extends HTMLElement {
+  disabled: boolean;
+  options: UploadListOptions;
+  value: Array<{ handle: string; name: string; bytes: number; mediaType: string; checks: Array<{ name: string; ok: boolean; words: string }> }>;
 }
 
 /** The detail of each event of <drishti-wizard> that its library types. */
@@ -587,6 +636,7 @@ declare global {
   interface HTMLElementTagNameMap {
     'drishti-accordion': DrishtiAccordionElement;   // the custom element <drishti-accordion>
     'drishti-board': DrishtiBoardElement;   // the custom element <drishti-board>
+    'drishti-bulk-bar': DrishtiBulkBarElement;   // the custom element <drishti-bulk-bar>
     'drishti-button': DrishtiButtonElement;   // the custom element <drishti-button>
     'drishti-button-group': DrishtiButtonGroupElement;   // the custom element <drishti-button-group>
     'drishti-chart': DrishtiChartElement;   // the custom element <drishti-chart>
@@ -612,6 +662,7 @@ declare global {
     'drishti-number': DrishtiNumberElement;   // the custom element <drishti-number>
     'drishti-outline': DrishtiOutlineElement;   // the custom element <drishti-outline>
     'drishti-palette': DrishtiPaletteElement;   // the custom element <drishti-palette>
+    'drishti-progress': DrishtiProgressElement;   // the custom element <drishti-progress>
     'drishti-select': DrishtiSelectElement;   // the custom element <drishti-select>
     'drishti-sequence': DrishtiSequenceElement;   // the custom element <drishti-sequence>
     'drishti-slider': DrishtiSliderElement;   // the custom element <drishti-slider>
@@ -626,6 +677,7 @@ declare global {
     'drishti-tree': DrishtiTreeElement;   // the custom element <drishti-tree>
     'drishti-tree-picker': DrishtiTreePickerElement;   // the custom element <drishti-tree-picker>
     'drishti-turn': DrishtiTurnElement;   // the custom element <drishti-turn>
+    'drishti-upload-list': DrishtiUploadListElement;   // the custom element <drishti-upload-list>
     'drishti-wizard': DrishtiWizardElement;   // the custom element <drishti-wizard>
     'drishti-yaml-pane': DrishtiYamlPaneElement;   // the custom element <drishti-yaml-pane>
     'elements-shell': ElementsShellElement;   // the custom element <elements-shell>
