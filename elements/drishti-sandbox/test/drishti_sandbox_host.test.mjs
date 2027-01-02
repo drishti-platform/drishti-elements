@@ -349,6 +349,10 @@ test('harness mode: the frame\'s harness and witness messages are only kept, cap
   assert.equal(p.toFrame.length, before, 'nothing answered to the frame');
   assert.equal(p.calls.length, calls, 'no call to the server');
   assert.equal(p.store.sets.length + p.effects.length, 0, 'the page is not driven');
+  await flush(); await flush();
+  assert.equal(p.calls.filter((c) => c.path === '/bridge' || c.path === '/confirm').length, 0, 'no request and no confirmation asked');
+  assert.equal(p.doc.body.querySelector('.drishti-sbx-confirm'), null, 'no confirmation drawn');
+  assert.equal(p.handle.status.stopped, null, 'the panel stands');
   assert.deepEqual(p.handle.status.refused, []);
   assert.equal(Object.isFrozen(h), true);
   assert.equal(Object.isFrozen(h.witness), false, 'a copy');
