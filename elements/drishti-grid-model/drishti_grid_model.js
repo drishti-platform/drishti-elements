@@ -2770,6 +2770,7 @@
     var __i = __m["src/drishti_grid-look.js"], rowHeightOf = __i.rowHeightOf, themeStyle = __i.themeStyle;
     var cycleSort = __lib("drishti-values").cycleSort;
     var filterTopic = __lib("drishti-kernel").filterTopic;
+    const idByKey = (key) => (row) => key.map((k) => (row[k] === null || row[k] === undefined ? '' : String(row[k]))).join('\u001f');
     function rowNumberColumn() {
       return { id: '__rownum', field: '__rownum', header: '#', rowNumber: true, system: true, pinned: 'left', width: 48, minWidth: 36, sortable: false, filterable: false,
         resizable: false, canGroup: false, canPivot: false, canAggregate: false, agg: null, additive: false, type: 'text' };
@@ -2780,6 +2781,7 @@
         if (!o || !o.columns) { throw new Error('a grid needs columns'); }
         o = renamedOptions(o);                                                 // earlier spellings (5.0.0) moved to their new names
         if (o.columns.some((c) => renamedColumn(c) !== c)) { o = Object.assign({}, o, { columns: o.columns.map(renamedColumn) }); }
+        if (o.rowKey && o.rowKey.length && !o.getRowId) { o = Object.assign({}, o, { getRowId: idByKey([].concat(o.rowKey)) }); }
         this.o = o;
         this.events = new EventBus();
         ['on', 'once', 'off'].forEach((k) => { const f = this.events[k].bind(this.events); this.events[k] = (name, fn) => f(renamedEvent(name), fn); });   // an event's earlier name

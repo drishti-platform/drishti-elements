@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **The grid takes a row key** (drishti-grid-model): `rowKey` (a field or a list of fields) identifies a row in selection, transactions and
+  `drishti:edit-transaction`; a Sutra may write it. Without it nothing changes.
 - **A Sutra can offer grid editing** (drishti-grid-model, drishti-grid-view): `drishti:edit-transaction`, the event the grid already sends,
   is now typed on `el.grid` (`id`, `source`, `status`, `proposalId`, `message`, `edits` of `{rowId, colId, field, old, value}`), and
   `editing` (`batch`, `fourEyes`, `undoLimit`, `tabEditable`, `locale`) and a column's `editable` and `editor` may be written by a Sutra.

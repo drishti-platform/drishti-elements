@@ -34,7 +34,23 @@
     },
     "getRowId": {
      "x-code": "function",
+     "description": "the row's id in a page's own words (over rowKey)",
      "x-class": "code-only"
+    },
+    "rowKey": {
+     "description": "the field, or fields, that identify a row: its id in selection, transactions and the edit event; default the row's `id`, else its place in the rows",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ],
+     "x-class": "value"
     },
     "layout": {
      "enum": [

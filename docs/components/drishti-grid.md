@@ -1291,6 +1291,10 @@ can name it. The full key list is in the [accessibility guide](../topics/accessi
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 
+## Editing and its event
+
+A change raises `drishti:edit-transaction` with `{id, source, status, proposalId, message, edits}`; each edit is `{rowId, colId, field, old, value}`. `rowId` comes from the `rowKey` option (a field or a list of fields), else the row's `id`, else its place in the rows. A Sutra host may turn editing on and hear the event, but it cannot approve or refuse an edit: that is the page's `writeBack` or `propose` hook.
+
 ## In a framework
 
 The kits ([KITS.md](../KITS.md)) give the element as a component of each framework, typed from the same reading of the code.
