@@ -19,6 +19,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 import { Document, HTML_NS, SVG_NS } from './drishti_sandbox_fake_dom.mjs';
 import { audit } from './drishti_sandbox_audit.mjs';
@@ -291,7 +293,8 @@ test('I3: the frame runtime uses no markup parser, no style text and no code fro
       assert.ok(code.indexOf(bad) < 0, f + ' holds ' + bad);
     }
   }
-  for (const f of ['frame/drishti_sandbox_nodes.js', 'frame/drishti_sandbox_frame.js', 'frame/drishti_sandbox_frame.css', 'frame/drishti_sandbox_worker.js']) {
+  for (const f of ['frame/drishti_sandbox_nodes.js', 'frame/drishti_sandbox_frame.js', 'frame/drishti_sandbox_frame.css', 'frame/drishti_sandbox_worker.js',
+    'frame/drishti_sandbox_audit.js']) {
     const text = readFileSync(new URL(f, HERE), 'utf8');
     assert.ok(!/<\/(script|style)/i.test(text) && text.indexOf('<!--') < 0, f + ' could end its element in the frame document');
   }
@@ -306,4 +309,21 @@ test('the audit is not empty: it finds a barred element, an address, an id witho
   const r = audit(root);
   assert.equal(r.ok, false);
   assert.equal(r.bad.length, 6, r.bad.join('; '));
+});
+
+// ---------------------------------------------------------------------------------------------------- the containment audit ships with the frame files
+test('the containment audit is one file: the release ships frame/drishti_sandbox_audit.js with its manifest hash, and the Node tests judge with it', async () => {
+  const manifest = JSON.parse(readFileSync(new URL('drishti_sandbox_manifest.json', HERE), 'utf8'));
+  const text = readFileSync(new URL('frame/drishti_sandbox_audit.js', HERE));
+  assert.equal(manifest.files['drishti_sandbox_audit.js'], createHash('sha256').update(text).digest('hex'), 'the manifest pins the audit file');
+  const m = await import('./drishti_sandbox_audit.mjs');
+  assert.equal(m.AUDIT_FILE.href, new URL('frame/drishti_sandbox_audit.js', HERE).href, 'the test auditor is the shipped file, not a copy');
+  const code = text.toString('utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const bad of ['fetch', 'XMLHttpRequest', 'postMessage', 'addEventListener', 'setInterval', 'setTimeout', 'import(', 'eval(', 'Function(']) {
+    assert.ok(code.indexOf(bad) < 0, 'the audit does nothing by itself: it holds ' + bad);
+  }
+  const scope = {};
+  runInNewContext(text.toString('utf8'), { window: scope });
+  assert.deepEqual(Object.keys(scope), ['__drishtiAudit'], 'it defines one function and nothing else');
+  assert.equal(JSON.stringify(scope.__drishtiAudit()), JSON.stringify({ ok: null, nodes: 0, bad: ['no root'] }), 'no document, no root: no verdict');
 });

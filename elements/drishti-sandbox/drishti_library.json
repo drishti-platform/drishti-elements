@@ -18,7 +18,7 @@
     "elements/drishti-sandbox/drishti_sandbox_manifest.json": "elements/drishti-sandbox/drishti_sandbox_manifest.json"
   },
   "budget": {
-    "js": 57000,
+    "js": 58000,
     "min": 39500
   },
   "since": "5.1.0"

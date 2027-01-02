@@ -57,6 +57,8 @@ class Style {
   setProperty(k, v) { this.props[k] = String(v); this.el.ownerDocument.log.push(['style', k, String(v)]); }
   removeProperty(k) { delete this.props[k]; }
   getPropertyValue(k) { return this.props[k] || ''; }
+  get length() { return Object.keys(this.props).length; }
+  item(i) { return Object.keys(this.props)[i] || ''; }
   get cssText() { return Object.keys(this.props).map((k) => k + ': ' + this.props[k]).join('; '); }
 }
 

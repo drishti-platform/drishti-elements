@@ -26,6 +26,7 @@ export const FILES = {
   'drishti_sandbox_frame.css': 'frame/drishti_sandbox_frame.css',
   'drishti_sandbox_worker.js': 'frame/drishti_sandbox_worker.js',
   'drishti_render-vocabulary-1.json': 'contract/drishti_render-vocabulary-1.json',
+  'drishti_sandbox_audit.js': 'frame/drishti_sandbox_audit.js',   // the containment audit: inlined by a server only in harness mode
 };
 
 export function manifest() {

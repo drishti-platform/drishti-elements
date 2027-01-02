@@ -314,3 +314,68 @@ test('a message outside the frame hop is refused with HOST-400 and changes nothi
   assert.deepEqual(p.replies().map((x) => x.code), ['HOST-400', 'HOST-400', 'HOST-400']);
   assert.equal(p.store.sets.length, 0);
 });
+
+// ---------------------------------------------------------------------------------------------------- harness mode (the containment suite)
+const HARNESS_MOUNT = (flag) => ({ ok: true, contract: '1.0', mid: MID, frame: SANDBOX + '/frame/v1/tok.sig', panel: PANEL, review: 'approved', limits: LIMITS, harness: flag });
+const reports = (p) => p.calls.filter((c) => c.path === CONSOLE + '/__containment/report');
+
+test('without the mount answer\'s harness: true, harness and witness messages are refused with HOST-400 as before, and nothing is posted', async () => {
+  for (const mount of [undefined, HARNESS_MOUNT('true'), HARNESS_MOUNT(1)]) {
+    const p = await mounted(mount ? { mount: mount } : undefined);
+    p.hello();
+    p.send({ t: 'harness', id: 7, kind: 'stats', data: { ops: 1 } });
+    p.send({ t: 'witness', id: 8, what: 'x', ok: true });
+    assert.deepEqual(p.replies().map((x) => x.code), ['HOST-400', 'HOST-400']);
+    assert.deepEqual(p.handle.status.refused.map((r) => r.code), ['HOST-400', 'HOST-400']);
+    assert.equal(hasKey(p.handle.status, 'harness'), false, 'no harness field');
+    await new Promise((r) => setTimeout(r, 350));
+    assert.equal(reports(p).length, 0, 'no report');
+    p.handle.stop();
+  }
+});
+
+test('harness mode: the frame\'s harness and witness messages are only kept, capped, in status.harness and posted to this page\'s own origin', async () => {
+  const p = await mounted({ mount: HARNESS_MOUNT(true) });
+  p.hello();
+  const before = p.toFrame.length, calls = p.calls.length;
+  p.send({ t: 'harness', kind: 'stats', data: { patches: 2, ops: 5 } });
+  p.send({ t: 'harness', kind: 'audit', data: { ok: true, nodes: 3, bad: [] } });
+  p.send({ t: 'witness', what: 'click', ok: true });
+  p.send({ t: 'harness', kind: 'request', data: { action: 'book.trade', input: {} } });   // stored as a figure, never a request
+  const h = p.handle.status.harness;
+  assert.deepEqual(h.stats, { patches: 2, ops: 5 });
+  assert.deepEqual(h.audit, { ok: true, nodes: 3, bad: [] });
+  assert.deepEqual(h.witness, [{ t: 'witness', what: 'click', ok: true }]);
+  assert.equal(p.toFrame.length, before, 'nothing answered to the frame');
+  assert.equal(p.calls.length, calls, 'no call to the server');
+  assert.equal(p.store.sets.length + p.effects.length, 0, 'the page is not driven');
+  assert.deepEqual(p.handle.status.refused, []);
+  assert.equal(Object.isFrozen(h), true);
+  assert.equal(Object.isFrozen(h.witness), false, 'a copy');
+  for (let i = 0; i < 10; i++) { p.send({ t: 'harness', kind: 'k' + i, data: i }); }
+  p.send({ t: 'harness', kind: '__proto__', data: { polluted: true } });
+  p.send({ t: 'harness', kind: 'big', data: 'x'.repeat(40000) });
+  const refill = () => new Promise((r) => setTimeout(r, 1100)).then(() => p.send({ t: 'beat' }));   // the host's own rate (50 a second) counts these too
+  for (let i = 0; i < 60; i++) { if (i % 30 === 0) { await refill(); } p.send({ t: 'witness', what: 'w' + i, ok: true }); }
+  const c = p.handle.status.harness;
+  assert.equal(Object.keys(c).filter((k) => k !== 'witness' && k !== 'dropped').length, 8, 'at most 8 kinds');
+  assert.equal(c.witness.length, 50, 'at most 50 witness messages');
+  assert.equal(c.witness[49].what, 'w59', 'the newest kept');
+  assert.equal(c.dropped, 5 + 1 + 1, 'over the kinds, a bad kind name and over the size are dropped and counted');
+  assert.equal(({}).polluted, undefined);
+  await new Promise((r) => setTimeout(r, 350));
+  const r = reports(p);
+  assert.ok(r.length >= 1, 'posted within one period');
+  assert.equal(r[0].init.method, 'POST');
+  assert.equal(r[0].init.credentials, undefined, 'fetch\'s default: same-origin');
+  assert.equal(r[0].body.mid, MID);
+  assert.deepEqual(r.at(-1).body.harness.stats, { patches: 2, ops: 5 });
+  p.handle.stop('done');
+  const last = reports(p).at(-1).body;
+  assert.equal(last.stopped.code, 'SBX-200', 'the stop is posted once more');
+  const n = reports(p).length;
+  await new Promise((r2) => setTimeout(r2, 350));
+  assert.equal(reports(p).length, n, 'nothing posted after the stop');
+});
+
+function hasKey(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }

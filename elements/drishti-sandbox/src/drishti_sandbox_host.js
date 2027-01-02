@@ -222,6 +222,7 @@ function mount(container, opts) {
   const refusedList = [];
   let frame = null, info = null, lim = DEFAULT_LIMITS, helloSeen = false, timers = [], unsubscribe = null, loads = 0, releaseDialog = null;
   let bucket = DEFAULT_LIMITS.messagesPerSecond, bucketAt = Date.now(), drops = [], startedAt = Date.now(), lastBeat = 0;
+  let harness = false, kept = null;
   const box = h(doc, 'section', { cls: 'drishti-sbx', attrs: { 'aria-label': WORDS.badge } });
   container.appendChild(box);
 
@@ -233,6 +234,18 @@ function mount(container, opts) {
     refusedList.push(Object.freeze({ t: String(t || ''), code: code, why: String(why || '').slice(0, 200) }));
     if (refusedList.length > 50) { refusedList.shift(); }
     setStatus({});
+  }
+  // harness mode (drishti_sandbox.md)
+  function keep(raw) {
+    let v = null, k = kept.k;
+    try { v = messageSize(raw, 65536) > 65536 ? null : JSON.parse(JSON.stringify(raw)); } catch (e) { /* dropped */ }
+    if (v && v.t === 'witness') { if (kept.w.push(v) > 50) { kept.w.shift(); } }
+    else if (v && /^[a-z][a-z0-9-]{0,29}$/.test(String(v.kind)) && v.kind !== 'undefined' && (hasOwn.call(k, v.kind) || Object.keys(k).length < 8)) { k[v.kind] = 'data' in v ? v.data : null; }
+    else { kept.d++; }
+    setStatus({ harness: Object.freeze(Object.assign({}, k, { witness: kept.w.slice(), dropped: kept.d })) });
+  }
+  function report() {
+    try { g.fetch(g.location.origin + '/__containment/report', { method: 'POST', body: JSON.stringify(snap) }).catch(() => {}); } catch (e) { /* ignored */ }
   }
   function toFrame(m) { if (!snap.stopped && frame && frame.contentWindow) { frame.contentWindow.postMessage(m, '*'); } }   // an opaque origin has no other target
   function reply(id, value) { toFrame({ t: 'reply', id: id, ok: true, value: value }); }
@@ -267,6 +280,7 @@ function mount(container, opts) {
       h(doc, 'p', { cls: 'drishti-sbx-reason', text: code + ': ' + why }),
     ]));
     setStatus({ stopped: Object.freeze({ code: code, reason: why, at: new Date().toISOString() }), ready: false });
+    if (harness) { report(); }
     if (releaseDialog) { releaseDialog(); }
   }
 
@@ -351,6 +365,7 @@ function mount(container, opts) {
       if (snap.oversize >= lim.oversizeStop) { stopWith('SBX-206'); }
       return;
     }
+    if (harness && isObj(raw) && (raw.t === 'harness' || raw.t === 'witness')) { keep(raw); return; }
     const m = checkFrameMessage(raw);
     if (!m) { refuse(isObj(raw) && isInt(raw.id, 1, 2147483646) ? { t: String(raw.t).slice(0, 20), id: raw.id } : null, 'HOST-400', 'not a bridge message'); return; }
     if (m.t === 'hello') {
@@ -440,6 +455,7 @@ function mount(container, opts) {
     if (!fu || fu.origin !== a.origin || fu.origin === g.location.origin) { stopWith('SBX-102', 'the frame address is not on the sandbox origin'); return; }
     lim = limitsOf(r.limits);
     bucket = lim.messagesPerSecond;
+    if (r.harness === true) { harness = true; kept = { k: Object.create(null), w: [], d: -1 }; keep(null); timers.push(g.setInterval(report, 300)); }
     drawBar(p, r.review);
     const height = clampHeight(isInt(p.height, 0, 100000) ? p.height : lim.minHeight);
     frame = doc.createElement('iframe');

@@ -13,41 +13,17 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* An audit of a rendered tree written APART from the renderer and NOT generated from the vocabulary file (contract 9.1, I2): a mistake in
-   one is caught by the other. Every node under the root is an element of these lists in its namespace, or text; no attribute can take
-   an address or run code; every id carries the prefix; a url() names only a local, prefixed id; no style value names a resource. */
-import { HTML_NS, SVG_NS } from './drishti_sandbox_fake_dom.mjs';
+/* The one containment auditor, frame/drishti_sandbox_audit.js (shipped in every release, inlined by a server only in harness mode), loaded
+   here from its file: the Node tests and the browser suite judge a rendered tree with the same code, so the two cannot drift. It is written
+   APART from the renderer and NOT generated from the vocabulary file (contract 9.1, I2): a mistake in one is caught by the other. */
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
-const HTML = new Set('div span p h1 h2 h3 h4 ul ol li table thead tbody tr th td label button input select option textarea canvas'.split(' '));
-const SVG = new Set('svg g defs path line polyline polygon rect circle ellipse text tspan clipPath linearGradient stop'.split(' '));
-const BAD_NAME = /^(on|href$|src$|srcset$|srcdoc$|action$|formaction$|xlink:|xmlns|xml:|data|poster$|background$|codebase$|ping$|rel$|http-equiv$|content$|style$|name$|target$|download$|is$|slot$|nonce$|for$|form$|list$|attributename$|begin$|values$|to$|from$|by$|autofocus$|contenteditable$|popover)/i;
-const BAD_VALUE = /javascript:|vbscript:|data:|blob:|https?:|\/\/|@import|image-set\(|expression\(/i;
-const BAD_STYLE = /url\(|image|@|\\|expression|attr\(|var\(|src\(|[;{}<>"'!]/i;
-const TEXT_ATTRS = new Set(['title', 'aria-label', 'placeholder', 'value']);
+export const AUDIT_FILE = new URL('../frame/drishti_sandbox_audit.js', import.meta.url);
+const scope = {};
+runInNewContext(readFileSync(AUDIT_FILE, 'utf8'), { window: scope }, { filename: 'drishti_sandbox_audit.js' });
 
 /** @returns {{ok: boolean, nodes: number, bad: string[]}} */
 export function audit(root) {
-  const bad = [];
-  let n = 0;
-  const stack = root.childNodes.slice();
-  while (stack.length) {
-    const node = stack.pop();
-    n++;
-    if (node.nodeType === 3) { continue; }
-    if (node.nodeType !== 1) { bad.push('node type ' + node.nodeType); continue; }
-    const ok = (node.namespaceURI === HTML_NS && HTML.has(node.localName)) || (node.namespaceURI === SVG_NS && SVG.has(node.localName));
-    if (!ok) { bad.push('element ' + node.namespaceURI + ' ' + node.localName); }
-    for (const a of node.attributes) {
-      if (a.namespaceURI || BAD_NAME.test(a.name)) { bad.push('attribute ' + a.name + ' on ' + node.localName); }
-      if (a.name === 'id' && !/^u-[A-Za-z][A-Za-z0-9_-]*$/.test(a.value)) { bad.push('id without the prefix: ' + a.value); }
-      if (TEXT_ATTRS.has(a.name)) { continue; }
-      if (BAD_VALUE.test(a.value) || (/url\(/i.test(a.value) && !/^url\(#u-[A-Za-z][A-Za-z0-9_-]*\)$/.test(a.value))) { bad.push('value of ' + a.name + ': ' + a.value.slice(0, 60)); }
-    }
-    for (const k of Object.keys(node.style.props)) {
-      if (BAD_STYLE.test(node.style.props[k])) { bad.push('style ' + k + ': ' + node.style.props[k].slice(0, 60)); }
-    }
-    node.childNodes.forEach((c) => stack.push(c));
-    if (bad.length > 20) { break; }
-  }
-  return { ok: bad.length === 0, nodes: n, bad: bad.slice(0, 20) };
+  return scope.__drishtiAudit(root);
 }

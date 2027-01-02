@@ -12,6 +12,7 @@ address, a right or a declaration from it; the server decides every read and wri
 | Frame runtime | `frame/drishti_sandbox_frame.js` | the frame's main thread (its second script, pinned by hash); never on the page | yes |
 | Frame sheet | `frame/drishti_sandbox_frame.css` | the frame, pinned by hash | yes |
 | Worker prelude `drishti` | `frame/drishti_sandbox_worker.js` | the worker, before the generated script | **no** (a layer) |
+| Containment audit | `frame/drishti_sandbox_audit.js` | the frame, only when a server in harness mode inlines it (pinned by hash); never otherwise | yes |
 | Vocabulary and schemas | `contract/drishti_*-1*.json` | data (byte-for-byte copies of contract 1.0) | – |
 | Manifest | `drishti_sandbox_manifest.json` (`tools/drishti_sandbox_manifest.mjs`) | read by the server at start-up | – |
 
@@ -88,6 +89,16 @@ the Elements tokens under their own names: the default theme ("Terminal") and, w
 
 The other ten themes are not shown inside a frame; following the console's theme would need a theme name in the frame configuration
 (a contract change).
+
+## Harness mode (the containment suite)
+
+A server in harness mode (`drishti.genui.sandbox.harness`, refused on a production site) inlines `frame/drishti_sandbox_audit.js` in
+the frame document and answers the mount with `harness: true`. Only then does the host keep the frame's `harness` and `witness`
+messages, capped (64 KB each, 8 kinds, the last 50 witness messages; past the caps they are counted in `dropped`), in
+`handle.status.harness`, and post its status every 300 ms and once at the stop to its own origin's `/__containment/report` (answered
+by the suite's TLS front, never by the console). They never drive the page, a request or a confirmation. Without the flag, both
+messages are refused as `HOST-400`, as any message outside the frame hop. The Node tests and the suite judge a rendered tree with the
+same auditor file (`test/drishti_sandbox_audit.mjs` loads it).
 
 ## Tests
 
