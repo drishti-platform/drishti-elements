@@ -216,8 +216,8 @@ export interface DrishtiDesignerShellElement extends HTMLElement {
 /** The detail of each event of <drishti-file-drop> that its library types. */
 export interface DrishtiFileDropEvents {
   'drishti:cancel': {};
-  'drishti:done': { status: number, body: JsonValue };
-  'drishti:file': { path: string, status: number, body: JsonValue };
+  'drishti:done': { status: number, body: JsonValue, reply: (UploadReply|null), replies: UploadReceipt[] };
+  'drishti:file': { path: string, status: number, body: JsonValue, reply: (UploadReply|null) };
   'drishti:pick': { file: File, files?: Array<{file: File, path: string}> };
   'drishti:progress': { loaded: number, total: number, percent: number };
   'drishti:refused': { name: string, reason: string };

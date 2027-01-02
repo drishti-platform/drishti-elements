@@ -28,6 +28,7 @@ export { SplitPane } from './drishti_split-pane.js';
 export { Tabs } from './drishti_tabs.js';
 export { NavList } from './drishti_nav-list.js';
 export { FileDrop, acceptedName } from './drishti_file-drop.js';
+export { plainText, replyFacts, uploadReply } from './drishti_upload-reply.js';
 export { Switch } from './drishti_switch.js';
 export { Button, ButtonGroup, button } from './drishti_button.js';
 export { INPUT_ELEMENTS, registerInputElements, installInputElements, defineInputElements, formEntry } from './drishti_inputs-element.js';

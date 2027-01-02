@@ -18,6 +18,7 @@
    nothing is held in memory. */
 import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from './drishti_inputs-dom.js';
+import { uploadReply } from './drishti_upload-reply.js';
 
 /**
  * @typedef {Object} FileDropOptions
@@ -58,7 +59,8 @@ function droppedFiles(dt) {
 }
 
 /**
- * A file drop zone. Events: pick {file}, refused {name, reason}, progress {loaded, total, percent}, done {status, body}, cancel.
+ * A file drop zone. Events: pick {file}, refused {name, reason}, progress {loaded, total, percent}, file {path, status, body, reply},
+ * done {status, body, reply, replies}, cancel. `body` is the server's raw answer, `reply` its typed record (UploadReply).
  */
 export class FileDrop extends InputBase {
   /**
@@ -149,10 +151,10 @@ export class FileDrop extends InputBase {
 
   /**
    * Sends the picked files one after another, each as the body of a POST to urlOf(item), the bar following the bytes of all of them.
-   * Resolves with each answer [{path, status, body}]; stops at the first failure.
+   * Resolves with each answer [{path, status, body, reply}]; stops at the first failure.
    * @param {function({file: File, path: string}): string} urlOf
    * @param {Object<string, string>} [headers]
-   * @returns {Promise<Array<{path: string, status: number, body: *}>>}
+   * @returns {Promise<Array<{path: string, status: number, body: *, reply: (UploadReply|null)}>>}
    */
   async sendMany(urlOf, headers) {
     const items = this.files.slice(), total = items.reduce((n, it) => n + it.file.size, 0), out = [];
@@ -164,7 +166,7 @@ export class FileDrop extends InputBase {
         x.open('POST', urlOf(it));
         Object.entries(Object.assign({ 'Content-Type': 'application/octet-stream', Accept: 'application/json' }, headers || {})).forEach(([k, v]) => x.setRequestHeader(k, v));
         x.upload.onprogress = (e) => { if (e.lengthComputable) { this.setProgress(before + e.loaded, total); } };
-        x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } resolve({ path: it.path, status: x.status, body: body }); };
+        x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } resolve({ path: it.path, status: x.status, body: body, reply: uploadReply(body) }); };
         x.onerror = () => { this.xhr = null; reject(new Error('the connection was lost')); };
         x.onabort = () => { this.xhr = null; reject(new Error('cancelled')); };
         x.send(it.file);
@@ -174,7 +176,8 @@ export class FileDrop extends InputBase {
       this.emit('file', r);
       if (r.status >= 400) { break; }
     }
-    this.emit('done', { status: out.length && out[out.length - 1].status, body: out });
+    this.emit('done', { status: out.length && out[out.length - 1].status, body: out, reply: null,
+      replies: out.map((r) => ({ path: r.path, status: r.status, reply: r.reply })) });
     return out;
   }
 
@@ -193,7 +196,7 @@ export class FileDrop extends InputBase {
       x.open('POST', url);
       Object.entries(Object.assign({ 'Content-Type': 'application/octet-stream', Accept: 'application/json' }, headers || {})).forEach(([k, v]) => x.setRequestHeader(k, v));
       x.upload.onprogress = (e) => { if (e.lengthComputable) { this.setProgress(e.loaded, e.total); } };
-      x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } this.emit('done', { status: x.status, body: body }); resolve({ status: x.status, body: body }); };
+      x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } const reply = uploadReply(body); this.emit('done', { status: x.status, body: body, reply: reply, replies: [{ path: file.name, status: x.status, reply: reply }] }); resolve({ status: x.status, body: body }); };
       x.onerror = () => { this.xhr = null; reject(new Error('the connection was lost')); };
       x.onabort = () => { this.xhr = null; reject(new Error('cancelled')); };
       x.send(file);
@@ -280,8 +283,9 @@ export class FileDrop extends InputBase {
  * @fires drishti:pick {{ file: File, files?: Array<{file: File, path: string}> }} Files were accepted.
  * @fires drishti:refused {{ name: string, reason: string }} A file was not accepted.
  * @fires drishti:progress {{ loaded: number, total: number, percent: number }} The upload moved on.
- * @fires drishti:file {{ path: string, status: number, body: JsonValue }} One file of several finished.
- * @fires drishti:done {{ status: number, body: JsonValue }} The upload finished.
+ * @fires drishti:file {{ path: string, status: number, body: JsonValue, reply: (UploadReply|null) }} One file of several finished.
+ * @fires drishti:done {{ status: number, body: JsonValue, reply: (UploadReply|null), replies: UploadReceipt[] }} The upload finished
+ * (`reply` is the one file's; after several files it is null and `replies` has one per file sent).
  * @fires drishti:cancel {{}} The reader cancelled the upload.
  * @attr disabled Present: nothing can be dropped or picked.
  * @prop disabled Turns the control off and on; reads true while it is off.

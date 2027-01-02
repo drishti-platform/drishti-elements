@@ -19,7 +19,7 @@
 
 The Save bar of changes made in a table or grid and of a selection of its rows: the counts in words, Save, Discard and the actions.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 36,216 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 35,638 bytes · not form-associated · light DOM
 
 ```example bulk-bar
 <drishti-bulk-bar></drishti-bulk-bar>

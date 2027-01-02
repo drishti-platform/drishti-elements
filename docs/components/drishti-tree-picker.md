@@ -19,7 +19,7 @@
 
 Choices from a hierarchy, opened under a button.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 119,367 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 120,867 bytes · form-associated · light DOM
 
 ```example tree-picker
 <drishti-tree-picker></drishti-tree-picker>

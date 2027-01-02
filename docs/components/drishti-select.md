@@ -19,7 +19,7 @@
 
 One choice from a list, with a search box for long lists.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 119,367 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 120,867 bytes · form-associated · light DOM
 
 ```example select
 <drishti-select></drishti-select>

@@ -18,7 +18,7 @@
 
 Work that is running or waiting, and what it reports: the runs of a job as a bar or steps, the Save bar of changes and of a selection, and the file list of an upload
 
-Bundle `elements/drishti-inputs-runs/drishti_inputs_runs.js`, global `Drishti.elements.inputs_runs`, declarations `elements/drishti-inputs-runs/drishti-inputs-runs.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 36,216 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-runs/drishti_inputs_runs.js`, global `Drishti.elements.inputs_runs`, declarations `elements/drishti-inputs-runs/drishti-inputs-runs.d.ts`; layer 3, stability [preview](../POLICY.md#stability-tiers), since 5.3.0, bundle 35,638 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -127,6 +127,28 @@ A time as text in the reader's locale (date and time); a value that is not a tim
 
 Returns `{iso: string, text: string}`: iso: for &lt;time datetime&gt; (empty when not a time).
 
+## drishti_upload-reply.js
+
+### `plainText(v)`
+
+A value of a reply as text: a string, number or boolean; anything else is ''.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+### `replyFacts(reply)`
+
+A reply kept to {handle, name, bytes, mediaType, checks}; everything else (a hash above all) is dropped.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `reply` | `Object` |  |
+
+Returns `UploadReply`.
+
 ## drishti_bulk-model.js
 
 ### `BULK_MAX`
@@ -207,16 +229,6 @@ The server's problems against the records sent: those naming `records[i].&lt;fie
 Returns `{cells: Array<{key: string, field: string, words: string}>, general: string[]}`.
 
 ## drishti_upload-model.js
-
-### `replyFacts(reply)`
-
-A reply kept to {handle, name, bytes, mediaType, checks}; everything else (a hash above all) is dropped.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `reply` | `Object` |  |
-
-Returns `{handle: string, name: string, bytes: number, mediaType: string, checks: Array<{name: string, ok: boolean, words: string}>}`.
 
 ### `refusedWords(facts)`
 

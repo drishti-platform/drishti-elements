@@ -19,7 +19,7 @@
 
 A place to drop or pick files, with progress while they upload.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 119,367 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 120,867 bytes · not form-associated · light DOM
 
 ```example file-drop
 <drishti-file-drop></drishti-file-drop>
@@ -107,8 +107,8 @@ Each bubbles and carries its data in `detail`.
 | Event | `detail` | When it fires |
 |---|---|---|
 | `drishti:cancel` | `{}` | The reader cancelled the upload. |
-| `drishti:done` | `{ status: number, body: JsonValue }` | The upload finished. |
-| `drishti:file` | `{ path: string, status: number, body: JsonValue }` | One file of several finished. |
+| `drishti:done` | `{ status: number, body: JsonValue, reply: (UploadReply\|null), replies: UploadReceipt[] }` | The upload finished (`reply` is the one file's; after several files it is null and `replies` has one per file sent). |
+| `drishti:file` | `{ path: string, status: number, body: JsonValue, reply: (UploadReply\|null) }` | One file of several finished. |
 | `drishti:pick` | `{ file: File, files?: Array<{file: File, path: string}> }` | Files were accepted. |
 | `drishti:progress` | `{ loaded: number, total: number, percent: number }` | The upload moved on. |
 | `drishti:refused` | `{ name: string, reason: string }` | A file was not accepted. |

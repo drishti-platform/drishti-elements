@@ -86,9 +86,7 @@
   "elements-shell": "the application's shell: the host draws the frame of the page; a Sutra writes its pages, never the shell",
   "drishti-inert": "when / requires on the panel: Core shows, hides and switches off a part of the screen by a rule or a permission"
  },
- "held": {
-  "drishti-file-drop": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA"
- },
+ "held": {},
  "below_floor": {},
  "event_sources": {
   "drishti-grid": {

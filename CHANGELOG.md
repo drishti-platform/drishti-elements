@@ -17,6 +17,13 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## Unreleased
+
+- **`<drishti-file-drop>` says what the server answered, typed** (drishti-inputs-core): `drishti:file` and `drishti:done` add `reply`, the
+  record of the five facts a page may read (handle, name, bytes, mediaType, checks; null when the answer is not a JSON record), and `done`
+  adds `replies`, one `{path, status, reply}` per file sent. `body` is unchanged. With a typed reply the element is now offered to a Sutra
+  as `el.file-drop`; `replyFacts` moved to drishti-inputs-core (drishti-inputs-runs still exports it).
+
 ## 5.3.0 (unreleased)
 
 - **New library drishti-inputs-runs** (preview): `<drishti-progress>` draws the runs of a long job from the rows a server sends (the newest

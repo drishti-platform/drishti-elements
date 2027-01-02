@@ -22,6 +22,7 @@ import assert from 'node:assert/strict';
 import { FakeEvent, fakePage } from './drishti_fake-dom.mjs';
 import * as U from '../../elements/drishti-inputs-runs/src/drishti_index.js';
 import { UploadList } from '../../elements/drishti-inputs-runs/src/drishti_index.js';
+import { FileDrop } from '../../elements/drishti-inputs-core/src/drishti_index.js';
 import * as M from '../../elements/drishti-inputs-forms/src/drishti_rows.js';
 import { Rows, rowsWidget } from '../../elements/drishti-inputs-forms/src/drishti_rows.js';
 import { Form } from '../../elements/drishti-inputs-forms/src/drishti_index.js';
@@ -208,4 +209,52 @@ test('rows as a form field: the part defines the widget rows; a field that names
   assert.equal(host.querySelectorAll('.di-rows').length, 1);
   assert.deepEqual(f.getValue().lines, [{ account: 'cash', amount: 5 }]);
   f.destroy();
+});
+
+/* An XMLHttpRequest that answers each send at once with the next body of the list. */
+const answering = (page, bodies) => {
+  let n = 0;
+  page.win.XMLHttpRequest = class {
+    constructor() { this.upload = {}; }
+    open() {}
+    setRequestHeader() {}
+    send() { const [status, body] = bodies[n++]; this.status = status; this.responseText = body; Promise.resolve().then(() => this.onload()); }
+    abort() {}
+  };
+};
+
+test('file drop: done carries the typed reply (five facts, no hash) beside the raw body; a body that is no record has none', async () => {
+  const p = fakePage(), host = p.host();
+  const c = new FileDrop(host, {});
+  const got = listen(host, ['done', 'file']);
+  answering(p, [[201, JSON.stringify(reply('h1', { sha256: 'abc' }))], [500, 'gateway down'], [200, '[1]']]);
+  c.take(file('a.jsonl'));
+  const r = await c.send('/up');
+  assert.equal(r.body.sha256, 'abc');                                           // the raw body is what it was
+  assert.equal(got[0][1].body.sha256, 'abc');
+  assert.deepEqual(got[0][1].reply, U.replyFacts(reply('h1')));
+  assert.deepEqual(got[0][1].replies, [{ path: 'a.jsonl', status: 201, reply: got[0][1].reply }]);
+  c.take(file('b.jsonl'));
+  await c.send('/up');
+  assert.equal(got[1][1].reply, null);
+  c.take(file('c.jsonl'));
+  await c.send('/up');
+  assert.equal(got[2][1].reply, null);
+});
+
+test('file drop: many files send one typed reply each, on file and together on done', async () => {
+  const p = fakePage(), host = p.host();
+  const c = new FileDrop(host, { multiple: true });
+  const got = listen(host, ['done', 'file']);
+  answering(p, [[201, JSON.stringify(reply('h1'))], [409, JSON.stringify({ checks: [{ name: 'dup', ok: false, words: 'Already there' }], secret: 1 })]]);
+  c.takeMany([{ file: file('a.jsonl'), path: 'a.jsonl' }, { file: file('b.jsonl'), path: 'in/b.jsonl' }]);
+  await c.sendMany((it) => '/up/' + it.path);
+  assert.deepEqual(got.map(([n]) => n), ['file', 'file', 'done']);
+  assert.equal(got[0][1].reply.handle, 'h1');
+  assert.equal(got[1][1].reply.checks[0].words, 'Already there');
+  assert.equal('secret' in got[1][1].reply, false);
+  const done = got[2][1];
+  assert.deepEqual(done.replies.map((x) => [x.path, x.status, x.reply.handle]), [['a.jsonl', 201, 'h1'], ['in/b.jsonl', 409, '']]);
+  assert.equal(done.reply, null);                                               // several files: read `replies`
+  assert.equal(done.body.length, 2);
 });

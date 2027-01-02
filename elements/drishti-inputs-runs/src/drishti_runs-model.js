@@ -18,6 +18,9 @@
    pacer of level 1.5 (one paint per animation frame or per `every` ms, the newest rows drawn) and a time as text. Every value becomes text
    here; nothing is ever read as markup, an address or code. Contract: docs/element-contracts/drishti-progress.md. */
 
+import { plainText } from '../../drishti-inputs-core/src/drishti_index.js';
+export { plainText } from '../../drishti-inputs-core/src/drishti_index.js';
+
 /** The states a painter knows; any other word is drawn as its own text (an open set). */
 export const RUN_STATES = Object.freeze(['queued', 'running', 'done', 'failed', 'cancelled']);
 
@@ -29,13 +32,6 @@ export const MAX_STEPS = 12;
 
 /** The most runs a progress panel draws, the newest included. */
 export const MAX_RUNS = 50;
-
-/** @private a value as plain text: empty for nothing and for anything that is not a primitive */
-export function plainText(v) {
-  if (v === null || v === undefined) { return ''; }
-  const t = typeof v;
-  return t === 'string' ? v : t === 'number' || t === 'boolean' || t === 'bigint' ? String(v) : '';
-}
 
 /** @private a whole number kept to [lo, hi], or the fallback */
 function clampInt(v, lo, hi, fallback) {

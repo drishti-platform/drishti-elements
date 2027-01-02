@@ -19,7 +19,7 @@
 
 The file list of an upload: a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 36,216 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 35,638 bytes · not form-associated · light DOM
 
 ```example upload-list
 <drishti-upload-list></drishti-upload-list>

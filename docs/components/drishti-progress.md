@@ -19,7 +19,7 @@
 
 The runs of one long job: the newest as a bar or as steps, earlier runs as a short list; each end said once per run.
 
-library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 36,216 bytes · not form-associated · light DOM
+library [`drishti-inputs-runs`](../api/drishti-inputs-runs.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.3.0 · bundle 35,638 bytes · not form-associated · light DOM
 
 ```example progress
 <drishti-progress></drishti-progress>

@@ -1045,6 +1045,92 @@
     "id",
     "label"
    ]
+  },
+  "UploadCheck": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "ok": {
+     "type": "boolean"
+    },
+    "words": {
+     "type": "string",
+     "description": "what the reader is told"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "ok",
+    "words"
+   ],
+   "description": "One check the server ran on a file."
+  },
+  "UploadReceipt": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "the file's name, with its folders when a folder was sent"
+    },
+    "status": {
+     "type": "number",
+     "description": "the HTTP status"
+    },
+    "reply": {
+     "description": "null when the answer was not a JSON record",
+     "anyOf": [
+      {
+       "$ref": "#/$defs/UploadReply"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "status",
+    "reply"
+   ],
+   "description": "One file of a send and what the server said of it."
+  },
+  "UploadReply": {
+   "type": "object",
+   "properties": {
+    "handle": {
+     "type": "string",
+     "description": "the file's name on the server ('' when it gave none)"
+    },
+    "name": {
+     "type": "string"
+    },
+    "bytes": {
+     "type": "number"
+    },
+    "mediaType": {
+     "type": "string"
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/UploadCheck"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "handle",
+    "name",
+    "bytes",
+    "mediaType",
+    "checks"
+   ],
+   "description": "A server's answer about one file, kept to five facts."
   }
  }
 }

@@ -1,8 +1,20 @@
 {
- "$comment": "<drishti-file-drop>: value is always null (the files come with the pick event).",
+ "$comment": "<drishti-file-drop>: value is always null (the files come with the pick event). The raw answer of the server (`body`) is for a page's script; a Sutra reads the typed `reply` and `replies`, which keep the five facts only.",
  "options": {
   "value": {
    "class": "code-only"
+  }
+ },
+ "events": {
+  "file": {
+   "body": {
+    "x-code": "the server's raw answer: read `reply`"
+   }
+  },
+  "done": {
+   "body": {
+    "x-code": "the server's raw answer: read `reply` or `replies`"
+   }
   }
  }
 }

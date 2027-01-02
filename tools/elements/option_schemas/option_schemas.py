@@ -657,15 +657,15 @@ def _build(only: list[str] | None) -> tuple[dict[Path, bytes], dict]:
 
 def finish_overrides(tag: str) -> int:
     """How many shapes an element's finish file writes by hand (option schemas, named-type properties, named types, event fields): the
-    ceiling of rules.json bounds it; classes and marks (class, host, and a named-type property that is only an ``x-code`` or ``x-host`` mark) are not
-    counted."""
+    ceiling of rules.json bounds it; classes and marks (class, host, and a named-type property or event field that is only an ``x-code`` or ``x-host`` mark)
+    are not counted."""
     f = FINISH / f"{tag}.json"
     if not f.is_file():
         return 0
     d = json.loads(f.read_text(encoding="utf-8"))
     mark = lambda s: isinstance(s, dict) and set(s) in ({"x-code"}, {"x-host"})
     return (sum(1 for o in d.get("options", {}).values() if "schema" in o) + sum(1 for v in d.get("def_patch", {}).values() for s in v.values() if not mark(s))
-            + len(d.get("defs", {})) + sum(len(v) for v in d.get("events", {}).values()))
+            + len(d.get("defs", {})) + sum(1 for v in d.get("events", {}).values() for s in v.values() if not mark(s)))
 
 
 def measure(reports: dict) -> dict:

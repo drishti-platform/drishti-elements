@@ -8,7 +8,7 @@
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
   "drishti-grid-view/drishti_options.schema.json": "06405bf180ef5ac8d3f32de74f0884c4770cd9808782c375c25367133a51c381",
   "drishti-inputs-code/drishti_options.schema.json": "3f4a86deba602577400b88e5d0187a96e6c0c96dc723fdce2486f1c10ff134d6",
-  "drishti-inputs-core/drishti_options.schema.json": "2f9565e85b7a758e73b1791bfa2909309d6e8c3fd6e9e82025f1a6c3b4c0bb0d",
+  "drishti-inputs-core/drishti_options.schema.json": "30085af64d01f22b7961e5b0b4dfeb7a72c1819ee26ebbf3f83639e66990fd96",
   "drishti-inputs-dates/drishti_options.schema.json": "a21893f12fec8e60fde44cca261c92dec1d82191ec035db4337c3ef0f5a31b50",
   "drishti-inputs-filters/drishti_options.schema.json": "ca121af2f5310e2b38c0fcb7eb91ca767f0f04f148792bc1862a34409d981ca7",
   "drishti-inputs-forms/drishti_options.schema.json": "f911bb0bc5dec1dde2b4801e1449ede390bb1f810877ea9cea36572b95a68279",
@@ -1477,8 +1477,7 @@
    "tag": "drishti-file-drop",
    "library": "drishti-inputs-core",
    "stability": "stable",
-   "genui": "not-offered",
-   "genuiWhy": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA",
+   "genui": "offered",
    "doc": "A place to drop or pick files, with progress while they upload.",
    "schema": "drishti-inputs-core/drishti_options.schema.json#/$defs/drishti-file-drop",
    "options": {
@@ -1540,12 +1539,28 @@
         "type": "number"
        },
        "body": {
-        "$ref": "#/$defs/JsonValue"
+        "x-code": "the server's raw answer: read `reply` or `replies`"
+       },
+       "reply": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/UploadReply"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "replies": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/UploadReceipt"
+        }
        }
       },
       "additionalProperties": false
      },
-     "doc": "The upload finished."
+     "doc": "The upload finished (`reply` is the one file's; after several files it is null and `replies` has one per file sent)."
     },
     "file": {
      "dom": "drishti:file",
@@ -1559,7 +1574,17 @@
         "type": "number"
        },
        "body": {
-        "$ref": "#/$defs/JsonValue"
+        "x-code": "the server's raw answer: read `reply`"
+       },
+       "reply": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/UploadReply"
+         },
+         {
+          "type": "null"
+         }
+        ]
        }
       },
       "additionalProperties": false

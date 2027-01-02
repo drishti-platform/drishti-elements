@@ -17,21 +17,7 @@
    may read, why a reply is refused, the most files, the name endings of an accept list, a size as words, the size ceiling, the zone's line and a card's state in words. */
 import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { plainText } from './drishti_runs-model.js';
-
-/**
- * A reply kept to {handle, name, bytes, mediaType, checks}; everything else (a hash above all) is dropped.
- * @param {Object} reply
- * @returns {{handle: string, name: string, bytes: number, mediaType: string, checks: Array<{name: string, ok: boolean, words: string}>}}
- */
-export function replyFacts(reply) {
-  const r = reply && typeof reply === 'object' ? reply : {};
-  const n = Number(r.bytes);
-  return {
-    handle: plainText(r.handle), name: plainText(r.name), bytes: Number.isFinite(n) && n >= 0 ? n : 0, mediaType: plainText(r.mediaType),
-    checks: (Array.isArray(r.checks) ? r.checks : []).filter((c) => c && typeof c === 'object')
-      .map((c) => ({ name: plainText(c.name), ok: c.ok === true, words: plainText(c.words) })),
-  };
-}
+export { replyFacts } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**
  * Why a reply's file is not a value: '' or the failed checks' words; null when it is accepted.

@@ -74,15 +74,11 @@
   })();
   /* ---- src/drishti_runs-model.js ---- */
   __m["src/drishti_runs-model.js"] = (function () {
+    var plainText = __lib("drishti-inputs-core").plainText;
     const RUN_STATES = Object.freeze(['queued', 'running', 'done', 'failed', 'cancelled']);
     const RUN_ENDS = Object.freeze(['done', 'failed', 'cancelled']);
     const MAX_STEPS = 12;
     const MAX_RUNS = 50;
-    function plainText(v) {
-      if (v === null || v === undefined) { return ''; }
-      const t = typeof v;
-      return t === 'string' ? v : t === 'number' || t === 'boolean' || t === 'bigint' ? String(v) : '';
-    }
     function clampInt(v, lo, hi, fallback) {
       const n = Number(v);
       return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.trunc(n))) : fallback;
@@ -156,7 +152,7 @@
       try { text = new Intl.DateTimeFormat(locale || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(raw); } catch (e) { text = raw.toISOString(); }
       return { iso: raw.toISOString(), text: text };
     }
-    return { RUN_STATES, RUN_ENDS, MAX_STEPS, MAX_RUNS, plainText, normalizeRun, normalizeRuns, stepWords, RunWatch, Pacer, timeText };
+    return { RUN_STATES, RUN_ENDS, MAX_STEPS, MAX_RUNS, normalizeRun, normalizeRuns, stepWords, RunWatch, Pacer, timeText, "plainText": __lib("drishti-inputs-core").plainText };
   })();
   /* ---- src/drishti_bulk-bar.js ---- */
   __m["src/drishti_bulk-bar.js"] = (function () {
@@ -354,15 +350,6 @@
   __m["src/drishti_upload-model.js"] = (function () {
     var tx = __lib("drishti-kernel").tx;
     var plainText = __m["src/drishti_runs-model.js"].plainText;
-    function replyFacts(reply) {
-      const r = reply && typeof reply === 'object' ? reply : {};
-      const n = Number(r.bytes);
-      return {
-        handle: plainText(r.handle), name: plainText(r.name), bytes: Number.isFinite(n) && n >= 0 ? n : 0, mediaType: plainText(r.mediaType),
-        checks: (Array.isArray(r.checks) ? r.checks : []).filter((c) => c && typeof c === 'object')
-          .map((c) => ({ name: plainText(c.name), ok: c.ok === true, words: plainText(c.words) })),
-      };
-    }
     function refusedWords(facts) {
       const bad = facts.checks.filter((c) => !c.ok);
       if (bad.length) { return bad.map((c) => c.words || c.name).filter(Boolean).join('; '); }
@@ -397,7 +384,7 @@
       if (kind === 'sending') { return tx('Uploading {n} %', { n: Number(percent) || 0 }); }
       return kind === 'done' ? tx('Ready') : kind === 'failed' ? tx('Checks failed') : tx('Refused');
     }
-    return { replyFacts, refusedWords, maxFiles, endings, sizeText, limitBytes, zoneHint, stateWords };
+    return { refusedWords, maxFiles, endings, sizeText, limitBytes, zoneHint, stateWords, "replyFacts": __lib("drishti-inputs-core").replyFacts };
   })();
   /* ---- src/drishti_upload-list.js ---- */
   __m["src/drishti_upload-list.js"] = (function () {

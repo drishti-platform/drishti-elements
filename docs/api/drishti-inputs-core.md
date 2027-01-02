@@ -18,7 +18,7 @@
 
 The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox
 
-Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 119,367 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`, declarations `elements/drishti-inputs-core/drishti-inputs-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 120,867 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1001,7 +1001,7 @@ Returns `void`.
 
 ### class `FileDrop`
 
-A file drop zone. Events: pick {file}, refused {name, reason}, progress {loaded, total, percent}, done {status, body}, cancel.
+A file drop zone. Events: pick {file}, refused {name, reason}, progress {loaded, total, percent}, file {path, status, body, reply}, done {status, body, reply, replies}, cancel. `body` is the server's raw answer, `reply` its typed record (UploadReply).
 
 #### `new FileDrop(host, options)`
 
@@ -1032,14 +1032,14 @@ Returns `number`: how many were accepted.
 
 #### `FileDrop.sendMany(urlOf, headers)`
 
-Sends the picked files one after another, each as the body of a POST to urlOf(item), the bar following the bytes of all of them. Resolves with each answer [{path, status, body}]; stops at the first failure.
+Sends the picked files one after another, each as the body of a POST to urlOf(item), the bar following the bytes of all of them. Resolves with each answer [{path, status, body, reply}]; stops at the first failure.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `urlOf` | `function({file: File, path: string}): string` |  |
 | `[headers]` | `Object<string, string>` |  |
 
-Returns `Promise<Array<{path: string, status: number, body: *}>>`.
+Returns `Promise<Array<{path: string, status: number, body: *, reply: (UploadReply\|null)}>>`.
 
 #### `FileDrop.send(url, headers)`
 
@@ -1112,6 +1112,38 @@ True when a name ends with one of the endings (any case; no endings: every name)
 | `[accept]` | `string[]` |  |
 
 Returns `boolean`.
+
+## drishti_upload-reply.js
+
+### `plainText(v)`
+
+A value of a reply as text: a string, number or boolean; anything else is ''.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+### `replyFacts(reply)`
+
+A reply kept to {handle, name, bytes, mediaType, checks}; everything else (a hash above all) is dropped.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `reply` | `Object` |  |
+
+Returns `UploadReply`.
+
+### `uploadReply(body)`
+
+The typed reply of a response body: null unless the body is a JSON record.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `body` | `*` | the parsed body |
+
+Returns `(UploadReply\|null)`.
 
 ## drishti_switch.js
 
@@ -1587,3 +1619,35 @@ A visible row of the tree.
 | `state` | `('checked'\|'mixed'\|'unchecked')` |  |
 | `status` | `?string` | 'loading' or the error's words while its children are asked for |
 | `match` | `boolean` | whether it matched the search |
+
+### `UploadCheck` : `Object`
+
+One check the server ran on a file.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `ok` | `boolean` |  |
+| `words` | `string` | what the reader is told |
+
+### `UploadReply` : `Object`
+
+A server's answer about one file, kept to five facts.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `handle` | `string` | the file's name on the server ('' when it gave none) |
+| `name` | `string` |  |
+| `bytes` | `number` |  |
+| `mediaType` | `string` |  |
+| `checks` | `UploadCheck[]` |  |
+
+### `UploadReceipt` : `Object`
+
+One file of a send and what the server said of it.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `path` | `string` | the file's name, with its folders when a folder was sent |
+| `status` | `number` | the HTTP status |
+| `reply` | `(UploadReply\|null)` | null when the answer was not a JSON record |

@@ -571,10 +571,30 @@
     }
     return { FieldPicker };
   })();
+  /* ---- src/drishti_upload-reply.js ---- */
+  __m["src/drishti_upload-reply.js"] = (function () {
+    function plainText(v) {
+      if (v === null || v === undefined) { return ''; }
+      const t = typeof v;
+      return t === 'string' ? v : t === 'number' || t === 'boolean' || t === 'bigint' ? String(v) : '';
+    }
+    function replyFacts(reply) {
+      const r = reply && typeof reply === 'object' ? reply : {};
+      const n = Number(r.bytes);
+      return {
+        handle: plainText(r.handle), name: plainText(r.name), bytes: Number.isFinite(n) && n >= 0 ? n : 0, mediaType: plainText(r.mediaType),
+        checks: (Array.isArray(r.checks) ? r.checks : []).filter((c) => c && typeof c === 'object')
+          .map((c) => ({ name: plainText(c.name), ok: c.ok === true, words: plainText(c.words) })),
+      };
+    }
+    function uploadReply(body) { return body && typeof body === 'object' && !Array.isArray(body) ? replyFacts(body) : null; }
+    return { plainText, replyFacts, uploadReply };
+  })();
   /* ---- src/drishti_file-drop.js ---- */
   __m["src/drishti_file-drop.js"] = (function () {
     var tx = __lib("drishti-kernel").tx;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
+    var uploadReply = __m["src/drishti_upload-reply.js"].uploadReply;
     function acceptedName(name, accept) {
       if (!accept || !accept.length) { return true; }
       const low = String(name).toLowerCase();
@@ -671,7 +691,7 @@
             x.open('POST', urlOf(it));
             Object.entries(Object.assign({ 'Content-Type': 'application/octet-stream', Accept: 'application/json' }, headers || {})).forEach(([k, v]) => x.setRequestHeader(k, v));
             x.upload.onprogress = (e) => { if (e.lengthComputable) { this.setProgress(before + e.loaded, total); } };
-            x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } resolve({ path: it.path, status: x.status, body: body }); };
+            x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } resolve({ path: it.path, status: x.status, body: body, reply: uploadReply(body) }); };
             x.onerror = () => { this.xhr = null; reject(new Error('the connection was lost')); };
             x.onabort = () => { this.xhr = null; reject(new Error('cancelled')); };
             x.send(it.file);
@@ -681,7 +701,8 @@
           this.emit('file', r);
           if (r.status >= 400) { break; }
         }
-        this.emit('done', { status: out.length && out[out.length - 1].status, body: out });
+        this.emit('done', { status: out.length && out[out.length - 1].status, body: out, reply: null,
+          replies: out.map((r) => ({ path: r.path, status: r.status, reply: r.reply })) });
         return out;
       }
       send(url, headers) {
@@ -693,7 +714,7 @@
           x.open('POST', url);
           Object.entries(Object.assign({ 'Content-Type': 'application/octet-stream', Accept: 'application/json' }, headers || {})).forEach(([k, v]) => x.setRequestHeader(k, v));
           x.upload.onprogress = (e) => { if (e.lengthComputable) { this.setProgress(e.loaded, e.total); } };
-          x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } this.emit('done', { status: x.status, body: body }); resolve({ status: x.status, body: body }); };
+          x.onload = () => { this.xhr = null; let body = null; try { body = JSON.parse(x.responseText); } catch (e) { body = null; } const reply = uploadReply(body); this.emit('done', { status: x.status, body: body, reply: reply, replies: [{ path: file.name, status: x.status, reply: reply }] }); resolve({ status: x.status, body: body }); };
           x.onerror = () => { this.xhr = null; reject(new Error('the connection was lost')); };
           x.onabort = () => { this.xhr = null; reject(new Error('cancelled')); };
           x.send(file);
@@ -1884,7 +1905,7 @@
       'drishti-tabs': Tabs, 'drishti-nav-list': NavList }, { always: ['drishti-select', 'drishti-switch', 'drishti-button'], native: ['drishti-select'],
         form: ['drishti-select', 'drishti-multiselect', 'drishti-combobox', 'drishti-switch', 'drishti-tree-picker'] });
     function install(root) { installInputElements(root, OWN); }
-    return { install, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "registerInputElements": __m["src/drishti_inputs-element.js"].registerInputElements, "installInputElements": __m["src/drishti_inputs-element.js"].installInputElements, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements, "formEntry": __m["src/drishti_inputs-element.js"].formEntry };
+    return { install, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "plainText": __m["src/drishti_upload-reply.js"].plainText, "replyFacts": __m["src/drishti_upload-reply.js"].replyFacts, "uploadReply": __m["src/drishti_upload-reply.js"].uploadReply, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "registerInputElements": __m["src/drishti_inputs-element.js"].registerInputElements, "installInputElements": __m["src/drishti_inputs-element.js"].installInputElements, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements, "formEntry": __m["src/drishti_inputs-element.js"].formEntry };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-core", version: "5.3.0" }, __m["src/drishti_index.js"]));
 });
