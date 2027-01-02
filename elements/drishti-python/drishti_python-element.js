@@ -103,6 +103,7 @@
           mark.className = 'drishti-preview-mark';
           mark.textContent = tx(RUNNER_TEXT.preview);
           mark.setAttribute('title', tx(RUNNER_TEXT.official));
+          mark.setAttribute('aria-description', tx(RUNNER_TEXT.official));
           out.appendChild(mark);
         }
         busy(on) { if (this.parts) { this.parts.run.disabled = on; this.parts.stop.hidden = !on; this.setAttribute('aria-busy', String(on)); } }

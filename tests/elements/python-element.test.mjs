@@ -16,7 +16,8 @@
    nothing runs by itself. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defineRunnerElement, RUNNER_ELEMENT } from '../../elements/drishti-python/src/drishti_python-element.js';
+import { defineRunnerElement, RUNNER_ELEMENT, RUNNER_TEXT } from '../../elements/drishti-python/src/drishti_python-element.js';
+import { PREVIEW_TEXT, markPreview } from '../../elements/drishti-math/src/drishti_index.js';
 
 class Node_ {
   constructor() { this.kids = []; this.attrs = {}; this.on = {}; this.hidden = false; this.disabled = false; this.className = ''; this._text = ''; this.events = []; }
@@ -92,4 +93,17 @@ test('cancel and leaving the page abort the call; its late outcome changes nothi
   assert.equal(ends[1].aborted, true);
   assert.equal(el.runner.listeners.size, 0);
   assert.deepEqual(el.events, []);
+});
+
+test("the answer's mark is drishti-math's preview mark: the same class, words, title and description", async () => {
+  assert.equal(RUNNER_TEXT.preview, PREVIEW_TEXT.label);
+  assert.equal(RUNNER_TEXT.official, PREVIEW_TEXT.description);
+  const el = make();
+  el.runner = runner(() => Promise.resolve({ value: 1, preview: true, ms: 1, runtime: 'x' }));
+  await el.run();
+  const theirs = new Node_();
+  markPreview(theirs);
+  const out = part(el, 'result'), mine = out.kids[0], want = theirs.kids[0];
+  assert.equal(out.getAttribute('data-drishti-preview'), theirs.getAttribute('data-drishti-preview'));
+  assert.deepEqual([mine.className, mine.textContent, mine.attrs], [want.className, want.textContent, want.attrs]);
 });

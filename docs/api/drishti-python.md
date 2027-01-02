@@ -172,7 +172,7 @@ The element's tag name.
 
 ### `RUNNER_TEXT`
 
-The element's words in English: the keys of the page's word table (tx). Their Hindi comes with the element's wiring into the library.
+The element's words in English: the keys of the page's word table (tx). The mark's two are drishti-math's preview marker's.
 
 ### `defineRunnerElement(registry, win)`
 

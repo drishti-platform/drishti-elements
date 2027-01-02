@@ -1438,6 +1438,9 @@
       "workers": [
         "drishti_python-worker.js"
       ],
+      "css": [
+        "css/drishti_math-preview.css"
+      ],
       "provides": {
         "python.runner": [
           "page"

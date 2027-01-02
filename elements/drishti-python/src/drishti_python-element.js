@@ -23,7 +23,7 @@ import { PythonRunner } from './drishti_index.js';
 /** The element's tag name. */
 export const RUNNER_ELEMENT = 'drishti-python-runner';
 
-/** The element's words in English: the keys of the page's word table (tx). Their Hindi comes with the element's wiring into the library. */
+/** The element's words in English: the keys of the page's word table (tx). The mark's two are drishti-math's preview marker's. */
 export const RUNNER_TEXT = Object.freeze({
   run: 'Run', cancel: 'Cancel', running: 'Running…', cancelled: 'Cancelled', preview: 'Preview',
   official: 'Computed in the browser as a preview; the official figure comes from the server.'
@@ -121,6 +121,7 @@ export function defineRunnerElement(registry, win) {
       mark.className = 'drishti-preview-mark';
       mark.textContent = tx(RUNNER_TEXT.preview);
       mark.setAttribute('title', tx(RUNNER_TEXT.official));
+      mark.setAttribute('aria-description', tx(RUNNER_TEXT.official));
       out.appendChild(mark);
     }
 
