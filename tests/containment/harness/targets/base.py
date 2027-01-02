@@ -16,8 +16,8 @@
 """The contract between the harness and the sandbox under test. The harness owns the cases, the judges and the verdicts; a target owns how its
 page, frames and server are started and how its host page reports. `--target <name>:<argument>` picks one (see TARGETS).
 
-Today two targets exist: `prototype` (the measured worker prototype, a folder given as the argument) and `sandbox` (the product library,
-a skeleton until the library lands). A method a target cannot offer raises Unsupported; the case is then reported `unsupported`, which a
+Today two targets exist: `prototype` (the measured worker prototype, a folder given as the argument) and `sandbox` (the shipped server and
+console from a copied install home, harness/targets/sandbox.py). A method a target cannot offer raises Unsupported; the case is then reported `unsupported`, which a
 gate counts as not passed."""
 from __future__ import annotations
 
