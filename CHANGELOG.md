@@ -19,6 +19,9 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased
 
+- **A view's handle follows a stream and downloads a panel** (drishti-views-core, drishti-views-makers): `handle.subscribe(source?)` follows
+  a topic, an address or a host's own channel and answers how to stop; `handle.export(panel, 'csv'|'json'|'png'|'svg')` answers a Blob made
+  in the page; streamed panels have speed budgets.
 - **The grid takes a row key** (drishti-grid-model): `rowKey` (a field or a list of fields) identifies a row in selection, transactions and
   `drishti:edit-transaction`; a Sutra may write it. Without it nothing changes.
 - **A large graph no longer holds the page** (drishti-graph-core): laid out in a worker, the first frame of a graph of 8,000 nodes and edges

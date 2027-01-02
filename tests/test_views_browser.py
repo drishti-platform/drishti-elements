@@ -705,3 +705,52 @@ def test_host_sheets_are_adopted_and_no_sheet_is_linked_and_the_host_loads_the_c
         }""")
         assert got == {"adopted": True, "links": 0, "dashed": "dashed", "asked": 1, "charts": 1, "shadowAdopted": True, "shadowLinks": 0}, got
     run(browsers, body, "view=V007")
+
+
+@pytest.mark.budget
+def test_speed_of_streamed_panels_from_the_frame_to_the_pixel(browsers):
+    async def body(pg):
+        r = await pg.evaluate("""async () => {
+          const H = window.__harness;
+          const cal = () => { const t = performance.now(); const d = document.createElement('div'); for (let i = 0; i < 3000; i++) { const s = document.createElement('span'); s.textContent = 'x' + i; d.appendChild(s); }
+            const a = []; for (let i = 0; i < 30000; i++) { a.push((i * 7919) % 10007); } a.sort((x, y) => x - y); return performance.now() - t; };
+          cal(); const c = [cal(), cal(), cal()].sort((a, b) => a - b)[1];
+          await H.paint(JSON.parse(JSON.stringify(H.vectors.views[0].view)));
+          const off = H.handle.subscribe((on) => { window.__send = on; return () => { window.__closed = true; }; });
+          await H.handle.ready; await new Promise((res) => setTimeout(res, 0));
+          const rows = Array.from({ length: 50 }, (_, i) => ({ label: 'k' + i, text: 'v' + i }));
+          const panel = (id) => ({ id: id, kind: 'kv', title: id, area: 'main', inferred: false, empty: false, data: { fields: rows } });
+          const lag = [], apply = [];
+          for (let i = 0; i < 60; i++) {
+            const t = performance.now();
+            await new Promise((res) => { const done = H.handle.on('patch', () => { done(); lag.push(performance.now() - t); apply.push(H.handle.metrics().lastApplyMs); res(); });
+              window.__send({ seq: i + 1, patches: [{ op: i < 20 ? 'panel-add' : 'panel-replace', panel: panel('s' + (i % 20)) }] }); });
+          }
+          off();
+          lag.sort((a, b) => a - b); apply.sort((a, b) => a - b);
+          return { cal: c, p99: lag[Math.floor(lag.length * 0.99)], apply: apply[Math.floor(apply.length / 2)], closed: !!window.__closed };
+        }""")
+        k = max(1.0, r["cal"] / BUDGET["calibration-ms"])
+        print("views streaming speed:", json.dumps(r))
+        assert r["closed"] is True
+        assert r["apply"] <= BUDGET["stream-apply-ms"] * k, r
+        assert r["p99"] <= BUDGET["stream-to-pixel-p99-ms"] * k, r
+    run(browsers, body, "view=V001")
+
+
+def test_a_panel_downloads_as_a_file_made_in_the_page(browsers):
+    async def body(pg):
+        got = await pg.evaluate("""async () => {
+          const H = window.__harness;
+          const vm = JSON.parse(JSON.stringify(H.vectors.views[0].view));
+          vm.panels = [{ id: 'bars', kind: 'hbar', title: 'Bars', data: { bars: [{ label: 'EMEA', text: '12', value: 12 }] } },
+            { id: 'line', kind: 'line', title: 'Line', data: { x: ['a', 'b'], series: [{ label: 'S', values: [1, 2] }] } }];
+          await H.paint(vm);
+          await new Promise((res) => { const t = setInterval(() => { if (H.handle.root.querySelector('[data-panel=line] [data-dv-plot] svg')) { clearInterval(t); res(); } }, 50); });
+          const csv = await H.handle.export('bars', 'csv'), png = await H.handle.export('line', 'png'), svg = await H.handle.export('line', 'svg');
+          let refused = '';
+          await H.handle.export('nope', 'csv').catch((e) => { refused = e.message; });
+          return [(await csv.text()).replace('\\ufeff', ''), csv.type, png.type, png.size > 1000, (await svg.text()).startsWith('<svg'), refused];
+        }""")
+        assert got == [",\r\nEMEA,12\r\n", "text/csv;charset=utf-8", "image/png", True, True, 'export: no panel "nope"']
+    run(browsers, body, "view=V001")
