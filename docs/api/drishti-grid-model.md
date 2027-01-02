@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 215,393 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 215,657 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -3200,7 +3200,8 @@ A cell's context (cellContext): what Explain, the rows behind a cell and their e
 | `columns` | `import('./drishti_columns.js').ColumnDef[]` |  |
 | `[rows]` | `Object[]` | client-side rows |
 | `[datasource]` | `import('./drishti_server-rows.js').Datasource` | server-side rows (instead of rows) |
-| `[getRowId]` | `function(Object, number): string` |  |
+| `[getRowId]` | `function(Object, number): string` | the row's id in a page's own words (over rowKey) |
+| `[rowKey]` | `(string\|string[])` | the field, or fields, that identify a row: its id in selection, transactions and the edit event; default the row's `id`, else its place in the rows |
 | `[layout='wells']` | `('wells'\|'panel'\|'terminal')` |  |
 | `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
 | `[rowHeight]` | `number` | a row height of any size, 16 to 160 px, in place of the density's |

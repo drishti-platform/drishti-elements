@@ -840,6 +840,50 @@
    "expect": [
     "type value"
    ]
+  },
+  {
+   "name": "a Sutra names the row key field",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "a"
+     }
+    ],
+    "rowKey": "a"
+   },
+   "expect": []
+  },
+  {
+   "name": "a Sutra names the row key fields",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "a"
+     }
+    ],
+    "rowKey": [
+     "a",
+     "b"
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "a row key is a field name",
+   "kind": "el.grid",
+   "props": {
+    "columns": [
+     {
+      "field": "a"
+     }
+    ],
+    "rowKey": 7
+   },
+   "expect": [
+    "type rowKey"
+   ]
   }
  ]
 }

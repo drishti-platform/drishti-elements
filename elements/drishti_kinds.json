@@ -6,7 +6,7 @@
  "schemas": {
   "drishti-chart-core/drishti_options.schema.json": "d1ebad549cdbf5f48346ab6edd71e8d5620a3d778aa54c892e211570ee43490e",
   "drishti-graph-core/drishti_options.schema.json": "87988e7ce181e8bba0134e3023a9586d45871568e53d143f2851c5b237d731b4",
-  "drishti-grid-view/drishti_options.schema.json": "b7c02ecd06314f3337de53f3044ea3338e24abc6813a66aafe5162af127784e0",
+  "drishti-grid-view/drishti_options.schema.json": "b92fa31b2eac2c99b8d2b08e3eefec23ca3acdbf438d366f86d9461b8ed40c94",
   "drishti-inputs-code/drishti_options.schema.json": "3f4a86deba602577400b88e5d0187a96e6c0c96dc723fdce2486f1c10ff134d6",
   "drishti-inputs-core/drishti_options.schema.json": "30085af64d01f22b7961e5b0b4dfeb7a72c1819ee26ebbf3f83639e66990fd96",
   "drishti-inputs-dates/drishti_options.schema.json": "a21893f12fec8e60fde44cca261c92dec1d82191ec035db4337c3ef0f5a31b50",
@@ -2272,7 +2272,13 @@
     },
     "getRowId": {
      "class": "code-only",
-     "type": "code"
+     "type": "code",
+     "doc": "the row's id in a page's own words (over rowKey)"
+    },
+    "rowKey": {
+     "class": "value",
+     "type": "json",
+     "doc": "the field, or fields, that identify a row: its id in selection, transactions and the edit event; default the row's `id`, else its place in the rows"
     },
     "layout": {
      "class": "expression",
@@ -3000,7 +3006,7 @@
       },
       "additionalProperties": false
      },
-     "doc": "Cells were changed by a person, one event per transaction (a paste or a Save of unsaved changes is one): what each cell held and holds, and whether it stands, waits for a second person or was refused and put back. Batch editing raises it on Save, not on each keystroke. rowId is the row's `id` field (else its place in the rows): rows a host saves by should have one."
+     "doc": "Cells were changed by a person, one event per transaction (a paste or a Save of unsaved changes is one): what each cell held and holds, and whether it stands, waits for a second person or was refused and put back. Batch editing raises it on Save, not on each keystroke. rowId is the row's id (the `rowKey` option's fields, else its `id` field, else its place in the rows): rows a host saves by should have one. A Sutra host hears the edit and cannot approve or refuse it: that is the page's `writeBack` or `propose`."
     },
     "explain-shown": {
      "dom": "drishti:explain-shown",

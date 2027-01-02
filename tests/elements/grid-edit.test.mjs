@@ -185,3 +185,17 @@ test('drishti:edit-transaction on the element says each change with the keys the
   assert.deepEqual(got[0].edits, [{ rowId: 'A', colId: 'qty', field: 'qty', old: 10, value: 11 }]);
   assert.deepEqual([got[0].source, got[0].status], ['batch', 'applied']);
 });
+
+test('rowKey names the row in the edit event; getRowId still wins; without either the row is its id field or its place', async () => {
+  const rows = () => [{ book: 'A', leg: 1, qty: 10 }];
+  const edited = async (more) => {
+    const m = new G.GridModel(Object.assign({ columns: [{ field: 'qty', type: 'number', editable: true }], rows: rows() }, more)), got = [];
+    m.setEventTarget({ dispatchEvent: (e) => { if (e.type === 'drishti:edit-transaction') { got.push(e.detail); } } });
+    await m.editing.commit([{ r: 0, c: 0, value: 11 }]);
+    return got[0].edits[0].rowId;
+  };
+  assert.equal(await edited({ rowKey: 'book' }), 'A');
+  assert.equal(await edited({ rowKey: ['book', 'leg'] }), 'A\u001f1');
+  assert.equal(await edited({ rowKey: 'book', getRowId: () => 'mine' }), 'mine');
+  assert.equal(await edited({}), '0');
+});

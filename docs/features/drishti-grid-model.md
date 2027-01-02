@@ -19,7 +19,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-library [`drishti-grid-model`](../api/drishti-grid-model.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 215,393 bytes
+library [`drishti-grid-model`](../api/drishti-grid-model.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 215,657 bytes
 
 ```example grid-model-totals
 <div id="example" style="height: 320px"></div>

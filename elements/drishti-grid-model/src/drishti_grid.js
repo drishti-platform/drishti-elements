@@ -56,12 +56,17 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {*} [view] a pivot cell: the pivot's view
  */
 
+/* the id of a row from the fields of its rowKey, joined as a view joins them */
+const idByKey = (key) => (row) => key.map((k) => (row[k] === null || row[k] === undefined ? '' : String(row[k]))).join('\u001f');
+
 /**
  * @typedef {Object} GridOptions
  * @property {import('./drishti_columns.js').ColumnDef[]} columns
  * @property {Object[]} [rows] client-side rows
  * @property {import('./drishti_server-rows.js').Datasource} [datasource] server-side rows (instead of rows)
- * @property {function(Object, number): string} [getRowId]
+ * @property {function(Object, number): string} [getRowId] the row's id in a page's own words (over rowKey)
+ * @property {(string|string[])} [rowKey] the field, or fields, that identify a row: its id in selection, transactions and the edit
+ *   event; default the row's `id`, else its place in the rows
  * @property {('wells'|'panel'|'terminal')} [layout='wells']
  * @property {('comfortable'|'compact'|'terminal')} [density='compact']
  * @property {number} [rowHeight] a row height of any size, 16 to 160 px, in place of the density's
@@ -131,6 +136,7 @@ export class GridModel extends GridModelBase {
     if (!o || !o.columns) { throw new Error('a grid needs columns'); }
     o = renamedOptions(o);                                                 // earlier spellings (5.0.0) moved to their new names
     if (o.columns.some((c) => renamedColumn(c) !== c)) { o = Object.assign({}, o, { columns: o.columns.map(renamedColumn) }); }
+    if (o.rowKey && o.rowKey.length && !o.getRowId) { o = Object.assign({}, o, { getRowId: idByKey([].concat(o.rowKey)) }); }
     this.o = o;
     /** @type {EventBus} changed {what}: rows, columns, selection, focus, pivot, state; pivotError {error} */
     this.events = new EventBus();

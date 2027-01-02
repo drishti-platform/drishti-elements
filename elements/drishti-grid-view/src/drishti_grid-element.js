@@ -82,7 +82,8 @@ export function defineGridElement(registry, win) {
  * @fires drishti:edit-transaction {{ id: number, source: ('edit'|'paste'|'clear'|'undo'|'redo'|'api'|'batch'), status: ('applied'|'proposed'|'refused'), proposalId: ?string, message: ?string, edits: GridCellChange[] }} Cells were
  * changed by a person, one event per transaction (a paste or a Save of unsaved changes is one): what each cell held and holds, and whether
  * it stands, waits for a second person or was refused and put back. Batch editing raises it on Save, not on each keystroke. rowId is
- * the row's `id` field (else its place in the rows): rows a host saves by should have one.
+ * the row's id (the `rowKey` option's fields, else its `id` field, else its place in the rows): rows a host saves by should have one.
+ * A Sutra host hears the edit and cannot approve or refuse it: that is the page's `writeBack` or `propose`.
  * @fires drishti:layout-changed {{ layout: ('wells'|'panel'|'terminal') }} The reader changed the layout.
  * @fires drishti:density-changed {{ density: ('comfortable'|'compact'|'terminal') }} The reader changed the density.
  * @fires drishti:menu-opened {{ menu: ('column'|'cell'), column: string, row: number }} A column or cell menu opened (row: the cell's row in the view).

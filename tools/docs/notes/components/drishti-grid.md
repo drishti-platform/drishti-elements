@@ -20,6 +20,10 @@ It draws only the rows in view, so a long list stays fast, and it can hold rows 
 
 Do not use it for a handful of values (a plain table or a form reads better), or to compute figures a server owns: totals the server gives are shown as given.
 
+## Editing and its event
+
+A change raises `drishti:edit-transaction` with `{id, source, status, proposalId, message, edits}`; each edit is `{rowId, colId, field, old, value}`. `rowId` comes from the `rowKey` option (a field or a list of fields), else the row's `id`, else its place in the rows. A Sutra host may turn editing on and hear the event, but it cannot approve or refuse an edit: that is the page's `writeBack` or `propose` hook.
+
 ## Accessibility
 
 The grid is one tab stop with the ARIA grid role. Arrows move cell by cell, Home and End jump along the row, Page Up and Page Down move by a screen,
