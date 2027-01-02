@@ -575,6 +575,7 @@ export class ViewHandle {
     const s = this.following;
     this.following = null;
     if (s && s.stop) { s.stop(); this.setLink(null); }
+    this.liveLink = null;
   }
 
   /**

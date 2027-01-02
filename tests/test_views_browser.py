@@ -524,8 +524,7 @@ def test_live_over_drishti_events_frames_views_the_connection_chip_and_a_resync(
         await pg.evaluate("""() => { const H = window.__harness, v = JSON.parse(JSON.stringify(H.handle.viewModel)); v.panels[0].data.fields[0].text = 'Whole';
             H.server.publish('views.A-7', v, { kind: 'view', stream: 'views.A-7' }); }""")
         await pg.wait_for_function("() => " + ROOT + ".querySelector('[data-panel=facts] dd').textContent === 'Whole'", timeout=10000)
-        await pg.evaluate("window.__harness.handle.dispose()")
-        assert await pg.evaluate("window.__harness.handle.liveLink.stopped")
+        assert await pg.evaluate("() => { const H = window.__harness, link = H.handle.liveLink; H.handle.dispose(); return link.stopped && H.handle.liveLink === null; }")
     run(browsers, body, "view=V002")
 
 

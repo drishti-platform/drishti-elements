@@ -2785,6 +2785,7 @@
         const s = this.following;
         this.following = null;
         if (s && s.stop) { s.stop(); this.setLink(null); }
+        this.liveLink = null;
       }
       export(panel, format) {
         const f = this.frames.get(String(panel));

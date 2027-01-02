@@ -66,11 +66,21 @@ test('a second subscription ends the first, and one stopped before the view is r
   assert.equal(closed, 2);
 });
 
+test('ending a stream lets go of its link, so a host channel leaves none behind', async () => {
+  const h = handle({ events: events() });
+  h.subscribe();
+  await tick(); await tick();
+  assert.ok(h.liveLink);
+  h.subscribe(() => () => {});
+  await tick();
+  assert.equal(h.liveLink, null);
+});
+
 test('the source is a topic, an address or live options over the paint option', async () => {
   const ev = events(), h = handle({ events: ev });
-  for (const source of [undefined, 'orders.9', { topic: 'other.1' }]) { h.subscribe(source); await tick(); await tick(); }
-  assert.deepEqual(ev.topics, ['views.A-7', 'orders.9', 'other.1']);
-  assert.equal(ev.stopped, 2);
+  for (const source of [undefined, 'orders.9', { topic: 'other.1' }, 'api/live']) { h.subscribe(source); await tick(); await tick(); }
+  assert.deepEqual(ev.topics, ['views.A-7', 'orders.9', 'other.1', 'api/live']);
+  assert.equal(ev.stopped, 3);
   const urls = [];
   h.library = () => Promise.resolve({ connect: (u) => { urls.push(u); return events(); } });
   for (const u of ['/events', './events', 'https://h/e', 'wss://h/e']) { h.subscribe(u); await tick(); await tick(); }
